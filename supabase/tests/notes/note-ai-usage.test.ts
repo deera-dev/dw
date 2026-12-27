@@ -1,0 +1,31 @@
+import { expect, test } from 'vitest'
+import { DENNY, openDatabase, STRANGER } from './database.ts'
+
+const { db, as } = await openDatabase('20261227150000_note_ai_usage.sql')
+
+async function claim() {
+  const { rows } = await db.query<{ allowed: boolean }>(
+    'select public.claim_note_ai_call() as allowed',
+  )
+  return rows[0]?.allowed
+}
+
+test('a day has a hundred calls for the two accounts together', async () => {
+  await as(DENNY)
+  expect(await claim()).toBe(true)
+  await db.exec('reset role; update public.note_ai_usage set calls = 99')
+  await as(DENNY)
+  expect(await claim()).toBe(true)
+  expect(await claim()).toBe(false)
+  await db.exec('reset role; update public.note_ai_usage set day = day - 1')
+  await as(DENNY)
+  expect(await claim()).toBe(true)
+})
+
+test('nobody else can use a call, and nobody can change the count', async () => {
+  await as(STRANGER)
+  await expect(claim()).rejects.toThrow('Only the two accounts')
+  await as(DENNY)
+  await expect(db.query('select * from public.note_ai_usage')).rejects.toThrow()
+  await expect(db.query('delete from public.note_ai_usage')).rejects.toThrow()
+})

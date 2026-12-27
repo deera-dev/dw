@@ -505,6 +505,30 @@ export type Database = {
           },
         ]
       }
+      notes: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          placed_at: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          placed_at?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          placed_at?: string | null
+        }
+        Relationships: []
+      }
       pocket_allocations: {
         Row: {
           amount: number

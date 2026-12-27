@@ -1,6 +1,6 @@
 export type MoneyNote = {
   kind: 'money'
-  direction: 'in' | 'out'
+  direction: 'in' | 'out' | 'transfer'
   amount: number
   label: string
   accountName: string | null
@@ -23,9 +23,18 @@ export type BodyNote =
   | { kind: 'weight'; kilograms: number }
   | { kind: 'pressure'; systolic: number; diastolic: number; pulse: number | null }
 
-export type NoteEntry = MoneyNote | ReminderNote | BodyNote
+export type PlanNote =
+  | { kind: 'exercise'; activity: string; minutes: number }
+  | { kind: 'meal'; meal: 'sarapan' | 'siang' | 'malam'; menu: string; date: string }
+  | { kind: 'importantDate'; title: string; date: string }
+  | { kind: 'trip'; destination: string; date: string | null }
+  | { kind: 'wish'; place: string }
 
-const SAVED_AT_ONCE: NoteEntry['kind'][] = ['water', 'smoking']
+export type FreeNote = { kind: 'note'; body: string }
+
+export type NoteEntry = MoneyNote | ReminderNote | BodyNote | PlanNote | FreeNote
+
+const SAVED_AT_ONCE: NoteEntry['kind'][] = ['water', 'smoking', 'meal', 'note']
 
 export function needsCheck(entries: NoteEntry[]): boolean {
   return entries.some(({ kind }) => !SAVED_AT_ONCE.includes(kind))

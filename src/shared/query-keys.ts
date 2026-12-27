@@ -34,5 +34,6 @@ export const queryKeys = {
   locations: ['locations'] as const,
   savedPlaces: ['savedPlaces'] as const,
   pushDevice: ['pushDevice'] as const,
+  notes: ['notes'] as const,
   activityLog: ['activityLog'] as const,
 }

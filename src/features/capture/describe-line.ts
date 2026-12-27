@@ -1,10 +1,21 @@
-import { formatClock, formatDay, formatDecimal, formatRupiah } from '@/shared/format'
+import {
+  formatClock,
+  formatDate,
+  formatDay,
+  formatDecimal,
+  formatRupiah,
+} from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { NoteEntry } from './entry'
 
 export type LineText = { kind: string; title: string; value: string; detail: string }
 
-type Context = { today: string; accountName: string | undefined; category: string }
+type Context = {
+  today: string
+  accountName: string | undefined
+  toAccountName?: string | undefined
+  category: string
+}
 
 const text = messages.capture
 
@@ -12,18 +23,35 @@ function capitalize(words: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+const MONEY_KINDS = {
+  in: messages.money.income,
+  out: messages.money.expense,
+  transfer: messages.money.transfer,
+}
+
+function describeMoneyPlace({ accountName, toAccountName, category }: Context): string {
+  if (accountName && toAccountName) {
+    return messages.money.betweenAccounts(accountName, toAccountName)
+  }
+  return [
+    accountName ?? text.accountUnknown,
+    category || messages.money.otherCategory,
+  ].join(', ')
+}
+
 export function describeLine(entry: NoteEntry, context: Context): LineText {
   switch (entry.kind) {
     case 'money':
       return {
-        kind: entry.direction === 'in' ? messages.money.income : messages.money.expense,
+        kind: MONEY_KINDS[entry.direction],
         title: capitalize(entry.label),
         value: formatRupiah(entry.amount),
-        detail: [
-          formatDay(entry.date, context.today),
-          context.accountName ?? messages.money.accountMissing,
-          context.category || messages.money.otherCategory,
-        ].join(', '),
+        detail: `${formatDay(entry.date, context.today)}, ${
+          entry.direction === 'transfer' &&
+          !(context.accountName && context.toAccountName)
+            ? text.accountUnknown
+            : describeMoneyPlace(context)
+        }`,
       }
     case 'reminder':
       return {
@@ -66,5 +94,37 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         value: `${entry.systolic}/${entry.diastolic}`,
         detail: entry.pulse ? messages.health.withPulse(entry.pulse) : '',
       }
+    case 'exercise':
+      return {
+        kind: text.exercise,
+        title: capitalize(entry.activity),
+        value: text.minutes(entry.minutes),
+        detail: text.now,
+      }
+    case 'meal':
+      return {
+        kind: text.meal,
+        title: capitalize(entry.menu),
+        value: messages.mealTypes[entry.meal],
+        detail: formatDay(entry.date, context.today),
+      }
+    case 'importantDate':
+      return {
+        kind: messages.calendar.categories.tanggal_penting,
+        title: capitalize(entry.title),
+        value: formatDate(entry.date),
+        detail: text.everyYear,
+      }
+    case 'trip':
+      return {
+        kind: text.trip,
+        title: capitalize(entry.destination),
+        value: entry.date ? formatDay(entry.date, context.today) : '',
+        detail: entry.date ? '' : text.noDate,
+      }
+    case 'note':
+      return { kind: text.note, title: entry.body, value: '', detail: '' }
+    case 'wish':
+      return { kind: text.wish, title: capitalize(entry.place), value: '', detail: '' }
   }
 }
