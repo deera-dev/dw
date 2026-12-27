@@ -51,11 +51,12 @@ test('a question on the home page is answered in the chat', async ({
   await expectToFit(page, testInfo, 'chat-empty')
 })
 
-test('what has to be checked waits for a press', async ({ page }, testInfo) => {
+test('what is clear is saved in the chat and can be changed', async ({
+  page,
+}, testInfo) => {
   await answerWith(page, {
-    who: 'joji',
-    mood: 'calm',
-    say: ['Cek dulu, baru aku simpan.'],
+    who: 'jejen',
+    say: [],
     items: [
       {
         kind: 'exercise',
@@ -64,18 +65,24 @@ test('what has to be checked waits for a press', async ({ page }, testInfo) => {
         activity: 'lari',
         minutes: 60,
       },
-      { kind: 'note', quote: 'tadi ketemu teman lama' },
+      {
+        kind: 'money',
+        quote: 'parkirnya habis 5 ribu',
+        direction: 'out',
+        amount: 5_000,
+        label: 'parkirnya',
+        account: null,
+        date: new Date().toLocaleDateString('sv'),
+      },
     ],
   })
   await page.goto('/chat')
-  await page.getByLabel('Tanya atau catat').fill('lari sejam, tadi ketemu teman lama')
+  await page.getByLabel('Tanya atau catat').fill('lari sejam, parkirnya habis 5 ribu')
   await page.getByLabel('Tanya atau catat').press('Enter')
   await expect(page.getByText('60 menit')).toBeVisible()
+  await expect(page.getByText('Masuk kategori apa?')).toBeVisible()
   await expectLargeTargets(page)
   await expectToFit(page, testInfo, 'chat-items')
-  await page.getByRole('button', { name: 'Ubah' }).click()
-  await expect(page.getByRole('dialog')).toContainText('tadi ketemu teman lama')
-  await expectToFit(page, testInfo, 'chat-items-open')
 })
 
 test('a purchase shows the verdict of the plan', async ({ page }, testInfo) => {

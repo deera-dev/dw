@@ -1,5 +1,4 @@
 import { expect, test } from 'vitest'
-import { needsCheck } from './entry'
 import { readNote } from './read-note'
 import { CLEAR_NOTES, SAMPLE_ACCOUNTS, SAMPLE_NOW, UNCLEAR_NOTES } from './sample-notes'
 
@@ -17,14 +16,4 @@ test('a weekday that is today means next week', () => {
   expect(readNote('ingetin senam Rabu jam 7 pagi', context)).toMatchObject([
     { date: '2027-01-06' },
   ])
-})
-
-test('water and cigarettes are saved at once, the rest is shown first', () => {
-  const isShownFirst = (note: string) => needsCheck(readNote(note, context) ?? [])
-  expect(isShownFirst('minum 2 gelas')).toBe(false)
-  expect(isShownFirst('rokok')).toBe(false)
-  expect(isShownFirst('bensin 100 ribu')).toBe(true)
-  expect(isShownFirst('berat 70,5')).toBe(true)
-  expect(isShownFirst('ingetin senam besok jam 6 pagi')).toBe(true)
-  expect(isShownFirst('minum, bensin 100 ribu')).toBe(true)
 })

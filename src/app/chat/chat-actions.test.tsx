@@ -7,20 +7,25 @@ import { answer, ask, startChat, tables, today } from './test-support/chat'
 
 beforeEach(startChat)
 
-test('money from the box on the home page waits for a press in the chat', async () => {
-  const quote = 'makan sama Wulan habis 150 ribu'
+test('money from the box on the home page only asks what is missing', async () => {
+  const lunch = { id: 'lunch', category: 'Makan', type: 'pengeluaran', amount: 20_000 }
+  setTables({
+    ...tables,
+    transactions: [{ ...lunch, account_id: 'bank', transaction_date: '2026-01-02' }],
+  })
+  const quote = 'nonton sama Wulan habis 150 ribu'
   invoke.mockResolvedValue(
     toReply(
       answer({
         who: 'joji',
-        say: ['Cek dulu, baru aku simpan.'],
+        say: [],
         items: [
           {
             kind: 'money',
             quote,
             direction: 'out',
             amount: 150_000,
-            label: 'makan sama Wulan',
+            label: 'nonton sama Wulan',
             account: null,
             date: today,
           },
@@ -29,13 +34,14 @@ test('money from the box on the home page waits for a press in the chat', async 
     ),
   )
   const user = await ask(`${quote} tadi seru banget`, '/')
-  expect(await screen.findByText('Rp150.000')).toBeVisible()
+  await screen.findByText('Ada yang belum jelas. Pencet yang bener, ya.')
+  expect(screen.getByText('Rp150.000')).toBeVisible()
   const recorded = () => recordedCalls.filter(({ name }) => name === 'record_money_entry')
   expect(recorded()).toHaveLength(0)
-  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await user.click(screen.getByRole('button', { name: 'Makan' }))
   expect(await screen.findByText('Tersimpan')).toBeVisible()
   expect(recorded()[0]?.args).toMatchObject({
-    p_entry: { account_id: 'bank', amount: 150_000 },
+    p_entry: { account_id: 'bank', amount: 150_000, category: 'Makan' },
   })
 })
 

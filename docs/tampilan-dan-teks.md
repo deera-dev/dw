@@ -6,7 +6,7 @@
 3. Banyak isian dalam satu layar, bukan satu halaman per isian.
 4. Tidak ada jalan buntu. Kalau akun belum ada, tombolnya langsung membuat akun lalu kembali.
 5. Dari Beranda, sekali tekan sampai ke isinya.
-6. Yang menyangkut uang terlihat jelas sebelum disimpan.
+6. Yang menyangkut uang terlihat jelas begitu tersimpan, dengan Ubah dan Batalkan. Yang belum pasti ditanyakan dulu.
 
 PR layar menyebut jumlah tekan dan ketik dari Beranda sampai tersimpan.
 
