@@ -107,3 +107,16 @@ test('the evening shows what went out today and what tomorrow brings', async () 
   await waitFor(() => expect(tomorrow).toHaveTextContent('07.00 Senam'))
   expect(tomorrow).toHaveTextContent('Belum ada menu')
 })
+
+test('exercise shows at the time it usually happens, until it is done', async () => {
+  openAt('17:20')
+  expect(
+    await screen.findByRole('link', { name: /Olahraga .* gerakan lagi/ }),
+  ).toBeVisible()
+})
+
+test('exercise stays out of the morning when it is done in the afternoon', async () => {
+  openAt('07:00')
+  await screen.findByRole('list', { name: 'Hari ini' })
+  expect(screen.queryByRole('link', { name: /gerakan lagi/ })).toBeNull()
+})
