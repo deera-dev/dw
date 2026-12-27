@@ -24,6 +24,7 @@ import { moneyRoutes } from './money-routes'
 import { ErrorPage, NotFoundPage } from './pages'
 import { rootRoute } from './root-route'
 import { SearchPage } from './search/search-page'
+import { ShoppingPage } from './shopping/shopping-page'
 import { TripPage } from './trip-page'
 
 const mealsRoute = createRoute({
@@ -64,6 +65,11 @@ const routeTree = rootRoute.addChildren([
       getParentRoute: () => mealsRoute,
       path: '/meals/recipes',
       component: RecipesPage,
+    }),
+    createRoute({
+      getParentRoute: () => mealsRoute,
+      path: '/meals/shopping',
+      component: ShoppingPage,
     }),
   ]),
   createRoute({
