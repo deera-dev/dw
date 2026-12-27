@@ -1,44 +1,35 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
-import { Field } from '@/shared/ui/field'
 import { ListRow } from '@/shared/ui/list-row'
 import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
+import { useListSearch } from '@/shared/ui/use-list-search'
 import { useOverlay } from '@/shared/use-overlay'
 import { RecipeForm } from './recipe-form'
 import { useRecipes } from './use-meals'
 
 const NEW_RECIPE = 'recipe-new'
-const SEARCH_FROM = 8
 
 export function RecipesPage() {
   const navigate = useNavigate()
   const { overlay, open, close } = useOverlay()
   const { data: recipes, isError } = useRecipes()
-  const [search, setSearch] = useState('')
-  const words = search.trim().toLowerCase()
-  const found = recipes?.filter(({ name, ingredients }) =>
-    `${name} ${ingredients ?? ''}`.toLowerCase().includes(words),
+  const { field, found, isSearching } = useListSearch(
+    recipes,
+    messages.meals.searchRecipes,
+    ({ name, ingredients }) => `${name} ${ingredients ?? ''}`,
   )
 
   return (
     <>
       <div className="flex flex-col gap-4 px-gutter pt-4">
-        {recipes && recipes.length >= SEARCH_FROM ? (
-          <Field
-            type="search"
-            label={messages.meals.searchRecipes}
-            value={search}
-            onChange={({ target }) => setSearch(target.value)}
-          />
-        ) : null}
+        {field}
         {isError ? <LoadError /> : null}
         {found?.length === 0 ? (
           <p className="text-muted">
-            {words ? messages.meals.recipeNotFound : messages.meals.noRecipes}
+            {isSearching ? messages.meals.recipeNotFound : messages.meals.noRecipes}
           </p>
         ) : null}
       </div>

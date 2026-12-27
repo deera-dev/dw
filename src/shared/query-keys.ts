@@ -9,9 +9,8 @@ export const queryKeys = {
   mealPlans: ['mealPlans'] as const,
   recipes: ['recipes'] as const,
   todayReminders: ['todayReminders'] as const,
-  upcomingReminders: (from?: string, to?: string) =>
-    ['upcomingReminders', from, to] as const,
-  allReminders: ['reminders'] as const,
+  occurrences: ['occurrences'] as const,
+  reminders: ['reminders'] as const,
   profiles: ['profiles'] as const,
   weightHistory: (userId: string) => ['weightHistory', userId] as const,
   weightRecentAll: ['weightRecentAll'] as const,

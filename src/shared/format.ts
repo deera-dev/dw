@@ -55,3 +55,12 @@ export function formatTime(iso: string): string {
   const minutes = String(date.getMinutes()).padStart(2, '0')
   return `${hours}.${minutes}`
 }
+
+export function formatDate(dateKey: string): string {
+  const [, month, day] = dateKey.split('-').map(Number)
+  return `${day} ${MONTHS[(month ?? 1) - 1]}`
+}
+
+export function formatClock(time: string): string {
+  return time.slice(0, 5).replace(':', '.')
+}

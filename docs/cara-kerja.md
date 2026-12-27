@@ -41,6 +41,12 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
 
+## Pengingat
+- Jam pengingat harian boleh lebih dari satu. Kalau cuma satu, `daily_times` dikosongkan dan jamnya diambil dari `start_at`.
+- `is_urgent` berarti dikabari tepat jamnya. Sisanya masuk ringkasan jam 07.00 dan 20.00.
+- Menghapus pengingat hanya mengisi `is_active` dengan `false`, supaya catatan notifikasinya tidak kehilangan induk.
+- Tanggal penting adalah pengingat tahunan jam 08.00 dengan kategori `tanggal_penting`.
+
 ## Minum
 - Setelah jam 18.00, target minum yang belum tercapai disorot supaya bisa saling mengingatkan.
 
