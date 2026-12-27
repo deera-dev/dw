@@ -1,6 +1,7 @@
 import { healthTables } from './sample-health'
 import { moneyPlan } from './sample-money-plan'
 import { dateKey, daysAgo, month, now } from './sample-time'
+import { travelTables } from './sample-travel'
 
 const profile = (id: string, name: string) => ({
   id,
@@ -150,4 +151,5 @@ export const tables: Record<string, unknown> = {
   ],
   money_plan: moneyPlan,
   ...healthTables,
+  ...travelTables,
 }

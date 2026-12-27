@@ -1,6 +1,23 @@
-import { daysAgo, now } from './sample-time'
+import { dateKey, daysAgo, now } from './sample-time'
 
 export const healthTables: Record<string, unknown[]> = {
+  pregnancy_profile: [
+    {
+      id: 'tracked',
+      is_enabled: true,
+      tracking_mode: 'siklus',
+      last_period_date: dateKey(9),
+      cycle_length_days: 28,
+      updated_by: 'second',
+    },
+  ],
+  pregnancy_checklist_items: [
+    { id: 'c1', title: 'Contoh yang sudah siap', is_done: true },
+    { id: 'c2', title: 'Contoh yang belum', is_done: false },
+  ],
+  pregnancy_emergency_contacts: [
+    { id: 'k1', name: 'Klinik contoh', role: 'Klinik', phone: '021 000 0000' },
+  ],
   water_logs: [
     {
       id: 'w1',

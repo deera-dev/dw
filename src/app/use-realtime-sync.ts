@@ -22,11 +22,19 @@ const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   recipes: [queryKeys.recipes],
   reminders: [queryKeys.reminders, queryKeys.occurrences, queryKeys.todayReminders],
   water_logs: [queryKeys.waterToday],
+  travel_plans: [queryKeys.travelPlans],
+  travel_wishlist: [queryKeys.travelWishlist],
+  travel_checklist_items: [queryKeys.travelChecklist],
+  locations: [queryKeys.locations],
+  saved_places: [queryKeys.savedPlaces],
+  activity_log: [queryKeys.activityLog],
   weight_logs: [queryKeys.weights],
   blood_pressure_logs: [queryKeys.pressures],
   smoking_logs: [queryKeys.smoking],
   exercise_logs: [queryKeys.exercises],
   pregnancy_profile: [queryKeys.pregnancyProfile],
+  pregnancy_checklist_items: [queryKeys.pregnancyChecklist],
+  pregnancy_emergency_contacts: [queryKeys.pregnancyContacts],
 }
 
 export function useRealtimeSync(enabled: boolean) {

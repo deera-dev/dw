@@ -12,6 +12,7 @@ export function HealthLayout() {
         sections={[
           { to: '/health', label: messages.health.tabs.body },
           { to: '/health/exercise', label: messages.health.tabs.exercise },
+          { to: '/health/pregnancy', label: messages.health.tabs.pregnancy },
         ]}
       />
       <Outlet />

@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { formatDay } from '@/shared/format'
+import { groupByDay } from '@/shared/group-by-day'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Sheet } from '@/shared/ui/sheet'
@@ -7,7 +8,7 @@ import { useOverlay } from '@/shared/use-overlay'
 import { usePeople } from '@/shared/use-people'
 import { NEW_ACCOUNT } from '../accounts-page'
 import { TransactionForm } from '../transaction-form'
-import { groupByDay } from '../transaction-list'
+import { dateOf } from '../transaction-list'
 import { TransactionRow } from '../transaction-row'
 import { useAccounts, useAllTransactions } from '../use-finance'
 import { belongsTo, includesDay, type MoneyPlan, type Pocket } from './plan'
@@ -27,20 +28,20 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
   const today = toDateKey(new Date())
   const own = transactions.filter(
     (transaction) =>
-      includesDay(plan, transaction.transaction_date.slice(0, 10)) &&
+      includesDay(plan, dateOf(transaction)) &&
       belongsTo(transaction, pocket, plan.pockets),
   )
   const edited = own.find(({ id }) => id === overlay)
 
   return (
     <>
-      {groupByDay(own).map(({ date, data }) => (
+      {groupByDay(own, dateOf).map(({ date, items }) => (
         <section key={date}>
           <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">
             {formatDay(date, today)}
           </h2>
           <ul>
-            {data.map((transaction) => (
+            {items.map((transaction) => (
               <TransactionRow
                 key={transaction.id}
                 transaction={transaction}

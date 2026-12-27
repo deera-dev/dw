@@ -1,14 +1,27 @@
 import { Link } from '@tanstack/react-router'
+import { disconnectThisPhone } from '@/features/settings/push-device'
 import { messages } from '@/shared/messages'
 import { useSessionStore } from '@/shared/session/session-store'
 import { PageTitle } from '@/shared/ui/page-title'
 
-const ITEMS = [{ to: '/health', label: messages.menu.health }] as const
+const ITEMS = [
+  { to: '/health', label: messages.menu.health },
+  { to: '/travel', label: messages.menu.travel },
+  { to: '/map', label: messages.menu.map },
+  { to: '/history', label: messages.menu.history },
+  { to: '/settings', label: messages.menu.settings },
+] as const
 
 const ROW = 'flex min-h-15 items-center px-gutter font-bold active:bg-raised'
 
 export function MenuPage() {
   const signOut = useSessionStore((state) => state.signOut)
+
+  async function leave() {
+    await disconnectThisPhone().catch(() => undefined)
+    await signOut()
+  }
+
   return (
     <>
       <PageTitle title={messages.tabs.menu} />
@@ -21,7 +34,7 @@ export function MenuPage() {
             {label}
           </Link>
         ))}
-        <button type="button" onClick={signOut} className={ROW}>
+        <button type="button" onClick={leave} className={ROW}>
           {messages.actions.signOut}
         </button>
       </nav>

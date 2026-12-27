@@ -28,6 +28,13 @@ const pages = [
   { name: 'dates', path: '/calendar/dates', content: 'Hari jadi' },
   { name: 'health', path: '/health', content: 'Tensi' },
   { name: 'exercise', path: '/health/exercise', content: 'Pemanasan' },
+  { name: 'pregnancy', path: '/health/pregnancy', content: 'Kontak darurat' },
+  { name: 'travel', path: '/travel', content: 'Kota contoh' },
+  { name: 'travel-plan', path: '/travel/trip', content: 'Pesan penginapan' },
+  { name: 'places', path: '/travel/places', content: 'Pantai contoh' },
+  { name: 'map', path: '/map', content: 'Warung contoh' },
+  { name: 'history', path: '/history', content: 'Menambah resep' },
+  { name: 'settings', path: '/settings', content: 'Kabar pengingat' },
   { name: 'menu', path: '/menu', content: 'Keluar' },
 ]
 
@@ -52,6 +59,9 @@ const sheets = [
   { name: 'date-form', path: '/calendar/dates', button: 'Tambah tanggal' },
   { name: 'weight-form', path: '/health', button: 'Catat berat' },
   { name: 'pressure-form', path: '/health', button: 'Catat tensi' },
+  { name: 'finish-form', path: '/travel/trip', button: 'Sudah jalan' },
+  { name: 'targets-form', path: '/settings', button: 'Ubah target' },
+  { name: 'place-form', path: '/map', button: 'Simpan tempat' },
   { name: 'recipe-form', path: '/meals/recipes/r1', button: 'Ubah' },
 ]
 
