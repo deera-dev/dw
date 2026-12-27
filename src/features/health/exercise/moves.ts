@@ -1,5 +1,5 @@
 import type { BmiCategory } from '../bmi'
-import type { PictureId } from './pictures'
+import type { PictureIds } from './pictures'
 
 export type MoveKind = 'reps' | 'hold' | 'steps' | 'stairs' | 'flex'
 
@@ -8,8 +8,8 @@ export type Move = {
   lowImpactActivity?: string
   lowImpactKind?: MoveKind
   kind: MoveKind
-  pictures: readonly PictureId[]
-  lowImpactPictures?: readonly PictureId[]
+  pictures: PictureIds
+  lowImpactPictures?: PictureIds
 }
 
 export const moves = {
@@ -71,7 +71,7 @@ export const moves = {
     lowImpactKind: 'steps',
     kind: 'reps',
     pictures: ['jumping-jack'],
-    lowImpactPictures: [],
+    lowImpactPictures: ['walk'],
   },
   mountainClimber: {
     activity: 'Mountain climber',
@@ -84,12 +84,12 @@ export const moves = {
   jalanCepat: {
     activity: 'Jalan cepat di tempat / keliling rumah',
     kind: 'steps',
-    pictures: [],
+    pictures: ['walk'],
   },
   naikTurunTangga: {
     activity: 'Naik-turun tangga rumah',
     kind: 'stairs',
-    pictures: [],
+    pictures: ['stairs'],
   },
   yoga: {
     activity: 'Yoga / peregangan',
