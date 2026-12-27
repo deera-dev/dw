@@ -46,11 +46,12 @@ Denny, 27 Desember 2026: "saya cuma input screenshot atau foto dari struk transa
 
 1. Tombol **Foto** di kotaknya. Bisa sampai 10 foto sekali kirim, dan satu screenshot boleh berisi banyak transaksi.
 2. Foto dikecilkan di HP (`shrinkPicture`): jadi paling banyak 2.400 kotak 28 titik, setengah dari batas Claude. Lokasi dan data lain di dalam foto ikut hilang.
-3. Satu foto satu panggilan. Yang ikut terkirim: tanggal hari ini, nama akun, dan nama kategori. Saldo dan riwayat tidak.
+3. Satu foto satu panggilan. Yang ikut terkirim: tanggal hari ini, nama akun, nama kategori, dan judul di daftar belanja (paling banyak 60). Saldo dan riwayat tidak.
 4. Jawabannya diperiksa di HP (`checkReceipt`): jumlahnya harus sama dengan yang tercetak dan dengan jumlah isi struknya, tanggalnya masuk akal, akun dan kategorinya memang ada di DW. Nomor rekening, kartu, dan telepon dibuang dari nama toko.
 5. Semua ditunjukkan dulu, dengan fotonya. Yang tidak jelas atau tidak cocok ditandai dan isiannya langsung terbuka.
 6. Setelah Simpan, masuk lewat `record_money_entry` dengan `source` `statement` dan `source_key` berawalan `picture-`.
 
+- **Harga barang:** struk toko dibaca per barang: nama, banyaknya, harga satu baris, dan barang mana di daftar belanja. Yang angkanya tidak jelas dilewati. Semuanya tampil sebelum disimpan dan bisa dibuang satu-satu. Tagihan restoran tidak dibaca per barang.
 - **Tidak dobel:** foto yang sama tidak tercatat dua kali. Belanja yang sudah masuk dari email bank atau diketik akan digabung. Yang mirip catatan lama diberi tahu sebelum disimpan.
 - **Isi ulang dompet digital** jadi pindah uang, bukan pengeluaran.
 - **Belum dibayar, gagal, atau dibatalkan** dilewati dan disebut jumlahnya.

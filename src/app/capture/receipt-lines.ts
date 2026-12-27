@@ -14,6 +14,7 @@ const TYPE_OF = { in: 'pemasukan', out: 'pengeluaran' } as const
 export type ReceiptBooks = Books & {
   transfers: Transfer[]
   categories: { in: string[]; out: string[] }
+  shopping: string[]
 }
 
 function findTwin({ transactions, transfers }: ReceiptBooks, reading: ReceiptReading) {
@@ -47,7 +48,7 @@ export function toReceiptLines(
     books.accounts.find(({ name }) => name === wanted)?.id ?? null
   const counts = new Map<string, number>()
   const lines = readings.flatMap((reading): NoteLine[] => {
-    const { entry, toAccountName, time, doubts } = reading
+    const { entry, toAccountName, time, doubts, items } = reading
     const { direction, date, amount } = entry
     const same = `picture-${picture}:${direction}:${date}:${amount}`
     const count = (counts.get(same) ?? 0) + 1
@@ -61,7 +62,7 @@ export function toReceiptLines(
         accountId: accountIdOf(entry.accountName),
         toAccountId: accountIdOf(toAccountName),
         category: chooseCategory(books, reading),
-        receipt: { key, picture, time, doubts, twin: findTwin(books, reading) },
+        receipt: { key, picture, time, doubts, items, twin: findTwin(books, reading) },
         record: null,
       },
     ]

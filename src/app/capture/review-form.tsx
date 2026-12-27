@@ -10,6 +10,7 @@ import { SaveBar } from '@/shared/ui/save-bar'
 import { usePeople } from '@/shared/use-people'
 import { LineRow } from './line-row'
 import { MoneyEditor } from './money-editor'
+import { ReceiptItems } from './receipt-items'
 import { ReminderEditor } from './reminder-editor'
 import type { LineBox } from './use-lines'
 
@@ -88,6 +89,7 @@ export function ReviewForm({ box, intro, pictures = {} }: ReviewFormProps) {
           >
             <LineDoubts line={line} />
             <LineEditor line={line} accounts={accounts} box={box} />
+            <ReceiptItems line={line} onChange={box.change} />
           </LineRow>
         ))}
       </ul>
