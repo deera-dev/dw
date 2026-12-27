@@ -1,0 +1,103 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { beforeEach, expect, test } from 'vitest'
+import { addDays, toDateKey, toIso } from '@/shared/local-date'
+import { recordedWrites, setSignedIn, setTables } from '@/test/fake-supabase'
+import { profiles } from '@/test/fixtures'
+import { renderApp } from '@/test/render-app'
+
+const today = toDateKey(new Date())
+const tomorrow = addDays(today, 1)
+
+const vitamin = {
+  id: 'vitamin',
+  title: 'Vitamin',
+  category: 'obat',
+  recurrence: 'harian',
+  start_at: toIso(today, '07:00'),
+  daily_times: ['07:00:00', '19:00:00'],
+  is_urgent: true,
+}
+
+beforeEach(() => {
+  setTables({
+    profiles,
+    reminders: [vitamin],
+    f_upcoming_reminders: [
+      { reminder_id: 'vitamin', title: 'Vitamin', occurs_at: toIso(tomorrow, '07:00') },
+    ],
+  })
+  setSignedIn(true)
+})
+
+test('shows what is coming up and opens the reminder behind it', async () => {
+  const { user } = renderApp('/calendar')
+  await user.click(await screen.findByRole('button', { name: 'Vitamin 07.00' }))
+  expect(await screen.findByLabelText('Jam ke-2')).toHaveValue('19:00')
+})
+
+test('saves a reminder for the chosen date and time', async () => {
+  const { user } = renderApp('/calendar/reminders')
+  await user.click(await screen.findByRole('button', { name: 'Tambah pengingat' }))
+  await user.type(await screen.findByLabelText('Ingatkan soal apa?'), 'Bayar listrik')
+  fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: tomorrow } })
+  fireEvent.change(screen.getByLabelText('Jam'), { target: { value: '09:30' } })
+  await user.click(screen.getByRole('radio', { name: 'Tiap bulan' }))
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(recordedWrites).toEqual([
+    {
+      table: 'reminders',
+      action: 'insert',
+      value: {
+        title: 'Bayar listrik',
+        category: 'umum',
+        recurrence: 'bulanan',
+        start_at: toIso(tomorrow, '09:30'),
+        daily_times: null,
+        is_urgent: true,
+        created_by: 'first',
+      },
+    },
+  ])
+})
+
+test('refuses a single reminder in the past', async () => {
+  const { user } = renderApp('/calendar/reminders')
+  await user.click(await screen.findByRole('button', { name: 'Tambah pengingat' }))
+  await user.type(await screen.findByLabelText('Ingatkan soal apa?'), 'Terlambat')
+  fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: '2020-01-01' } })
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Waktu itu sudah lewat')
+  expect(recordedWrites).toEqual([])
+})
+
+test('keeps every hour of a daily reminder', async () => {
+  const { user } = renderApp('/calendar/reminders')
+  await user.click(await screen.findByRole('button', { name: /^Vitamin/ }))
+  await user.click(await screen.findByRole('button', { name: 'Tambah jam' }))
+  fireEvent.change(screen.getByLabelText('Jam ke-3'), { target: { value: '13:00' } })
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(recordedWrites).toMatchObject([
+    { action: 'update', value: { daily_times: ['07:00', '13:00', '19:00'] } },
+  ])
+})
+
+test('saves an important date as a yearly reminder', async () => {
+  const { user } = renderApp('/calendar/dates')
+  await user.click(await screen.findByRole('button', { name: 'Tambah tanggal' }))
+  await user.type(await screen.findByLabelText('Tanggal apa?'), 'Hari jadi')
+  fireEvent.change(screen.getByLabelText('Tanggal'), { target: { value: tomorrow } })
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(recordedWrites).toMatchObject([
+    {
+      action: 'insert',
+      value: {
+        category: 'tanggal_penting',
+        recurrence: 'tahunan',
+        start_at: toIso(tomorrow, '08:00'),
+      },
+    },
+  ])
+})

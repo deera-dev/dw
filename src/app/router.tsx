@@ -12,6 +12,10 @@ import { MealsLayout } from '@/features/meals/meals-layout'
 import { PlanPage } from '@/features/meals/plan-page'
 import { RecipePage } from '@/features/meals/recipe-page'
 import { RecipesPage } from '@/features/meals/recipes-page'
+import { CalendarLayout } from '@/features/reminders/calendar-layout'
+import { CalendarPage } from '@/features/reminders/calendar-page'
+import { DatesPage } from '@/features/reminders/dates-page'
+import { RemindersPage } from '@/features/reminders/reminders-page'
 import { readDateSearch } from '@/shared/date-search'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
@@ -30,6 +34,12 @@ const mealsRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'meals',
   component: MealsLayout,
+})
+
+const calendarRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'calendar',
+  component: CalendarLayout,
 })
 
 const routeTree = rootRoute.addChildren([
@@ -69,6 +79,24 @@ const routeTree = rootRoute.addChildren([
     path: '/meals/recipes/$recipeId',
     component: RecipePage,
   }),
+  calendarRoute.addChildren([
+    createRoute({
+      getParentRoute: () => calendarRoute,
+      path: '/calendar',
+      validateSearch: readDateSearch,
+      component: CalendarPage,
+    }),
+    createRoute({
+      getParentRoute: () => calendarRoute,
+      path: '/calendar/reminders',
+      component: RemindersPage,
+    }),
+    createRoute({
+      getParentRoute: () => calendarRoute,
+      path: '/calendar/dates',
+      component: DatesPage,
+    }),
+  ]),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),
 ])
 

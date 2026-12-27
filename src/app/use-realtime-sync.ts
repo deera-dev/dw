@@ -15,7 +15,7 @@ const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   profiles: [queryKeys.profiles],
   meal_plans: [queryKeys.mealPlans, queryKeys.todayMeals],
   recipes: [queryKeys.recipes],
-  reminders: [queryKeys.todayReminders],
+  reminders: [queryKeys.reminders, queryKeys.occurrences, queryKeys.todayReminders],
   water_logs: [queryKeys.waterToday],
   weight_logs: [queryKeys.weightRecentAll],
 }
