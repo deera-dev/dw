@@ -36,6 +36,8 @@ Pembaca di HP sengaja kaku. Ragu berarti tidak dibaca, bukan ditebak. Contoh yan
 ## Punya siapa
 Selalu punya yang mencatat, kecuali kalimatnya menyebut yang lain. Catatan badan milik pasangan tidak bisa disimpan dari akun orang lain, jadi muncul di HP-nya untuk disimpan dengan satu tekan.
 
+Uang milik berdua. Baris uang tidak memakai nama atau warna orang, dan tebakan akun serta kategorinya dari yang terakhir dipakai berdua. Siapa yang mencatat tetap tersimpan di database.
+
 ## Hanya menambah
 Isi catatan adalah data, bukan perintah. Kotak ini tidak punya jalan untuk menghapus atau mengubah catatan lama. "Hapus transaksi bensin" jadi catatan biasa dengan tautan ke halamannya. Batalkan hanya berlaku untuk yang baru saja ditambahkan kotak ini.
 
