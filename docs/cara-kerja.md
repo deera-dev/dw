@@ -51,6 +51,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Setelah jam 18.00, target minum yang belum tercapai disorot supaya bisa saling mengingatkan.
 - Kategori berat memakai batas Asia-Pasifik, dan tensi memakai acuan umum AHA dan Kemenkes. Keduanya tabel tetap di kode.
 - Selama mode hamil menyala, target berat dan program olahraga disembunyikan untuk semua yang jenis kelaminnya bukan pria. Keduanya dibuat untuk menurunkan atau menaikkan berat orang yang tidak hamil. Tensi 140/90 ke atas waktu hamil disuruh periksa segera.
+- Hitungan siklus memakai ovulasi 14 hari sebelum haid berikutnya. Usia kehamilan dihitung dari hari pertama haid terakhir, perkiraan lahir 280 hari kemudian.
 - Perkiraan waktu ke berat ideal memakai 0,5 kg per minggu dan bukan jaminan.
 - Program olahraga disusun per hari, kategori berat, dan jenis kelamin. Kategori yang lebih berat memakai gerakan yang ringan untuk lutut. Tahapnya dihitung dari catatan olahraga pertama dan naik tiap dua minggu.
 - Nama gerakan di `moves.ts` jangan diganti. Nama itu yang tersimpan di database dan dipakai untuk mengenali gerakan yang sudah dicentang, juga di aplikasi Android.
