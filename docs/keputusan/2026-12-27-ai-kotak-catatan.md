@@ -6,4 +6,6 @@
 
 **Tidak memakai tombol suara sendiri.** Pengenalan suara dari browser belum bisa diandalkan di iPhone. Papan ketik HP sudah punya mikrofon.
 
-**Belum diputuskan:** penyedia AI (fal.ai atau Claude langsung), tabel `notes` dan `note_ai_usage`, dan tampilannya.
+**Penyedianya Claude langsung.** Denny: "full claude aja deh". Bukan lewat fal.ai. Akun, saldo, dan kuncinya dibuat Denny sendiri. Kuncinya hanya disimpan di server.
+
+**Belum diputuskan:** tabel `notes` dan `note_ai_usage`, dan waktu fungsi AI-nya dipasang.

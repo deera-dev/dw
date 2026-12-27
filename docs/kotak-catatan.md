@@ -2,7 +2,7 @@
 
 Satu kotak di Beranda untuk mencatat apa saja, diketik atau didikte. DW yang menaruhnya. Denny, 27 Desember 2026: "Boleh pakai AI", untuk kotak ini saja. Ringkasan dan hitungan lain tetap rumus di kode.
 
-Status: pembaca di HP sudah ada (`src/features/capture`). Layar, bagian AI, dan tabel baru menunggu persetujuan Denny.
+Status: pembaca di HP (`src/features/capture`) dan kotaknya di Beranda (`src/app/capture`) sudah ada. Bagian AI menyusul. Tabel baru menunggu persetujuan Denny. Selama AI belum ada, kalimat yang tidak jelas tetap di kotak dan tidak disimpan.
 
 ## Urutannya
 1. Kalimat dibaca di HP dulu (`readNote`). Kalau setiap bagiannya jelas, AI tidak dipanggil dan tidak ada yang dikirim keluar.
@@ -28,6 +28,11 @@ Pembaca di HP sengaja kaku. Ragu berarti tidak dibaca, bukan ditebak. Contoh yan
 - Resep, tempat di peta, dan data kehamilan belum ditaruh otomatis. Jadi catatan biasa dulu.
 - Tanggal dan jam memakai jam di HP. Jam tanpa keterangan: 7 sampai 11 dibaca pagi, 1 sampai 6 dibaca siang atau sore, dan pilihan lainnya ditawarkan. "Jumat" yang diucapkan di hari Jumat berarti minggu depan.
 
+## Tidak hilang, tidak dobel
+- Tulisan yang belum tersimpan disimpan di HP itu sampai ketaruh atau dihapus, jadi aman kalau DW tertutup.
+- Setiap baris membawa id dari HP. Kalau koneksi putus lalu dicoba lagi, baris yang sudah masuk tidak tercatat dua kali.
+- Kalau hanya sebagian yang masuk, sisanya ditunjukkan lagi untuk disimpan.
+
 ## Punya siapa
 Selalu punya yang mencatat, kecuali kalimatnya menyebut yang lain. Catatan badan milik pasangan tidak bisa disimpan dari akun orang lain, jadi muncul di HP-nya untuk disimpan dengan satu tekan.
 
@@ -35,7 +40,7 @@ Selalu punya yang mencatat, kecuali kalimatnya menyebut yang lain. Catatan badan
 Isi catatan adalah data, bukan perintah. Kotak ini tidak punya jalan untuk menghapus atau mengubah catatan lama. "Hapus transaksi bensin" jadi catatan biasa dengan tautan ke halamannya. Batalkan hanya berlaku untuk yang baru saja ditambahkan kotak ini.
 
 ## Uang
-Lewat jalan simpan yang sama dengan transaksi otomatis dari bank (`record_money_entry`), bukan menulis sendiri ke `transactions`. Kategori tebakan AI tampil sebagai pilihan dan baru dikirim setelah disimpan. AI tidak menghitung uang.
+Lewat jalan simpan yang sama dengan transaksi otomatis dari bank (`record_money_entry`), bukan menulis sendiri ke `transactions`. Selama jalan itu belum ada, kotak ini menambah ke `transactions` seperti formulir Catat transaksi. Kategori tebakan AI tampil sebagai pilihan dan baru dikirim setelah disimpan. AI tidak menghitung uang.
 
 ## Suara
 Memakai tombol mikrofon di papan ketik HP, bukan tombol sendiri. Dicek 27 Desember 2026:
