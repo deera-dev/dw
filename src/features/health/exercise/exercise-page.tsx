@@ -9,6 +9,7 @@ import { usePeople } from '@/shared/use-people'
 import { calculateBmi, categorizeBmi } from '../bmi'
 import { useMayBePregnant, useRecentWeights } from '../use-health'
 import type { Gender } from './moves'
+import { PictureCredit } from './picture-credit'
 import { currentPhase } from './program'
 import { ProgramList } from './program-list'
 import { useFirstExerciseTime, useWeekExercises } from './use-exercise'
@@ -79,6 +80,7 @@ export function ExercisePage() {
             )}
           />
           <WeekProgram category={category} gender={gender} phase={phase} />
+          <PictureCredit />
         </>
       )}
     </div>

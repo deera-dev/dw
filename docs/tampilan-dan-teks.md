@@ -49,3 +49,7 @@ Menutup lembar yang terbuka dulu, lalu ke halaman sebelumnya. Berlaku untuk semu
 
 ## Draf
 Isian yang tertutup tidak sengaja masih ada waktu dibuka lagi, dengan tombol Mulai baru. Draf tidak pernah mengubah saldo. Kata sandi tidak pernah masuk draf. Tempat menyimpannya diputuskan waktu formulirnya dikerjakan.
+
+## Angka
+- Jangan memakai `tabular-nums`. Di Schibsted Grotesk, titik dan koma ikut selebar angka, jadinya "Rp7 . 303 . 000".
+- Uang milik bersama: tidak ada nama atau warna Denny dan Wulan di angka, catatan, atau riwayat uang.

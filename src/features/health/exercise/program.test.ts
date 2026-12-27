@@ -36,8 +36,18 @@ test('uses gentler moves for the heavier categories', () => {
 })
 
 test('describes an exercise and estimates its minutes', () => {
-  const squats = { activity: 'Squat', sets: 3, count: 12, note: '' }
-  expect(describeAmount({ ...squats, unit: 'repetisi' })).toBe('3 x 12 repetisi')
-  expect(estimateMinutes({ ...squats, unit: 'repetisi' })).toBe(2)
+  const squats = { activity: 'Squat', sets: 3, count: 12, pictures: [] }
+  expect(describeAmount({ ...squats, unit: 'kali' })).toBe('3 set, 12 kali')
+  expect(describeAmount({ ...squats, unit: 'detik', isHeld: true })).toBe(
+    '3 set, tahan 12 detik',
+  )
+  expect(estimateMinutes({ ...squats, unit: 'kali' })).toBe(2)
   expect(estimateMinutes({ ...squats, unit: 'langkah' })).toBe(1)
+})
+
+test('shows the pictures of the gentler move, or none when none fits', () => {
+  const pushUps = weeklyProgram('obesitas_1', 'pria', 0)[0]?.[1]
+  expect(pushUps?.pictures).toEqual(['knee-push-up'])
+  expect(weeklyProgram('obesitas_1', 'pria', 0)[2]?.[1]?.pictures).toEqual([])
+  expect(weeklyProgram('normal', 'pria', 0)[2]?.[1]?.pictures).toEqual(['jumping-jack'])
 })
