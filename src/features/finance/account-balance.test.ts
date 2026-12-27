@@ -5,6 +5,7 @@ import {
   computeCurrentMonthCashFlow,
   computeTotalWealth,
   type Transaction,
+  type Transfer,
 } from './account-balance'
 
 function account(id: string, initialBalance: number): Account {
@@ -68,4 +69,21 @@ test('counts a transaction on the first day of the month', () => {
       new Date('2026-03-01T01:00:00+07:00'),
     ).expense,
   ).toBe(10_000)
+})
+
+test('a transfer moves money between two accounts and leaves the total alone', () => {
+  const transfer: Transfer = {
+    id: 'transfer',
+    from_account_id: 'savings',
+    to_account_id: 'cash',
+    amount: 40_000,
+    description: null,
+    transfer_date: '2026-03-10',
+    recorded_by: 'person',
+    created_at: '2026-03-10T00:00:00+07:00',
+  }
+  const balances = [account('savings', 100_000), account('cash', 0)].map((own) =>
+    computeAccountBalance(own, [], [transfer]),
+  )
+  expect(balances).toEqual([60_000, 40_000])
 })

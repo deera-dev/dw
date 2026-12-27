@@ -60,7 +60,7 @@ Halaman utama, ringkasan semua modul aktif:
 - Riwayat Transaksi
 - Ringkasan Bulanan
 - Kategori pengeluaran & pemasukan
-- Ditandai siapa yang mencatat (Denny/Wulan)
+- Uang bersama, tidak dipisah siapa yang belanja (diputuskan Denny 27 Desember 2026)
 
 #### 4.3 Perencana Makanan
 - Catat Menu Harian (sarapan, siang, malam)
@@ -158,6 +158,8 @@ Fitur **analisa otomatis berbasis rumus/aturan (bukan AI)**, yang menghasilkan r
 **Ruang lingkup analisa** (dibatasi sengaja, sesuai keputusan produk):
 - Data Keuangan: rangkuman pengeluaran ("bulan ini pengeluaran makan di luar naik 30% dibanding bulan lalu"), proyeksi sisa saldo sampai akhir bulan berdasarkan pola pengeluaran, kategori mana yang paling boros.
 - Data Kesehatan: rangkuman tren berat badan/tensi ("tensi Wulan 3x terakhir cenderung naik, rata-rata 132/86"), kategori BMI/tensi berdasarkan tabel referensi standar, pengingat pola yang perlu diperhatikan.
+
+> Diubah 27 Desember 2026: DW sekarang menjawab boleh, tunggu, atau jangan beli. Tetap dari hitungan, tanpa AI. Lihat `docs/keputusan/2026-12-27-asisten-keuangan.md`.
 
 **Yang secara sengaja TIDAK dilakukan:**
 - Tidak ada kolom chat/tanya-jawab bebas — bukan chatbot, murni kartu hasil hitungan.

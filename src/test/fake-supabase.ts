@@ -1,9 +1,11 @@
 import type { Session } from '@supabase/supabase-js'
 import { session } from './fixtures'
 
-type Rows = Record<string, unknown[]>
+type Rows = Record<string, unknown>
 
 export const recordedWrites: { table: string; action: string; value: unknown }[] = []
+
+export const recordedCalls: { name: string; args: unknown }[] = []
 
 export const recordedLogins: { email: string; password: string }[] = []
 
@@ -25,12 +27,14 @@ export function refuseLogin(code: string) {
 export function setTables(next: Rows) {
   tables = next
   recordedWrites.length = 0
+  recordedCalls.length = 0
 }
 
 function createQuery(name: string) {
   let single = false
   const result = () => {
-    const rows = tables[name] ?? []
+    const rows = name in tables ? tables[name] : []
+    if (!Array.isArray(rows)) return { data: rows, error: null }
     return { data: single ? (rows[0] ?? null) : rows, error: null, count: rows.length }
   }
   const query: Record<string, unknown> = {
@@ -47,6 +51,7 @@ function createQuery(name: string) {
     'in',
     'neq',
     'is',
+    'or',
     'range',
   ]) {
     query[method] = () => query
@@ -70,7 +75,10 @@ const channel = { on: () => channel, subscribe: () => channel }
 
 export const fakeSupabase = {
   from: createQuery,
-  rpc: createQuery,
+  rpc: (name: string, args?: unknown) => {
+    recordedCalls.push({ name, args })
+    return createQuery(name)
+  },
   channel: () => channel,
   removeChannel: () => undefined,
   auth: {

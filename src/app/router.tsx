@@ -1,13 +1,4 @@
-import {
-  createRootRoute,
-  createRoute,
-  createRouter,
-  type RouterHistory,
-} from '@tanstack/react-router'
-import { AccountsPage } from '@/features/finance/accounts-page'
-import { MoneyLayout } from '@/features/finance/money-layout'
-import { SummaryPage } from '@/features/finance/summary-page'
-import { TransactionsPage } from '@/features/finance/transactions-page'
+import { createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
 import { BodyPage } from '@/features/health/body/body-page'
 import { ExercisePage } from '@/features/health/exercise/exercise-page'
 import { HealthLayout } from '@/features/health/health-layout'
@@ -31,16 +22,9 @@ import { readDateSearch } from '@/shared/date-search'
 import { NotesPage } from './capture/notes-page'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
+import { moneyRoutes } from './money-routes'
 import { ErrorPage, NotFoundPage } from './pages'
-import { Shell } from './shell'
-
-const rootRoute = createRootRoute({ component: Shell })
-
-const moneyRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/money',
-  component: MoneyLayout,
-})
+import { rootRoute } from './root-route'
 
 const mealsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -68,23 +52,7 @@ const travelRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage }),
-  moneyRoute.addChildren([
-    createRoute({
-      getParentRoute: () => moneyRoute,
-      path: '/',
-      component: TransactionsPage,
-    }),
-    createRoute({
-      getParentRoute: () => moneyRoute,
-      path: '/summary',
-      component: SummaryPage,
-    }),
-    createRoute({
-      getParentRoute: () => moneyRoute,
-      path: '/accounts',
-      component: AccountsPage,
-    }),
-  ]),
+  ...moneyRoutes,
   mealsRoute.addChildren([
     createRoute({
       getParentRoute: () => mealsRoute,

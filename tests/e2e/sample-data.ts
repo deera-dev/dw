@@ -1,4 +1,12 @@
+import {
+  assistantSettings,
+  moneyTodo,
+  purchaseAdvice,
+  purchases,
+} from './sample-assistant'
 import { healthTables } from './sample-health'
+import { accountTransfers, moneyEntries } from './sample-money-entries'
+import { moneyPlan } from './sample-money-plan'
 import { dateKey, daysAgo, month, now } from './sample-time'
 import { travelTables } from './sample-travel'
 
@@ -43,7 +51,7 @@ export const user = {
   created_at: '2026-01-01T00:00:00Z',
 }
 
-export const tables: Record<string, unknown[]> = {
+export const tables: Record<string, unknown> = {
   profiles: [profile('first', 'denny'), profile('second', 'wulan')],
   accounts: [
     { id: 'bank', name: 'Rekening contoh', type: 'bank', initial_balance: 5_000_000 },
@@ -164,6 +172,13 @@ export const tables: Record<string, unknown[]> = {
   f_today_reminders: [
     { reminder_id: 'r1', title: 'Bayar internet', occurs_at: now.toISOString() },
   ],
+  money_plan: moneyPlan,
+  money_todo: moneyTodo,
+  purchase_advice: purchaseAdvice,
+  purchases,
+  assistant_settings: assistantSettings,
+  money_entries: moneyEntries,
+  account_transfers: accountTransfers,
   ...healthTables,
   ...travelTables,
 }

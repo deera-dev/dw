@@ -6,23 +6,14 @@ import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
 import { ACCOUNT_TYPE_OPTIONS, type Account, type AccountType } from './account-balance'
-import { countTransactionsForAccount } from './api'
+import { toAmount, toAmountText } from './amount-text'
+import { countRecordsForAccount } from './api'
 import { useAddAccount, useDeleteAccount, useUpdateAccount } from './use-finance'
 
 const TYPES = ACCOUNT_TYPE_OPTIONS.map((value) => ({
   value,
   label: messages.money.accountTypes[value],
 }))
-
-function readBalance(text: string): string {
-  const digits = text.replace(/\D/g, '')
-  const sign = text.trim().startsWith('-') ? '-' : ''
-  return digits ? `${sign}${formatNumber(Number(digits))}` : sign
-}
-
-function toAmount(text: string): number {
-  return Number(text.replace(/\./g, '')) || 0
-}
 
 export function AccountForm({
   edited,
@@ -49,7 +40,7 @@ export function AccountForm({
   }
 
   async function remove(id: string) {
-    const count = await countTransactionsForAccount(id)
+    const count = await countRecordsForAccount(id)
     if (count > 0) return messages.money.accountInUseReason(count)
     await deleteAccount.mutateAsync(id)
   }
@@ -82,7 +73,7 @@ export function AccountForm({
         inputMode="numeric"
         autoComplete="off"
         value={balance}
-        onChange={({ target }) => setBalance(readBalance(target.value))}
+        onChange={({ target }) => setBalance(toAmountText(target.value))}
       />
     </EntryForm>
   )
