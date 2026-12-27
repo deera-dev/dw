@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { Tables } from '@/lib/database.types'
 import { describeError } from '@/shared/describe-error'
@@ -146,6 +147,11 @@ export function SettingsPage() {
                 onChange={(checked) => updateProfile.mutate({ notify_digest: checked })}
               />
             </ul>
+            <div className="px-gutter pt-3">
+              <Link to="/settings/notifications" className="pill w-full">
+                {text.allNotifications}
+              </Link>
+            </div>
           </section>
           <ExportSection />
           <Sheet title={text.editProfile} open={overlay === 'profile'} onClose={close}>

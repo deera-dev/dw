@@ -43,6 +43,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   history: { href: '/history' },
   profile: { href: '/settings', overlay: 'profile' },
   targets: { href: '/settings', overlay: 'targets' },
+  notifications: { href: '/settings/notifications' },
   settings: { href: '/settings' },
 }
 

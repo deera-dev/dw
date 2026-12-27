@@ -45,7 +45,8 @@ const pages = [
   { name: 'notes', path: '/notes', content: 'Titip salam' },
   { name: 'map', path: '/map', content: 'Warung contoh' },
   { name: 'history', path: '/history', content: 'Menambah resep' },
-  { name: 'settings', path: '/settings', content: 'Kabar pengingat' },
+  { name: 'settings', path: '/settings', content: 'Pilih yang dikabarin' },
+  { name: 'notifications', path: '/settings/notifications', content: 'Jam tenang' },
   { name: 'menu', path: '/menu', content: 'Keluar' },
   { name: 'search', path: '/search?q=bayar', content: 'Bayar internet' },
 ]

@@ -1,20 +1,14 @@
 import { type Database, openDatabase, StepError } from './database.ts'
-import {
-  type Occurrence,
-  type PlannedMessage,
-  planMessages,
-  searchWindow,
-} from './plan.ts'
-import { createKeyPair, type KeyPair, type PushTarget, sendPush } from './web-push.ts'
+import { deliver, push } from './delivery.ts'
+import type { Facts, Occurrence } from './facts.ts'
+import type { Notice } from './message.ts'
+import { planFor } from './plan.ts'
+import { searchWindow } from './reminder-messages.ts'
+import { createKeyPair, type KeyPair, type PushTarget } from './web-push.ts'
 
 declare const Deno: {
   env: { get: (name: string) => string | undefined }
   serve: (handler: (request: Request) => Promise<Response>) => void
-}
-
-type Device = PushTarget & {
-  id: string
-  profiles: { notify_urgent: boolean; notify_digest: boolean }
 }
 
 type Settings = {
@@ -24,15 +18,15 @@ type Settings = {
 }
 
 const APP_URL = 'https://dw.deera.id'
-const SECONDS_TO_LIVE = 60 * 60
-const GONE_STATUSES = [404, 410]
+const JOIN_WAIT_MS = 6000
 const HEADERS = {
   'access-control-allow-origin': APP_URL,
   'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
   'access-control-allow-methods': 'POST',
 }
-const TEST_MESSAGE = {
+const TEST_MESSAGE: Notice = {
   key: 'test',
+  who: 'jejen',
   title: 'Notifikasi DW nyala',
   body: 'Mulai sekarang Joji dan Jejen bisa ngabarin ke HP ini.',
   url: '/settings',
@@ -77,75 +71,31 @@ async function preparePair(database: Database, settings: Settings): Promise<KeyP
   return { publicKey: kept.public_key, privateKey: kept.private_key }
 }
 
-function push(
-  device: PushTarget,
-  message: Omit<PlannedMessage, 'audience'>,
-  keys: KeyPair,
-) {
-  const { key, title, body, url: address } = message
-  return sendPush(device, JSON.stringify({ key, title, body, url: address }), {
-    subject: APP_URL,
-    secondsToLive: SECONDS_TO_LIVE,
-    keys,
-  })
-}
-
-async function deliver(
-  database: Database,
-  device: Device,
-  message: PlannedMessage,
-  keys: KeyPair,
-) {
-  if (!device.profiles[message.audience]) return
-  const claimed = await database.ask<unknown[]>({
-    step: 'claim',
-    path: 'push_deliveries?on_conflict=subscription_id,message_key&select=message_key',
-    method: 'POST',
-    prefer: 'resolution=ignore-duplicates,return=representation',
-    body: { subscription_id: device.id, message_key: message.key },
-  })
-  if (claimed.length === 0) return
-  const status = await push(device, message, keys).catch(() => 0)
-  if (GONE_STATUSES.includes(status)) {
-    await database.ask({
-      step: 'forget',
-      path: `push_subscriptions?id=eq.${device.id}`,
-      method: 'DELETE',
-    })
-    return
-  }
-  if (status < 200 || status >= 300) {
-    const key = encodeURIComponent(message.key)
-    await database.ask({
-      step: 'release',
-      path: `push_deliveries?subscription_id=eq.${device.id}&message_key=eq.${key}`,
-      method: 'DELETE',
-    })
-    throw new StepError('push', status)
-  }
-}
-
 async function run(database: Database, settings: Settings): Promise<void> {
   const keys = await preparePair(database, settings)
   const now = new Date()
   const { from, to } = searchWindow(now)
-  const occurrences = await database.ask<Occurrence[]>({
-    step: 'reminders',
-    path: 'rpc/f_upcoming_reminders',
-    method: 'POST',
-    body: { p_from: from, p_to: to },
-  })
-  const messages = planMessages(now, occurrences)
-  if (messages.length === 0) return
-
-  const devices = await database.ask<Device[]>({
-    step: 'phones',
-    path: 'push_subscriptions?select=id,endpoint,p256dh,auth,profiles!inner(notify_urgent,notify_digest)',
-  })
+  const [facts, occurrences] = await Promise.all([
+    database.ask<Facts>({
+      step: 'facts',
+      path: 'rpc/push_facts',
+      method: 'POST',
+      body: { p_now: now.toISOString() },
+    }),
+    database.ask<Occurrence[]>({
+      step: 'reminders',
+      path: 'rpc/f_upcoming_reminders',
+      method: 'POST',
+      body: { p_from: from, p_to: to },
+    }),
+  ])
   const results = await Promise.allSettled(
-    devices.flatMap((device) =>
-      messages.map((message) => deliver(database, device, message, keys)),
-    ),
+    facts.people.flatMap((person) => {
+      const messages = planFor(now, person, facts, occurrences)
+      return person.phones.map((phone) =>
+        deliver(database, phone, messages, { keys, subject: APP_URL }),
+      )
+    }),
   )
   const failure = results.find((result) => result.status === 'rejected')
   if (failure) throw failure.reason
@@ -160,7 +110,9 @@ async function sendTest(authorization: string, endpoint: string): Promise<Respon
   if (!phone) return Response.json({ sent: false, status: 404 }, { headers: HEADERS })
   const database = openAsServer()
   const keys = await preparePair(database, await readSettings(database))
-  const status = await push(phone, TEST_MESSAGE, keys).catch(() => 0)
+  const status = await push(phone, TEST_MESSAGE, { keys, subject: APP_URL }).catch(
+    () => 0,
+  )
   return Response.json(
     { sent: status >= 200 && status < 300, status },
     { headers: HEADERS },
@@ -183,6 +135,8 @@ async function answer(request: Request): Promise<Response> {
   if (secret !== settings.cron_secret) {
     return Response.json({ step: 'secret' }, { status: 401 })
   }
+  const { wait } = await request.json()
+  if (wait) await new Promise((resolve) => setTimeout(resolve, JOIN_WAIT_MS))
   await run(database, settings)
   return Response.json({ step: 'done' })
 }
