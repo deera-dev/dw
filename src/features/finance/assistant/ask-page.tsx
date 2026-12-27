@@ -14,7 +14,7 @@ import { useAdvice } from './use-assistant'
 export function AskPage() {
   const navigate = useNavigate()
   const search = useSearch({ from: '/money/ask' })
-  const { data: transactions = [] } = useAllTransactions()
+  const { data: transactions = [], isPending } = useAllTransactions()
   const [isEditing, setIsEditing] = useState(false)
   const usual = search.name
     ? usualCategory(transactions, 'pengeluaran', search.name)
@@ -33,7 +33,8 @@ export function AskPage() {
     setIsEditing(false)
   }
 
-  if (isEditing || !wish) {
+  const isGuessing = isPending && Boolean(search.name && search.price)
+  if (isEditing || (!wish && !isGuessing)) {
     return (
       <>
         <BackTitle title={messages.assistant.title} to="/money/plan" />
@@ -43,13 +44,18 @@ export function AskPage() {
   }
   return (
     <>
-      <BackTitle title={wish.name} to="/money/plan" />
+      <BackTitle title={search.name ?? messages.assistant.title} to="/money/plan" />
       {isError ? (
         <div className="px-gutter">
           <LoadError />
         </div>
       ) : null}
-      {advice ? (
+      {advice || isError ? null : (
+        <p role="status" className="px-gutter text-muted">
+          {messages.loading}
+        </p>
+      )}
+      {wish && advice ? (
         <Answer
           key={`${wish.name}-${wish.price}-${wish.category}`}
           wish={wish}

@@ -1,7 +1,9 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { FormMessage } from '@/shared/ui/form-message'
+import { LoadError } from '@/shared/ui/load-error'
 import { SectionTitle } from '@/shared/ui/section-title'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
@@ -23,7 +25,8 @@ export function TodoList({ most }: TodoListProps) {
   const { overlay, open, close } = useOverlay()
   const [saved, setSaved] = useState<string | null>(null)
   const [payment, setPayment] = useState(() => crypto.randomUUID())
-  const { data: todos = [] } = useMoneyTodo()
+  const { data, isError } = useMoneyTodo()
+  const todos = data ?? []
   const today = toDateKey(new Date())
   const shown = todos.slice(0, most)
   const hidden = todos.length - shown.length
@@ -37,6 +40,13 @@ export function TodoList({ most }: TodoListProps) {
     open(PAY + bill.pocketId)
   }
 
+  if (isError && !data) {
+    return (
+      <div className="px-gutter">
+        <LoadError />
+      </div>
+    )
+  }
   if (todos.length === 0 && !saved && !isPaying) return null
   return (
     <section>
@@ -55,7 +65,12 @@ export function TodoList({ most }: TodoListProps) {
         ))}
       </ul>
       {hidden > 0 ? (
-        <p className="px-gutter py-2 text-muted">{text.todo.more(hidden)}</p>
+        <Link
+          to="/money/plan"
+          className="press flex min-h-11 items-center px-gutter font-medium text-muted"
+        >
+          {text.todo.more(hidden)}
+        </Link>
       ) : null}
       <Sheet
         title={paying ? text.recordBill(paying.name) : ''}

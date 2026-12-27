@@ -61,6 +61,14 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Membatalkan hanya menghapus yang dibuat catatan itu. Transaksi yang diketik sendiri tidak ikut terhapus.
 - Jam dan tanggal memakai WIB.
 
+## Asisten uang
+- Jawaban "Boleh beli?" dihitung fungsi database `purchase_advice`, daftar "Yang perlu diurus" oleh `money_todo`. Aturan lengkapnya di `docs/keputusan/2026-12-27-asisten-keuangan.md`.
+- Yang bisa dipakai lebih kecil dari sisa pos, karena yang biasanya masih kepakai sampai akhir bulan dikurangi dulu.
+- Tanpa catatan sebulan penuh, jawabannya "Belum bisa jawab", bukan tebakan.
+- Membeli lewat asisten memakai `record_money_entry` juga, jadi email bank yang datang sesudahnya digabung, bukan tercatat dua kali.
+- Batas setuju berdua dijaga `record_purchase` di database. Mencatat belanja biasa tidak melewatinya, karena uangnya sudah keluar.
+- Yang menyetujui harus orang yang satunya, bukan yang bertanya.
+
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
 - Aplikasi Android lama tidak mengenalnya. Di sana saldo per akun bisa beda, tapi pengeluaran dan jumlah semuanya tetap benar.

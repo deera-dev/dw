@@ -119,3 +119,14 @@ test('the limit can be changed or left out', async () => {
     ]),
   )
 })
+
+test('dividing the money opens the division right away', async () => {
+  const { user } = show({ money_todo: [{ type: 'divide', amount: 2_000_000 }] })
+  await user.click(await screen.findByRole('link', { name: /Bagi uang bulan ini/ }))
+  expect(await screen.findByRole('dialog', { name: /Bagi uang/ })).toBeVisible()
+})
+
+test('says so when what has to be done cannot be loaded', async () => {
+  show({ money_todo: 'broken' })
+  expect(await screen.findByRole('alert')).toHaveTextContent('Belum bisa dimuat.')
+})

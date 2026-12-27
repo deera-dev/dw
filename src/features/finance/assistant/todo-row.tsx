@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { describeError } from '@/shared/describe-error'
 import { messages } from '@/shared/messages'
 import { FormMessage } from '@/shared/ui/form-message'
+import { DIVIDE } from '../plan/plan-sheets'
 import { describeTodo } from './describe-todo'
 import type { PurchaseTodo, Todo } from './todo'
 import { useAnswerPurchase } from './use-assistant'
@@ -10,8 +11,8 @@ import { useAnswerPurchase } from './use-assistant'
 const text = messages.assistant.todo
 const ACTION = 'press min-h-11 shrink-0 rounded-control bg-raised px-4 font-bold'
 
-function targetOf(todo: Todo): Pick<LinkProps, 'to' | 'params' | 'search'> {
-  if (todo.type === 'divide') return { to: '/money/plan' }
+function targetOf(todo: Todo): Pick<LinkProps, 'to' | 'params' | 'search' | 'state'> {
+  if (todo.type === 'divide') return { to: '/money/plan', state: { overlay: DIVIDE } }
   if (todo.type === 'review') return { to: '/money/review' }
   if ('purchaseId' in todo) {
     return {
