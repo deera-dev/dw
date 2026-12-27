@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { recordedWrites, setSignedIn, setTables } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
+import { invoke, startStandIn } from '@/test/stand-in-claude'
 
 const subscription = {
   endpoint: 'https://push.example.com/phone',
@@ -101,10 +102,33 @@ test('sends an iPhone to the home screen first', async () => {
   expect(await screen.findByText(/Tambah ke Layar Utama/)).toBeVisible()
 })
 
-test('hides the choice until the reminders are set up', async () => {
+test('says so when the sender is not ready yet', async () => {
   stubBrowser('granted')
   setTables({ profiles, push_public_key: null })
   renderApp('/settings')
-  expect(await screen.findByRole('checkbox', { name: /^Pengingat/ })).toBeVisible()
-  expect(screen.queryByRole('checkbox', { name: /^Kabari di HP ini/ })).toBeNull()
+  expect(await findSwitch()).toBeDisabled()
+  expect(screen.getByText(/^Pengirim notifikasinya belum siap/)).toBeVisible()
+})
+
+test.each([
+  [{ data: { sent: true, status: 201 } }, /^Sudah dikirim/],
+  [{ data: { sent: false, status: 410 } }, /^HP ini belum terdaftar/],
+  [{ data: { sent: false, status: 403 } }, /kode 403/],
+  [{ data: null, error: new Error('offline') }, /^Pengirim notifikasinya tidak menjawab/],
+])('says how a test went: %o', async (answer, words) => {
+  stubBrowser('granted')
+  pushManager.getSubscription.mockResolvedValue(subscription)
+  setTables({
+    profiles,
+    push_public_key: 'public-key',
+    push_subscriptions: [{ id: 'phone' }],
+  })
+  startStandIn()
+  invoke.mockResolvedValueOnce(answer)
+  const { user } = renderApp('/settings')
+  await user.click(await screen.findByRole('button', { name: 'Coba notifikasi' }))
+  expect(await screen.findByText(words)).toBeVisible()
+  expect(invoke).toHaveBeenCalledWith('send-web-push', {
+    body: { test: subscription.endpoint },
+  })
 })

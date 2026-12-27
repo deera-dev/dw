@@ -12,6 +12,9 @@ const known: [string, KnownQuestion][] = [
   ['Kapan terakhir isi bensin?', { kind: 'last', words: 'bensin' }],
   ['Apa aja yang harus dibeli?', { kind: 'shopping' }],
   ['Saldo berapa?', { kind: 'balance', account: null }],
+  ['Kamu bisa apa?', { kind: 'features' }],
+  ['Joji, bisa ngapain aja sih', { kind: 'features' }],
+  ['DW ada fitur apa aja?', { kind: 'features' }],
   ['saldo BCA berapa', { kind: 'balance', account: 'bca' }],
 ]
 

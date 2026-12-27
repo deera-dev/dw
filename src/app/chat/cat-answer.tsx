@@ -1,5 +1,6 @@
 import { messages } from '@/shared/messages'
 import { DetailList } from '@/shared/ui/detail-list'
+import { FeatureGroups } from '../features/feature-groups'
 import { CatSays } from './cat-says'
 import type { CatTurn } from './turn'
 import { TurnLines } from './turn-lines'
@@ -13,7 +14,7 @@ type CatAnswerProps = {
 }
 
 export function CatAnswer({ turn, onRetry, onKeepAsNote }: CatAnswerProps) {
-  const { id, from, mood, say, rows, move, wishes, hasFailed } = turn
+  const { id, from, mood, say, rows, move, wishes, showsFeatures, hasFailed } = turn
   const [lead, ...rest] = say
   return (
     <CatSays who={from} mood={mood}>
@@ -33,6 +34,7 @@ export function CatAnswer({ turn, onRetry, onKeepAsNote }: CatAnswerProps) {
           />
         </div>
       ) : null}
+      {showsFeatures ? <FeatureGroups /> : null}
       {move ? <TurnMove turn={turn} move={move} /> : <TurnLines turn={turn} />}
       {hasFailed ? (
         <div className="flex flex-wrap gap-2">

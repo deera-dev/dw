@@ -1,9 +1,11 @@
+import { z } from 'zod'
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 
 const IPHONE = /iPhone|iPad|iPod/
 
-export type PhoneState = 'on' | 'off' | 'refused' | 'install-first' | 'unsupported'
+export type PhoneState =
+  'waiting' | 'on' | 'off' | 'refused' | 'install-first' | 'unsupported'
 
 function canReceive(): boolean {
   return (
@@ -21,12 +23,12 @@ function readPublicKey(): Promise<string | null> {
   return unwrap(supabase.rpc('push_public_key'))
 }
 
-export async function readPhoneState(): Promise<PhoneState | null> {
-  if (!(await readPublicKey())) return null
+export async function readPhoneState(): Promise<PhoneState> {
   if (!canReceive()) {
     return IPHONE.test(navigator.userAgent) ? 'install-first' : 'unsupported'
   }
   if (Notification.permission === 'denied') return 'refused'
+  if (!(await readPublicKey())) return 'waiting'
   const subscription = await currentSubscription()
   if (!subscription) return 'off'
   const saved = await unwrap(
@@ -68,4 +70,25 @@ export async function disconnectThisPhone() {
   await unwrap(
     supabase.from('push_subscriptions').delete().eq('endpoint', subscription.endpoint),
   )
+}
+
+const testAnswer = z.object({ sent: z.boolean(), status: z.number() })
+const GONE_STATUSES = [404, 410]
+
+export type TestResult =
+  | { kind: 'sent' | 'permission' | 'phone' | 'sender' }
+  | { kind: 'refused'; status: number }
+
+export async function testThisPhone(): Promise<TestResult> {
+  if (Notification.permission !== 'granted') return { kind: 'permission' }
+  const subscription = await currentSubscription()
+  if (!subscription) return { kind: 'phone' }
+  const { data } = await supabase.functions.invoke('send-web-push', {
+    body: { test: subscription.endpoint },
+  })
+  const answer = testAnswer.safeParse(data).data
+  if (!answer) return { kind: 'sender' }
+  if (answer.sent) return { kind: 'sent' }
+  if (GONE_STATUSES.includes(answer.status)) return { kind: 'phone' }
+  return { kind: 'refused', status: answer.status }
 }

@@ -72,7 +72,9 @@ async function preparePair(database: Database, settings: Settings): Promise<KeyP
     method: 'PATCH',
     body: { public_key: publicKey, private_key: privateKey },
   })
-  return preparePair(database, await readSettings(database))
+  const kept = await readSettings(database)
+  if (!kept.public_key || !kept.private_key) throw new StepError('keys', 409)
+  return { publicKey: kept.public_key, privateKey: kept.private_key }
 }
 
 function push(
