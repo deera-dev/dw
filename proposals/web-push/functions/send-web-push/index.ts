@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { generateRequestDetails } from 'web-push'
+import { generateRequestDetails, generateVAPIDKeys } from 'web-push'
 import { type PlannedMessage, planMessages, searchWindow } from './plan.ts'
 
 declare const Deno: {
@@ -15,6 +15,15 @@ type Device = {
   profiles: { notify_urgent: boolean; notify_digest: boolean }
 }
 
+type Settings = {
+  public_key: string | null
+  private_key: string | null
+  cron_secret: string
+}
+
+type Keys = { subject: string; publicKey: string; privateKey: string }
+
+const APP_URL = 'https://dw.deera.id'
 const SECONDS_TO_LIVE = 60 * 60
 const GONE_STATUSES = [404, 410]
 
@@ -30,10 +39,30 @@ const database = createClient(
   { auth: { persistSession: false } },
 )
 
-const vapidDetails = {
-  subject: readSecret('PUSH_SUBJECT'),
-  publicKey: readSecret('PUSH_PUBLIC_KEY'),
-  privateKey: readSecret('PUSH_PRIVATE_KEY'),
+async function readSettings(): Promise<Settings> {
+  const { data, error } = await database
+    .from('push_settings')
+    .select('public_key, private_key, cron_secret')
+    .single<Settings>()
+  if (error) throw error
+  return data
+}
+
+async function readKeys(settings: Settings): Promise<Keys> {
+  if (settings.public_key && settings.private_key) {
+    return {
+      subject: APP_URL,
+      publicKey: settings.public_key,
+      privateKey: settings.private_key,
+    }
+  }
+  const { publicKey, privateKey } = generateVAPIDKeys()
+  const { error } = await database
+    .from('push_settings')
+    .update({ public_key: publicKey, private_key: privateKey })
+    .is('public_key', null)
+  if (error) throw error
+  return readKeys(await readSettings())
 }
 
 async function claim(device: Device, message: PlannedMessage): Promise<boolean> {
@@ -62,7 +91,11 @@ async function forget(device: Device) {
   if (error) throw error
 }
 
-async function post(device: Device, { key, title, body, url }: PlannedMessage) {
+async function post(
+  device: Device,
+  { key, title, body, url }: PlannedMessage,
+  vapidDetails: Keys,
+) {
   const request = generateRequestDetails(
     {
       endpoint: device.endpoint,
@@ -82,10 +115,10 @@ async function post(device: Device, { key, title, body, url }: PlannedMessage) {
   return response.status
 }
 
-async function deliver(device: Device, message: PlannedMessage) {
+async function deliver(device: Device, message: PlannedMessage, keys: Keys) {
   if (!device.profiles[message.audience]) return
   if (!(await claim(device, message))) return
-  const status = await post(device, message).catch(() => 0)
+  const status = await post(device, message, keys).catch(() => 0)
   if (GONE_STATUSES.includes(status)) return forget(device)
   if (status < 200 || status >= 300) {
     await release(device, message)
@@ -93,7 +126,8 @@ async function deliver(device: Device, message: PlannedMessage) {
   }
 }
 
-async function run(): Promise<number> {
+async function run(settings: Settings): Promise<number> {
+  const keys = await readKeys(settings)
   const now = new Date()
   const { from, to } = searchWindow(now)
   const occurrences = await database.rpc('f_upcoming_reminders', {
@@ -111,17 +145,20 @@ async function run(): Promise<number> {
   if (devices.error) throw devices.error
 
   const results = await Promise.allSettled(
-    devices.data.flatMap((device) => messages.map((message) => deliver(device, message))),
+    devices.data.flatMap((device) =>
+      messages.map((message) => deliver(device, message, keys)),
+    ),
   )
   return results.filter(({ status }) => status === 'rejected').length
 }
 
 Deno.serve(async (request) => {
-  if (request.headers.get('x-cron-secret') !== readSecret('PUSH_CRON_SECRET')) {
-    return new Response(null, { status: 401 })
-  }
   try {
-    const failed = await run()
+    const settings = await readSettings()
+    if (request.headers.get('x-cron-secret') !== settings.cron_secret) {
+      return new Response(null, { status: 401 })
+    }
+    const failed = await run(settings)
     return Response.json({ failed }, { status: failed > 0 ? 502 : 200 })
   } catch {
     return Response.json({ failed: 'run' }, { status: 500 })

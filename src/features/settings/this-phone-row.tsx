@@ -8,7 +8,6 @@ import { useSave } from '@/shared/use-save'
 import {
   connectThisPhone,
   disconnectThisPhone,
-  isPushOffered,
   type PhoneState,
   readPhoneState,
 } from './push-device'
@@ -27,7 +26,6 @@ export function ThisPhoneRow() {
   const { data: state } = useQuery({
     queryKey: queryKeys.pushDevice,
     queryFn: readPhoneState,
-    enabled: isPushOffered,
   })
   const change = useSave(
     (isWanted: boolean) => (isWanted ? connectThisPhone() : disconnectThisPhone()),

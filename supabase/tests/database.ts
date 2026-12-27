@@ -16,7 +16,7 @@ export type TestDatabase = {
   close: () => Promise<void>
 }
 
-export async function openDatabase(): Promise<TestDatabase> {
+export async function openDatabase(proposal?: string): Promise<TestDatabase> {
   const db = new PGlite()
   await db.exec(readFileSync(resolve(FOLDER, 'tests/existing-schema.sql'), 'utf8'))
   await db.query('insert into profiles (id, name) values ($1, $2), ($3, $4)', [
@@ -28,6 +28,7 @@ export async function openDatabase(): Promise<TestDatabase> {
   for (const file of readdirSync(MIGRATIONS).sort()) {
     await db.exec(readFileSync(resolve(MIGRATIONS, file), 'utf8'))
   }
+  if (proposal) await db.exec(readFileSync(resolve(process.cwd(), proposal), 'utf8'))
 
   async function value<Value>(sql: string, params: unknown[] = []) {
     const { rows } = await db.query<Record<string, Value>>(sql, params)
