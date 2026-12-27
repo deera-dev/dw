@@ -8,7 +8,7 @@
 - Tabel baru hanya bisa dibuka akun yang punya baris di `profiles`, bukan semua yang bisa masuk. Kalau pendaftaran akun masih terbuka dan profil dibuat otomatis, batas ini tidak cukup. Pendaftaran harus mati.
 
 **Database**
-- Migrasi pertama di repo ini hanya menambah tabel dan fungsi. Skema lama belum disalin ke `supabase/migrations`, karena database asli belum boleh dibuka dari sini. `supabase/tests/existing-schema.sql` hanya tiruan untuk tes, jangan dijalankan di database. Tipe kolom, aturan akses, dan pemicunya sudah dicocokkan dengan database asli pada 27 Desember 2026.
+- Migrasi pertama di repo ini hanya menambah tabel dan fungsi. Skema lama belum disalin ke `supabase/migrations`, karena database asli belum boleh dibuka dari sini. `supabase/tests/existing-schema.sql` hanya tiruan untuk tes, jangan dijalankan di database. Tipe kolom dan pemicunya sudah dicocokkan dengan database asli pada 27 Desember 2026.
 - Tesnya memakai PGlite 0.3, karena isinya Postgres 17, sama dengan database asli. Versi yang lebih baru memakai Postgres yang lebih baru juga.
 - Migrasi dijalankan setelah Denny setuju, sebelum layar Rencana dipakai.
 - Perubahan pos belum masuk Riwayat, karena cara pencatatannya di database asli belum bisa dilihat.
