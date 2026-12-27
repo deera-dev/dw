@@ -93,6 +93,13 @@ export const CLEAR_NOTES: [string, NoteEntry[]][] = [
     [spent('bensin', 100_000), spent('parkir', 5_000), { kind: 'water', glasses: 2 }],
   ],
   [
+    'belanja sayur 85 ribu, ingetin bayar arisan besok jam 9 pagi',
+    [
+      spent('belanja sayur', 85_000),
+      remind('bayar arisan', TOMORROW, '09:00', { category: 'tagihan' }),
+    ],
+  ],
+  [
     'tensi 118/76 terus berat 70,5',
     [
       { kind: 'pressure', systolic: 118, diastolic: 76, pulse: null },

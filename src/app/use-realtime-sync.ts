@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { queryKeys } from '@/shared/query-keys'
 
-const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
+export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   transactions: [
     queryKeys.transactions,
     queryKeys.allTransactions,

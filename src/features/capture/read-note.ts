@@ -27,8 +27,10 @@ export function readNote(note: string, context: NoteContext): NoteEntry[] | null
   if (whole) return [whole]
 
   const parts = text.split(BETWEEN_NOTES).filter(Boolean)
-  const saysWhen = parts.filter((part) => SAYS_WHEN.test(part)).length
-  if (parts.length < 2 || (saysWhen > 0 && saysWhen < parts.length)) return null
+  if (parts.length < 2) return null
   const entries = parts.map((part) => readPart(part, context))
+  const others = parts.filter((_, index) => entries[index]?.kind !== 'reminder')
+  const saysWhen = others.filter((part) => SAYS_WHEN.test(part)).length
+  if (saysWhen > 0 && saysWhen < others.length) return null
   return entries.every((entry) => entry !== null) ? entries : null
 }
