@@ -63,7 +63,11 @@ test('records what the trip cost when it is over', async () => {
         transaction_date: toDateKey(new Date()),
       },
     },
-    { table: 'travel_plans', action: 'update', value: { expense_transaction_id: 'cost' } },
+    {
+      table: 'travel_plans',
+      action: 'update',
+      value: { expense_transaction_id: 'cost' },
+    },
   ])
 })
 
