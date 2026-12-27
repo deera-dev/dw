@@ -1,14 +1,5 @@
-import { resolve } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import {
-  DENNY,
-  openDatabase,
-  STRANGER,
-  type TestDatabase,
-  WULAN,
-} from '../../../supabase/tests/database'
-
-const FOLDER = resolve(process.cwd(), 'proposals/household-only')
+import { DENNY, openDatabase, STRANGER, type TestDatabase, WULAN } from './database'
 
 let db: TestDatabase
 
@@ -21,10 +12,7 @@ async function withoutLogin() {
 }
 
 beforeEach(async () => {
-  db = await openDatabase([
-    resolve(FOLDER, 'tests/open-schema.sql'),
-    resolve(FOLDER, 'migrations/20261227170000_household_only.sql'),
-  ])
+  db = await openDatabase(['open-schema.sql'])
   await db.run('begin')
 })
 
