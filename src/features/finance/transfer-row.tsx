@@ -6,11 +6,13 @@ import type { Transfer } from './account-balance'
 type TransferRowProps = {
   transfer: Transfer
   accountName: (id: string) => string | undefined
+  day?: string | null
   onOpen: () => void
 }
 
-export function TransferRow({ transfer, accountName, onOpen }: TransferRowProps) {
+export function TransferRow({ transfer, accountName, day, onOpen }: TransferRowProps) {
   const details = [
+    day,
     messages.money.betweenAccounts(
       accountName(transfer.from_account_id) ?? '',
       accountName(transfer.to_account_id) ?? '',

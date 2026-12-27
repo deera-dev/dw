@@ -8,10 +8,7 @@ export function AutomationLink() {
   const { data: categoryRules = [] } = useCategoryRules()
   if (origins.length + transferRules.length + categoryRules.length === 0) return null
   return (
-    <Link
-      to="/money/automation"
-      className="flex min-h-15 items-center px-gutter font-bold -outline-offset-3 active:bg-raised"
-    >
+    <Link to="/money/automation" className="pill mx-gutter mt-4">
       {messages.automation.title}
     </Link>
   )

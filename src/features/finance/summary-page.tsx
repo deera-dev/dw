@@ -24,24 +24,28 @@ function MonthSection({ month, rows }: { month: string; rows: SummaryRow[] }) {
 
   return (
     <section>
-      <SectionTitle title={formatMonth(month)} />
-      <DetailList
-        details={[
-          { id: 'income', label: messages.money.income, value: totalOf(income) },
-          { id: 'expense', label: messages.money.expense, value: totalOf(expense) },
-        ]}
-      />
-      {expense.length > 0 ? (
-        <div className="mt-1 border-line border-t pt-1">
-          <DetailList
-            details={expense.map((row) => ({
-              id: row.category ?? '',
-              label: `${row.category} (${row.jumlah_transaksi}x)`,
-              value: formatRupiah(row.total ?? 0),
-            }))}
-          />
-        </div>
-      ) : null}
+      <div className="px-gutter">
+        <SectionTitle title={formatMonth(month)} />
+      </div>
+      <div className="panel py-2">
+        <DetailList
+          details={[
+            { id: 'income', label: messages.money.income, value: totalOf(income) },
+            { id: 'expense', label: messages.money.expense, value: totalOf(expense) },
+          ]}
+        />
+        {expense.length > 0 ? (
+          <div className="mt-1 border-line border-t pt-1">
+            <DetailList
+              details={expense.map((row) => ({
+                id: row.category ?? '',
+                label: `${row.category} (${row.jumlah_transaksi}x)`,
+                value: formatRupiah(row.total ?? 0),
+              }))}
+            />
+          </div>
+        ) : null}
+      </div>
     </section>
   )
 }
@@ -53,10 +57,14 @@ export function SummaryPage() {
   const months = [...new Set(summary?.map((row) => row.month ?? ''))].filter(Boolean)
 
   return (
-    <div className="px-gutter pt-3 pb-8">
-      {isError ? <LoadError /> : null}
+    <div className="pt-4 pb-8">
+      {isError ? (
+        <div className="px-gutter">
+          <LoadError />
+        </div>
+      ) : null}
       {summary && months.length === 0 ? (
-        <p className="py-3 text-muted">{messages.money.noSummary}</p>
+        <p className="px-gutter text-muted">{messages.money.noSummary}</p>
       ) : null}
       {summary && months.length > 0 ? (
         <MonthInsight

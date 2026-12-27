@@ -1,12 +1,7 @@
 import { expect, test } from 'vitest'
 import { groupByDay } from '@/shared/group-by-day'
-import type { Transaction, Transfer } from './account-balance'
-import {
-  dateOf,
-  frequentCategories,
-  mergeRecords,
-  usualAccountId,
-} from './transaction-list'
+import type { Transaction } from './account-balance'
+import { dateOf, frequentCategories, usualAccountId } from './transaction-list'
 
 function transaction(patch: Partial<Transaction>): Transaction {
   return {
@@ -54,20 +49,4 @@ test('starts with the account this person used last', () => {
   expect(usualAccountId(transactions, ['bank', 'cash'], 'first')).toBe('bank')
   expect(usualAccountId(transactions, ['other'], 'first')).toBe('other')
   expect(usualAccountId([], [], 'first')).toBeNull()
-})
-
-test('lists transfers between the transactions, but none older than what is shown', () => {
-  const transfer = (id: string, date: string): Transfer => ({
-    id,
-    from_account_id: 'bank',
-    to_account_id: 'cash',
-    amount: 1_000,
-    description: null,
-    transfer_date: date,
-    recorded_by: 'first',
-    created_at: `${date}T09:00:00+07:00`,
-  })
-  const transfers = [transfer('new', '2026-03-05'), transfer('old', '2026-01-01')]
-  const records = mergeRecords(transactions.slice(1, 4), transfers)
-  expect(records.map(({ id }) => id)).toEqual(['2', 'new', '3', '4'])
 })

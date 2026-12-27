@@ -10,9 +10,9 @@ export function PocketBar({ pocket }: { pocket: Pocket }) {
   const share = shareOf(pocket)
   if (share === null) return null
   return (
-    <span aria-hidden className="mt-1.5 flex h-3.5 bg-raised">
+    <span aria-hidden className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-raised">
       <span
-        className="bg-muted"
+        className="rounded-full bg-muted"
         style={{ width: `${Math.min(Math.max(share, 0), 1) * 100}%` }}
       />
     </span>

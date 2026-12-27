@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
 import { BackTitle } from '@/shared/ui/back-title'
@@ -8,6 +8,7 @@ import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { SectionTitle } from '@/shared/ui/section-title'
 import { Sheet } from '@/shared/ui/sheet'
+import { useNow } from '@/shared/use-now'
 import { useOverlay } from '@/shared/use-overlay'
 import { usePeople } from '@/shared/use-people'
 import type { Location, Place } from './api'
@@ -22,15 +23,6 @@ import { WhereaboutsSection } from './whereabouts-section'
 const NEW_PLACE = 'saved-place-new'
 const CLOCK_MS = 30_000
 const text = messages.map
-
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), CLOCK_MS)
-    return () => clearInterval(timer)
-  }, [])
-  return now
-}
 
 function toMarks(places: Place[], people: Person[], locations: Location[]): Mark[] {
   return [
@@ -57,7 +49,7 @@ const NO_LOCATIONS: Location[] = []
 export function MapPage() {
   const { overlay, open, close } = useOverlay()
   const people = usePeople()
-  const now = useNow()
+  const now = useNow(CLOCK_MS)
   const { data: locations = NO_LOCATIONS, isError: locationsFailed } = useLocations()
   const { data: places, isError: placesFailed } = usePlaces()
   const [category, setCategory] = useState<PlaceCategory | 'all'>('all')

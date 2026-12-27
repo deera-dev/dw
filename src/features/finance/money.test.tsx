@@ -73,7 +73,7 @@ test('starts a new transaction empty after another one was opened', async () => 
   const { user } = renderApp('/money')
   await user.click(await screen.findByRole('button', { name: /^Belanja/ }))
   expect(await screen.findByLabelText('Jumlah')).toHaveValue('412.000')
-  await user.click(screen.getByRole('button', { name: 'Batal' }))
+  await user.click(screen.getByRole('button', { name: 'Tutup' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   await user.click(screen.getByRole('button', { name: 'Catat transaksi' }))
   expect(await screen.findByLabelText('Jumlah')).toHaveValue('')

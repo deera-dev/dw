@@ -20,9 +20,14 @@ type PlanSheetsProps = {
 
 export function PlanSheets({ plan, overlay, onClose }: PlanSheetsProps) {
   const category = overlay?.startsWith(ASSIGN) ? overlay.slice(ASSIGN.length) : null
+  const needsStart = !plan && overlay === NEW_POCKET
   return (
     <>
-      <Sheet title={messages.plan.setup} open={overlay === START} onClose={onClose}>
+      <Sheet
+        title={messages.plan.setup}
+        open={overlay === START || needsStart}
+        onClose={onClose}
+      >
         <PlanStartForm plan={plan} onClose={onClose} />
       </Sheet>
       {plan ? (

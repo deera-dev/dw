@@ -3,9 +3,9 @@ import { formatToday } from '@/shared/format'
 import { PageTitle } from '@/shared/ui/page-title'
 import { usePeople } from '@/shared/use-people'
 import { NoteBox } from '../capture/note-box'
+import { DayAhead } from './day-ahead'
 import { MoneyPanel } from './money-panel'
 import { QuickEntries } from './quick-entries'
-import { TodayList } from './today-list'
 import { WeightTrend } from './weight-trend'
 
 export function HomePage() {
@@ -15,7 +15,7 @@ export function HomePage() {
     <>
       <PageTitle title={formatToday(new Date())} />
       <div className="pb-8">
-        <TodayList />
+        <DayAhead />
         <div className="flex min-h-59 gap-3 px-gutter pt-3">
           {people.map((person) => (
             <WaterPanel key={person.id} person={person} />
