@@ -140,6 +140,8 @@ export const messages = {
     dateTitleMissing: 'Isi dulu itu tanggal apa.',
     deleteDate: 'Hapus tanggal penting?',
     daysLeft: (days: number) => (days === 0 ? 'Hari ini' : `${days} hari lagi`),
+    planGift: 'Cek uang buat kado',
+    giftFor: (title: string) => `Kado: ${title}`.slice(0, 80),
   },
   money: {
     tabs: {
@@ -299,6 +301,18 @@ export const messages = {
     otherPerson: 'pasangan',
     limitNote: 'Harganya di atas batas kalian, jadi perlu setuju berdua.',
     record: 'Catat pembelian',
+    trip: {
+      title: 'Uangnya',
+      pocket: 'Jalan-jalan',
+      nothing: 'Belum ada pos yang menabung buat jalan-jalan.',
+      start: 'Jadikan target',
+      saved: (name: string) => `Terkumpul di ${name}`,
+      enough: 'Sudah cukup buat anggarannya.',
+      missing: (amount: string) => `Kurang ${amount}.`,
+      perMonth: (amount: string, day: string) =>
+        `Sisihkan ${amount} tiap bulan biar cukup sebelum ${day}.`,
+      noMonthLeft: 'Berangkatnya sebelum uang bulan depan dibagi.',
+    },
     recordBill: (name: string) => `Bayar ${name}`,
     coverFrom: (amount: string) => `Kurang ${amount}, ambil dari mana?`,
     coverMissing: 'Pilih mau diambil dari mana.',

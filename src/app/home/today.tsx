@@ -1,8 +1,11 @@
 import { useTodayMeals } from '@/features/meals/use-meals'
-import { useTodayReminders } from '@/features/reminders/use-reminders'
+import { useReminders, useTodayReminders } from '@/features/reminders/use-reminders'
+import { usePlans } from '@/features/travel/use-travel'
+import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { LoadError } from '@/shared/ui/load-error'
 import { LoadingRows } from '@/shared/ui/loading-rows'
+import { comingUp } from './coming-up'
 import { dayPartOf, MEAL_ORDER, MEALS_AHEAD, splitByTime } from './day-part'
 import { type DayRowData, DayRows, mealRows, noMenuRow, reminderRows } from './day-row'
 
@@ -16,6 +19,8 @@ const NO_REMINDERS: DayRowData = {
 export function Today({ now }: { now: Date }) {
   const meals = useTodayMeals()
   const reminders = useTodayReminders()
+  const { data: allReminders = [] } = useReminders()
+  const { data: trips = [] } = usePlans()
   const part = dayPartOf(now)
   if (meals.isPending || reminders.isPending) return <LoadingRows />
 
@@ -26,6 +31,7 @@ export function Today({ now }: { now: Date }) {
     ...reminderRows(ahead, passed.length),
     ...(part === 'morning' && reminders.data?.length === 0 ? [NO_REMINDERS] : []),
     ...(asksForMenu ? [noMenuRow()] : mealRows(meals.data ?? [], MEALS_AHEAD[part])),
+    ...comingUp(allReminders, trips, toDateKey(now)),
   ]
   return (
     <>
