@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     testTimeout: 20_000,
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'supabase/**/*.test.ts'],
     setupFiles: ['./src/test/setup.ts'],
   },
 })

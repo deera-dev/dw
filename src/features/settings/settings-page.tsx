@@ -14,6 +14,7 @@ import { usePeople } from '@/shared/use-people'
 import { ExportSection } from './export-section'
 import { ProfileForm } from './profile-form'
 import { TargetsForm } from './targets-form'
+import { ThisPhoneRow } from './this-phone-row'
 import { useUpdateProfile } from './use-settings'
 
 const text = messages.settings
@@ -125,6 +126,7 @@ export function SettingsPage() {
               />
             </div>
             <ul>
+              <ThisPhoneRow />
               <CheckRow
                 label={text.exactReminders}
                 checked={profile.notify_urgent}

@@ -4,12 +4,14 @@ import { useLocationSender } from '@/features/map/use-location-sender'
 import { useSessionStore } from '@/shared/session/session-store'
 import { Loading } from '@/shared/ui/loading'
 import { TabBar } from './tab-bar'
+import { useOpenedNotification } from './use-opened-notification'
 import { useRealtimeSync } from './use-realtime-sync'
 
 export function Shell() {
   const { session, loading } = useSessionStore()
   useRealtimeSync(Boolean(session))
   useLocationSender()
+  useOpenedNotification()
 
   if (loading) return <Loading />
   if (!session) return <LoginPage />

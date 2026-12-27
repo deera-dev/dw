@@ -44,6 +44,10 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 ## Pengingat
 - Jam pengingat harian boleh lebih dari satu. Kalau cuma satu, `daily_times` dikosongkan dan jamnya diambil dari `start_at`.
 - `is_urgent` berarti dikabari tepat jamnya. Sisanya masuk ringkasan jam 07.00 dan 20.00.
+- Kabar ke HP lewat web push, satu langganan per HP di `push_subscriptions`. Cara memasangnya di `docs/pasang-pengingat-web.md`. Belum terpasang.
+- Kabar yang telat masih dikirim sampai 15 menit. `push_deliveries` memastikan tiap kabar cuma sekali per HP.
+- iPhone cuma bisa dikabari kalau DW dibuka dari ikon di Layar Utama.
+- Keluar dari DW memutus kabar ke HP itu.
 - Menghapus pengingat hanya mengisi `is_active` dengan `false`, supaya catatan notifikasinya tidak kehilangan induk.
 - Tanggal penting adalah pengingat tahunan jam 08.00 dengan kategori `tanggal_penting`.
 
