@@ -28,3 +28,5 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Tempat favorit | `savedPlace` | `saved_places` | |
 | Riwayat | `activityLog` | `activity_log` | |
 | Profil | `profile` | `profiles` | |
+| Kotak catatan | `capture` | | tempat mencatat apa saja di Beranda |
+| Catatan yang terbaca | `noteEntry` | | satu kalimat bisa berisi beberapa |
