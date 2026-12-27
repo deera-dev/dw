@@ -10,6 +10,7 @@ import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
 import { DateForm } from './date-form'
+import { KnownDatesPanel } from './known-dates-panel'
 import { IMPORTANT_DATE } from './reminder-values'
 import { useReminders } from './use-reminders'
 
@@ -45,6 +46,7 @@ export function DatesPage() {
           />
         ))}
       </ul>
+      {reminders ? <KnownDatesPanel reminders={reminders} /> : null}
       {dates || isError ? null : <LoadingRows />}
       <PageAction>
         <Button onClick={() => open(NEW_DATE)}>{messages.calendar.addDate}</Button>

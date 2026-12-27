@@ -25,6 +25,7 @@ export type Phase = { name: string; weeks: string; multiplier: number }
 
 const MS_PER_WEEK = 7 * 86_400_000
 const WEEKS_PER_PHASE = 2
+const SECONDS_BETWEEN_SETS = 15
 
 export const phases: Phase[] = [
   { name: 'Mulai', weeks: 'minggu 1 dan 2', multiplier: 1 },
@@ -122,7 +123,15 @@ export function describeAmount({ sets, count, unit, isHeld }: ProgramItem): stri
   return sets === 1 ? amount : `${sets} set, ${amount}`
 }
 
-export function estimateMinutes({ sets, count, unit }: ProgramItem): number {
+function secondsOfMoving({ sets, count, unit }: ProgramItem): number {
   const secondsEach = unit === 'detik' ? 1 : unit === 'kali' ? 3 : 0.6
-  return Math.max(1, Math.round((sets * count * secondsEach) / 60))
+  return sets * count * secondsEach
+}
+
+export function estimateMinutes(item: ProgramItem): number {
+  return Math.max(1, Math.round(secondsOfMoving(item) / 60))
+}
+
+export function estimateSeconds(item: ProgramItem): number {
+  return Math.ceil(secondsOfMoving(item) + (item.sets - 1) * SECONDS_BETWEEN_SETS)
 }

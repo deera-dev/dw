@@ -75,6 +75,35 @@ test('starts tracking the cycle from the last period', async () => {
   ])
 })
 
+const inCycle = (daysAgo: number) =>
+  setTables({
+    profiles,
+    pregnancy_profile: [
+      {
+        ...tracked,
+        tracking_mode: 'siklus',
+        pregnancy_start_date: null,
+        last_period_date: addDays(today, -daysAgo),
+      },
+    ],
+  })
+
+test('records a period that starts today in one tap', async () => {
+  inCycle(29)
+  const { user } = renderApp('/health/pregnancy')
+  await user.click(await screen.findByRole('button', { name: 'Haid mulai hari ini' }))
+  await waitFor(() =>
+    expect(recordedWrites).toMatchObject([{ value: { last_period_date: today } }]),
+  )
+})
+
+test('does not ask about a period halfway through the cycle', async () => {
+  inCycle(12)
+  renderApp('/health/pregnancy')
+  await screen.findByText('Haid berikutnya')
+  expect(screen.queryByRole('button', { name: 'Haid mulai hari ini' })).toBeNull()
+})
+
 test('ticks, adds and removes what has to be prepared', async () => {
   const { user } = renderApp('/health/pregnancy')
   await user.click(await screen.findByRole('checkbox', { name: 'Tas' }))

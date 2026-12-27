@@ -13,6 +13,8 @@ import { LimitsRow } from '../assistant/limits-row'
 import { OpenPurchases } from '../assistant/open-purchases'
 import { TodoList } from '../assistant/todo-list'
 import { NOT_CHOSEN } from '../use-category-suggestions'
+import { DraftPanel } from './draft/draft-panel'
+import { useMoneyDraft } from './draft/use-money-draft'
 import { groupPockets, includesDay, type MoneyPlan } from './plan'
 import { ASSIGN, DIVIDE, NEW_POCKET, PlanSheets, START } from './plan-sheets'
 import { PocketRow } from './pocket-row'
@@ -80,6 +82,7 @@ export function PlanPage() {
   const { month } = useSearch({ from: '/money/plan' })
   const { overlay, open, close } = useOverlay()
   const { data: plan, isError } = useMoneyPlan(month)
+  const { draft, readyOn } = useMoneyDraft(plan)
   const hasPockets = Boolean(plan && plan.pockets.length > 0)
   const isNow = Boolean(plan && includesDay(plan, toDateKey(new Date())))
   const canAsk = Boolean(isNow && plan?.isAllocated && hasPockets)
@@ -112,6 +115,7 @@ export function PlanPage() {
             onMove={moveMonth}
           />
           <PlanSummary plan={plan} />
+          {draft ? <DraftPanel draft={draft} isNew={false} /> : null}
           {isNow ? <TodoList /> : null}
           <PocketLists plan={plan} onAssign={assign} />
           {isNow ? <OpenPurchases /> : null}
@@ -120,9 +124,9 @@ export function PlanPage() {
             <p className="px-gutter py-3 text-muted">{messages.plan.noPockets}</p>
           )}
           <div className="flex flex-wrap gap-2 px-gutter pt-6 pb-4">
-            {canAsk ? (
+            {canAsk || (draft && hasPockets) ? (
               <button type="button" className="pill" onClick={() => open(DIVIDE)}>
-                {messages.actions.divideMoney}
+                {draft ? messages.plan.draft.self : messages.actions.divideMoney}
               </button>
             ) : null}
             {isNow ? (
@@ -130,28 +134,44 @@ export function PlanPage() {
                 {messages.plan.setup}
               </button>
             ) : null}
-            {hasPockets ? (
+            {hasPockets || draft ? (
               <button type="button" className="pill" onClick={() => open(NEW_POCKET)}>
                 {messages.actions.addPocket}
               </button>
             ) : null}
           </div>
-          <PageAction>
-            {canAsk ? (
-              <Button onClick={() => navigate({ to: '/money/ask' })}>
-                {messages.assistant.title}
-              </Button>
-            ) : (
-              <Button onClick={() => open(hasPockets ? DIVIDE : NEW_POCKET)}>
-                {hasPockets ? messages.actions.divideMoney : messages.actions.addPocket}
-              </Button>
-            )}
-          </PageAction>
+          {draft ? null : (
+            <PageAction>
+              {canAsk ? (
+                <Button onClick={() => navigate({ to: '/money/ask' })}>
+                  {messages.assistant.title}
+                </Button>
+              ) : (
+                <Button onClick={() => open(hasPockets ? DIVIDE : NEW_POCKET)}>
+                  {hasPockets ? messages.actions.divideMoney : messages.actions.addPocket}
+                </Button>
+              )}
+            </PageAction>
+          )}
         </>
       ) : null}
-      {plan === null ? (
+      {plan === null && draft ? (
         <>
-          <p className="px-gutter py-6 text-muted">{messages.plan.noPockets}</p>
+          <DraftPanel isNew draft={draft} />
+          <div className="px-gutter pt-6 pb-4">
+            <button type="button" className="pill" onClick={() => open(START)}>
+              {messages.plan.draft.self}
+            </button>
+          </div>
+        </>
+      ) : null}
+      {plan === null && !draft ? (
+        <>
+          <p className="px-gutter py-6 text-muted">
+            {readyOn
+              ? messages.plan.draft.waiting(formatDate(readyOn))
+              : messages.plan.noPockets}
+          </p>
           <PageAction>
             <Button onClick={() => open(START)}>{messages.actions.startPlan}</Button>
           </PageAction>

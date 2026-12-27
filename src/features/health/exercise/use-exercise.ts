@@ -6,8 +6,9 @@ import {
   fetchExerciseTimes,
   fetchFirstExerciseTime,
   fetchWeekExercises,
-  insertExercise,
+  insertExercises,
 } from '../api'
+import { estimateMinutes, type ProgramItem } from './program'
 
 const STREAK_DAYS = 60
 
@@ -33,6 +34,16 @@ export function useExerciseTimes(userId: string) {
   })
 }
 
-export function useAddExercise() {
-  return useSave(insertExercise, [queryKeys.exercises])
+export function useAddExercises(userId: string) {
+  return useSave(
+    (items: ProgramItem[]) =>
+      insertExercises(
+        items.map((item) => ({
+          created_by: userId,
+          activity: item.activity,
+          duration_minutes: estimateMinutes(item),
+        })),
+      ),
+    [queryKeys.exercises],
+  )
 }

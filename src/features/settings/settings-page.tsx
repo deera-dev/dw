@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Tables } from '@/lib/database.types'
 import { describeError } from '@/shared/describe-error'
-import { formatDate, formatRupiah } from '@/shared/format'
+import { formatDate, formatDecimal, formatRupiah } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import { BackTitle } from '@/shared/ui/back-title'
 import { CheckRow } from '@/shared/ui/check-row'
@@ -32,6 +32,11 @@ function profileDetails(profile: Tables<'profiles'>): Detail[] {
       id: 'marriage',
       label: text.marriageDate,
       value: describeDate(profile.marriage_date),
+    },
+    {
+      id: 'height',
+      label: messages.health.heightField,
+      value: profile.height_cm ? formatDecimal(profile.height_cm) : text.notFilled,
     },
     { id: 'gender', label: text.gender, value: gender ?? text.notFilled },
   ]

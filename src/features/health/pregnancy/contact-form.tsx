@@ -2,8 +2,12 @@ import { useState } from 'react'
 import type { Tables } from '@/lib/database.types'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
+import { Button } from '@/shared/ui/button'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
+import { FormMessage } from '@/shared/ui/form-message'
+import { QuickPicks } from '@/shared/ui/quick-picks'
+import { canPickContact, pickContact } from './phone-contact'
 import { useAddContact, useDeleteContact, useUpdateContact } from './use-pregnancy'
 
 const text = messages.pregnancy
@@ -19,6 +23,7 @@ export function ContactForm({ edited, onClose }: ContactFormProps) {
   const [name, setName] = useState(edited?.name ?? '')
   const [role, setRole] = useState(edited?.role ?? '')
   const [phone, setPhone] = useState(edited?.phone ?? '')
+  const [problem, setProblem] = useState<string | null>(null)
   const addContact = useAddContact()
   const updateContact = useUpdateContact()
   const deleteContact = useDeleteContact()
@@ -35,6 +40,18 @@ export function ContactForm({ edited, onClose }: ContactFormProps) {
     return addContact.mutateAsync({ ...values, created_by: userId })
   }
 
+  async function fillFromPhone() {
+    setProblem(null)
+    try {
+      const contact = await pickContact()
+      if (!contact) return
+      setName(contact.name)
+      setPhone(contact.phone)
+    } catch {
+      setProblem(text.phoneUnreadable)
+    }
+  }
+
   return (
     <EntryForm
       onSave={save}
@@ -46,6 +63,12 @@ export function ContactForm({ edited, onClose }: ContactFormProps) {
         }
       }
     >
+      {canPickContact() && !edited ? (
+        <Button quiet className="bg-raised" onClick={fillFromPhone}>
+          {text.fromPhone}
+        </Button>
+      ) : null}
+      <FormMessage problem={problem} />
       <Field
         label={text.contactName}
         autoComplete="off"
@@ -57,6 +80,11 @@ export function ContactForm({ edited, onClose }: ContactFormProps) {
         autoComplete="off"
         value={role}
         onChange={({ target }) => setRole(target.value)}
+      />
+      <QuickPicks
+        label={text.contactRolePicks}
+        options={role ? [] : text.contactRoles}
+        onPick={setRole}
       />
       <Field
         type="tel"
