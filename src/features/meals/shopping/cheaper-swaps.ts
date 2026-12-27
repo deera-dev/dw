@@ -2,6 +2,7 @@ import type { Tables } from '@/lib/database.types'
 import { priceOf } from './estimate'
 import { splitIngredients } from './ingredients'
 import type { ItemPrice } from './prices-api'
+import { thingOf } from './thing'
 
 type Meal = Pick<
   Tables<'meal_plans'>,
@@ -30,15 +31,13 @@ const SMALLEST_SAVING = 5_000
 const UNPRICED_SHARE = 1 / 3
 const SHOWN = 2
 
-const keyOf = (title: string) => title.trim().toLowerCase()
-
 const ingredientsOf = (recipe: Recipe | undefined) => [
   ...new Map(
-    splitIngredients(recipe?.ingredients ?? '').map((title) => [keyOf(title), title]),
+    splitIngredients(recipe?.ingredients ?? '').map((title) => [thingOf(title), title]),
   ).values(),
 ]
 
-const keysOf = (recipe: Recipe | undefined) => new Set(ingredientsOf(recipe).map(keyOf))
+const keysOf = (recipe: Recipe | undefined) => new Set(ingredientsOf(recipe).map(thingOf))
 
 function costOf(titles: string[], prices: ItemPrice[]): number {
   return titles.reduce((sum, title) => sum + (priceOf(title, prices) ?? 0), 0)
@@ -47,7 +46,7 @@ function costOf(titles: string[], prices: ItemPrice[]): number {
 function swapsFor(meal: Meal, { meals, recipes, items, prices }: Kitchen) {
   const recipeOf = ({ recipe_id: id }: Meal) => recipes.find((recipe) => recipe.id === id)
   const planned = new Set(meals.map(({ recipe_id: id }) => id))
-  const known = new Set(items.map(({ title }) => keyOf(title)))
+  const known = new Set(items.map(({ title }) => thingOf(title)))
   const current = keysOf(recipeOf(meal))
   const neededElsewhere = new Set(
     meals
@@ -58,16 +57,16 @@ function swapsFor(meal: Meal, { meals, recipes, items, prices }: Kitchen) {
     ({ title, is_done, cleared_at }) =>
       !is_done &&
       !cleared_at &&
-      current.has(keyOf(title)) &&
-      !neededElsewhere.has(keyOf(title)),
+      current.has(thingOf(title)) &&
+      !neededElsewhere.has(thingOf(title)),
   )
 
   return recipes
     .filter((recipe) => !planned.has(recipe.id) && ingredientsOf(recipe).length > 0)
     .map((recipe): CheaperSwap => {
       const wanted = keysOf(recipe)
-      const removed = onlyForThis.filter(({ title }) => !wanted.has(keyOf(title)))
-      const added = ingredientsOf(recipe).filter((title) => !known.has(keyOf(title)))
+      const removed = onlyForThis.filter(({ title }) => !wanted.has(thingOf(title)))
+      const added = ingredientsOf(recipe).filter((title) => !known.has(thingOf(title)))
       const removedTitles = removed.map(({ title }) => title)
       return {
         meal,
@@ -97,17 +96,4 @@ export function findCheaperSwaps(kitchen: Kitchen): CheaperSwap[] {
     if (!isTaken) chosen.push(swap)
   }
   return chosen.slice(0, SHOWN)
-}
-
-const ENDS_AT: Record<string, number> = { sarapan: 11, siang: 15 }
-
-export function mealsStillAhead<Planned extends Meal>(
-  meals: Planned[],
-  today: string,
-  hour: number,
-): Planned[] {
-  return meals.filter(
-    ({ meal_date, meal_type }) =>
-      meal_date > today || (meal_date === today && hour < (ENDS_AT[meal_type] ?? 24)),
-  )
 }

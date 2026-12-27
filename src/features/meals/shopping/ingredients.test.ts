@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { missingIngredients, splitIngredients } from './ingredients'
+import { splitIngredients } from './ingredients'
 
 test.each([
   ['Ayam\nKunyit\n\nSerai', ['Ayam', 'Kunyit', 'Serai']],
@@ -9,18 +9,4 @@ test.each([
   ['', []],
 ])('reads %j', (text, ingredients) => {
   expect(splitIngredients(text)).toEqual(ingredients)
-})
-
-test('takes what the planned recipes need and is not on the list, once', () => {
-  const recipes = [
-    { id: 'soup', ingredients: 'Ayam\nGaram' },
-    { id: 'fried', ingredients: 'Tempe, garam' },
-    { id: 'unplanned', ingredients: 'Udang' },
-    { id: 'empty', ingredients: null },
-  ]
-  const meals = ['soup', 'fried', 'empty', null].map((id) => ({ recipe_id: id }))
-  expect(missingIngredients(meals, recipes, [{ title: ' ayam' }])).toEqual([
-    'Garam',
-    'Tempe',
-  ])
 })

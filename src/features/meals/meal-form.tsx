@@ -9,7 +9,12 @@ import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
 import type { MealType } from './meal-types'
 import { recommendRecipeForMeal } from './recommendation'
-import { useDeleteMealPlan, useMealPlans, useRecipes, useSaveMealPlan } from './use-meals'
+import {
+  useDeleteMealPlan,
+  useMealPlans,
+  useRecipes,
+  useSaveMealPlans,
+} from './use-meals'
 
 const DAYS_REMEMBERED = 7
 const SHOWN_RECIPES = 12
@@ -28,7 +33,7 @@ export function MealForm({ date, type, plan, onClose }: MealFormProps) {
     addDays(date, -DAYS_REMEMBERED),
     addDays(date, -1),
   )
-  const savePlan = useSaveMealPlan()
+  const savePlans = useSaveMealPlans()
   const deletePlan = useDeleteMealPlan()
   const [menu, setMenu] = useState(plan?.menu_description ?? '')
   const [recipeId, setRecipeId] = useState(plan?.recipe_id ?? null)
@@ -45,13 +50,15 @@ export function MealForm({ date, type, plan, onClose }: MealFormProps) {
 
   function save() {
     if (!menu.trim()) return messages.meals.menuMissing
-    return savePlan.mutateAsync({
-      meal_date: date,
-      meal_type: type,
-      menu_description: menu.trim(),
-      recipe_id: recipeId,
-      created_by: userId,
-    })
+    return savePlans.mutateAsync([
+      {
+        meal_date: date,
+        meal_type: type,
+        menu_description: menu.trim(),
+        recipe_id: recipeId,
+        created_by: userId,
+      },
+    ])
   }
 
   return (
