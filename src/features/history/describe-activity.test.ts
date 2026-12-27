@@ -7,14 +7,20 @@ function entry(table: string, action: string, payload: Json) {
 }
 
 test.each([
-  [entry('recipes', 'insert', { name: 'Soto' }), 'Soto', 'Menambah resep'],
-  [entry('water_logs', 'insert', { amount_glasses: 1 }), 'Menambah catatan minum', ''],
+  [entry('recipes', 'insert', { name: 'Soto' }), 'Soto', 'Menambah resep', false],
+  [
+    entry('water_logs', 'insert', { amount_glasses: 1 }),
+    'Menambah catatan minum',
+    '',
+    false,
+  ],
   [
     entry('transactions', 'delete', { category: 'Belanja' }),
     'Belanja',
     'Menghapus transaksi',
+    true,
   ],
-  [entry('new_table', 'update', null), 'Mengubah catatan', ''],
-])('describes %o', (row, title, detail) => {
-  expect(describeActivity(row)).toEqual({ title, detail })
+  [entry('new_table', 'update', null), 'Mengubah catatan', '', false],
+])('describes %o', (row, title, detail, isShared) => {
+  expect(describeActivity(row)).toEqual({ title, detail, isShared })
 })
