@@ -79,6 +79,8 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Membeli lewat asisten memakai `record_money_entry` juga, jadi email bank yang datang sesudahnya digabung, bukan tercatat dua kali.
 - Batas setuju berdua dijaga `record_purchase` di database. Mencatat belanja biasa tidak melewatinya, karena uangnya sudah keluar.
 - Yang menyetujui harus orang yang satunya, bukan yang bertanya.
+- Uang jalan-jalan diambil dari pos yang memuat kategori "Jalan-Jalan", kategori yang juga dipakai waktu rencananya selesai. Semua rencana memakai pos yang sama. Yang disarankan tiap bulan = kurangnya dibagi berapa kali lagi uang dibagi sebelum berangkat.
+- Tanggal penting dan jalan-jalan dalam 14 hari tampil di Beranda, paling banyak dua. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
 
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
