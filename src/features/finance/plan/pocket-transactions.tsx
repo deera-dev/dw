@@ -34,7 +34,7 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
     <>
       {groupByDay(own, dateOf).map(({ date, items }) => (
         <section key={date}>
-          <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">
+          <h2 className="px-gutter pt-6 pb-2 font-bold text-muted">
             {formatDay(date, today)}
           </h2>
           <ul>

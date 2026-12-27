@@ -1,10 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { recordedWrites, setSignedIn, setTables } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-12-10T07:00:00+07:00'), toFake: ['Date'] })
   const now = new Date().toISOString()
   setTables({
     profiles,
@@ -23,6 +24,10 @@ beforeEach(() => {
     ],
   })
   setSignedIn(true)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 test('opens with the money, both people and the plan for today', async () => {
