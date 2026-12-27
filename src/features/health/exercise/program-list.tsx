@@ -3,11 +3,12 @@ import { describeError } from '@/shared/describe-error'
 import { toDateKey, weekdayColumn } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
-import { CheckRow } from '@/shared/ui/check-row'
+import { CheckLine } from '@/shared/ui/check-row'
 import { FormMessage } from '@/shared/ui/form-message'
 import { SectionTitle } from '@/shared/ui/section-title'
 import type { BmiCategory } from '../bmi'
 import { useRemoveLog } from '../use-health'
+import { MovePictures } from './move-pictures'
 import type { Gender } from './moves'
 import {
   adviceFor,
@@ -55,7 +56,8 @@ export function ProgramList({
       <div className="flex flex-col gap-1 px-gutter">
         <SectionTitle title={messages.health.today} />
         <p className="text-muted">
-          {messages.health.noEquipment} {adviceFor(category)}
+          {messages.health.noEquipment}{' '}
+          {adviceFor(category) ?? messages.health.weightMissing}
         </p>
         {gender ? null : <p className="text-muted">{messages.health.genderMissing}</p>}
         <FormMessage
@@ -65,17 +67,22 @@ export function ProgramList({
         />
       </div>
       <ul className="divide-y divide-line">
-        {items.map((item) => (
-          <CheckRow
-            crossOut
-            key={item.activity}
-            label={item.activity}
-            detail={`${describeAmount(item)}. ${item.note}`}
-            checked={doneToday.some(({ activity }) => activity === item.activity)}
-            disabled={!person.isMe || isBusy}
-            onChange={() => toggle(item)}
-          />
-        ))}
+        {items.map((item) => {
+          const isDone = doneToday.some(({ activity }) => activity === item.activity)
+          return (
+            <li key={item.activity}>
+              <MovePictures name={item.activity} ids={item.pictures} isDone={isDone} />
+              <CheckLine
+                crossOut
+                label={item.activity}
+                detail={describeAmount(item)}
+                checked={isDone}
+                disabled={!person.isMe || isBusy}
+                onChange={() => toggle(item)}
+              />
+            </li>
+          )
+        })}
       </ul>
     </section>
   )
