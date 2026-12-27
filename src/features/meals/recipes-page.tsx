@@ -1,8 +1,10 @@
 import { useNavigate } from '@tanstack/react-router'
+import type { Tables } from '@/lib/database.types'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { ListRow } from '@/shared/ui/list-row'
 import { LoadError } from '@/shared/ui/load-error'
+import { LoadingRows } from '@/shared/ui/loading-rows'
 import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
 import { useListSearch } from '@/shared/ui/use-list-search'
@@ -12,15 +14,39 @@ import { useRecipes } from './use-meals'
 
 const NEW_RECIPE = 'recipe-new'
 
+type Recipe = Tables<'recipes'>
+
+const RECIPE_LIST = {
+  id: 'recipes',
+  label: messages.meals.searchRecipes,
+  textOf: ({ name, ingredients }: Recipe) => `${name} ${ingredients ?? ''}`,
+  sorts: [
+    {
+      value: 'name',
+      label: messages.list.name,
+      compare: (a: Recipe, b: Recipe) => a.name.localeCompare(b.name, 'id'),
+    },
+    {
+      value: 'newest',
+      label: messages.list.newest,
+      compare: (a: Recipe, b: Recipe) => b.created_at.localeCompare(a.created_at),
+    },
+  ],
+  filters: [
+    {
+      id: 'favorite',
+      label: messages.meals.favorite,
+      options: [{ value: 'yes', label: messages.meals.favorite }],
+      test: ({ is_favorite: isFavorite }: Recipe) => isFavorite,
+    },
+  ],
+}
+
 export function RecipesPage() {
   const navigate = useNavigate()
   const { overlay, open, close } = useOverlay()
   const { data: recipes, isError } = useRecipes()
-  const { field, found, isSearching } = useListSearch(
-    recipes,
-    messages.meals.searchRecipes,
-    ({ name, ingredients }) => `${name} ${ingredients ?? ''}`,
-  )
+  const { field, found, isSearching } = useListSearch(recipes, RECIPE_LIST)
 
   return (
     <>
@@ -55,6 +81,7 @@ export function RecipesPage() {
           />
         ))}
       </ul>
+      {recipes || isError ? null : <LoadingRows />}
       <PageAction>
         <Button onClick={() => open(NEW_RECIPE)}>{messages.actions.addRecipe}</Button>
       </PageAction>

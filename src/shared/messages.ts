@@ -311,6 +311,7 @@ export const messages = {
   },
   travel: {
     tabs: { plans: 'Rencana', places: 'Tempat impian' },
+    searchPlaces: 'Cari tempat',
     noPlans: 'Belum ada rencana. Mau ke mana berdua?',
     quietFor: (days: number) => `Sudah ${days} hari belum ada rencana baru.`,
     addPlan: 'Tambah rencana',
@@ -458,13 +459,13 @@ export const messages = {
   list: {
     tools: 'Saring dan urutkan',
     clear: (label: string) => `Hapus saringan ${label}`,
-    clearAll: 'Hapus saringan',
     sort: 'Urutkan',
     all: 'Semua',
     nothing: 'Tidak ada yang cocok.',
     done: 'Lihat hasilnya',
     name: 'Nama',
     newest: 'Terbaru',
+    oldest: 'Terlama',
     kind: 'Jenis',
     person: 'Siapa',
   },
