@@ -8,15 +8,17 @@ import {
   type Tier,
   tiers,
 } from './moves'
+import type { PictureId } from './pictures'
 
-export type ProgramUnit = 'repetisi' | 'detik' | 'langkah' | 'anak tangga'
+export type ProgramUnit = 'kali' | 'detik' | 'langkah' | 'anak tangga'
 
 export type ProgramItem = {
   activity: string
   sets: number
   count: number
   unit: ProgramUnit
-  note: string
+  isHeld?: boolean
+  pictures: readonly PictureId[]
 }
 
 export type Phase = { name: string; weeks: string; multiplier: number }
@@ -33,26 +35,26 @@ export const phases: Phase[] = [
 
 const WARM_UP: ProgramItem = {
   activity: 'Pemanasan (peregangan ringan & jalan di tempat)',
+  pictures: ['arm-circles', 'shoulder-stretch', 'march'],
   sets: 1,
   count: 60,
   unit: 'detik',
-  note: 'Selalu mulai dari sini supaya otot tidak kaget.',
 }
 
 const COOL_DOWN: ProgramItem = {
   activity: 'Pendinginan (peregangan penutup)',
+  pictures: ['quad-stretch', 'calf-stretch', 'forward-fold'],
   sets: 1,
   count: 60,
   unit: 'detik',
-  note: 'Turunkan napas pelan-pelan.',
 }
 
 const WITHOUT_WEIGHT: ProgramItem = {
   activity: 'Jalan santai di rumah',
+  pictures: [],
   sets: 3,
   count: 40,
   unit: 'langkah',
-  note: 'Isi berat dan tinggi badan dulu supaya programnya pas.',
 }
 
 export function currentPhase(firstLogAt: string | null, now: Date): number {
@@ -67,7 +69,7 @@ function amountOf(
 ): { sets: number; count: number; unit: ProgramUnit; step: number } {
   switch (kind) {
     case 'reps':
-      return { sets: tier.repsSets, count: tier.repsCount, unit: 'repetisi', step: 1 }
+      return { sets: tier.repsSets, count: tier.repsCount, unit: 'kali', step: 1 }
     case 'hold':
       return { sets: tier.holdSets, count: tier.holdSeconds, unit: 'detik', step: 5 }
     case 'steps':
@@ -92,7 +94,8 @@ function toItem(move: Move, tier: Tier, multiplier: number): ProgramItem {
     sets,
     count: Math.max(step, Math.round((count * multiplier) / step) * step),
     unit,
-    note: move.note,
+    isHeld: kind === 'hold',
+    pictures: (tier.lowImpact && move.lowImpactPictures) || move.pictures,
   }
 }
 
@@ -114,11 +117,12 @@ export function adviceFor(category: BmiCategory | null): string | null {
   return category ? tiers[category].cue : null
 }
 
-export function describeAmount({ sets, count, unit }: ProgramItem): string {
-  return `${sets} x ${count} ${unit}`
+export function describeAmount({ sets, count, unit, isHeld }: ProgramItem): string {
+  const amount = `${isHeld ? 'tahan ' : ''}${count} ${unit}`
+  return sets === 1 ? amount : `${sets} set, ${amount}`
 }
 
 export function estimateMinutes({ sets, count, unit }: ProgramItem): number {
-  const secondsEach = unit === 'detik' ? 1 : unit === 'repetisi' ? 3 : 0.6
+  const secondsEach = unit === 'detik' ? 1 : unit === 'kali' ? 3 : 0.6
   return Math.max(1, Math.round((sets * count * secondsEach) / 60))
 }
