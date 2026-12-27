@@ -15,12 +15,17 @@ function readSecret(name: string): string {
   return value
 }
 
+function readPublicKey(): string {
+  const published = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS')
+  const [key] = published ? Object.values<string>(JSON.parse(published)) : []
+  return key || readSecret('SUPABASE_ANON_KEY')
+}
+
 const claimCall: Helpers['claimCall'] = async (authorization) => {
-  const database = createClient(
-    readSecret('SUPABASE_URL'),
-    readSecret('SUPABASE_ANON_KEY'),
-    { auth: { persistSession: false }, global: { headers: { authorization } } },
-  )
+  const database = createClient(readSecret('SUPABASE_URL'), readPublicKey(), {
+    auth: { persistSession: false },
+    global: { headers: { authorization } },
+  })
   const { data, error } = await database.rpc('claim_note_ai_call')
   if (error?.code === '42501' || error?.code?.startsWith('PGRST3')) return 'stranger'
   if (error) throw error
