@@ -14,6 +14,11 @@ const today = toDateKey(new Date())
 
 const account = { type: 'bank', initial_balance: 0 }
 
+const accounts = [
+  { ...account, id: 'bank', name: 'BCA' },
+  { ...account, id: 'cash', name: 'Dompet' },
+]
+
 const fuel = {
   id: 'fuel',
   account_id: 'bank',
@@ -31,10 +36,7 @@ beforeEach(() => {
   setTables({
     profiles,
     transactions: [fuel],
-    accounts: [
-      { ...account, id: 'bank', name: 'BCA' },
-      { ...account, id: 'cash', name: 'Dompet' },
-    ],
+    accounts,
   })
   setSignedIn(true)
 })
@@ -93,6 +95,18 @@ test('money is shown first with the usual account and category', async () => {
     recorded_by: 'first',
     transaction_date: today,
   })
+})
+
+test('money is shared, so it shows no person and follows what both used last', async () => {
+  const byWulan = { ...fuel, id: 'later', account_id: 'cash', recorded_by: 'second' }
+  setTables({ profiles, transactions: [byWulan, fuel], accounts })
+  await write('bensin 100 ribu, minum 2 gelas')
+  const [money, water] = within(await screen.findByRole('dialog')).getAllByRole(
+    'listitem',
+  )
+  expect(money).toHaveTextContent('Hari ini, Dompet, Transport')
+  expect(money).not.toHaveTextContent('Denny')
+  expect(water).toHaveTextContent('Minum, Denny')
 })
 
 test('the amount and the account can be changed before saving', async () => {
