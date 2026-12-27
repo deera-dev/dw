@@ -5,7 +5,7 @@ export const messages = {
     money: 'Uang',
     meals: 'Makan',
     calendar: 'Kalender',
-    menu: 'Menu',
+    menu: 'Lainnya',
   },
   people: {
     denny: 'Denny',
@@ -357,7 +357,7 @@ export const messages = {
     overnight: 'Kemungkinan menginap',
     somewhere: 'Belum pindah',
     since: (duration: string) => `Sudah ${duration}`,
-    lastPosition: (moment: string) => `Posisi ${moment}`,
+    lastPosition: (moment: string) => `Terakhir terkirim: ${moment}`,
     togetherFor: (duration: string) => `Lagi bareng, sudah ${duration}`,
     apart: (distance: string) => `Terpisah ${distance}`,
     positionRefused: 'Izin lokasi mati. Nyalakan izin lokasi buat DW di pengaturan HP.',
