@@ -1,4 +1,5 @@
 import { type FormEvent, useRef, useState } from 'react'
+import { BothCats } from '@/shared/cats/both-cats'
 import { messages } from '@/shared/messages'
 import type { PersonKey } from '@/shared/people'
 import { personBase, personFill } from '@/shared/person-classes'
@@ -104,6 +105,7 @@ export function LoginPage() {
           </Button>
         </div>
       </form>
+      <BothCats />
     </main>
   )
 }
