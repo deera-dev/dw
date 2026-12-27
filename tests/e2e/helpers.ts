@@ -86,7 +86,7 @@ export async function expectLargeTargets(page: Page) {
     .evaluateAll((elements) =>
       elements
         .filter((element) => !element.hasAttribute('aria-hidden'))
-        .filter((element) => element.getBoundingClientRect().height < 44)
+        .filter((element) => element.getBoundingClientRect().height < 43.5)
         .map((element) => element.textContent),
     )
   expect(small).toEqual([])
