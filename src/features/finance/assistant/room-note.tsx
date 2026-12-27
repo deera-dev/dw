@@ -1,6 +1,5 @@
 import { formatRupiah } from '@/shared/format'
-import { hasPlan } from './advice'
-import { useAdvice } from './use-assistant'
+import { useRoom } from './use-room'
 
 type RoomNoteProps = {
   category: string
@@ -15,9 +14,8 @@ export function RoomNote({
   estimate = 0,
   describeShort,
 }: RoomNoteProps) {
-  const { data: advice } = useAdvice({ name: category, price: 1, category })
-  if (!advice || !hasPlan(advice) || advice.verdict === 'unknown') return null
-  const room = Math.max(advice.room, 0)
+  const room = useRoom(category)
+  if (room === null) return null
   return (
     <p className="text-muted">
       {describe(formatRupiah(room))}{' '}
