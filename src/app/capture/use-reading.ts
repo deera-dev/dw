@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { askAi } from '@/features/capture/ask-ai'
+import { type AiFailure, askAi } from '@/features/capture/ask-ai'
 import { checkAnswer } from '@/features/capture/check-answer'
 import type { NoteEntry } from '@/features/capture/entry'
 import type { NoteLine } from '@/features/capture/note-line'
@@ -13,6 +13,11 @@ type Reading = { entries: NoteEntry[]; reason: string | null }
 
 function toClock(date: Date): string {
   return date.toTimeString().slice(0, 5)
+}
+
+function describeFailure(failure: AiFailure): string {
+  if (failure.problem === 'refused') return messages.capture.aiRefused(failure.code)
+  return failure.problem === 'full' ? messages.capture.aiFull : messages.capture.aiAway
 }
 
 export function useReading(takeIds: (count: number) => string[]) {
@@ -33,9 +38,8 @@ export function useReading(takeIds: (count: number) => string[]) {
       now: `${toDateKey(now)}T${toClock(now)}`,
       writer,
       partner,
-    }).catch(() => 'unavailable' as const)
-    if (answer === 'full') return asNote(messages.capture.aiFull)
-    if (answer === 'unavailable') return asNote(messages.capture.aiAway)
+    }).catch((): AiFailure => ({ problem: 'unavailable' }))
+    if ('problem' in answer) return asNote(describeFailure(answer))
     const { entries, leftOver } = checkAnswer(note, answer, now)
     const rest: NoteEntry[] = leftOver ? [{ kind: 'note', body: leftOver }] : []
     return { entries: [...entries, ...rest], reason: null }

@@ -76,9 +76,9 @@ export function checkItem(item: NoteItem, now: Date): NoteEntry | null {
       const isNear = isBetween(meal.date, addDays(today, -7), addDays(today, 31))
       return isLabel(meal.menu) && isNear ? meal : null
     }
-    case 'importantDate': {
-      const { quote: _quote, ...day } = item
-      return isLabel(day.title) && isDay(day.date) ? day : null
+    case 'important_date': {
+      const { title, date } = item
+      return isLabel(title) && isDay(date) ? { kind: 'importantDate', title, date } : null
     }
     case 'trip': {
       const { quote: _quote, ...trip } = item

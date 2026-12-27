@@ -487,6 +487,7 @@ export const messages = {
     aiAway: 'AI-nya lagi tidak bisa dipakai.',
     savedAsNote: 'Disimpan di Catatan.',
     note: 'Catatan',
+    aiRefused: (code: number) => `AI-nya menolak, kodenya ${code}.`,
     menuTaken: 'Menu di jam itu sudah ada. Ubah lewat halaman Makan.',
     change: 'Ubah',
     changeLine: (title: string) => `Ubah ${title}`,

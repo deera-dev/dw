@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { createClaude } from './ask-claude.ts'
+import { ModelRefusedError } from './model-refused.ts'
+
+const MOST_UNIONS = 16
 
 const request = {
   note: 'ketemu <b> teman',
@@ -15,6 +18,14 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
 })
+
+function answerWithStatus(status: number) {
+  return createClaude({
+    apiKey: 'stand-in',
+    model: 'stand-in-model',
+    fetch: async () => Response.json({ type: 'error', error: {} }, { status }),
+  })(request)
+}
 
 function standIn(text: string, stopReason = 'end_turn') {
   const sent: Record<string, unknown>[] = []
@@ -63,6 +74,25 @@ test('asks for a schema that Claude accepts', async () => {
   expect(format).toContain('"type":"json_schema"')
   expect(format).toContain('anyOf')
   expect(format).not.toMatch(/"(?:oneOf|minimum|maximum|minLength|nullable)"/)
+})
+
+test('stays within what Claude Haiku 5.5 accepts in a schema', async () => {
+  const { ask, sent } = standIn('{"items":[]}')
+  await ask(request)
+  const schema = JSON.stringify(sent[0]?.output_config)
+  const unions = schema.match(/"anyOf"|"type":\[/g) ?? []
+  expect(unions.length).toBeLessThanOrEqual(MOST_UNIONS)
+  expect(sent[0]?.output_config).toMatchObject({ effort: 'low' })
+})
+
+test('a wrong key or request is told apart from a busy server', async () => {
+  for (const status of [400, 401, 403]) {
+    await expect(answerWithStatus(status)).rejects.toMatchObject({ status })
+    await expect(answerWithStatus(status)).rejects.toBeInstanceOf(ModelRefusedError)
+  }
+  for (const status of [429, 500, 529]) {
+    await expect(answerWithStatus(status)).rejects.not.toBeInstanceOf(ModelRefusedError)
+  }
 })
 
 test('an answer that stopped early or does not fit is an error', async () => {

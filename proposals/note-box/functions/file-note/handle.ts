@@ -1,4 +1,5 @@
 import type { NoteAnswer } from './answer.ts'
+import { ModelRefusedError } from './model-refused.ts'
 import { type NoteRequest, noteRequest } from './request.ts'
 
 export type Helpers = {
@@ -30,7 +31,13 @@ export async function handleNote(request: Request, helpers: Helpers): Promise<Re
     if (claim === 'stranger') return refuse(401, claim)
     if (claim === 'full') return refuse(429, claim)
     return Response.json(await helpers.askModel(body.data), { headers: HEADERS })
-  } catch {
+  } catch (error) {
+    if (error instanceof ModelRefusedError) {
+      return Response.json(
+        { problem: 'refused', code: error.status },
+        { status: 502, headers: HEADERS },
+      )
+    }
     return refuse(503, 'unavailable')
   }
 }

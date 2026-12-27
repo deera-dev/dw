@@ -120,8 +120,15 @@ const failures: [string, unknown, RegExp][] = [
   ['does not answer', new Error('timeout'), /^Disimpan di Catatan\. AI-nya/],
   [
     'has used up the day',
-    new FunctionsHttpError(new Response(null, { status: 429 })),
+    new FunctionsHttpError(Response.json({ problem: 'full' }, { status: 429 })),
     /^Disimpan di Catatan\. Jatah AI/,
+  ],
+  [
+    'refuses the request',
+    new FunctionsHttpError(
+      Response.json({ problem: 'refused', code: 401 }, { status: 502 }),
+    ),
+    /^Disimpan di Catatan\. AI-nya menolak, kodenya 401\.$/,
   ],
 ]
 
