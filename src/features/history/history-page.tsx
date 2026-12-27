@@ -58,16 +58,15 @@ export function HistoryPage() {
           </h2>
           <ul>
             {items.map((entry) => {
+              const { title, detail, isShared } = describeActivity(entry)
               const person = people.find(({ id }) => id === entry.actor)
-              const { title, detail } = describeActivity(entry)
+              const actor = person?.name ?? messages.money.someone
               return (
                 <ListRow
                   key={entry.id}
-                  mark={person?.key ?? 'nobody'}
+                  mark={(!isShared && person?.key) || 'nobody'}
                   title={title}
-                  detail={[person?.name ?? messages.money.someone, detail]
-                    .filter(Boolean)
-                    .join(', ')}
+                  detail={[isShared ? '' : actor, detail].filter(Boolean).join(', ')}
                   value={formatTime(entry.created_at)}
                 />
               )
