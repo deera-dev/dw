@@ -31,6 +31,7 @@ import { readDateSearch } from '@/shared/date-search'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
 import { ErrorPage, NotFoundPage } from './pages'
+import { SearchPage } from './search/search-page'
 import { Shell } from './shell'
 
 const rootRoute = createRootRoute({ component: Shell })
@@ -162,6 +163,13 @@ const routeTree = rootRoute.addChildren([
     component: SettingsPage,
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/search',
+    validateSearch: ({ q }: Record<string, unknown>) =>
+      typeof q === 'string' && q ? { q } : {},
+    component: SearchPage,
+  }),
 ])
 
 export function createAppRouter(history?: RouterHistory) {

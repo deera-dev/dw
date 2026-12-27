@@ -1,6 +1,7 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { messages } from '@/shared/messages'
 import { Chevron } from './chevron'
+import { SearchLink } from './search-link'
 
 type BackTitleProps = { title: string; to: NonNullable<LinkProps['to']> }
 
@@ -17,6 +18,7 @@ export function BackTitle({ title, to }: BackTitleProps) {
       <h1 className="min-w-0 flex-1 break-words pt-0.5 font-extrabold text-title tracking-tight">
         {title}
       </h1>
+      <SearchLink />
     </div>
   )
 }
