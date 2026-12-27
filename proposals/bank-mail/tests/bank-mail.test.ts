@@ -186,6 +186,8 @@ describe('money between our own accounts', () => {
     )
     await arrive({ merchant: 'Tarik Tunai', is_cash: true, amount: 300_000 })
     expect(await transfers()).toEqual([{ from: BANK, to: cash, amount: 300_000 }])
+    await arrive({ merchant: 'Setor Tunai', is_cash: true, direction: 'in' })
+    expect(await transfers()).toContainEqual({ from: cash, to: BANK, amount: 50_000 })
   })
 
   test('refuses a transfer to the same account', async () => {

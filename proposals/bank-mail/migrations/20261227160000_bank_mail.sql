@@ -202,7 +202,7 @@ as $$
     union all
     select min(a.id::text)::uuid, 2
     from public.accounts a
-    where p_is_cash and p_entry.direction = 'out' and a.type = 'cash'
+    where p_is_cash and a.type = 'cash'
     having count(*) = 1
   ) found
   where p_entry.account_id is not null and account_id <> p_entry.account_id

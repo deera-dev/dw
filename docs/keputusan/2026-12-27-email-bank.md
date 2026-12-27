@@ -13,7 +13,7 @@
 - Skrip di dalam Gmail: butuh izin membaca seluruh kotak surat, dan harus dipasang di dua akun.
 
 **Penjagaan**
-- Hanya email yang lolos DMARC menurut Cloudflare, dari domain di daftar `BANKS`, yang dibaca. Daftarnya di pengaturan Worker, bukan di repo.
+- Hanya email yang lolos DMARC menurut Cloudflare, dari pengirim di daftar `BANKS`, yang dibaca. Daftarnya di pengaturan Worker, bukan di repo.
 - Email yang berisi kode, kabar masuk perangkat, dan transaksi gagal dibuang sebelum apa pun dikirim.
 - Worker masuk ke database lewat `record_bank_mail` dengan satu kunci acak. Kunci itu cuma bisa menambah catatan, tidak bisa membaca apa pun. Yang disimpan cuma hash-nya, dan `renew_mail_key()` membuat kunci lama mati. Karena itu fungsi ini memang terbuka tanpa login.
 - Email bank yang ada jumlahnya tapi bentuknya belum dikenal tidak dicatat. Jumlahnya kelihatan di "Catat otomatis".
@@ -21,9 +21,21 @@
 **Belajar dari jawaban**
 - Akun tiap bank ditanyakan sekali di "Perlu dicek", lalu diingat.
 - Isi saldo dan kirim uang ke akun sendiri dijawab "Pindah uang" sekali, lalu diingat. Kalau dua bank sama-sama memberi kabar, pindahnya ketahuan sendiri.
-- Tarik tunai jadi pindah uang ke akun tunai, kalau akun tunainya cuma satu.
+- Tarik dan setor tunai jadi pindah uang dengan akun tunai, kalau akun tunainya cuma satu.
+
+**Dicocokkan dengan email asli (27 Des 2026)**
+- Atas izin Denny, bentuk email dari Gmail Denny dibaca. Tidak ada isinya yang disimpan. Contoh di tes memakai nama dan angka karangan.
+- Yang terbaca: QRIS, transfer sesama bank, transfer ke bank lain, virtual account, isi dompet digital, tarik dan setor tunai, belanja kartu online, dan uang masuk di bank yang mengabarkannya.
+- Biaya transfer ikut dihitung. Transaksi gagal dilewati.
+- Untuk virtual account, yang diingat nama produknya dan nama pemiliknya. Jadi isi saldo sendiri dan isi saldo orang lain tidak tertukar.
+- `BANKS` berisi alamat pengirim, bukan domainnya, supaya email promo tidak ikut.
+
+**Yang tetap dicatat sendiri**
+- Tidak semua bank mengirim email buat gesek kartu di toko atau uang masuk.
+- Dompet digital tidak mengirim email transaksi. Yang ketahuan hanya waktu saldonya diisi dari bank.
 
 **Belum pasti**
-- Label yang dibaca di `read-mail.ts` disusun dari contoh karangan. Harus dicocokkan dengan bentuk email asli sebelum dipakai.
+- Email dari Gmail Wulan belum dilihat.
+- Apakah tanda lolos DMARC tetap ada setelah diteruskan Gmail.
 
 **Library:** `postal-mime` (MIT-0), membaca susunan email di dalam Worker. Tidak ikut ke aplikasi.

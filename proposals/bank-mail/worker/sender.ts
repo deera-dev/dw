@@ -35,8 +35,11 @@ function senderOf(mail: Email): string | null {
 }
 
 export function bankOf(mail: Email, banks: Banks): string | null {
-  const domain = senderOf(mail)?.split('@').at(-1)
-  return domain && Object.hasOwn(banks, domain) ? (banks[domain] ?? null) : null
+  const sender = senderOf(mail) ?? ''
+  const known = [sender, sender.split('@').at(-1) ?? ''].find((name) =>
+    Object.hasOwn(banks, name),
+  )
+  return known ? (banks[known] ?? null) : null
 }
 
 export function isForwardingConfirmation(mail: Email): boolean {

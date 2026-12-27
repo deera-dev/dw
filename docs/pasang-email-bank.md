@@ -17,7 +17,7 @@ Belum terpasang. Semua langkah oleh Denny, urut dari atas. Alasannya di `docs/ke
 | `SUPABASE_KEY` | teks | kunci publik yang diawali `sb_publishable_` |
 | `MAIL_KEY` | rahasia | hasil langkah 1 |
 | `CONFIRM_TO` | teks | Gmail Denny |
-| `BANKS` | teks | domain pengirim dan nama banknya, contoh `{"bank.example":"Bank Contoh"}` |
+| `BANKS` | teks | alamat pengirim email transaksi dan nama banknya, huruf kecil semua, contoh `{"transaksi@bank.example":"Bank Contoh"}` |
 
 ## 3. Alamat email
 1. Di `deera.id`, buka **Email Routing**, tekan **Onboard Domain**. Cloudflare menambahkan catatan DNS untuk menerima email.
@@ -27,7 +27,7 @@ Belum terpasang. Semua langkah oleh Denny, urut dari atas. Alasannya di `docs/ke
 ## 4. Gmail, di komputer, untuk Denny lalu Wulan
 1. **Settings**, **Forwarding and POP/IMAP**, tambahkan alamat DW. Email persetujuannya sampai di Gmail Denny. Buka tautannya.
 2. Jangan nyalakan penerusan untuk semua email.
-3. Buat filter: **From** diisi domain bank, lalu **Forward it to** alamat DW.
+3. Buat filter: **From** diisi alamat pengirim yang sama dengan `BANKS`, lalu **Forward it to** alamat DW.
 
 ## Mematikan
 Hapus filter di Gmail. Untuk memutus saat itu juga, jalankan `select renew_mail_key();`, supaya kunci yang dipegang Worker tidak berlaku lagi.

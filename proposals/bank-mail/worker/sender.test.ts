@@ -14,6 +14,15 @@ test('knows the bank when the receiver checked the sender', async () => {
   expect(await bank({ from: 'Bank Lain <contoh@lain.example>' })).toBe('Bank Lain')
 })
 
+test('one address of a bank can be known without the rest of its domain', async () => {
+  const known = async (from: string) =>
+    bankOf(await PostalMime.parse(sampleMail({ from })), {
+      'contoh@bank.example': 'Bank Contoh',
+    })
+  expect(await known('Bank Contoh <Contoh@bank.example>')).toBe('Bank Contoh')
+  expect(await known('Bank Contoh <promo@bank.example>')).toBeNull()
+})
+
 test.each([
   ['no check at all', { results: '' }],
   ['a failed check', { results: 'mx.cloudflare.net; dkim=pass; dmarc=fail' }],
