@@ -8,6 +8,11 @@ import { AccountsPage } from '@/features/finance/accounts-page'
 import { MoneyLayout } from '@/features/finance/money-layout'
 import { SummaryPage } from '@/features/finance/summary-page'
 import { TransactionsPage } from '@/features/finance/transactions-page'
+import { MealsLayout } from '@/features/meals/meals-layout'
+import { PlanPage } from '@/features/meals/plan-page'
+import { RecipePage } from '@/features/meals/recipe-page'
+import { RecipesPage } from '@/features/meals/recipes-page'
+import { readDateSearch } from '@/shared/date-search'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
 import { ErrorPage, NotFoundPage } from './pages'
@@ -19,6 +24,12 @@ const moneyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/money',
   component: MoneyLayout,
+})
+
+const mealsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'meals',
+  component: MealsLayout,
 })
 
 const routeTree = rootRoute.addChildren([
@@ -40,6 +51,24 @@ const routeTree = rootRoute.addChildren([
       component: AccountsPage,
     }),
   ]),
+  mealsRoute.addChildren([
+    createRoute({
+      getParentRoute: () => mealsRoute,
+      path: '/meals',
+      validateSearch: readDateSearch,
+      component: PlanPage,
+    }),
+    createRoute({
+      getParentRoute: () => mealsRoute,
+      path: '/meals/recipes',
+      component: RecipesPage,
+    }),
+  ]),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/meals/recipes/$recipeId',
+    component: RecipePage,
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),
 ])
 

@@ -6,18 +6,23 @@ export function formatNumber(value: number): string {
   return value <= -0.5 ? `-${grouped}` : grouped
 }
 
-const SHORT_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 const SHORT_MONTHS = 'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split(' ')
 const MONTHS =
   'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(
     ' ',
   )
 
+export function formatShortDay(dateKey: string): string {
+  return DAYS[new Date(`${dateKey}T00:00:00`).getDay()]?.slice(0, 3) ?? ''
+}
+
 export function formatDay(dateKey: string, todayKey: string): string {
   if (dateKey === todayKey) return 'Hari ini'
   if (dateKey === addDays(todayKey, -1)) return 'Kemarin'
+  if (dateKey === addDays(todayKey, 1)) return 'Besok'
   const date = new Date(`${dateKey}T00:00:00`)
-  return `${SHORT_DAYS[date.getDay()]}, ${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`
+  return `${DAYS[date.getDay()]}, ${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`
 }
 
 export function formatMonth(monthKey: string): string {
