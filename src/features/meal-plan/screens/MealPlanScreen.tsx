@@ -10,8 +10,9 @@ import {
   View,
 } from 'react-native'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
 import { addDays, startOfWeek, toDateKey } from '../../../shared/lib/localDate'
+import { messages } from '../../../shared/messages'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import EmptyState from '../../../shared/ui/EmptyState'
 import FadeIn from '../../../shared/ui/FadeIn'
@@ -170,7 +171,7 @@ function DailyPlanner() {
         created_by: session.user.id,
       })
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSavingType(null)
     }

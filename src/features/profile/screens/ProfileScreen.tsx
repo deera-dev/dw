@@ -4,8 +4,9 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useProfilesList, useUpdateProfile } from '../../../shared/hooks/useProfiles'
 import { showAlert } from '../../../shared/lib/confirm'
 import { exportAllDataAsJson } from '../../../shared/lib/dataExport'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
 import { formatMl, glassesToMl, WATER_GLASS_ML } from '../../../shared/lib/hydration'
+import { messages } from '../../../shared/messages'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import Card from '../../../shared/ui/Card'
 import DatePickerField from '../../../shared/ui/DatePickerField'
@@ -65,7 +66,7 @@ function ProfileEditor() {
       })
       setEditing(false)
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }
@@ -246,7 +247,7 @@ function HealthTargetsEditor() {
       })
       setEditing(false)
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }
@@ -351,7 +352,7 @@ function SmokingSettingsEditor() {
         patch: { is_smoker: v },
       })
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     }
   }
 
@@ -374,7 +375,7 @@ function SmokingSettingsEditor() {
       })
       setEditing(false)
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }
@@ -453,7 +454,7 @@ function DataExportButton() {
     try {
       await exportAllDataAsJson()
     } catch (e) {
-      showAlert('Gagal mengekspor', errorMessage(e))
+      showAlert(messages.errors.exportFailed, describeError(e))
     } finally {
       setExporting(false)
     }

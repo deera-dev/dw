@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import { type BmiCategory, calculateBmi, categorizeBmi } from '../../../shared/lib/bmi'
 import { showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
 import {
   estimateMinutesForLog,
   formatPrescription,
@@ -21,6 +21,7 @@ import {
   type ProgramItem,
 } from '../../../shared/lib/exerciseProgram'
 import { computeStreakDays } from '../../../shared/lib/streak'
+import { messages } from '../../../shared/messages'
 import type { Tables } from '../../../shared/types/database'
 import { useAuthStore } from '../../auth/store/authStore'
 import {
@@ -104,7 +105,7 @@ function ProfileExerciseProgress({
           durationMinutes: estimateMinutesForLog(item),
         })
       } catch (e) {
-        showAlert('Gagal menyimpan', errorMessage(e))
+        showAlert(messages.errors.notSaved, describeError(e))
       }
     }
   }

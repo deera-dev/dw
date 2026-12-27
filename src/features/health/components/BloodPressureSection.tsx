@@ -7,7 +7,8 @@ import {
   categorizeBloodPressure,
 } from '../../../shared/lib/bloodPressure'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
+import { messages } from '../../../shared/messages'
 import type { Tables } from '../../../shared/types/database'
 import { useAuthStore } from '../../auth/store/authStore'
 import {
@@ -181,7 +182,7 @@ export default function BloodPressureSection() {
       setEditingId(null)
       setShowForm(false)
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }

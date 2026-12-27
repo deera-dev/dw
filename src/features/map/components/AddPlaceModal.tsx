@@ -3,7 +3,8 @@ import * as Location from 'expo-location'
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
+import { messages } from '../../../shared/messages'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
 import { PLACE_CATEGORIES, type PlaceCategory } from '../constants'
@@ -58,7 +59,7 @@ export default function AddPlaceModal({
       reset()
       onClose()
     } catch (e) {
-      showAlert('Gagal menyimpan tempat', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }

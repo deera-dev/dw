@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
+import { messages } from '../../../shared/messages'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import type { Tables } from '../../../shared/types/database'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
@@ -75,7 +76,7 @@ export default function AddReminderModal() {
       form.reset()
       form.closeModal()
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }

@@ -24,6 +24,9 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - `authStore.init` berhenti menunggu setelah 8 detik, karena sesi rusak di HP bisa membuat Supabase menunggu tanpa akhir.
 - `signIn` tidak melempar kesalahan. Hasilnya dibaca dari `error` di store.
 
+- "Ingat saya" menyimpan nama saja. `removeStoredPassword` menghapus kata sandi yang disimpan versi lama, dan dijalankan setiap aplikasi dibuka. Boleh dihapus setelah semua HP memakai versi baru.
+- Kalimat kesalahan dibuat di `shared/lib/describeError.ts`. Pesan asli dari sistem tidak pernah ditampilkan.
+
 ## Data bersama
 - `useRealtimeSync` mendengar perubahan tabel dan memuat ulang data yang terkait, supaya perubahan dari satu HP muncul di HP lain. Baru menyala setelah masuk.
 - Riwayat diisi trigger di database. Aplikasi hanya membaca. Layarnya (`features/activity`) sudah ada, tapi belum punya jalan masuk sampai tab Menu dibuat.

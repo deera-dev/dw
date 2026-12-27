@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { Session } from '@supabase/supabase-js'
 import { create } from 'zustand'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeLoginError } from '../../../shared/lib/describeError'
 import { clearPushToken, registerPushToken } from '../../../shared/lib/notifications'
+import { removeStoredPassword } from '../../../shared/lib/rememberedName'
 import { supabase } from '../../../shared/lib/supabase'
+import { messages } from '../../../shared/messages'
 
 type AuthState = {
   session: Session | null
@@ -22,6 +24,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   error: null,
 
   init: () => {
+    removeStoredPassword().catch(() => {})
     const timeout = new Promise<'timeout'>((resolve) =>
       setTimeout(() => resolve('timeout'), SESSION_TIMEOUT_MS),
     )
@@ -32,21 +35,20 @@ export const useAuthStore = create<AuthState>((set) => ({
           await AsyncStorage.clear().catch(() => {})
           set({
             loading: false,
-            error:
-              'Sesi login lama bermasalah dan sudah dibersihkan. Silakan masuk lagi.',
+            error: messages.errors.sessionExpired,
           })
           return
         }
         const { data, error } = result
         if (error) {
-          set({ loading: false, error: error.message })
+          set({ loading: false, error: describeLoginError(error) })
           return
         }
         set({ session: data.session, loading: false })
         if (data.session) registerPushToken(data.session.user.id)
       })
       .catch((e: unknown) => {
-        set({ loading: false, error: errorMessage(e, 'Gagal terhubung ke server.') })
+        set({ loading: false, error: describeLoginError(e) })
       })
     supabase.auth.onAuthStateChange((event, session) => {
       set({ session })
@@ -57,7 +59,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   signIn: async (email, password) => {
     set({ error: null })
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) set({ error: error.message })
+    if (error) set({ error: describeLoginError(error) })
   },
 
   signOut: async () => {

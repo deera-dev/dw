@@ -8,14 +8,15 @@ import {
   ScrollView,
   Text,
   TextInput,
-  View,
 } from 'react-native'
 import { usernameToEmail } from '../../../shared/lib/auth'
 import {
-  clearRememberedLogin,
-  loadRememberedLogin,
-  saveRememberedLogin,
-} from '../../../shared/lib/rememberedLogin'
+  clearRememberedName,
+  loadRememberedName,
+  removeStoredPassword,
+  saveRememberedName,
+} from '../../../shared/lib/rememberedName'
+import { messages } from '../../../shared/messages'
 import { BRAND_ACCENT } from '../../../shared/theme/theme'
 import { useAuthStore } from '../store/authStore'
 
@@ -27,13 +28,12 @@ export default function LoginScreen() {
   const [rememberMe, setRememberMe] = useState(true)
 
   useEffect(() => {
-    loadRememberedLogin().then((saved) => {
-      if (saved) {
-        setUsername(saved.username)
-        setPassword(saved.password)
-        setRememberMe(true)
-      }
-    })
+    removeStoredPassword()
+      .then(loadRememberedName)
+      .then((name) => {
+        if (name) setUsername(name)
+      })
+      .catch(() => {})
   }, [])
 
   async function handleLogin() {
@@ -44,9 +44,9 @@ export default function LoginScreen() {
       const latestError = useAuthStore.getState().error
       if (!latestError) {
         if (rememberMe) {
-          await saveRememberedLogin({ username: username.trim(), password })
+          await saveRememberedName(username.trim())
         } else {
-          await clearRememberedLogin()
+          await clearRememberedName()
         }
       }
     } finally {
@@ -75,7 +75,7 @@ export default function LoginScreen() {
           style={{ color: '#EDEDED' }}
           placeholderTextColor="#8A8D94"
           className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
-          placeholder="Nama"
+          placeholder={messages.login.name}
           autoCapitalize="none"
           autoCorrect={false}
           value={username}
@@ -85,7 +85,7 @@ export default function LoginScreen() {
           style={{ color: '#EDEDED' }}
           placeholderTextColor="#8A8D94"
           className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
-          placeholder="Password"
+          placeholder={messages.login.password}
           secureTextEntry
           value={password}
           onChangeText={setPassword}
@@ -101,7 +101,7 @@ export default function LoginScreen() {
             size={18}
             color={rememberMe ? BRAND_ACCENT : '#8A8D94'}
           />
-          <Text className="text-sm text-ink">Ingat saya</Text>
+          <Text className="text-sm text-ink">{messages.login.rememberMe}</Text>
         </Pressable>
 
         {error && <Text className="mb-3 text-center text-danger">{error}</Text>}
@@ -113,12 +113,11 @@ export default function LoginScreen() {
           disabled={submitting}
         >
           {submitting ? (
-            <View className="flex-row items-center gap-2">
-              <ActivityIndicator color="#fff" />
-              <Text className="text-base font-semibold text-white">Memproses…</Text>
-            </View>
+            <ActivityIndicator color="#fff" />
           ) : (
-            <Text className="text-base font-semibold text-white">Masuk</Text>
+            <Text className="text-base font-semibold text-white">
+              {messages.login.submit}
+            </Text>
           )}
         </Pressable>
       </ScrollView>

@@ -26,4 +26,4 @@
 - Fitur yang mengambil isi fitur lain, terutama `auth` dan `profile`. Kunci query di `src/app` juga dipakai dari `src/features` dan `src/shared`.
 - Saldo akun dan uang masuk keluar bulan ini masih dihitung di aplikasi (`finance/lib/accountBalance.ts`). Memindahkannya butuh perubahan database, jadi menunggu Denny.
 - `supabase/migrations`, dan tes untuk layar.
-- Penyimpanan "Ingat saya".
+- Sesi masuk masih di penyimpanan biasa HP. Penyimpanan aman butuh library native dan build baru, jadi menunggu Denny.

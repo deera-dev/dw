@@ -10,8 +10,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native'
 import { useProfilesList, useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
 import { distanceMeters, formatDurationShort } from '../../../shared/lib/geo'
+import { messages } from '../../../shared/messages'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import type { Tables } from '../../../shared/types/database'
 import Card from '../../../shared/ui/Card'
@@ -326,7 +327,7 @@ export default function MapScreen() {
     try {
       await setSharing.mutateAsync({ profileId: userId, isSharing: value })
     } catch (e) {
-      showAlert('Gagal mengubah pengaturan lokasi', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     }
   }
 

@@ -1,7 +1,8 @@
 import * as Location from 'expo-location'
 import { useEffect, useRef } from 'react'
 import { showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
+import { messages } from '../../../shared/messages'
 import { useUpsertLocation } from './useMap'
 
 export function useLocationWatcher(profileId: string | undefined, enabled: boolean) {
@@ -45,7 +46,9 @@ export function useLocationWatcher(profileId: string | undefined, enabled: boole
       )
     }
 
-    start().catch((e: unknown) => showAlert('Gagal mengaktifkan lokasi', errorMessage(e)))
+    start().catch((e: unknown) =>
+      showAlert(messages.errors.locationNotShared, describeError(e)),
+    )
 
     return () => {
       cancelled = true

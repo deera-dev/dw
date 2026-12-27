@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
+import { messages } from '../../../shared/messages'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
 import { useAuthStore } from '../../auth/store/authStore'
@@ -42,7 +43,7 @@ export default function AddTransactionModal() {
       form.reset()
       form.closeModal()
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }

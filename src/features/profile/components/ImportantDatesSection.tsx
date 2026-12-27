@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
-import { errorMessage } from '../../../shared/lib/errorMessage'
+import { describeError } from '../../../shared/lib/describeError'
+import { messages } from '../../../shared/messages'
 import DatePickerField from '../../../shared/ui/DatePickerField'
 import { useAuthStore } from '../../auth/store/authStore'
 import {
@@ -59,7 +60,7 @@ export default function ImportantDatesSection() {
       setPickedDate('')
       setShowForm(false)
     } catch (e) {
-      showAlert('Gagal menyimpan', errorMessage(e))
+      showAlert(messages.errors.notSaved, describeError(e))
     } finally {
       setSaving(false)
     }
