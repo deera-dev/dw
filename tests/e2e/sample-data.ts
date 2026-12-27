@@ -1,0 +1,124 @@
+const now = new Date()
+const month = (back: number) => {
+  const date = new Date(now.getFullYear(), now.getMonth() - back, 1, 12)
+  return date.toISOString().slice(0, 10)
+}
+const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000)
+const dateKey = (days: number) =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(daysAgo(days))
+
+const profile = (id: string, name: string) => ({
+  id,
+  name,
+  height_cm: 165,
+  is_smoker: false,
+  daily_water_target_glasses: 8,
+  weekly_exercise_target_minutes: 150,
+})
+
+const transaction = (
+  id: string,
+  days: number,
+  person: string,
+  category: string,
+  amount: number,
+  description: string | null = null,
+  type = 'pengeluaran',
+) => ({
+  id,
+  type,
+  category,
+  amount,
+  description,
+  account_id: 'bank',
+  recorded_by: person,
+  transaction_date: dateKey(days),
+  created_at: daysAgo(days).toISOString(),
+})
+
+const spending = [2_100_000, 1_850_000, 2_400_000, 1_600_000, 2_250_000, 1_900_000]
+
+export const user = {
+  id: 'first',
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'denny@deera.id',
+  app_metadata: {},
+  user_metadata: {},
+  created_at: '2026-01-01T00:00:00Z',
+}
+
+export const tables: Record<string, unknown[]> = {
+  profiles: [profile('first', 'denny'), profile('second', 'wulan')],
+  accounts: [
+    { id: 'bank', name: 'Rekening contoh', type: 'bank', initial_balance: 5_000_000 },
+    { id: 'cash', name: 'Dompet', type: 'cash', initial_balance: 300_000 },
+  ],
+  transactions: [
+    transaction('t1', 0, 'second', 'Belanja', 412_000, 'Pasar dan sabun cuci'),
+    transaction('t2', 0, 'first', 'Bensin', 50_000),
+    transaction('t3', 1, 'first', 'Makan di luar', 185_000, 'Makan siang'),
+    transaction('t4', 2, 'second', 'Listrik', 350_000),
+    transaction('t5', 2, 'first', 'Gaji', 3_000_000, null, 'pemasukan'),
+  ],
+  v_current_balance: [{ balance: 7_303_000 }],
+  v_current_month_expense: [{ total_pengeluaran_bulan_ini: 997_000 }],
+  v_monthly_summary: spending.flatMap((total, back) => [
+    {
+      month: month(back),
+      type: 'pengeluaran',
+      category: 'Belanja',
+      total: total * 0.6,
+      jumlah_transaksi: 8,
+    },
+    {
+      month: month(back),
+      type: 'pengeluaran',
+      category: 'Listrik',
+      total: total * 0.4,
+      jumlah_transaksi: 1,
+    },
+    {
+      month: month(back),
+      type: 'pemasukan',
+      category: 'Gaji',
+      total: 3_000_000,
+      jumlah_transaksi: 1,
+    },
+  ]),
+  v_today_meals: [
+    { id: 'm1', meal_type: 'siang', menu_description: 'Soto ayam' },
+    { id: 'm2', meal_type: 'malam', menu_description: 'Sayur asem, tempe goreng' },
+  ],
+  f_today_reminders: [
+    { reminder_id: 'r1', title: 'Bayar internet', occurs_at: now.toISOString() },
+  ],
+  water_logs: [
+    {
+      id: 'w1',
+      created_by: 'first',
+      amount_glasses: 5,
+      recorded_at: now.toISOString(),
+    },
+    {
+      id: 'w2',
+      created_by: 'second',
+      amount_glasses: 3,
+      recorded_at: now.toISOString(),
+    },
+  ],
+  weight_logs: [0, 7, 14, 21, 28].flatMap((days, index) => [
+    {
+      id: `a${days}`,
+      created_by: 'first',
+      weight_kg: 70 + index * 0.4,
+      recorded_at: daysAgo(days).toISOString(),
+    },
+    {
+      id: `b${days}`,
+      created_by: 'second',
+      weight_kg: 60 - index * 0.2,
+      recorded_at: daysAgo(days).toISOString(),
+    },
+  ]),
+}

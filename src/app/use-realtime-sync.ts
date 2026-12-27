@@ -1,0 +1,39 @@
+import { type QueryKey, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { supabase } from '@/lib/supabase'
+import { queryKeys } from '@/shared/query-keys'
+
+const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
+  transactions: [
+    queryKeys.transactions,
+    queryKeys.allTransactions,
+    queryKeys.monthlySummary,
+    queryKeys.balance,
+    queryKeys.currentMonthExpense,
+  ],
+  accounts: [queryKeys.accounts, queryKeys.balance],
+  profiles: [queryKeys.profiles],
+  meal_plans: [queryKeys.todayMeals],
+  reminders: [queryKeys.todayReminders],
+  water_logs: [queryKeys.waterToday],
+  weight_logs: [queryKeys.weightRecentAll],
+}
+
+export function useRealtimeSync(enabled: boolean) {
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    if (!enabled) return
+    const channel = supabase
+      .channel('dw-shared-data')
+      .on('postgres_changes', { event: '*', schema: 'public' }, ({ table }) => {
+        for (const queryKey of KEYS_BY_TABLE[table] ?? []) {
+          queryClient.invalidateQueries({ queryKey })
+        }
+      })
+      .subscribe()
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [enabled, queryClient])
+}

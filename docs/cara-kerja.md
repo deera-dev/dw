@@ -1,0 +1,45 @@
+# Cara kerja dan alasannya
+
+Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuatu ada di sini.
+
+## Menjalankan
+- `pnpm install`, isi `.env.local` seperti `.env.example`, lalu `pnpm dev`. Kuncinya harus yang diawali `sb_publishable_`. Kunci rahasia ditolak waktu aplikasi dibuka.
+- `pnpm check` menjalankan tipe, lint, tes, dan build. `pnpm test:e2e` membuka aplikasi di layar 360 dan 390 px dengan server tiruan, tidak pernah database asli.
+- Gambar layar dari `pnpm test:e2e` diunggah GitHub sebagai `screens` di setiap PR.
+
+## Masuk
+- Denny dan Wulan memilih namanya, bukan mengetik. `shared/username.ts` menambahkan akhiran email karena Supabase butuh email.
+- Yang diingat hanya siapa yang terakhir masuk, di `localStorage`. Kata sandi tidak pernah disimpan.
+- `session-store` berhenti menunggu setelah 8 detik, karena sesi rusak bisa membuat Supabase menunggu tanpa akhir.
+- Keluar hanya berlaku di perangkat itu. Perangkat lain tetap masuk.
+- Kalimat kesalahan dibuat di `shared/describe-error.ts`. Pesan asli dari sistem tidak pernah ditampilkan.
+
+## Tombol kembali
+- Lembar yang terbuka disimpan di riwayat browser lewat `useOverlay`, jadi tombol kembali Android dan geser kembali iPhone menutup lembar dulu, baru pindah halaman.
+- Nama lembar adalah id barisnya, atau `...-new` untuk yang baru. Isian selalu mulai dari baris itu, tidak terbawa dari lembar sebelumnya.
+- Pindah antar bagian Uang tidak menambah riwayat, supaya kembali tidak perlu ditekan berkali-kali.
+
+## Warna orang
+- Biru dan merah muda ditentukan dari akun yang masuk (`shared/people.ts`), bukan dari nama di profil, jadi tetap benar kalau namanya diganti.
+
+## Data bersama
+- `useRealtimeSync` mendengar perubahan tabel dan memuat ulang data yang terkait, supaya perubahan dari satu HP muncul di HP lain. Tabel baru ditambahkan di `KEYS_BY_TABLE`.
+- Data juga dimuat ulang waktu aplikasi dibuka lagi, karena sambungan langsung putus selama HP terkunci.
+
+## Tanggal
+- Semua hitungan tanggal lewat `shared/local-date.ts`, memakai jam di HP. `toISOString()` memakai UTC, jadi tengah malam WIB terbaca sebagai hari sebelumnya.
+
+## Uang
+- Saldo akun = saldo awal + uang masuk - uang keluar. Tidak disimpan sebagai angka, supaya selalu cocok dengan daftar transaksi.
+- Sisa uang, sisa bulan ini, dan semua akun adalah tiga angka berbeda. Artinya di `glossary.md`.
+- Tanggal transaksi baru dikirim dari HP. Kalau diserahkan ke database, transaksi sebelum jam 07.00 bisa masuk ke hari kemarin.
+- Akun yang terisi sendiri di formulir adalah akun yang terakhir dipakai orang itu.
+- Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
+- Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
+
+## Minum
+- Setelah jam 18.00, target minum yang belum tercapai disorot supaya bisa saling mengingatkan.
+
+## Aplikasi Android lama
+- Kodenya ada di riwayat git sampai `feat/home-and-money`. Aplikasi yang sudah terpasang tidak bergantung pada repo ini, cuma pada database.
+- `SETUP_NOTIFIKASI.md` menjelaskan pengingat yang masih dipakai aplikasi itu.

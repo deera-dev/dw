@@ -1,0 +1,52 @@
+import { addDays } from './local-date'
+
+export function formatNumber(value: number): string {
+  const digits = String(Math.abs(Math.round(value)))
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return value <= -0.5 ? `-${grouped}` : grouped
+}
+
+const SHORT_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+const SHORT_MONTHS = 'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split(' ')
+const MONTHS =
+  'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(
+    ' ',
+  )
+
+export function formatDay(dateKey: string, todayKey: string): string {
+  if (dateKey === todayKey) return 'Hari ini'
+  if (dateKey === addDays(todayKey, -1)) return 'Kemarin'
+  const date = new Date(`${dateKey}T00:00:00`)
+  return `${SHORT_DAYS[date.getDay()]}, ${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`
+}
+
+export function formatMonth(monthKey: string): string {
+  const [year, month] = monthKey.split('-')
+  return `${MONTHS[Number(month) - 1]} ${year}`
+}
+
+export function formatShortMonth(monthKey: string): string {
+  return SHORT_MONTHS[Number(monthKey.split('-')[1]) - 1] ?? ''
+}
+
+export function formatDecimal(value: number): string {
+  return String(Math.round(value * 10) / 10).replace('.', ',')
+}
+
+export function formatShortAmount(value: number): string {
+  if (value >= 1_000_000) return `${formatDecimal(value / 1_000_000)} jt`
+  if (value >= 1_000) return `${Math.round(value / 1_000)} rb`
+  return formatNumber(value)
+}
+
+export function formatRupiah(value: number): string {
+  const amount = formatNumber(value)
+  return amount.startsWith('-') ? `-Rp${amount.slice(1)}` : `Rp${amount}`
+}
+
+export function formatTime(iso: string): string {
+  const date = new Date(iso)
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  return `${hours}.${minutes}`
+}
