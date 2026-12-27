@@ -37,8 +37,9 @@ Selalu gelap. Semua lewat token.
 - **Isi ada di kotak membulat** selebar layar dikurangi tepi 20 px. Kelas `panel` untuk satu kotak. Jangan menaruh kotak di dalam kotak.
 - **Daftar:** satu kotak per kelompok, barisnya dipisah garis tipis. `ListRow` dan `CheckRow` sudah membentuk sudutnya sendiri. Baris buatan sendiri memakai `LIST_ITEM` dan `ROW`.
 - **Denny di kiri, Wulan di kanan**, tetap, di setiap perbandingan berdua. Dua bidang terpisah dengan jarak 12 px.
-- **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, menit olahraga. Kalau tidak mewakili angka, jangan digambar.
-- Tanda orang di baris daftar: garis pendek 6 px di kiri. Baris uang tanpa warna orang.
+- **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, menit olahraga, isi pos yang terpakai. Kalau tidak mewakili angka, jangan digambar.
+- Tanda orang di baris daftar: garis pendek 6 px di kiri, kalau barisnya punya satu orang.
+- Uang selalu netral, karena uangnya uang bersama. Tidak ada biru, merah muda, atau nama orang di layar uang.
 - **Sudut:** kotak dan lembar 28 px (`rounded-panel`), isian 20 px (`rounded-control`), tombol dan pilihan `rounded-full`.
 - Tepi layar 20 px, antar kotak 12 px, jarak kelipatan 4.
 

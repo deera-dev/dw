@@ -26,13 +26,12 @@ beforeEach(() => {
   setSignedIn(true)
 })
 
-test('shows who recorded each transaction and the total of the month', async () => {
+test('shows shared money without telling who spent it', async () => {
   renderApp('/money')
-  expect(
-    await screen.findByRole('button', { name: 'Belanja Wulan · BCA 412.000' }),
-  ).toBeVisible()
-  expect(await screen.findAllByText('Rp412.000')).toHaveLength(2)
+  expect(await screen.findByRole('button', { name: 'Belanja BCA 412.000' })).toBeVisible()
+  expect(await screen.findByText('Rp412.000')).toBeVisible()
   expect(await screen.findByText('Rp588.000')).toBeVisible()
+  expect(screen.queryByText(/Denny|Wulan/)).toBeNull()
 })
 
 test('saves an expense to the usual account with today as its date', async () => {

@@ -2,6 +2,7 @@ import type { Tables } from '@/lib/database.types'
 
 export type Account = Tables<'accounts'>
 export type Transaction = Tables<'transactions'>
+export type Transfer = Tables<'account_transfers'>
 
 export type AccountType = 'bank' | 'tabungan' | 'saham' | 'cash' | 'lainnya'
 
@@ -16,12 +17,17 @@ export const ACCOUNT_TYPE_OPTIONS: AccountType[] = [
 export function computeAccountBalance(
   account: Account,
   transactions: Transaction[],
+  transfers: Transfer[] = [],
 ): number {
   let balance = account.initial_balance
   for (const tx of transactions) {
     if (tx.account_id !== account.id) continue
     if (tx.type === 'pemasukan') balance += tx.amount
     else if (tx.type === 'pengeluaran') balance -= tx.amount
+  }
+  for (const { from_account_id, to_account_id, amount } of transfers) {
+    if (from_account_id === account.id) balance -= amount
+    if (to_account_id === account.id) balance += amount
   }
   return balance
 }

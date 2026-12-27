@@ -19,5 +19,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "proposals", "config", "*.config.ts"]
+  "include": ["src", "tests", "proposals", "supabase", "config", "*.config.ts"]
 }
