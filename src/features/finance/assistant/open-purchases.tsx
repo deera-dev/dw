@@ -31,7 +31,7 @@ export function OpenPurchases() {
   if (purchases.length === 0) return null
   return (
     <section>
-      <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">{text.openTitle}</h2>
+      <h2 className="px-gutter pt-6 pb-2 font-bold text-muted">{text.openTitle}</h2>
       <ul>
         {purchases.map((purchase) => (
           <ListRow

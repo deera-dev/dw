@@ -22,7 +22,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Pindah antar bagian Uang tidak menambah riwayat, supaya kembali tidak perlu ditekan berkali-kali.
 
 ## Cari
-- Halaman `/search` mencari di data yang sudah diambil layar lain, jadi tidak ada permintaan khusus ke database. Transaksi yang dicari adalah yang tampil di halaman Transaksi.
+- Halaman `/search` mencari di data yang sudah diambil layar lain, jadi tidak ada permintaan khusus ke database. Transaksi yang dicari adalah semua transaksi, sama dengan halaman Transaksi.
 - Semua kata harus cocok. Kalau tidak ada yang cocok, dicari yang beda satu huruf dan ditulis bahwa itu tebakan. Angka tidak pernah ditebak.
 - Halaman atau formulir baru didaftarkan di `src/app/search/features.ts` dan kata lainnya di `messages.search.features`. Data baru di `use-records.ts`.
 - Yang dicari ikut di alamatnya, jadi tombol kembali membuka hasil yang tadi.
@@ -42,6 +42,8 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Saldo akun = saldo awal + uang masuk - uang keluar. Tidak disimpan sebagai angka, supaya selalu cocok dengan daftar transaksi.
 - Sisa uang, sisa bulan ini, dan semua akun adalah tiga angka berbeda. Artinya di `glossary.md`.
 - Tanggal transaksi baru dikirim dari HP. Kalau diserahkan ke database, transaksi sebelum jam 07.00 bisa masuk ke hari kemarin.
+- Halaman Transaksi memuat semua transaksi, tapi yang digambar 60 dulu supaya tetap ringan. Cari, saring, dan urutkan berlaku untuk semuanya, aturannya di `record-search.ts`.
+- Kalau diurutkan dari jumlahnya, daftar tidak dibagi per hari. Harinya ditulis di tiap baris.
 - Akun yang terisi sendiri di formulir adalah akun yang terakhir dipakai orang itu.
 - Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
 - Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
@@ -57,6 +59,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Bulan yang mulai tanggal 15 ke atas memakai nama bulan sesudahnya. Mulai tanggal 25 berarti "Januari" adalah 25 Desember sampai 24 Januari.
 - Mengatur awal bulan menanyakan uang yang ada sekarang. Uang awalnya dihitung mundur dari situ, supaya transaksi yang sudah tercatat bulan ini tidak terhitung dua kali.
 - Tagihan dianggap lunas begitu ada pengeluaran di posnya bulan itu.
+- Tambah pos sebelum rencananya ada membuka "Atur awal bulan" dulu, karena pos butuh uang awal.
 
 ## Catatan uang yang masuk sendiri
 - Semua yang tidak diketik di formulir transaksi lewat satu fungsi, `record_money_entry`. Kotak catatan, email, dan notifikasi tidak menulis ke `transactions` sendiri.
