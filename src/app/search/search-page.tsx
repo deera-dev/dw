@@ -1,5 +1,6 @@
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
+import { Cat } from '@/shared/cats/cat'
 import { messages } from '@/shared/messages'
 import { Field } from '@/shared/ui/field'
 import { ListRow } from '@/shared/ui/list-row'
@@ -94,7 +95,10 @@ export function SearchPage() {
       </search>
       <div role="status" className="px-gutter">
         {!isEmpty && groups.length === 0 ? (
-          <p className="pt-5 text-muted">{text.nothing}</p>
+          <div className="flex items-center gap-3 pt-5 text-muted">
+            <Cat who="jejen" mood="thinking" pose="head" alt="" className="size-16" />
+            <p>{text.nothing}</p>
+          </div>
         ) : null}
         {isGuess && groups.length > 0 ? (
           <p className="pt-5 text-muted">{text.guess}</p>
