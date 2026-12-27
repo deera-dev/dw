@@ -1,0 +1,28 @@
+# Istilah
+
+Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekarang.
+
+| Di layar | Di kode | Tabel | Catatan |
+|---|---|---|---|
+| Transaksi | `transaction` | `transactions` | `type`: `pemasukan`, `pengeluaran` |
+| Uang masuk | `income` | | nilai lama `pemasukan` |
+| Uang keluar | `expense` | | nilai lama `pengeluaran` |
+| Akun | `account` | `accounts` | tempat uang: rekening, tabungan, tunai. Bukan akun untuk masuk. |
+| Saldo awal | `initialBalance` | `accounts.initial_balance` | |
+| Sisa uang | `cashFlow` | | uang masuk dikurangi uang keluar bulan ini, bukan jumlah saldo semua akun |
+| Menu makan | `mealPlan` | `meal_plans` | |
+| Resep | `recipe` | `recipes` | |
+| Pengingat | `reminder` | `reminders` | kategori dan pengulangan memakai nilai lama berbahasa Indonesia |
+| Berat badan | `weightLog` | `weight_logs` | |
+| Tensi | `bloodPressureLog` | `blood_pressure_logs` | |
+| Minum | `waterLog` | `water_logs` | |
+| Olahraga | `exerciseLog` | `exercise_logs` | |
+| Rokok | `smokingLog` | `smoking_logs` | |
+| Kehamilan | `pregnancy` | `pregnancy_profile`, `pregnancy_checklist_items`, `pregnancy_emergency_contacts` | |
+| Rencana jalan-jalan | `travelPlan` | `travel_plans` | |
+| Tempat impian | `wishlistItem` | `travel_wishlist` | |
+| Persiapan | `checklistItem` | `travel_checklist_items` | |
+| Lokasi | `location` | `locations` | posisi terakhir, bukan jejak |
+| Tempat favorit | `savedPlace` | `saved_places` | |
+| Riwayat | `activityLog` | `activity_log` | |
+| Profil | `profile` | `profiles` | |
