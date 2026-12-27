@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { formatNumber, formatRupiah } from '@/shared/format'
 import { messages } from '@/shared/messages'
-import { Button } from '@/shared/ui/button'
 import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
 import type { Transaction } from './account-balance'
+import { AccountPicker } from './account-picker'
 import { CategoryField } from './category-field'
 import { useCategorySuggestions } from './use-category-suggestions'
 import { type TransactionType, useTransactionForm } from './use-transaction-form'
@@ -19,17 +19,11 @@ const TYPES: { value: TransactionType | 'transfer'; label: string }[] = [
 type TransactionFormProps = {
   edited: Transaction | undefined
   onClose: () => void
-  onAddAccount: () => void
   onTransfer?: () => void
 }
 
-export function TransactionForm({
-  edited,
-  onClose,
-  onAddAccount,
-  onTransfer,
-}: TransactionFormProps) {
-  const { values, change, accounts, accountId, save, remove } = useTransactionForm(edited)
+export function TransactionForm({ edited, onClose, onTransfer }: TransactionFormProps) {
+  const { values, change, accountId, save, remove } = useTransactionForm(edited)
   const suggestions = useCategorySuggestions(values.type)
   const amountInput = useRef<HTMLInputElement>(null)
   const isNew = !edited
@@ -68,19 +62,11 @@ export function TransactionForm({
         suggestions={suggestions}
         onChange={(category) => change({ category })}
       />
-      {accounts.length > 0 ? (
-        <Choices
-          label={messages.money.account}
-          options={accounts.map(({ id, name }) => ({ value: id, label: name }))}
-          value={accountId}
-          onChange={(account) => change({ accountId: account })}
-        />
-      ) : (
-        <div className="flex flex-col gap-2">
-          <p>{messages.money.accountFirst}</p>
-          <Button onClick={onAddAccount}>{messages.actions.addAccount}</Button>
-        </div>
-      )}
+      <AccountPicker
+        label={messages.money.account}
+        value={accountId}
+        onChange={(account) => change({ accountId: account })}
+      />
       <Field
         label={messages.money.note}
         autoComplete="off"

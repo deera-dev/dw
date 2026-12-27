@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { messages } from '@/shared/messages'
-import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
-import { useAccounts } from '../use-finance'
+import { AccountPicker } from '../account-picker'
 import type { MailOrigin } from './rules'
 import { useChooseMailAccount } from './use-automation'
 
@@ -14,7 +13,6 @@ export function OriginForm({
   onClose: () => void
 }) {
   const [accountId, setAccountId] = useState(origin.account_id)
-  const { data: accounts = [] } = useAccounts()
   const chooseAccount = useChooseMailAccount()
 
   return (
@@ -26,9 +24,8 @@ export function OriginForm({
       }
       onClose={onClose}
     >
-      <Choices
+      <AccountPicker
         label={messages.automation.account}
-        options={accounts.map(({ id, name }) => ({ value: id, label: name }))}
         value={accountId}
         onChange={setAccountId}
       />

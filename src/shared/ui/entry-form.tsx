@@ -61,6 +61,7 @@ export function EntryForm({
   return (
     <form
       onSubmit={submit}
+      onChange={() => setProblem(null)}
       onKeyDown={goToNextField}
       noValidate
       className="flex flex-col gap-4"

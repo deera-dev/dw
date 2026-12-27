@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { useListChoice } from '@/shared/ui/list-choices'
@@ -8,7 +7,6 @@ import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
 import { useListSearch } from '@/shared/ui/use-list-search'
 import { useOverlay } from '@/shared/use-overlay'
-import { NEW_ACCOUNT } from './accounts-page'
 import { MonthOverview } from './month-overview'
 import { RecordList } from './record-list'
 import { isSortedByAmount, recordSearch, TRANSACTIONS_LIST } from './record-search'
@@ -21,7 +19,6 @@ const NEW_TRANSACTION = 'transaction-new'
 const NEW_TRANSFER = 'transfer-new'
 
 export function TransactionsPage() {
-  const navigate = useNavigate()
   const { overlay, open, swap, close } = useOverlay()
   const { data: transactions, isError } = useAllTransactions()
   const { data: transfers = [] } = useTransfers()
@@ -68,13 +65,6 @@ export function TransactionsPage() {
           edited={edited}
           onClose={close}
           {...(!edited && { onTransfer: () => swap(NEW_TRANSFER) })}
-          onAddAccount={() =>
-            navigate({
-              to: '/money/accounts',
-              replace: true,
-              state: { overlay: NEW_ACCOUNT },
-            })
-          }
         />
       </Sheet>
       <Sheet
@@ -82,7 +72,7 @@ export function TransactionsPage() {
         open={overlay === NEW_TRANSFER || Boolean(editedTransfer)}
         onClose={close}
       >
-        <TransferForm edited={editedTransfer} accounts={accounts} onClose={close} />
+        <TransferForm edited={editedTransfer} onClose={close} />
       </Sheet>
     </>
   )

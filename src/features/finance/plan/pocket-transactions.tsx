@@ -1,11 +1,9 @@
-import { useNavigate } from '@tanstack/react-router'
 import { formatDay } from '@/shared/format'
 import { groupByDay } from '@/shared/group-by-day'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
-import { NEW_ACCOUNT } from '../accounts-page'
 import { TransactionForm } from '../transaction-form'
 import { dateOf } from '../transaction-list'
 import { TransactionRow } from '../transaction-row'
@@ -19,7 +17,6 @@ type PocketTransactionsProps = {
 }
 
 export function PocketTransactions({ pocket, plan, overlay }: PocketTransactionsProps) {
-  const navigate = useNavigate()
   const { open, close } = useOverlay()
   const { data: transactions = [] } = useAllTransactions()
   const { data: accounts = [] } = useAccounts()
@@ -56,17 +53,7 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
         open={Boolean(edited)}
         onClose={close}
       >
-        <TransactionForm
-          edited={edited}
-          onClose={close}
-          onAddAccount={() =>
-            navigate({
-              to: '/money/accounts',
-              replace: true,
-              state: { overlay: NEW_ACCOUNT },
-            })
-          }
-        />
+        <TransactionForm edited={edited} onClose={close} />
       </Sheet>
     </>
   )

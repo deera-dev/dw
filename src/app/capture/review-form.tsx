@@ -1,6 +1,5 @@
 import type { FormEvent } from 'react'
 import type { NoteLine } from '@/features/capture/note-line'
-import type { Account } from '@/features/finance/account-balance'
 import { useAccounts } from '@/features/finance/use-finance'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
@@ -15,14 +14,12 @@ import type { LineBox } from './use-lines'
 
 const text = messages.capture
 
-type EditorProps = { line: NoteLine; accounts: Account[]; box: LineBox }
+type EditorProps = { line: NoteLine; box: LineBox }
 
-function LineEditor({ line, accounts, box }: EditorProps) {
+function LineEditor({ line, box }: EditorProps) {
   const { entry } = line
   if (entry.kind === 'money') {
-    return (
-      <MoneyEditor line={line} entry={entry} accounts={accounts} onChange={box.change} />
-    )
+    return <MoneyEditor line={line} entry={entry} onChange={box.change} />
   }
   if (entry.kind === 'reminder') {
     return <ReminderEditor line={line} entry={entry} onChange={box.change} />
@@ -87,7 +84,7 @@ export function ReviewForm({ box, intro, pictures = {} }: ReviewFormProps) {
             onDrop={box.lines.length > 1 || line.receipt ? () => box.drop(line.id) : null}
           >
             <LineDoubts line={line} />
-            <LineEditor line={line} accounts={accounts} box={box} />
+            <LineEditor line={line} box={box} />
           </LineRow>
         ))}
       </ul>

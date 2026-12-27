@@ -92,8 +92,10 @@ export function useLines({ review, lines, setLines, onSaved, onUndone }: LinesSe
     save,
     saveReviewed,
     drop,
-    change: (changed: NoteLine) =>
-      setLines(lines.map((line) => (line.id === changed.id ? changed : line))),
+    change: (changed: NoteLine) => {
+      setProblem(null)
+      setLines(lines.map((line) => (line.id === changed.id ? changed : line)))
+    },
     openReview: () => open(review),
     closeReview: close,
     isReviewing: overlay === review && lines.length > 0,

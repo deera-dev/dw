@@ -181,6 +181,7 @@ export const messages = {
     amountMissing: 'Isi jumlahnya.',
     accountMissing: 'Pilih akun.',
     accountFirst: 'Belum ada akun buat mencatat uangnya.',
+    otherAccountFirst: 'Belum ada akun lain.',
     deleteTransaction: 'Hapus transaksi?',
     transfer: 'Pindah uang',
     editTransfer: 'Ubah pindah uang',

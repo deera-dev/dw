@@ -79,7 +79,6 @@ export function useTransactionForm(edited: Transaction | undefined) {
   return {
     values,
     change,
-    accounts,
     accountId,
     save,
     remove: (id: string) => deleteTransaction.mutateAsync(id),

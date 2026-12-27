@@ -17,10 +17,9 @@ import {
   computeTotalWealth,
 } from './account-balance'
 import { AccountForm } from './account-form'
+import { NEW_ACCOUNT } from './account-picker'
 import { AutomationLink } from './automation/automation-link'
 import { useAccounts, useAllTransactions, useTransfers } from './use-finance'
-
-export const NEW_ACCOUNT = 'account-new'
 
 const ACCOUNT_TYPES = ACCOUNT_TYPE_OPTIONS.map((value) => ({
   value,
