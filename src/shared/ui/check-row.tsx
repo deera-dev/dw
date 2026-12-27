@@ -10,7 +10,7 @@ type CheckRowProps = {
   action?: ReactNode
 }
 
-export function CheckRow({
+export function CheckLine({
   label,
   detail,
   checked,
@@ -20,7 +20,7 @@ export function CheckRow({
   action,
 }: CheckRowProps) {
   return (
-    <li className="flex items-center gap-2 pr-3">
+    <div className="flex items-center gap-2 pr-3">
       <label className="flex min-h-15 min-w-0 flex-1 cursor-pointer items-start gap-3.5 py-3 pl-gutter has-disabled:cursor-default">
         <input
           type="checkbox"
@@ -41,6 +41,14 @@ export function CheckRow({
         </span>
       </label>
       {action}
+    </div>
+  )
+}
+
+export function CheckRow(props: CheckRowProps) {
+  return (
+    <li>
+      <CheckLine {...props} />
     </li>
   )
 }

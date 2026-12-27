@@ -78,6 +78,15 @@ test('water is saved at once and can be taken back', async () => {
   expect(screen.queryByRole('button', { name: 'Batalkan' })).toBeNull()
 })
 
+test('an undo that the server ignored is not called undone', async () => {
+  const user = await write('minum 2 gelas')
+  await screen.findByText('Tersimpan: Minum, 2 gelas')
+  setTables({ profiles, water_logs: [{ id: 'kept' }] })
+  await user.click(screen.getByRole('button', { name: 'Batalkan' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Belum dibatalkan')
+  expect(screen.getByRole('button', { name: 'Batalkan' })).toBeVisible()
+})
+
 test('money is shown first with the usual account and category', async () => {
   const user = await write('bensin 100 ribu')
   const sheet = await screen.findByRole('dialog', { name: 'Sebelum disimpan' })

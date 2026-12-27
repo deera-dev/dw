@@ -87,3 +87,23 @@ test('the back button closes the form first, then the page', async ({
   await page.goBack()
   await expect(page.getByText('Sisa uang')).toBeVisible()
 })
+
+test('full stops and commas stay narrow in amounts', async ({ page }) => {
+  await signIn(page)
+  const [stop = 0, comma = 0, digit = 0] = await page
+    .getByText('Rp7.303.000')
+    .evaluate(async (amount) => {
+      await document.fonts.ready
+      return ['.', ',', '0'].map((character) => {
+        const sample = document.createElement('span')
+        sample.style.position = 'absolute'
+        sample.textContent = character
+        amount.append(sample)
+        const { width } = sample.getBoundingClientRect()
+        sample.remove()
+        return width
+      })
+    })
+  expect(stop).toBeLessThan(digit * 0.7)
+  expect(comma).toBeLessThan(digit * 0.7)
+})

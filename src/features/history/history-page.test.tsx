@@ -24,3 +24,24 @@ test('tells who did what', async () => {
   expect(await screen.findByText('Wulan, Menambah resep')).toBeVisible()
   expect(screen.getByRole('heading', { name: 'Hari ini' })).toBeVisible()
 })
+
+test('leaves the name out of money, because it belongs to both', async () => {
+  setTables({
+    profiles,
+    activity_log: [
+      {
+        id: 'one',
+        table_name: 'transactions',
+        action: 'insert',
+        actor: 'second',
+        payload: { category: 'Belanja' },
+        created_at: new Date().toISOString(),
+      },
+    ],
+  })
+  setSignedIn(true)
+  renderApp('/history')
+  expect(await screen.findByText('Belanja')).toBeVisible()
+  expect(screen.getByText('Menambah transaksi')).toBeVisible()
+  expect(screen.queryByText(/Wulan/)).toBeNull()
+})
