@@ -3,14 +3,13 @@ import { useState } from 'react'
 import { describeError } from '@/shared/describe-error'
 import { messages } from '@/shared/messages'
 import { FormMessage } from '@/shared/ui/form-message'
-import { LIST_ITEM } from '@/shared/ui/list-row'
 import { DIVIDE } from '../plan/plan-sheets'
 import { describeTodo } from './describe-todo'
 import type { PurchaseTodo, Todo } from './todo'
 import { useAnswerPurchase } from './use-assistant'
 
 const text = messages.assistant.todo
-const ACTION = 'pill shrink-0'
+const ACTION = 'press min-h-11 shrink-0 rounded-control bg-raised px-4 font-bold'
 
 function targetOf(todo: Todo): Pick<LinkProps, 'to' | 'params' | 'search' | 'state'> {
   if (todo.type === 'divide') return { to: '/money/plan', state: { overlay: DIVIDE } }
@@ -43,7 +42,7 @@ function Agreement({ todo }: { todo: PurchaseTodo }) {
   }
 
   return (
-    <div className="px-4 pb-4">
+    <div className="px-gutter pb-2">
       <div className="flex flex-wrap gap-2">
         {[true, false].map((agreed) => (
           <button
@@ -67,13 +66,13 @@ type TodoRowProps = { todo: Todo; today: string; onPay: (() => void) | null }
 export function TodoRow({ todo, today, onPay }: TodoRowProps) {
   const { title, detail } = describeTodo(todo, today)
   return (
-    <li className={LIST_ITEM}>
-      <div className="flex items-center gap-3 pr-4">
+    <li>
+      <div className="flex items-center gap-3 pr-gutter">
         <Link
           {...targetOf(todo)}
-          className="flex min-h-17 min-w-0 flex-1 flex-col justify-center py-3 pl-4 -outline-offset-3 active:bg-raised"
+          className="flex min-h-15 min-w-0 flex-1 flex-col justify-center py-2.5 pl-gutter -outline-offset-3 active:bg-raised"
         >
-          <span className="break-words font-bold text-lg leading-snug">{title}</span>{' '}
+          <span className="break-words font-bold">{title}</span>{' '}
           <span className="break-words text-faint text-sm">{detail}</span>
         </Link>
         {onPay ? (
