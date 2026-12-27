@@ -15,9 +15,17 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Kalimat kesalahan dibuat di `shared/describe-error.ts`. Pesan asli dari sistem tidak pernah ditampilkan.
 
 ## Tombol kembali
+- Catat cepat di Beranda membuka halamannya langsung dengan lembarnya (`state={{ overlay }}`). Karena lembar ditutup lewat tombol kembali, setelah simpan layarnya kembali ke Beranda.
+- Catat lagi hanya muncul untuk lembar yang namanya berakhiran `-new`.
 - Lembar yang terbuka disimpan di riwayat browser lewat `useOverlay`, jadi tombol kembali Android dan geser kembali iPhone menutup lembar dulu, baru pindah halaman.
 - Nama lembar adalah id barisnya, atau `...-new` untuk yang baru. Isian selalu mulai dari baris itu, tidak terbawa dari lembar sebelumnya.
 - Pindah antar bagian Uang tidak menambah riwayat, supaya kembali tidak perlu ditekan berkali-kali.
+
+## Cari
+- Halaman `/search` mencari di data yang sudah diambil layar lain, jadi tidak ada permintaan khusus ke database. Transaksi yang dicari adalah yang tampil di halaman Transaksi.
+- Semua kata harus cocok. Kalau tidak ada yang cocok, dicari yang beda satu huruf dan ditulis bahwa itu tebakan. Angka tidak pernah ditebak.
+- Halaman atau formulir baru didaftarkan di `src/app/search/features.ts` dan kata lainnya di `messages.search.features`. Data baru di `use-records.ts`.
+- Yang dicari ikut di alamatnya, jadi tombol kembali membuka hasil yang tadi.
 
 ## Warna orang
 - Biru dan merah muda ditentukan dari akun yang masuk (`shared/people.ts`), bukan dari nama di profil, jadi tetap benar kalau namanya diganti.

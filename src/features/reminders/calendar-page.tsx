@@ -47,7 +47,7 @@ export function CalendarPage() {
         next={messages.calendar.nextMonth}
         onMove={moveMonth}
       />
-      <div className="px-2">
+      <div className="panel mt-3 px-2 py-2">
         <MonthGrid
           month={month}
           selected={date}
@@ -63,7 +63,7 @@ export function CalendarPage() {
       ) : null}
       {[date, ...daysAhead].map((day) => (
         <section key={day}>
-          <h3 className="px-gutter pt-5 pb-1 font-bold text-muted">
+          <h3 className="px-gutter pt-6 pb-2 font-bold text-muted">
             {formatDay(day, today)}
           </h3>
           <ul>

@@ -55,7 +55,7 @@ export function MovePictures({ name, ids, isDone }: MovePicturesProps) {
   const [isPaused, setIsPaused] = useState(false)
   if (ids.length === 0) return null
 
-  const style = `flex w-full items-center gap-4 bg-raised px-gutter py-4 ${
+  const style = `flex w-full items-center gap-4 bg-raised px-4 py-4 ${
     isDone ? 'opacity-50' : ''
   }`
   if (isStill || ids.every((id) => pictures[id].frames === 1)) {

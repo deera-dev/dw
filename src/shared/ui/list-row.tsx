@@ -10,7 +10,11 @@ type ListRowProps = {
   onOpen?: () => void
 }
 
-const ROW = 'flex min-h-15 w-full items-center gap-3.5 px-gutter py-2.5 text-left'
+export const LIST_ITEM =
+  'mx-gutter overflow-hidden border-line bg-card not-first:border-t first:rounded-t-panel last:rounded-b-panel'
+
+export const ROW =
+  'flex min-h-17 w-full items-center gap-3 px-4 py-3 text-left -outline-offset-3'
 
 export function ListRow({ title, detail, value, mark, onOpen }: ListRowProps) {
   const content = (
@@ -18,11 +22,11 @@ export function ListRow({ title, detail, value, mark, onOpen }: ListRowProps) {
       {mark ? (
         <span
           aria-hidden
-          className={`h-10 w-2 shrink-0 rounded-sm ${mark === 'nobody' ? 'bg-line' : personFill[mark]}`}
+          className={`h-10 w-1.5 shrink-0 rounded-full ${mark === 'nobody' ? 'bg-line' : personFill[mark]}`}
         />
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="block break-words font-bold">{title}</span>{' '}
+        <span className="block break-words font-bold text-lg leading-snug">{title}</span>{' '}
         {detail ? (
           <span className="line-clamp-2 text-faint text-sm">{detail}</span>
         ) : null}
@@ -30,16 +34,15 @@ export function ListRow({ title, detail, value, mark, onOpen }: ListRowProps) {
       {value ? <span className="shrink-0 font-bold">{value}</span> : null}
     </>
   )
-  if (!onOpen) return <li className={ROW}>{content}</li>
   return (
-    <li>
-      <button
-        type="button"
-        onClick={onOpen}
-        className={`${ROW} -outline-offset-3 active:bg-raised`}
-      >
-        {content}
-      </button>
+    <li className={LIST_ITEM}>
+      {onOpen ? (
+        <button type="button" onClick={onOpen} className={`${ROW} active:bg-raised`}>
+          {content}
+        </button>
+      ) : (
+        <div className={ROW}>{content}</div>
+      )}
     </li>
   )
 }

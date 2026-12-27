@@ -20,7 +20,7 @@ export function WeekStrip({
 }: WeekStripProps) {
   const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index))
   return (
-    <ol className="mt-2 flex">
+    <ol className="mt-3 flex gap-1 px-gutter">
       {days.map((date) => {
         const count = countOn(date)
         return (
@@ -30,7 +30,7 @@ export function WeekStrip({
               aria-pressed={date === selected}
               aria-label={`${formatDay(date, today)}, ${messages.meals.planned(count)}`}
               onClick={() => onSelect(date)}
-              className="relative flex h-20 w-full flex-col items-center justify-center bg-raised text-sm aria-pressed:bg-action aria-pressed:text-on-action"
+              className="press relative flex h-20 w-full flex-col items-center justify-center overflow-hidden rounded-control bg-card text-sm aria-pressed:bg-action aria-pressed:text-on-action"
             >
               <span className={date === today ? 'font-bold' : ''}>
                 {formatShortDay(date)}

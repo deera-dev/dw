@@ -45,7 +45,7 @@ export function ExercisePage() {
         <SectionTitle title={messages.health.exerciseWeek} />
         {isError ? <LoadError /> : null}
       </div>
-      <div className="flex min-h-44">
+      <div className="flex min-h-44 gap-3 px-gutter">
         {people.map((each) => (
           <WeekPanel
             key={each.id}

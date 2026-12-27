@@ -11,7 +11,7 @@ type WeekProgramProps = {
 
 export function WeekProgram({ category, gender, phase }: WeekProgramProps) {
   return (
-    <details className="mt-3 border-line border-y px-gutter">
+    <details className="panel mt-7 py-1">
       <summary className="flex min-h-13 cursor-pointer items-center font-bold">
         {messages.health.wholeWeek}
       </summary>

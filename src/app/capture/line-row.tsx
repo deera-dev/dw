@@ -26,7 +26,7 @@ export function LineRow({ line, person, accountName, onDrop, children }: LineRow
       {owner ? (
         <span
           aria-hidden
-          className={`w-2 shrink-0 rounded-sm ${personFill[owner.key]}`}
+          className={`w-1.5 shrink-0 rounded-full ${personFill[owner.key]}`}
         />
       ) : null}
       <div className="min-w-0 flex-1">

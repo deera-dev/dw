@@ -25,7 +25,7 @@ export function WaterSection() {
 
   return (
     <Metric title={messages.health.water} onShowLogs={() => open(LOGS)}>
-      <div className="flex min-h-59">
+      <div className="flex min-h-59 gap-3 px-gutter">
         {people.map((person) => (
           <WaterPanel key={person.id} person={person} />
         ))}
