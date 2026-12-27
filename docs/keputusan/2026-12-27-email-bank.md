@@ -30,11 +30,17 @@
 - Untuk virtual account, yang diingat nama produknya dan nama pemiliknya. Jadi isi saldo sendiri dan isi saldo orang lain tidak tertukar.
 - `BANKS` berisi alamat pengirim, bukan domainnya, supaya email promo tidak ikut.
 
+**Kalau belanja yang sama juga difoto**
+- Foto struk dan email bank digabung jadi satu kalau arah, jumlah, hari, dan akunnya sama. Mana pun yang datang duluan.
+- Kalau akunnya beda atau belum diketahui, ditanyakan dulu di "Perlu dicek" dan belum dihitung dua kali.
+- Tidak ketahuan kalau jumlah atau tanggal di struk beda dengan email, misalnya karena biaya tambahan. Itu jadi dua catatan.
+
 **Yang tetap dicatat sendiri**
 - Tidak semua bank mengirim email buat gesek kartu di toko atau uang masuk.
 - Dompet digital tidak mengirim email transaksi. Yang ketahuan hanya waktu saldonya diisi dari bank.
 
 **Belum pasti**
+- Apakah ada alamat `@deera.id` yang sudah dipakai. Dicek dulu sebelum memasang, karena catatan email domainnya diganti.
 - Email dari Gmail Wulan belum dilihat.
 - Apakah tanda lolos DMARC tetap ada setelah diteruskan Gmail.
 
