@@ -18,3 +18,11 @@ Modelnya `claude-haiku-5-5`. Untuk menggantinya, isi secret `NOTE_AI_MODEL`.
 
 ## Membatalkan
 Hapus kuncinya di Console, hapus Edge Function `file-note`, lalu hapus `claim_note_ai_call` dan `note_ai_usage`. Data lain tidak tersentuh.
+
+## Kalau AI-nya menolak
+Aplikasi menyebut kode dari Claude.
+- **401 atau 403:** kuncinya salah, terhapus, atau ditempel tidak utuh.
+- **402:** ada masalah di tagihan akunnya.
+- **400:** saldo habis atau permintaannya tidak cocok dengan modelnya. Cek saldo dulu.
+
+Tanpa kode berarti Claude lambat atau sedang sibuk. Catatannya bisa ditaruh lagi nanti.

@@ -50,7 +50,7 @@ export const noteItem = z.union([
     menu: z.string(),
     date,
   }),
-  z.object({ kind: z.literal('importantDate'), quote, title: z.string(), date }),
+  z.object({ kind: z.literal('important_date'), quote, title: z.string(), date }),
   z.object({
     kind: z.literal('trip'),
     quote,

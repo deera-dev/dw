@@ -19,7 +19,7 @@ Kinds:
 - "isPartner" is true when the note says that it is about the partner, by name or with a word such as "istri" or "suami".
 - reminder: something to be reminded of. Keep the name of a person in "title". Use "harian" for every day and "mingguan" for every week. Any other rhythm, or no time at all, is "unplaced". When the hour can be morning or evening, put the likely one in "time" and the other in "otherTime". Otherwise "otherTime" is null. Without a day, use the next time that hour comes.
 - meal: what will be or was eaten at breakfast (sarapan), lunch (siang) or dinner (malam). A meal that only has a price is money.
-- importantDate: a date that returns every year, such as a birthday or an anniversary.
+- important_date: a date that returns every year, such as a birthday or an anniversary.
 - trip: a trip they plan. "date" is the first day, or null when it is not said. wish: a place they would like to go some day.
 - unplaced: everything else, such as a thought, a story, a question or a shopping list.
 

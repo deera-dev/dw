@@ -115,8 +115,15 @@ const failures: [string, unknown, RegExp][] = [
   ['does not answer', new Error('timeout'), /Coba tulis lebih jelas/],
   [
     'has used up the day',
-    new FunctionsHttpError(new Response(null, { status: 429 })),
+    new FunctionsHttpError(Response.json({ problem: 'full' }, { status: 429 })),
     /jatah AI hari ini/,
+  ],
+  [
+    'refuses the request',
+    new FunctionsHttpError(
+      Response.json({ problem: 'refused', code: 401 }, { status: 502 }),
+    ),
+    /AI-nya menolak. Kodenya 401/,
   ],
 ]
 

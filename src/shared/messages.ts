@@ -474,6 +474,7 @@ export const messages = {
     notUndone: 'Belum dibatalkan',
     leftOver: 'Yang ini belum ketaruh:',
     full: 'Belum ketaruh, jatah AI hari ini sudah habis. Tulis lebih jelas atau coba besok.',
+    refused: (code: number) => `Belum ketaruh, AI-nya menolak. Kodenya ${code}.`,
     menuTaken: 'Menu di jam itu sudah ada. Ubah lewat halaman Makan.',
     unclear: 'Belum ketaruh. Coba tulis lebih jelas, misal "bensin 100 ribu".',
     change: 'Ubah',
