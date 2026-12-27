@@ -8,6 +8,14 @@ vi.mock('@/lib/supabase', () => ({ supabase: fakeSupabase }))
 configure({ asyncUtilTimeout: 5000 })
 
 window.scrollTo = () => undefined
+window.matchMedia = (media) =>
+  Object.assign(new EventTarget(), {
+    media,
+    matches: false,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+  })
 
 afterEach(() => {
   cleanup()

@@ -39,7 +39,6 @@
 
   body {
     @apply min-h-dvh touch-manipulation bg-surface font-sans text-base text-ink antialiased;
-    font-variant-numeric: tabular-nums;
     overscroll-behavior-y: none;
   }
 

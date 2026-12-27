@@ -87,7 +87,7 @@ export function useNoteBox() {
     const result = await saving.undo(saved)
     setSaved(result.left)
     setProblem(result.problem)
-    setNotice(result.problem ? null : messages.capture.undone)
+    setNotice(result.problem ? describeSaved(result.left) : messages.capture.undone)
     if (!result.problem) saving.markNotes(placedNotes, false)
   }
 
