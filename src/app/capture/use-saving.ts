@@ -25,7 +25,7 @@ export function useSaving() {
 
   async function run(
     lines: NoteLine[],
-    step: (line: NoteLine) => Promise<unknown>,
+    step: (line: NoteLine) => Promise<string | null>,
     failure: string,
   ): Promise<SaveResult> {
     setBusy(true)
@@ -33,7 +33,8 @@ export function useSaving() {
     let problem: string | null = null
     try {
       for (const line of lines) {
-        await step(line)
+        problem = await step(line)
+        if (problem) break
         saved.push(line)
       }
     } catch (error) {
@@ -44,10 +45,19 @@ export function useSaving() {
     return { saved, left: lines.slice(saved.length), problem }
   }
 
+  async function saveOne(line: NoteLine): Promise<string | null> {
+    const outcome = await saveLine(line, personId)
+    return outcome === 'taken' ? messages.capture.menuTaken : null
+  }
+
+  async function undoOne(line: NoteLine): Promise<null> {
+    await undoLine(line)
+    return null
+  }
+
   return {
     busy,
-    save: (lines: NoteLine[]) =>
-      run(lines, (line) => saveLine(line, personId), messages.errors.notSaved),
-    undo: (lines: NoteLine[]) => run(lines, undoLine, messages.capture.notUndone),
+    save: (lines: NoteLine[]) => run(lines, saveOne, messages.errors.notSaved),
+    undo: (lines: NoteLine[]) => run(lines, undoOne, messages.capture.notUndone),
   }
 }

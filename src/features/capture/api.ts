@@ -1,14 +1,16 @@
 import type { TablesInsert } from '@/lib/database.types'
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
-import { toIso } from '@/shared/local-date'
+import { nextYearly, toDateKey, toIso } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import type { NoteEntry, ReminderNote } from './entry'
 import { type NoteLine, TABLE_OF_KIND } from './note-line'
 
 type EntryOf<Kind extends NoteEntry['kind']> = Extract<NoteEntry, { kind: Kind }>
 
-const ALREADY_SAVED = '23505'
+const ALREADY_THERE = '23505'
+const SAME_ID = '(id)='
+const MORNING = '08:00'
 
 function transactionRow(
   { id, accountId, category }: NoteLine,
@@ -43,6 +45,23 @@ function reminderRow(
   }
 }
 
+function importantDateRow(
+  id: string,
+  { title, date }: EntryOf<'importantDate'>,
+  personId: string,
+): TablesInsert<'reminders'> {
+  const next = nextYearly(toIso(date, MORNING), toDateKey(new Date()))
+  return {
+    id,
+    title,
+    category: 'tanggal_penting',
+    recurrence: 'tahunan',
+    start_at: toIso(next, MORNING),
+    is_urgent: false,
+    created_by: personId,
+  }
+}
+
 function insertLine(line: NoteLine, personId: string) {
   const { id, entry } = line
   const own = { id, created_by: personId }
@@ -66,12 +85,40 @@ function insertLine(line: NoteLine, personId: string) {
         diastolic: entry.diastolic,
         pulse: entry.pulse,
       })
+    case 'exercise':
+      return supabase.from('exercise_logs').insert({
+        ...own,
+        activity: entry.activity,
+        duration_minutes: entry.minutes,
+      })
+    case 'meal':
+      return supabase.from('meal_plans').insert({
+        ...own,
+        meal_date: entry.date,
+        meal_type: entry.meal,
+        menu_description: entry.menu,
+      })
+    case 'importantDate':
+      return supabase.from('reminders').insert(importantDateRow(id, entry, personId))
+    case 'trip':
+      return supabase.from('travel_plans').insert({
+        ...own,
+        destination: entry.destination,
+        planned_date: entry.date,
+      })
+    case 'wish':
+      return supabase.from('travel_wishlist').insert({ ...own, place_name: entry.place })
   }
 }
 
-export async function saveLine(line: NoteLine, personId: string) {
+export async function saveLine(
+  line: NoteLine,
+  personId: string,
+): Promise<'saved' | 'taken'> {
   const { error } = await insertLine(line, personId)
-  if (error && error.code !== ALREADY_SAVED) throw error
+  if (!error) return 'saved'
+  if (error.code !== ALREADY_THERE) throw error
+  return error.details.includes(SAME_ID) ? 'saved' : 'taken'
 }
 
 export function undoLine({ id, entry }: NoteLine) {

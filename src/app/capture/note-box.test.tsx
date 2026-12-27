@@ -46,7 +46,7 @@ async function write(note: string) {
   return user
 }
 
-function refuseNextWrite(table: string, code: string) {
+function refuseNextWrite(table: string, code: string, details = '') {
   const from = fakeSupabase.from
   let isRefused = false
   vi.spyOn(fakeSupabase, 'from').mockImplementation((name) => {
@@ -54,7 +54,7 @@ function refuseNextWrite(table: string, code: string) {
     if (name !== table || isRefused) return query
     const insert = () => {
       isRefused = true
-      return Promise.resolve({ data: null, error: { code, message: code } })
+      return Promise.resolve({ data: null, error: { code, message: code, details } })
     }
     return { ...query, insert }
   })
@@ -146,7 +146,7 @@ test('a retry after a lost connection saves only what is left', async () => {
 })
 
 test('a line the server already has counts as saved', async () => {
-  refuseNextWrite('water_logs', '23505')
+  refuseNextWrite('water_logs', '23505', 'Key (id)=(sample) already exists.')
   await write('minum 2 gelas')
   expect(await screen.findByText('Tersimpan: Minum, 2 gelas')).toBeVisible()
 })

@@ -1,4 +1,10 @@
-import { formatClock, formatDay, formatDecimal, formatRupiah } from '@/shared/format'
+import {
+  formatClock,
+  formatDate,
+  formatDay,
+  formatDecimal,
+  formatRupiah,
+} from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { NoteEntry } from './entry'
 
@@ -66,5 +72,35 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         value: `${entry.systolic}/${entry.diastolic}`,
         detail: entry.pulse ? messages.health.withPulse(entry.pulse) : '',
       }
+    case 'exercise':
+      return {
+        kind: text.exercise,
+        title: capitalize(entry.activity),
+        value: text.minutes(entry.minutes),
+        detail: text.now,
+      }
+    case 'meal':
+      return {
+        kind: text.meal,
+        title: capitalize(entry.menu),
+        value: messages.mealTypes[entry.meal],
+        detail: formatDay(entry.date, context.today),
+      }
+    case 'importantDate':
+      return {
+        kind: messages.calendar.categories.tanggal_penting,
+        title: capitalize(entry.title),
+        value: formatDate(entry.date),
+        detail: text.everyYear,
+      }
+    case 'trip':
+      return {
+        kind: text.trip,
+        title: capitalize(entry.destination),
+        value: entry.date ? formatDay(entry.date, context.today) : '',
+        detail: entry.date ? '' : text.noDate,
+      }
+    case 'wish':
+      return { kind: text.wish, title: capitalize(entry.place), value: '', detail: '' }
   }
 }

@@ -22,13 +22,17 @@ function toLine(
   id: string,
 ): NoteLine {
   if (entry.kind !== 'money') return { id, entry, accountId: null, category: '' }
-  const named = accounts.find(({ name }) => name === entry.accountName)
+  const named = accounts.find(
+    ({ name }) => name.toLowerCase() === entry.accountName?.toLowerCase(),
+  )
   const accountIds = accounts.map((account) => account.id)
   const type = entry.direction === 'in' ? 'pemasukan' : 'pengeluaran'
   return {
     id,
     entry,
-    accountId: named?.id ?? usualAccountId(transactions, accountIds, personId),
+    accountId: entry.accountName
+      ? (named?.id ?? null)
+      : usualAccountId(transactions, accountIds, personId),
     category: usualCategory(transactions, type, entry.label) ?? '',
   }
 }

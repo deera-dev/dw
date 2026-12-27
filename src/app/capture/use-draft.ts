@@ -46,7 +46,6 @@ export function useDraft(personId: string) {
   return {
     text: draft.text,
     write: (text: string) => change({ text, ids: [] }),
-    clear: () => change(EMPTY),
     takeIds,
   }
 }

@@ -2,12 +2,12 @@
 
 Satu kotak di Beranda untuk mencatat apa saja, diketik atau didikte. DW yang menaruhnya. Denny, 27 Desember 2026: "Boleh pakai AI", untuk kotak ini saja. Ringkasan dan hitungan lain tetap rumus di kode.
 
-Status: pembaca di HP (`src/features/capture`) dan kotaknya di Beranda (`src/app/capture`) sudah ada. Bagian AI menyusul. Tabel baru menunggu persetujuan Denny. Selama AI belum ada, kalimat yang tidak jelas tetap di kotak dan tidak disimpan.
+Status: pembaca di HP (`src/features/capture`) dan kotaknya di Beranda (`src/app/capture`) sudah ada. Bagian AI (`supabase/functions/file-note`) sudah ditulis tapi belum dipasang, langkahnya di `pasang-kotak-catatan.md`. Selama belum dipasang, kalimat yang tidak jelas tetap di kotak dan tidak disimpan.
 
 ## Urutannya
 1. Kalimat dibaca di HP dulu (`readNote`). Kalau setiap bagiannya jelas, AI tidak dipanggil dan tidak ada yang dikirim keluar.
 2. Kalau ada satu saja yang tidak jelas, seluruh kalimat dikirim ke Edge Function, lalu ke AI.
-3. Jawabannya diperiksa lagi dengan aturan yang sama: jenisnya dikenal, angkanya masuk akal, dan jumlah uangnya memang ada di kalimat.
+3. Jawabannya diperiksa lagi di HP (`checkAnswer`): potongan kalimatnya memang ada, angkanya masuk akal, tanggalnya benar, dan jumlah uangnya memang tertulis. Bagian kalimat yang terlewat ikut dihitung belum ketaruh.
 4. Yang tidak ketaruh jadi catatan biasa di Menu, Catatan. Tidak ada kalimat yang hilang.
 
 Pembaca di HP sengaja kaku. Ragu berarti tidak dibaca, bukan ditebak. Contoh yang harus terbaca dan yang harus ditolak ada di `sample-notes.ts`. Setiap salah baca yang ketemu ditambahkan ke sana.
@@ -40,7 +40,7 @@ Selalu punya yang mencatat, kecuali kalimatnya menyebut yang lain. Catatan badan
 Isi catatan adalah data, bukan perintah. Kotak ini tidak punya jalan untuk menghapus atau mengubah catatan lama. "Hapus transaksi bensin" jadi catatan biasa dengan tautan ke halamannya. Batalkan hanya berlaku untuk yang baru saja ditambahkan kotak ini.
 
 ## Uang
-Lewat jalan simpan yang sama dengan transaksi otomatis dari bank (`record_money_entry`), bukan menulis sendiri ke `transactions`. Selama jalan itu belum ada, kotak ini menambah ke `transactions` seperti formulir Catat transaksi. Kategori tebakan AI tampil sebagai pilihan dan baru dikirim setelah disimpan. AI tidak menghitung uang.
+Lewat jalan simpan yang sama dengan transaksi otomatis dari bank (`record_money_entry`), bukan menulis sendiri ke `transactions`. Selama jalan itu belum ada, kotak ini menambah ke `transactions` seperti formulir Catat transaksi. Kategori diambil dari kebiasaan yang sudah tercatat, bukan dari AI. AI tidak menghitung uang. Akun yang disebut tapi tidak dikenal harus dipilih dulu.
 
 ## Suara
 Memakai tombol mikrofon di papan ketik HP, bukan tombol sendiri. Dicek 27 Desember 2026:
@@ -49,7 +49,7 @@ Memakai tombol mikrofon di papan ketik HP, bukan tombol sendiri. Dicek 27 Desemb
 
 ## AI
 - Dipanggil dari Edge Function, hanya untuk akun Denny dan Wulan. Kuncinya rahasia di Supabase, tidak pernah sampai ke HP.
-- Yang dikirim: kalimatnya, tanggal dan jam, dan dua nama. Tidak ada saldo, akun, riwayat, atau data lain.
+- Yang dikirim: kalimatnya, tanggal dan jam, dan dua nama. Hanya kalimat yang tidak jelas buat pembaca di HP. Tidak ada saldo, akun, riwayat, atau data lain.
 - Menunggu paling lama 8 detik. Lewat itu, putus, atau saldo habis: kalimatnya disimpan sebagai catatan dan bisa ditaruh nanti. Catatan sederhana tetap jalan.
 - Paling banyak 500 huruf per catatan dan 100 panggilan per hari berdua.
 - Penyedia dan modelnya diatur di server, jadi bisa diganti tanpa mengubah aplikasi.
