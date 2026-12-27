@@ -34,7 +34,7 @@ test('a sharp reading is saved for the person who took the picture', async () =>
   showDisplay(pressure)
   await send('monitor')
   expect(await screen.findByText(/^Tersimpan: Tensi, 118\/76/)).toBeVisible()
-  expect(screen.getByText(/^Denny, Hari ini/)).toBeVisible()
+  expect(screen.getByText(/^Hari ini, .*Denny, nadi 70$/)).toBeVisible()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(inserted('blood_pressure_logs')).toEqual([
     {

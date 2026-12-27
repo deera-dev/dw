@@ -41,7 +41,7 @@ function useSavedLines(lines: NoteLine[]): Saved[] {
         : {
             id,
             said: text.savedLine(name, value),
-            detail: [owner, formatMoment(line.reading.takenAt, today), detail]
+            detail: [formatMoment(line.reading.takenAt, today), owner, detail]
               .filter(Boolean)
               .join(', '),
           }

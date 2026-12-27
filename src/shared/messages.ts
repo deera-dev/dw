@@ -931,6 +931,7 @@ export const messages = {
     wish: 'Tempat impian',
     everyYear: 'Setiap tahun',
     readings: {
+      picture: 'Foto alat ukur',
       askSame: 'Angkanya benar segini?',
       askFigures: 'Angkanya kurang jelas. Berapa?',
       askOwner: 'Ini punya siapa?',
