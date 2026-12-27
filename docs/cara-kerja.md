@@ -81,6 +81,12 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Supabase memberi paling banyak 1.000 baris sekali minta. Hitungan saldo dan salinan data memakai `unwrapAll`, yang meminta lagi sampai habis.
 - Salinan data tidak memuat lokasi.
 
+## Pemasangan
+- Cara memasang dan kunci Google Maps ada di `docs/pasang-web.md`.
+- Header keamanan ditentukan di `config/security-headers.ts`, dan `vercel.json` harus berisi hal yang sama. Tesnya gagal kalau berbeda. Kalau menambah layanan luar, ubah dua-duanya.
+- Alamat database ada di `config/database-url.ts`, karena alamat itu memang terlihat di aplikasi. Yang diisi di Vercel cuma kunci publiknya.
+- `public/recover-start.js` membuka ulang DW sendiri kalau berkasnya belum sampai setelah versi baru dipasang. Disalin dari maryam-app.
+
 ## Aplikasi Android lama
 - Kodenya ada di riwayat git sampai `feat/home-and-money`. Aplikasi yang sudah terpasang tidak bergantung pada repo ini, cuma pada database.
 - `SETUP_NOTIFIKASI.md` menjelaskan pengingat yang masih dipakai aplikasi itu.
