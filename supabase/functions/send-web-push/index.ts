@@ -1,17 +1,19 @@
-import { createClient } from '@supabase/supabase-js'
-import { generateRequestDetails, generateVAPIDKeys } from 'web-push'
-import { type PlannedMessage, planMessages, searchWindow } from './plan.ts'
+import { type Database, openDatabase, StepError } from './database.ts'
+import {
+  type Occurrence,
+  type PlannedMessage,
+  planMessages,
+  searchWindow,
+} from './plan.ts'
+import { createKeyPair, type KeyPair, type PushTarget, sendPush } from './web-push.ts'
 
 declare const Deno: {
   env: { get: (name: string) => string | undefined }
   serve: (handler: (request: Request) => Promise<Response>) => void
 }
 
-type Device = {
+type Device = PushTarget & {
   id: string
-  endpoint: string
-  p256dh: string
-  auth: string
   profiles: { notify_urgent: boolean; notify_digest: boolean }
 }
 
@@ -21,146 +23,174 @@ type Settings = {
   cron_secret: string
 }
 
-type Keys = { subject: string; publicKey: string; privateKey: string }
-
 const APP_URL = 'https://dw.deera.id'
 const SECONDS_TO_LIVE = 60 * 60
 const GONE_STATUSES = [404, 410]
-
-function readSecret(name: string): string {
-  const value = Deno.env.get(name)
-  if (!value) throw new Error(`${name} is missing`)
-  return value
+const HEADERS = {
+  'access-control-allow-origin': APP_URL,
+  'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
+  'access-control-allow-methods': 'POST',
+}
+const TEST_MESSAGE = {
+  key: 'test',
+  title: 'Notifikasi DW nyala',
+  body: 'Mulai sekarang Joji dan Jejen bisa ngabarin ke HP ini.',
+  url: '/settings',
 }
 
-const database = createClient(
-  readSecret('SUPABASE_URL'),
-  readSecret('SUPABASE_SERVICE_ROLE_KEY'),
-  { auth: { persistSession: false } },
-)
+const url = Deno.env.get('SUPABASE_URL') ?? ''
 
-async function readSettings(): Promise<Settings> {
-  const { data, error } = await database
-    .from('push_settings')
-    .select('public_key, private_key, cron_secret')
-    .single<Settings>()
-  if (error) throw error
-  return data
-}
-
-async function readKeys(settings: Settings): Promise<Keys> {
-  if (settings.public_key && settings.private_key) {
-    return {
-      subject: APP_URL,
-      publicKey: settings.public_key,
-      privateKey: settings.private_key,
-    }
-  }
-  const { publicKey, privateKey } = generateVAPIDKeys()
-  const { error } = await database
-    .from('push_settings')
-    .update({ public_key: publicKey, private_key: privateKey })
-    .is('public_key', null)
-  if (error) throw error
-  return readKeys(await readSettings())
-}
-
-async function claim(device: Device, message: PlannedMessage): Promise<boolean> {
-  const { data, error } = await database
-    .from('push_deliveries')
-    .upsert(
-      { subscription_id: device.id, message_key: message.key },
-      { onConflict: 'subscription_id,message_key', ignoreDuplicates: true },
-    )
-    .select('message_key')
-  if (error) throw error
-  return data.length > 0
-}
-
-async function release(device: Device, message: PlannedMessage) {
-  const { error } = await database
-    .from('push_deliveries')
-    .delete()
-    .eq('subscription_id', device.id)
-    .eq('message_key', message.key)
-  if (error) throw error
-}
-
-async function forget(device: Device) {
-  const { error } = await database.from('push_subscriptions').delete().eq('id', device.id)
-  if (error) throw error
-}
-
-async function post(
-  device: Device,
-  { key, title, body, url }: PlannedMessage,
-  vapidDetails: Keys,
-) {
-  const request = generateRequestDetails(
-    {
-      endpoint: device.endpoint,
-      keys: { p256dh: device.p256dh, auth: device.auth },
-    },
-    JSON.stringify({ key, title, body, url }),
-    { vapidDetails, TTL: SECONDS_TO_LIVE, urgency: 'high' },
-  )
-  const headers = new Headers(request.headers as Record<string, string>)
-  headers.delete('Content-Length')
-  const response = await fetch(request.endpoint, {
-    method: request.method,
-    headers,
-    body: new Uint8Array(request.body),
+function readKeys(...names: string[]): string[] {
+  return names.flatMap((name) => {
+    const value = Deno.env.get(name)
+    if (!value) return []
+    return value.startsWith('{') ? Object.values<string>(JSON.parse(value)) : [value]
   })
-  await response.body?.cancel()
-  return response.status
 }
 
-async function deliver(device: Device, message: PlannedMessage, keys: Keys) {
+function openAsServer(): Database {
+  return openDatabase(url, readKeys('SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEYS'))
+}
+
+async function readSettings(database: Database): Promise<Settings> {
+  const [settings] = await database.ask<Settings[]>({
+    step: 'settings',
+    path: 'push_settings?select=public_key,private_key,cron_secret',
+  })
+  if (!settings) throw new StepError('settings', 404)
+  return settings
+}
+
+async function preparePair(database: Database, settings: Settings): Promise<KeyPair> {
+  if (settings.public_key && settings.private_key) {
+    return { publicKey: settings.public_key, privateKey: settings.private_key }
+  }
+  const { publicKey, privateKey } = await createKeyPair()
+  await database.ask({
+    step: 'keys',
+    path: 'push_settings?public_key=is.null',
+    method: 'PATCH',
+    body: { public_key: publicKey, private_key: privateKey },
+  })
+  return preparePair(database, await readSettings(database))
+}
+
+function push(
+  device: PushTarget,
+  message: Omit<PlannedMessage, 'audience'>,
+  keys: KeyPair,
+) {
+  const { key, title, body, url: address } = message
+  return sendPush(device, JSON.stringify({ key, title, body, url: address }), {
+    subject: APP_URL,
+    secondsToLive: SECONDS_TO_LIVE,
+    keys,
+  })
+}
+
+async function deliver(
+  database: Database,
+  device: Device,
+  message: PlannedMessage,
+  keys: KeyPair,
+) {
   if (!device.profiles[message.audience]) return
-  if (!(await claim(device, message))) return
-  const status = await post(device, message, keys).catch(() => 0)
-  if (GONE_STATUSES.includes(status)) return forget(device)
+  const claimed = await database.ask<unknown[]>({
+    step: 'claim',
+    path: 'push_deliveries?on_conflict=subscription_id,message_key&select=message_key',
+    method: 'POST',
+    prefer: 'resolution=ignore-duplicates,return=representation',
+    body: { subscription_id: device.id, message_key: message.key },
+  })
+  if (claimed.length === 0) return
+  const status = await push(device, message, keys).catch(() => 0)
+  if (GONE_STATUSES.includes(status)) {
+    await database.ask({
+      step: 'forget',
+      path: `push_subscriptions?id=eq.${device.id}`,
+      method: 'DELETE',
+    })
+    return
+  }
   if (status < 200 || status >= 300) {
-    await release(device, message)
-    throw new Error(`The push service answered ${status}`)
+    const key = encodeURIComponent(message.key)
+    await database.ask({
+      step: 'release',
+      path: `push_deliveries?subscription_id=eq.${device.id}&message_key=eq.${key}`,
+      method: 'DELETE',
+    })
+    throw new StepError('push', status)
   }
 }
 
-async function run(settings: Settings): Promise<number> {
-  const keys = await readKeys(settings)
+async function run(database: Database, settings: Settings): Promise<void> {
+  const keys = await preparePair(database, settings)
   const now = new Date()
   const { from, to } = searchWindow(now)
-  const occurrences = await database.rpc('f_upcoming_reminders', {
-    p_from: from,
-    p_to: to,
+  const occurrences = await database.ask<Occurrence[]>({
+    step: 'reminders',
+    path: 'rpc/f_upcoming_reminders',
+    method: 'POST',
+    body: { p_from: from, p_to: to },
   })
-  if (occurrences.error) throw occurrences.error
-  const messages = planMessages(now, occurrences.data)
-  if (messages.length === 0) return 0
+  const messages = planMessages(now, occurrences)
+  if (messages.length === 0) return
 
-  const devices = await database
-    .from('push_subscriptions')
-    .select('id, endpoint, p256dh, auth, profiles!inner(notify_urgent, notify_digest)')
-    .overrideTypes<Device[], { merge: false }>()
-  if (devices.error) throw devices.error
-
+  const devices = await database.ask<Device[]>({
+    step: 'phones',
+    path: 'push_subscriptions?select=id,endpoint,p256dh,auth,profiles!inner(notify_urgent,notify_digest)',
+  })
   const results = await Promise.allSettled(
-    devices.data.flatMap((device) =>
-      messages.map((message) => deliver(device, message, keys)),
+    devices.flatMap((device) =>
+      messages.map((message) => deliver(database, device, message, keys)),
     ),
   )
-  return results.filter(({ status }) => status === 'rejected').length
+  const failure = results.find((result) => result.status === 'rejected')
+  if (failure) throw failure.reason
 }
 
-Deno.serve(async (request) => {
-  try {
-    const settings = await readSettings()
-    if (request.headers.get('x-cron-secret') !== settings.cron_secret) {
-      return new Response(null, { status: 401 })
+async function sendTest(authorization: string, endpoint: string): Promise<Response> {
+  const [key = ''] = readKeys('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEYS')
+  const [phone] = await openDatabase(url, { key, authorization }).ask<PushTarget[]>({
+    step: 'phone',
+    path: `push_subscriptions?select=endpoint,p256dh,auth&endpoint=eq.${encodeURIComponent(endpoint)}`,
+  })
+  if (!phone) return Response.json({ sent: false, status: 404 }, { headers: HEADERS })
+  const database = openAsServer()
+  const keys = await preparePair(database, await readSettings(database))
+  const status = await push(phone, TEST_MESSAGE, keys).catch(() => 0)
+  return Response.json(
+    { sent: status >= 200 && status < 300, status },
+    { headers: HEADERS },
+  )
+}
+
+async function answer(request: Request): Promise<Response> {
+  if (request.method === 'OPTIONS') return new Response(null, { headers: HEADERS })
+  const secret = request.headers.get('x-cron-secret')
+  if (secret === null) {
+    const { test } = await request.json()
+    const authorization = request.headers.get('authorization')
+    if (typeof test !== 'string' || !authorization) {
+      return Response.json({ step: 'request' }, { status: 400, headers: HEADERS })
     }
-    const failed = await run(settings)
-    return Response.json({ failed }, { status: failed > 0 ? 502 : 200 })
-  } catch {
-    return Response.json({ failed: 'run' }, { status: 500 })
+    return sendTest(authorization, test)
   }
-})
+  const database = openAsServer()
+  const settings = await readSettings(database)
+  if (secret !== settings.cron_secret) {
+    return Response.json({ step: 'secret' }, { status: 401 })
+  }
+  await run(database, settings)
+  return Response.json({ step: 'done' })
+}
+
+Deno.serve((request) =>
+  answer(request).catch((error: unknown) => {
+    const problem =
+      error instanceof StepError
+        ? { step: error.step, status: error.status, code: error.code }
+        : { step: 'unknown', name: error instanceof Error ? error.name : '' }
+    return Response.json(problem, { status: 500, headers: HEADERS })
+  }),
+)
