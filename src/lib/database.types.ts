@@ -68,6 +68,7 @@ export type Database = {
           created_by: string
           id: string
           initial_balance: number
+          is_balance_known: boolean
           name: string
           owner_id: string | null
           type: string
@@ -77,6 +78,7 @@ export type Database = {
           created_by: string
           id?: string
           initial_balance?: number
+          is_balance_known?: boolean
           name: string
           owner_id?: string | null
           type: string
@@ -86,6 +88,7 @@ export type Database = {
           created_by?: string
           id?: string
           initial_balance?: number
+          is_balance_known?: boolean
           name?: string
           owner_id?: string | null
           type?: string
@@ -452,6 +455,7 @@ export type Database = {
           created_at: string
           direction: string
           id: string
+          is_category_guessed: boolean
           matched_transaction_id: string | null
           merchant: string | null
           note: string | null
@@ -473,6 +477,7 @@ export type Database = {
           created_at?: string
           direction: string
           id?: string
+          is_category_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -494,6 +499,7 @@ export type Database = {
           created_at?: string
           direction?: string
           id?: string
+          is_category_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -1653,6 +1659,10 @@ export type Database = {
       }
       seed_default_health_reminder: {
         Args: { p_created_by: string }
+        Returns: undefined
+      }
+      set_account_balance: {
+        Args: { p_account_id: string; p_balance: number }
         Returns: undefined
       }
       undo_purchase: {

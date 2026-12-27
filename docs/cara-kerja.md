@@ -46,7 +46,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Kalau diurutkan dari jumlahnya, daftar tidak dibagi per hari. Harinya ditulis di tiap baris.
 - Akun yang terisi sendiri di formulir adalah akun yang terakhir dipakai orang itu.
 - Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
-- Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
+- Jumlah harus lebih dari 0, dijaga database. Saldo akun boleh kosong atau minus.
 
 ## Rencana uang
 - Semua angka rencana dihitung fungsi database `money_plan`. HP hanya menghitung sisa sementara waktu jatah sedang diketik.
@@ -89,7 +89,11 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 ## Email bank
 - Worker-nya di `workers/bank-mail`, cara memasangnya di `docs/pasang-email-bank.md`.
 - Worker membaca email, membuang isinya, lalu mengirim jumlah, toko, dan jamnya ke `record_bank_mail`. Setelah itu lewat jalur yang sama dengan catatan lain.
-- Jawaban pertama di "Perlu dicek" mengisi akun semua email dari bank dan kotak surat yang sama.
+- Email pertama dari sebuah bank memakai akun yang namanya memuat bank itu. Kalau belum ada, `mail_account_for` membuatnya. Kalau ada dua yang cocok, ditanyakan sekali di "Perlu dicek".
+- Akun buatan DW saldonya belum diketahui. Layar menulis "Saldo belum diisi", bukan 0, dan akun itu tidak ikut dijumlah. `set_account_balance` menerima saldo sekarang, lalu menghitung mundur saldo awalnya.
+- Kategorinya berurutan: yang pernah dipilih untuk toko itu, kategori yang namanya ada di nama toko, daftar kata di `guess_category`, lalu "Lainnya". Mengganti kategori transaksinya mengajari DW untuk toko itu.
+- Yang masih ditanyakan: mungkin tercatat dua kali, mungkin uang sendiri yang pindah (`may_be_own_money`), dan email tanpa nama penerima.
+- Memilih akun lain di "Catat otomatis" memindahkan semua yang tercatat dari bank dan kotak surat itu.
 - Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".
 
 ## Makan

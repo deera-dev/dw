@@ -130,13 +130,13 @@ export const moneyTools = [
     input: z.object({}),
     run: async (_input, context) => {
       const balances = await loadBalances(context)
-      const total = balances.reduce((sum, { balance }) => sum + balance, 0)
+      const total = balances.reduce((sum, { balance }) => sum + (balance ?? 0), 0)
       return {
         accounts: balances.map(({ name, balance }) => ({
           name,
-          balance: formatRupiah(balance),
+          balance: balance === null ? 'not filled in yet' : formatRupiah(balance),
         })),
-        total: formatRupiah(total),
+        totalOfKnownBalances: formatRupiah(total),
       }
     },
   }),

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { messages } from '@/shared/messages'
-import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
-import { useAccounts } from '../use-finance'
+import { AccountPicker } from '../account-picker'
+import { MovedBalance } from './moved-balance'
 import type { MailOrigin } from './rules'
 import { useChooseMailAccount } from './use-automation'
 
@@ -14,8 +14,12 @@ export function OriginForm({
   onClose: () => void
 }) {
   const [accountId, setAccountId] = useState(origin.account_id)
-  const { data: accounts = [] } = useAccounts()
+  const [previousId] = useState(origin.account_id)
+  const [isMoved, setIsMoved] = useState(false)
   const chooseAccount = useChooseMailAccount()
+
+  if (isMoved && accountId)
+    return <MovedBalance accountId={accountId} onClose={onClose} />
 
   return (
     <EntryForm
@@ -24,11 +28,10 @@ export function OriginForm({
           ? chooseAccount.mutateAsync({ id: origin.id, accountId })
           : messages.money.accountMissing
       }
-      onClose={onClose}
+      onClose={accountId === previousId ? onClose : () => setIsMoved(true)}
     >
-      <Choices
+      <AccountPicker
         label={messages.automation.account}
-        options={accounts.map(({ id, name }) => ({ value: id, label: name }))}
         value={accountId}
         onChange={setAccountId}
       />

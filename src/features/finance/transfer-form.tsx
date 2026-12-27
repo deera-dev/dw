@@ -3,23 +3,23 @@ import { formatNumber, formatRupiah } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { queryKeys } from '@/shared/query-keys'
-import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
 import { useSave } from '@/shared/use-save'
-import type { Account, Transfer } from './account-balance'
+import type { Transfer } from './account-balance'
+import { AccountPicker } from './account-picker'
 import { toAmount, toAmountText } from './amount-text'
+import { AutomaticNote } from './automation/automatic-note'
 import { insertTransfer, removeTransfer, updateTransfer } from './transfer-api'
 
 const CHANGED = [queryKeys.accountTransfers]
 
 type TransferFormProps = {
   edited: Transfer | undefined
-  accounts: Account[]
   onClose: () => void
 }
 
-export function TransferForm({ edited, accounts, onClose }: TransferFormProps) {
+export function TransferForm({ edited, onClose }: TransferFormProps) {
   const [amount, setAmount] = useState(edited ? formatNumber(edited.amount) : '')
   const [from, setFrom] = useState(edited?.from_account_id ?? null)
   const [to, setTo] = useState(edited?.to_account_id ?? null)
@@ -27,7 +27,6 @@ export function TransferForm({ edited, accounts, onClose }: TransferFormProps) {
   const addTransfer = useSave(insertTransfer, CHANGED)
   const changeTransfer = useSave(updateTransfer, CHANGED)
   const deleteTransfer = useSave(removeTransfer, CHANGED)
-  const options = accounts.map(({ id, name }) => ({ value: id, label: name }))
 
   function save() {
     if (!(toAmount(amount) > 0)) return messages.money.amountMissing
@@ -53,6 +52,7 @@ export function TransferForm({ edited, accounts, onClose }: TransferFormProps) {
         }
       }
     >
+      {edited ? <AutomaticNote recordId={edited.id} /> : null}
       <Field
         label={messages.money.amount}
         inputMode="numeric"
@@ -60,16 +60,11 @@ export function TransferForm({ edited, accounts, onClose }: TransferFormProps) {
         value={amount}
         onChange={({ target }) => setAmount(toAmountText(target.value.replace('-', '')))}
       />
-      <Choices
-        label={messages.money.fromAccount}
-        options={options}
-        value={from}
-        onChange={setFrom}
-      />
-      <Choices
+      <AccountPicker label={messages.money.fromAccount} value={from} onChange={setFrom} />
+      <AccountPicker
         label={messages.money.toAccount}
-        options={options}
         value={to}
+        except={from}
         onChange={setTo}
       />
       <Field

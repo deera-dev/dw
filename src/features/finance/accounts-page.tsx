@@ -15,12 +15,13 @@ import {
   type AccountType,
   computeAccountBalance,
   computeTotalWealth,
+  isBalanceUnknown,
+  listUnknownBalances,
 } from './account-balance'
 import { AccountForm } from './account-form'
+import { NEW_ACCOUNT } from './account-picker'
 import { AutomationLink } from './automation/automation-link'
 import { useAccounts, useAllTransactions, useTransfers } from './use-finance'
-
-export const NEW_ACCOUNT = 'account-new'
 
 const ACCOUNT_TYPES = ACCOUNT_TYPE_OPTIONS.map((value) => ({
   value,
@@ -43,7 +44,9 @@ export function AccountsPage() {
       {
         value: 'largest',
         label: messages.list.largest,
-        compare: (a, b) => balanceOf(b) - balanceOf(a),
+        compare: (a, b) =>
+          Number(isBalanceUnknown(a)) - Number(isBalanceUnknown(b)) ||
+          balanceOf(b) - balanceOf(a),
       },
       {
         value: 'name',
@@ -61,6 +64,8 @@ export function AccountsPage() {
     ],
   })
   const edited = accounts?.find(({ id }) => id === overlay)
+  const total = computeTotalWealth(accounts ?? [], transactions ?? [], transfers)
+  const unknown = listUnknownBalances(accounts ?? [])
 
   return (
     <>
@@ -69,8 +74,11 @@ export function AccountsPage() {
           <div className="px-gutter pt-5 pb-3">
             <Figure
               label={messages.money.allAccounts}
-              value={formatRupiah(computeTotalWealth(accounts, transactions))}
+              value={total === null ? messages.money.balanceUnknown : formatRupiah(total)}
             />
+            {total !== null && unknown.length > 0 ? (
+              <p className="text-muted">{messages.money.withoutUnknown(unknown)}</p>
+            ) : null}
           </div>
           <div className="px-gutter pb-3">
             {field}
@@ -84,7 +92,11 @@ export function AccountsPage() {
                 key={account.id}
                 title={account.name}
                 detail={messages.money.accountTypes[account.type as AccountType]}
-                value={formatRupiah(balanceOf(account))}
+                value={
+                  isBalanceUnknown(account)
+                    ? messages.money.balanceUnknown
+                    : formatRupiah(balanceOf(account))
+                }
                 onOpen={() => open(account.id)}
               />
             ))}
@@ -107,7 +119,17 @@ export function AccountsPage() {
         open={overlay === NEW_ACCOUNT || Boolean(edited)}
         onClose={close}
       >
-        <AccountForm edited={edited} onClose={close} />
+        <AccountForm
+          edited={edited}
+          currentBalance={
+            edited && (isBalanceUnknown(edited) || !transactions || !transfers)
+              ? null
+              : edited
+                ? balanceOf(edited)
+                : 0
+          }
+          onClose={close}
+        />
       </Sheet>
     </>
   )

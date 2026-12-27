@@ -5,8 +5,9 @@ import { Figure } from '@/shared/ui/figure'
 import { useFinanceOverview } from './use-finance'
 
 export function MonthOverview() {
-  const { isLoading, expenseThisMonth, leftThisMonth, totalBalance } =
+  const { isLoading, expenseThisMonth, leftThisMonth, totalBalance, unknownAccounts } =
     useFinanceOverview()
+  const { balanceUnknown, withoutUnknown } = messages.money
   const amount = (value: number) => (isLoading ? '' : formatRupiah(value))
 
   return (
@@ -28,10 +29,13 @@ export function MonthOverview() {
             {
               id: 'all',
               label: messages.money.allAccounts,
-              value: amount(totalBalance),
+              value: totalBalance === null ? balanceUnknown : amount(totalBalance),
             },
           ]}
         />
+        {totalBalance !== null && unknownAccounts.length > 0 ? (
+          <p className="pb-2 text-muted text-sm">{withoutUnknown(unknownAccounts)}</p>
+        ) : null}
       </div>
     </div>
   )

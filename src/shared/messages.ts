@@ -229,6 +229,7 @@ export const messages = {
     amountMissing: 'Isi jumlahnya.',
     accountMissing: 'Pilih akun.',
     accountFirst: 'Belum ada akun buat mencatat uangnya.',
+    otherAccountFirst: 'Belum ada akun lain.',
     deleteTransaction: 'Hapus transaksi?',
     transfer: 'Pindah uang',
     editTransfer: 'Ubah pindah uang',
@@ -242,7 +243,12 @@ export const messages = {
     accountName: 'Nama akun',
     accountNameMissing: 'Isi nama akunnya.',
     accountKind: 'Jenis akun',
-    openingBalance: 'Saldo awal',
+    currentBalance: 'Saldo sekarang',
+    currentBalanceHint:
+      'Lihat saldonya di aplikasi bank. Cukup sekali, selanjutnya DW yang menghitung.',
+    balanceUnknown: 'Saldo belum diisi',
+    withoutUnknown: (names: string[]) =>
+      `Belum termasuk ${names.join(', ')}, saldonya belum diisi.`,
     noAccounts: 'Belum ada akun.',
     searchAccounts: 'Cari akun',
     deleteAccount: 'Hapus akun?',
@@ -459,6 +465,15 @@ export const messages = {
   automation: {
     title: 'Catat otomatis',
     banks: 'Email bank',
+    byItself: 'Otomatis',
+    recordedFrom: (bank = 'bank') => `Dicatat otomatis dari email ${bank}.`,
+    guessed: 'Kategorinya tebakan DW. Kalau diganti, DW ingat untuk berikutnya.',
+    balanceAfterMove: (account: string, balance: string) =>
+      `Transaksinya sudah ikut pindah. Saldo ${account} sekarang ${balance}. Sudah pas?`,
+    balanceStillUnknown: (account: string) => `Tersimpan. Saldo ${account} belum diisi.`,
+    balanceRight: 'Selesai',
+    correctBalance: 'Betulkan saldonya',
+    fillBalance: 'Isi saldonya',
     account: 'Masuk ke akun',
     accountUnknown: 'Akunnya belum dipilih',
     lastMail: (moment: string) => `Email terakhir ${moment}`,

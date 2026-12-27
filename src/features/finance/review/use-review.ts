@@ -5,6 +5,7 @@ import { fetchOpenEntries, reviewAsTransfer, reviewEntry } from './api'
 
 const CHANGED = [
   queryKeys.openMoneyEntries,
+  queryKeys.automaticEntries,
   queryKeys.transactions,
   queryKeys.allTransactions,
   queryKeys.accountTransfers,

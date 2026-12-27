@@ -18,8 +18,15 @@
 - Worker masuk ke database lewat `record_bank_mail` dengan satu kunci acak. Kunci itu cuma bisa menambah catatan, tidak bisa membaca apa pun. Yang disimpan cuma hash-nya, dan `renew_mail_key()` membuat kunci lama mati. Karena itu fungsi ini memang terbuka tanpa login.
 - Email bank yang ada jumlahnya tapi bentuknya belum dikenal tidak dicatat. Jumlahnya kelihatan di "Catat otomatis".
 
+**Serba otomatis**
+- Denny, 27 Des 2026: "emang akunnya gabisa otomatis?" dan "minimalkan catat atau ketik manual, saya mau serba otomatis aja".
+- Email yang jelas langsung tersimpan. Akun dibuat DW, kategori ditebak DW, dan keduanya bisa diganti kapan saja. Baris yang tersimpan sendiri ditandai "Otomatis".
+- Saldo akun buatan DW tidak ditebak. Diisi sekali sesuai aplikasi bank, dan sampai itu tidak ikut dijumlah.
+- Bank yang sama di dua Gmail jadi dua akun, karena bisa dua rekening. Kalau ternyata satu, pilih akun yang sama di "Catat otomatis".
+- Tebakan kategori memakai daftar kata di database, bukan Claude. Izin Denny untuk AI hanya untuk kotak catatan, bukan email bank.
+
 **Belajar dari jawaban**
-- Akun tiap bank ditanyakan sekali di "Perlu dicek", lalu diingat.
+- Kategori yang diganti di transaksinya diingat untuk toko itu.
 - Isi saldo dan kirim uang ke akun sendiri dijawab "Pindah uang" sekali, lalu diingat. Kalau dua bank sama-sama memberi kabar, pindahnya ketahuan sendiri.
 - Tarik dan setor tunai jadi pindah uang dengan akun tunai, kalau akun tunainya cuma satu.
 
@@ -43,7 +50,7 @@
 - Tidak semua bank mengirim email buat gesek kartu di toko atau uang masuk.
 - Tidak semua dompet digital mengirim email transaksi. Yang tidak mengirim hanya ketahuan waktu saldonya diisi dari bank.
 
-**Belum pasti**
-- Apakah tanda lolos DMARC tetap ada setelah diteruskan Gmail.
+**Sudah terbukti (27 Des 2026)**
+- Email asli dari satu bank lolos DMARC setelah diteruskan Gmail Denny, lalu tercatat. Gmail Wulan belum terbukti.
 
 **Library:** `postal-mime` (MIT-0), membaca susunan email di dalam Worker. Tidak ikut ke aplikasi.

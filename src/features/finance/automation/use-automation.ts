@@ -22,7 +22,12 @@ export function useCategoryRules() {
 }
 
 export const useChooseMailAccount = () =>
-  useSave(chooseMailAccount, [queryKeys.mailOrigins])
+  useSave(chooseMailAccount, [
+    queryKeys.mailOrigins,
+    queryKeys.allTransactions,
+    queryKeys.accountTransfers,
+    queryKeys.openMoneyEntries,
+  ])
 
 export const useForgetRule = () =>
   useSave(forgetRule, [queryKeys.transferRules, queryKeys.categoryRules])

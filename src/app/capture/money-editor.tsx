@@ -1,12 +1,11 @@
 import type { MoneyNote } from '@/features/capture/entry'
 import { withoutDoubts } from '@/features/capture/find-missing'
 import type { Doubt, NoteLine } from '@/features/capture/note-line'
-import type { Account } from '@/features/finance/account-balance'
+import { AccountPicker } from '@/features/finance/account-picker'
 import { CategoryField } from '@/features/finance/category-field'
 import { useCategorySuggestions } from '@/features/finance/use-category-suggestions'
 import { formatNumber } from '@/shared/format'
 import { messages } from '@/shared/messages'
-import { Choices } from '@/shared/ui/choices'
 import { Field } from '@/shared/ui/field'
 
 const AMOUNT_DOUBTS: Doubt[] = ['amount', 'parts']
@@ -14,16 +13,14 @@ const AMOUNT_DOUBTS: Doubt[] = ['amount', 'parts']
 type MoneyEditorProps = {
   line: NoteLine
   entry: MoneyNote
-  accounts: Account[]
   onChange: (line: NoteLine) => void
 }
 
-export function MoneyEditor({ line, entry, accounts, onChange }: MoneyEditorProps) {
+export function MoneyEditor({ line, entry, onChange }: MoneyEditorProps) {
   const isTransfer = entry.direction === 'transfer'
   const suggestions = useCategorySuggestions(
     entry.direction === 'in' ? 'pemasukan' : 'pengeluaran',
   )
-  const options = accounts.map(({ id, name }) => ({ value: id, label: name }))
   const change = (patch: Partial<MoneyNote>, settled: Doubt[]) =>
     onChange({ ...withoutDoubts(line, settled), entry: { ...entry, ...patch } })
   return (
@@ -37,19 +34,18 @@ export function MoneyEditor({ line, entry, accounts, onChange }: MoneyEditorProp
           change({ amount: Number(target.value.replace(/\D/g, '')) }, AMOUNT_DOUBTS)
         }
       />
-      <Choices
+      <AccountPicker
         label={isTransfer ? messages.money.fromAccount : messages.money.account}
-        options={options}
         value={line.accountId}
         onChange={(accountId) =>
           onChange({ ...withoutDoubts(line, ['account']), accountId })
         }
       />
       {isTransfer ? (
-        <Choices
+        <AccountPicker
           label={messages.money.toAccount}
-          options={options}
           value={line.toAccountId}
+          except={line.accountId}
           onChange={(toAccountId) => onChange({ ...line, toAccountId })}
         />
       ) : null}

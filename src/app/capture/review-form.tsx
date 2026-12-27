@@ -19,17 +19,12 @@ import type { LineBox } from './use-lines'
 
 type LineProps = { line: NoteLine; accounts: Account[]; box: LineBox }
 
-function LineEditor({ line, accounts, box }: LineProps) {
+function LineEditor({ line, box }: Omit<LineProps, 'accounts'>) {
   const { entry } = line
   if (entry.kind === 'money') {
     return (
       <>
-        <MoneyEditor
-          line={line}
-          entry={entry}
-          accounts={accounts}
-          onChange={box.change}
-        />
+        <MoneyEditor line={line} entry={entry} onChange={box.change} />
         <ReceiptItems line={line} onChange={box.change} />
       </>
     )
@@ -43,7 +38,7 @@ function LineEditor({ line, accounts, box }: LineProps) {
 
 function LineBody({ line, accounts, box }: LineProps) {
   if (box.isEdited(line.id)) {
-    return <LineEditor line={line} accounts={accounts} box={box} />
+    return <LineEditor line={line} box={box} />
   }
   const { entry } = line
   const isEditable = entry.kind === 'money' || entry.kind === 'reminder'

@@ -7,6 +7,7 @@ import {
 import { healthTables } from './sample-health'
 import { mealTables } from './sample-meals'
 import {
+  accounts,
   accountTransfers,
   categoryRules,
   mailOrigins,
@@ -61,10 +62,7 @@ export const user = {
 
 export const tables: Record<string, unknown> = {
   profiles: [profile('first', 'denny'), profile('second', 'wulan')],
-  accounts: [
-    { id: 'bank', name: 'Rekening contoh', type: 'bank', initial_balance: 5_000_000 },
-    { id: 'cash', name: 'Dompet', type: 'cash', initial_balance: 300_000 },
-  ],
+  accounts,
   transactions: [
     transaction('t1', 0, 'second', 'Belanja', 412_000, 'Pasar dan sabun cuci'),
     transaction('t2', 0, 'first', 'Bensin', 50_000),

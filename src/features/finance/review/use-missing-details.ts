@@ -9,13 +9,21 @@ export type MoneyKind = 'spending' | 'transfer'
 export function useMissingDetails(entry: MoneyEntry) {
   const [kind, setKind] = useState<MoneyKind>('spending')
   const [category, setCategory] = useState(entry.category ?? '')
-  const [accountId, setAccountId] = useState(entry.account_id)
+  const [chosenAccountId, setAccountId] = useState<string | null>(null)
   const [otherAccountId, setOtherAccountId] = useState<string | null>(null)
   const [remember, setRemember] = useState(true)
   const [problem, setProblem] = useState<string | null>(null)
   const review = useReviewEntry()
   const reviewTransfer = useReviewAsTransfer()
+  const accountId = entry.account_id ?? chosenAccountId
   const learnsFrom = entry.merchant ?? entry.note
+
+  function changes<Value>(set: (value: Value) => void) {
+    return (value: Value) => {
+      setProblem(null)
+      set(value)
+    }
+  }
 
   function save() {
     const answer = {
@@ -48,10 +56,10 @@ export function useMissingDetails(entry: MoneyEntry) {
 
   return {
     values: { kind, category, accountId, otherAccountId, remember },
-    setKind,
-    setCategory,
-    setAccountId,
-    setOtherAccountId,
+    setKind: changes(setKind),
+    setCategory: changes(setCategory),
+    setAccountId: changes(setAccountId),
+    setOtherAccountId: changes(setOtherAccountId),
     setRemember,
     learnsFrom,
     problem,

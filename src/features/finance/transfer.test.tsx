@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import { toDateKey } from '@/shared/local-date'
 import { recordedWrites, setSignedIn, setTables } from '@/test/fake-supabase'
@@ -57,10 +57,10 @@ test('records a transfer from the form for a new transaction', async () => {
   await user.click(from.querySelector('input') as HTMLInputElement)
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Pilih dua akun')
-  const [, wallet] = screen
-    .getByRole('group', { name: 'Ke' })
-    .querySelectorAll<HTMLInputElement>('input')
-  await user.click(wallet as HTMLInputElement)
+  const to = within(screen.getByRole('group', { name: 'Ke' }))
+  expect(to.queryByRole('radio', { name: 'Rekening' })).toBeNull()
+  await user.click(to.getByRole('radio', { name: 'Dompet' }))
+  expect(screen.queryByRole('alert')).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(recordedWrites).toEqual([

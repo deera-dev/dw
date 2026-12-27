@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TablesInsert, TablesUpdate } from '@/lib/database.types'
 import { queryKeys } from '@/shared/query-keys'
-import { computeCurrentMonthCashFlow, computeTotalWealth } from './account-balance'
+import {
+  computeCurrentMonthCashFlow,
+  computeTotalWealth,
+  listUnknownBalances,
+} from './account-balance'
 import {
   fetchAccounts,
   fetchAllTransactions,
@@ -13,6 +17,7 @@ import {
   insertTransaction,
   removeAccount,
   removeTransaction,
+  setAccountBalance,
   updateAccount,
   updateTransaction,
 } from './api'
@@ -33,12 +38,15 @@ export function useFinanceOverview() {
   const { data: accounts = [], isLoading: loadingAccounts } = useAccounts()
   const { data: transactions = [], isLoading: loadingTransactions } = useAllTransactions()
 
-  const totalBalance = computeTotalWealth(accounts, transactions)
+  const { data: transfers = [] } = useTransfers()
+
+  const totalBalance = computeTotalWealth(accounts, transactions, transfers)
   const cashFlow = computeCurrentMonthCashFlow(transactions)
 
   return {
     isLoading: loadingAccounts || loadingTransactions,
     totalBalance,
+    unknownAccounts: listUnknownBalances(accounts),
     leftThisMonth: cashFlow.net,
     expenseThisMonth: cashFlow.expense,
   }
@@ -56,6 +64,8 @@ function invalidateFinance(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: queryKeys.currentMonthExpense })
   queryClient.invalidateQueries({ queryKey: queryKeys.moneyPlan })
   queryClient.invalidateQueries({ queryKey: queryKeys.openMoneyEntries })
+  queryClient.invalidateQueries({ queryKey: queryKeys.automaticEntries })
+  queryClient.invalidateQueries({ queryKey: queryKeys.categoryRules })
 }
 
 export function useAddTransaction() {
@@ -109,6 +119,14 @@ export function useUpdateAccount() {
       queryClient.invalidateQueries({ queryKey: queryKeys.accounts })
       invalidateFinance(queryClient)
     },
+  })
+}
+
+export function useSetAccountBalance() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: setAccountBalance,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.accounts }),
   })
 }
 

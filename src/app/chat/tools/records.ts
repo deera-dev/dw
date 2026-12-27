@@ -1,4 +1,7 @@
-import { computeAccountBalance } from '@/features/finance/account-balance'
+import {
+  computeAccountBalance,
+  isBalanceUnknown,
+} from '@/features/finance/account-balance'
 import {
   fetchAccounts,
   fetchAllTransactions,
@@ -25,6 +28,8 @@ export async function loadBalances(context: ToolContext) {
   ])
   return accounts.map((account) => ({
     name: account.name,
-    balance: computeAccountBalance(account, transactions, transfers),
+    balance: isBalanceUnknown(account)
+      ? null
+      : computeAccountBalance(account, transactions, transfers),
   }))
 }

@@ -1,11 +1,10 @@
-import { useNavigate } from '@tanstack/react-router'
 import { formatDay } from '@/shared/format'
 import { groupByDay } from '@/shared/group-by-day'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
-import { NEW_ACCOUNT } from '../accounts-page'
+import { useAutomaticEntries } from '../automation/use-automatic-entries'
 import { TransactionForm } from '../transaction-form'
 import { dateOf } from '../transaction-list'
 import { TransactionRow } from '../transaction-row'
@@ -19,11 +18,11 @@ type PocketTransactionsProps = {
 }
 
 export function PocketTransactions({ pocket, plan, overlay }: PocketTransactionsProps) {
-  const navigate = useNavigate()
   const { open, close } = useOverlay()
   const { data: transactions = [] } = useAllTransactions()
   const { data: accounts = [] } = useAccounts()
   const today = toDateKey(new Date())
+  const automatic = useAutomaticEntries()
   const own = transactions.filter(
     (transaction) =>
       includesDay(plan, dateOf(transaction)) && belongsTo(transaction, pocket),
@@ -45,6 +44,7 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
                 accountName={
                   accounts.find(({ id }) => id === transaction.account_id)?.name
                 }
+                isAutomatic={automatic.has(transaction.id)}
                 onOpen={() => open(transaction.id)}
               />
             ))}
@@ -56,17 +56,7 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
         open={Boolean(edited)}
         onClose={close}
       >
-        <TransactionForm
-          edited={edited}
-          onClose={close}
-          onAddAccount={() =>
-            navigate({
-              to: '/money/accounts',
-              replace: true,
-              state: { overlay: NEW_ACCOUNT },
-            })
-          }
-        />
+        <TransactionForm edited={edited} onClose={close} />
       </Sheet>
     </>
   )

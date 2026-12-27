@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
 import { recordedCalls, setSignedIn, setTables } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
@@ -33,7 +33,12 @@ const entry = {
 }
 
 function show(patch: Record<string, unknown> = {}, path = '/money/review') {
-  setTables({
+  setTables(tablesWith(patch))
+  return renderApp(path)
+}
+
+function tablesWith(patch: Record<string, unknown>) {
+  return {
     profiles,
     transactions: [typed],
     accounts: [
@@ -41,8 +46,7 @@ function show(patch: Record<string, unknown> = {}, path = '/money/review') {
       { id: 'wallet', name: 'Dompet', type: 'cash', initial_balance: 0 },
     ],
     money_entries: [{ ...entry, ...patch }],
-  })
-  return renderApp(path)
+  }
 }
 
 const answers = (call = 'review_money_entry') =>
@@ -61,6 +65,7 @@ test('saves the category and remembers the shop', async () => {
   await user.click(await screen.findByRole('button', { name: 'Simpan' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Isi kategorinya.')
   await user.click(await screen.findByRole('button', { name: 'Bensin' }))
+  expect(screen.queryByRole('alert')).toBeNull()
   expect(
     screen.getByRole('checkbox', { name: 'Toko Sinar selalu ke sini' }),
   ).toBeChecked()
@@ -83,6 +88,36 @@ test('asks for the account only when it is unknown', async () => {
   await user.click(await screen.findByRole('radio', { name: 'Dompet' }))
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   await waitFor(() => expect(answers()).toMatchObject([{ p_account_id: 'wallet' }]))
+})
+
+test('uses the account that another card taught while this one was open', async () => {
+  const second = { ...entry, id: 'second', merchant: 'Warung Lain', account_id: null }
+  const tables = tablesWith({ account_id: null })
+  setTables({ ...tables, money_entries: [...tables.money_entries, second] })
+  const { user } = renderApp('/money/review')
+  const [card] = await screen.findAllByRole('listitem')
+  const first = within(card as HTMLElement)
+  await user.click(await first.findByRole('radio', { name: 'Rekening' }))
+  await user.click(await first.findByRole('button', { name: 'Bensin' }))
+  setTables({ ...tables, money_entries: [{ ...second, account_id: 'bank' }] })
+  await user.click(first.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() => expect(screen.queryByRole('group', { name: 'Akun' })).toBeNull())
+  await user.click(screen.getByRole('button', { name: 'Bensin' }))
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() =>
+    expect(answers()).toMatchObject([
+      { p_entry_id: 'entry', p_account_id: 'bank' },
+      { p_entry_id: 'second', p_account_id: 'bank' },
+    ]),
+  )
+})
+
+test('leads to a new account when there is none to choose', async () => {
+  setTables({ ...tablesWith({ account_id: null }), accounts: [] })
+  const { user } = renderApp('/money/review')
+  expect(await screen.findByText(/^Belum ada akun buat/)).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Tambah akun' }))
+  expect(await screen.findByRole('dialog', { name: 'Akun baru' })).toBeVisible()
 })
 
 test('one answer makes it a transfer between our own accounts', async () => {

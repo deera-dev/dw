@@ -1,5 +1,23 @@
-import { unwrap } from '@/lib/request'
+import type { Tables } from '@/lib/database.types'
+import { unwrap, unwrapAll } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
+
+export type AutomaticEntry = Pick<
+  Tables<'money_entries'>,
+  'transaction_id' | 'transfer_id' | 'origin_id' | 'is_category_guessed'
+>
+
+export function fetchAutomaticEntries(): Promise<AutomaticEntry[]> {
+  return unwrapAll((from, to) =>
+    supabase
+      .from('money_entries')
+      .select('transaction_id, transfer_id, origin_id, is_category_guessed')
+      .eq('source', 'email')
+      .in('status', ['recorded', 'transfer'])
+      .order('id')
+      .range(from, to),
+  )
+}
 
 export function fetchMailOrigins() {
   return unwrap(supabase.from('mail_origins').select('*').order('bank'))

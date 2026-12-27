@@ -12,6 +12,7 @@ function account(id: string, initialBalance: number): Account {
   return {
     id,
     initial_balance: initialBalance,
+    is_balance_known: true,
     name: id,
     type: 'bank',
     owner_id: null,
@@ -54,6 +55,25 @@ test('adds up every account and leaves out transactions without one', () => {
       transactions,
     ),
   ).toBe(411_000)
+})
+
+test('leaves an account out of the total until its balance is known', () => {
+  const unknown = { ...account('bank', 0), is_balance_known: false }
+  const moved = {
+    id: 'moved',
+    from_account_id: 'bank',
+    to_account_id: 'cash',
+    amount: 40_000,
+    description: null,
+    transfer_date: '2026-03-10',
+    recorded_by: 'person',
+    created_at: '2026-03-10T00:00:00+07:00',
+  }
+  expect(
+    computeTotalWealth([account('cash', 60_000), unknown], transactions, [moved]),
+  ).toBe(50_000)
+  expect(computeTotalWealth([unknown], transactions)).toBeNull()
+  expect(computeTotalWealth([], transactions)).toBe(0)
 })
 
 test('counts the cash flow of the current month only', () => {
