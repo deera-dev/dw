@@ -1,80 +1,82 @@
-import type { FormEvent, KeyboardEvent } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { messages } from '@/shared/messages'
-import { Button } from '@/shared/ui/button'
+import { useUserId } from '@/shared/session/session-store'
 import { FormMessage } from '@/shared/ui/form-message'
 import { Sheet } from '@/shared/ui/sheet'
+import { openChat, useChatStore } from '../chat/chat-store'
+import { BoxForm } from './box-form'
+import { NoticeStrip } from './notice-strip'
+import { PictureButton } from './picture-button'
+import { ReceiptReview } from './receipt-review'
+import { ReceiptStrips } from './receipt-strips'
 import { ReviewForm } from './review-form'
 import { useNoteBox } from './use-note-box'
+import { useReceiptBox } from './use-receipt-box'
 
-const LONGEST_NOTE = 500
+function ChatStrip() {
+  const navigate = useNavigate()
+  const personId = useUserId()
+  const count = useChatStore(
+    ({ turns }) => turns.filter(({ from }) => from === 'me').length,
+  )
+  useEffect(() => openChat(personId), [personId])
+  if (count === 0) return null
+  return (
+    <NoticeStrip
+      action={{ label: messages.chat.open, run: () => navigate({ to: '/chat' }) }}
+    >
+      {messages.chat.today(count)}
+    </NoticeStrip>
+  )
+}
 
 export function NoteBox() {
   const box = useNoteBox()
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    box.submit()
-  }
-
-  function submitOnEnter(event: KeyboardEvent) {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
-    event.preventDefault()
-    box.submit()
-  }
+  const receipts = useReceiptBox()
 
   return (
     <div className="above-tabs z-10 mt-auto rounded-t-panel bg-surface">
+      <ReceiptStrips box={receipts} />
       {box.notice ? (
-        <div className="flex min-h-13 items-center justify-between gap-3 rounded-t-panel bg-card pr-3 pl-gutter">
-          <p role="status" className="min-w-0 break-words">
-            {box.notice}
-          </p>
-          {box.undo ? (
-            <button
-              type="button"
-              disabled={box.busy}
-              onClick={box.undo}
-              className="press min-h-11 shrink-0 px-2 font-bold underline underline-offset-4"
-            >
-              {messages.capture.undo}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      <form onSubmit={submit} className="px-gutter pt-3">
+        <NoticeStrip
+          action={
+            box.undo && {
+              label: messages.capture.undo,
+              run: box.undo,
+              disabled: box.busy,
+            }
+          }
+        >
+          {box.notice}
+        </NoticeStrip>
+      ) : (
+        <ChatStrip />
+      )}
+      <BoxForm
+        text={box.text}
+        busy={box.busy}
+        isWorking={box.busy && !box.isReviewing}
+        onWrite={box.write}
+        onSubmit={box.submit}
+        whenEmpty={
+          <PictureButton busy={receipts.progress !== null} onChoose={receipts.submit} />
+        }
+      >
         {box.problem && !box.isReviewing ? (
           <div className="pb-3">
             <FormMessage problem={box.problem} />
           </div>
         ) : null}
-        <div className="flex items-end gap-2">
-          <textarea
-            aria-label={messages.capture.placeholder}
-            placeholder={messages.capture.placeholder}
-            rows={1}
-            maxLength={LONGEST_NOTE}
-            enterKeyHint="done"
-            autoComplete="off"
-            value={box.text}
-            readOnly={box.busy}
-            onChange={({ target }) => box.write(target.value)}
-            onKeyDown={submitOnEnter}
-            className="field-sizing-content max-h-40 min-h-15 min-w-0 flex-1 resize-none rounded-control bg-raised px-4 py-4 text-ink placeholder:text-faint placeholder:opacity-100"
-          />
-          <div className="shrink-0">
-            <Button type="submit" busy={box.busy && !box.isReviewing}>
-              {messages.capture.submit}
-            </Button>
-          </div>
-        </div>
-      </form>
+      </BoxForm>
       <Sheet
         title={messages.capture.review}
         open={box.isReviewing}
         onClose={box.closeReview}
       >
-        <ReviewForm box={box} />
+        <ReviewForm box={box} intro={box.text} />
       </Sheet>
+      <ReceiptReview box={receipts} />
     </div>
   )
 }

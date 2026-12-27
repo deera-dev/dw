@@ -99,3 +99,14 @@ Paling banyak tiga hal yang perlu diurus dan tiga pengingat. Sisanya satu baris 
 
 ## Ikon
 Digambar sendiri dalam satu gaya di `src/shared/ui/icon.tsx`: garis 2 px, ujung bulat. Dipakai di menu bawah, Lainnya, dan catat cepat, selalu dengan tulisan. Tidak ada emoji dan ikon kilau. Layar kosong cukup satu kalimat dan satu tombol.
+
+## Joji dan Jejen
+Denny, 27 Desember 2026: "saya maunya dia bisa dimana2".
+
+- Setiap halaman punya satu kucing di bawah judulnya, duduk di tepi kotak pertama. Joji di layar uang, Riwayat, dan Pengaturan. Jejen di layar harian. Pasangnya otomatis lewat `PageTitle` dan `BackTitle`, isinya diatur di `src/app/cats/screen-cat.tsx`.
+- Wajah dan kalimatnya mengikuti data di layar itu: pos yang lebih membuat Joji hissing, pos yang sisa di bawah 15 persen membuat Joji melotot. Kalau tidak ada yang perlu dikatakan, cukup "Ngobrol sama Joji".
+- Dipencet membuka obrolan dengan pertanyaan soal layar itu.
+- Di Beranda Jejen yang jaga. Joji menggantikan mulai jam 19.00 kalau ada pos yang bermasalah. Jam 22.00 sampai 05.00 Jejen tidur.
+- Tidak ada komentar soal berat, tensi, atau kehamilan. Jejen tidak pernah marah.
+- Tidak menutupi tombol atau angka. Di obrolan kucingnya ada di jawabannya, bukan di bawah judul.
+- Selain itu mereka muncul di kabar **Tersimpan**, halaman masuk, halaman yang tidak ketemu, dan pencarian yang kosong.

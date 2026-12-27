@@ -98,3 +98,10 @@ export async function expectLargeTargets(page: Page) {
     )
   expect(small).toEqual([])
 }
+
+export function toReply(answer: unknown) {
+  return {
+    stopReason: 'end_turn',
+    content: [{ type: 'text', text: JSON.stringify(answer) }],
+  }
+}

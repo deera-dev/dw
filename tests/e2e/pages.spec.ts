@@ -22,6 +22,7 @@ const pages = [
   { name: 'review', path: '/money/review', content: 'Toko Sinar' },
   { name: 'summary', path: '/money/summary', content: 'Paling banyak' },
   { name: 'accounts', path: '/money/accounts', content: 'Dompet' },
+  { name: 'automation', path: '/money/automation', content: 'Yang sudah hafal' },
   { name: 'meals', path: '/meals', content: 'Belum ada menu' },
   { name: 'shopping', path: '/meals/shopping', content: 'Telur satu papan' },
   { name: 'recipes', path: '/meals/recipes', content: 'Tempe goreng' },
@@ -35,6 +36,7 @@ const pages = [
   { name: 'travel', path: '/travel', content: 'Kota contoh' },
   { name: 'travel-plan', path: '/travel/trip', content: 'Pesan penginapan' },
   { name: 'places', path: '/travel/places', content: 'Pantai contoh' },
+  { name: 'notes', path: '/notes', content: 'Titip salam' },
   { name: 'map', path: '/map', content: 'Warung contoh' },
   { name: 'history', path: '/history', content: 'Menambah resep' },
   { name: 'settings', path: '/settings', content: 'Kabar pengingat' },
@@ -61,6 +63,7 @@ const sheets = [
   { name: 'cover-form', path: '/money/plan/treats', button: 'Tutup kelebihan' },
   { name: 'assign-form', path: '/money/plan', button: /Listrik/ },
   { name: 'transfer-form', path: '/money', button: /Pindah uang/ },
+  { name: 'origin-form', path: '/money/automation', button: /Bank Lain/ },
   { name: 'shopping-form', path: '/meals/shopping', button: 'Belanja selesai' },
   { name: 'meal-form', path: '/meals', button: /Soto ayam Siang/ },
   { name: 'reminder-form', path: '/calendar/reminders', button: /Vitamin/ },
@@ -71,6 +74,7 @@ const sheets = [
   { name: 'finish-form', path: '/travel/trip', button: 'Sudah jalan' },
   { name: 'targets-form', path: '/settings', button: 'Ubah target' },
   { name: 'place-form', path: '/map', button: 'Simpan tempat' },
+  { name: 'note-form', path: '/notes', button: /Titip salam/ },
   { name: 'recipe-form', path: '/meals/recipes/r1', button: 'Ubah' },
 ]
 
@@ -119,10 +123,12 @@ test('the main button stays above the tabs', async ({ page }) => {
   for (const [path, name] of [
     ['/money', 'Catat transaksi'],
     ['/calendar', 'Tambah pengingat'],
-    ['/', 'Catat'],
+    ['/', 'Foto'],
+    ['/chat', 'Foto'],
   ] as const) {
     await page.goto(path)
-    const button = await page.getByRole('button', { name, exact: true }).boundingBox()
+    const action = page.getByRole('button', { name, exact: true })
+    const button = await action.or(page.getByLabel(name, { exact: true })).boundingBox()
     const tabs = await page.getByRole('link', { name: 'Kalender' }).boundingBox()
     expect(button && tabs && button.y + button.height).toBeLessThan(tabs?.y ?? 0)
   }

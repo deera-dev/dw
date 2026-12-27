@@ -3,11 +3,15 @@ import { messages } from '@/shared/messages'
 import type { NoteLine } from './note-line'
 
 export function findLineProblem(
-  { entry, accountId }: NoteLine,
+  { entry, accountId, toAccountId }: NoteLine,
   now: Date,
 ): string | null {
   if (entry.kind === 'money') {
     if (entry.amount <= 0) return messages.money.amountMissing
+    if (entry.direction === 'transfer') {
+      const isPair = accountId && toAccountId && accountId !== toAccountId
+      return isPair ? null : messages.money.transferAccountsMissing
+    }
     return accountId ? null : messages.money.accountMissing
   }
   if (entry.kind !== 'reminder') return null

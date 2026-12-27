@@ -40,3 +40,35 @@ export const accountTransfers = [
     created_at: now.toISOString(),
   },
 ]
+
+export const mailOrigins = [
+  {
+    id: 'first-mail',
+    bank: 'Bank Contoh',
+    mailbox: 'a',
+    account_id: 'bank',
+    last_mail_at: now.toISOString(),
+    unread_count: 0,
+  },
+  {
+    id: 'second-mail',
+    bank: 'Bank Lain',
+    mailbox: 'b',
+    account_id: null,
+    last_mail_at: now.toISOString(),
+    unread_count: 2,
+  },
+]
+
+export const transferRules = [
+  {
+    id: 'wallet-rule',
+    match_key: 'isi saldo dompet',
+    direction: 'out',
+    account_id: 'cash',
+  },
+]
+
+export const categoryRules = [
+  { id: 'shop-rule', match_key: 'pasar segar', direction: 'out', category: 'Belanja' },
+]

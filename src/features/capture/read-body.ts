@@ -29,32 +29,44 @@ function isWithin(value: number, lowest: number, highest: number): boolean {
   return value >= lowest && value <= highest
 }
 
-export function readBody(text: string): BodyNote | null {
+export function isPossible(body: BodyNote): boolean {
+  switch (body.kind) {
+    case 'water':
+      return Number.isInteger(body.glasses) && isWithin(body.glasses, 1, MOST_GLASSES)
+    case 'smoking':
+      return (
+        Number.isInteger(body.cigarettes) && isWithin(body.cigarettes, 1, MOST_CIGARETTES)
+      )
+    case 'weight':
+      return isWithin(body.kilograms, 20, 300)
+    case 'pressure':
+      return (
+        isWithin(body.systolic, 50, 300) &&
+        isWithin(body.diastolic, 30, 200) &&
+        body.systolic > body.diastolic &&
+        (body.pulse === null || isWithin(body.pulse, 30, 250))
+      )
+  }
+}
+
+function findBody(text: string): BodyNote | null {
   const water = WATER.exec(text)
-  if (water) {
-    const glasses = readCount(water[1])
-    return isWithin(glasses, 1, MOST_GLASSES) ? { kind: 'water', glasses } : null
-  }
+  if (water) return { kind: 'water', glasses: readCount(water[1]) }
   const smoking = SMOKING.exec(text)
-  if (smoking) {
-    const cigarettes = readCount(smoking[1])
-    return isWithin(cigarettes, 1, MOST_CIGARETTES)
-      ? { kind: 'smoking', cigarettes }
-      : null
-  }
+  if (smoking) return { kind: 'smoking', cigarettes: readCount(smoking[1]) }
   const weight = WEIGHT.exec(text)
-  if (weight) {
-    const kilograms = Number(weight[1]?.replace(',', '.'))
-    return isWithin(kilograms, 20, 300) ? { kind: 'weight', kilograms } : null
-  }
+  if (weight) return { kind: 'weight', kilograms: Number(weight[1]?.replace(',', '.')) }
   const pressure = PRESSURE.exec(text)
   if (!pressure) return null
-  const [systolic, diastolic] = [Number(pressure[1]), Number(pressure[2])]
-  const pulse = pressure[3] ? Number(pressure[3]) : null
-  const isPossible =
-    isWithin(systolic, 50, 300) &&
-    isWithin(diastolic, 30, 200) &&
-    systolic > diastolic &&
-    (pulse === null || isWithin(pulse, 30, 250))
-  return isPossible ? { kind: 'pressure', systolic, diastolic, pulse } : null
+  return {
+    kind: 'pressure',
+    systolic: Number(pressure[1]),
+    diastolic: Number(pressure[2]),
+    pulse: pressure[3] ? Number(pressure[3]) : null,
+  }
+}
+
+export function readBody(text: string): BodyNote | null {
+  const body = findBody(text)
+  return body && isPossible(body) ? body : null
 }

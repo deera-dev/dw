@@ -10,7 +10,8 @@ $$;
 
 create table public.profiles (
   id uuid primary key,
-  name text not null
+  name text not null,
+  created_at timestamptz not null default now()
 );
 
 create table public.accounts (

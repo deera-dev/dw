@@ -18,6 +18,8 @@ import { PlacesPage } from '@/features/travel/places-page'
 import { PlansPage } from '@/features/travel/plans-page'
 import { TravelLayout } from '@/features/travel/travel-layout'
 import { readDateSearch } from '@/shared/date-search'
+import { NotesPage } from './capture/notes-page'
+import { ChatPage } from './chat/chat-page'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
 import { moneyRoutes } from './money-routes'
@@ -125,6 +127,8 @@ const routeTree = rootRoute.addChildren([
     path: '/travel/$planId',
     component: TripPage,
   }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/chat', component: ChatPage }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/notes', component: NotesPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/map', component: MapPage }),
   createRoute({
     getParentRoute: () => rootRoute,

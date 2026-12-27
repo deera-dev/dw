@@ -5,7 +5,13 @@ import {
   purchases,
 } from './sample-assistant'
 import { healthTables } from './sample-health'
-import { accountTransfers, moneyEntries } from './sample-money-entries'
+import {
+  accountTransfers,
+  categoryRules,
+  mailOrigins,
+  moneyEntries,
+  transferRules,
+} from './sample-money-entries'
 import { moneyPlan } from './sample-money-plan'
 import { dateKey, daysAgo, month, now } from './sample-time'
 import { travelTables } from './sample-travel'
@@ -89,6 +95,22 @@ export const tables: Record<string, unknown> = {
       jumlah_transaksi: 1,
     },
   ]),
+  notes: [
+    {
+      id: 'n1',
+      body: 'Titip salam dari Bu Contoh waktu ketemu di pasar',
+      created_by: 'second',
+      created_at: daysAgo(0).toISOString(),
+      placed_at: null,
+    },
+    {
+      id: 'n2',
+      body: 'Ide kado: buku resep',
+      created_by: 'first',
+      created_at: daysAgo(1).toISOString(),
+      placed_at: null,
+    },
+  ],
   recipes: [
     {
       id: 'r1',
@@ -168,6 +190,9 @@ export const tables: Record<string, unknown> = {
   assistant_settings: assistantSettings,
   money_entries: moneyEntries,
   account_transfers: accountTransfers,
+  mail_origins: mailOrigins,
+  transfer_rules: transferRules,
+  category_rules: categoryRules,
   ...healthTables,
   ...travelTables,
 }

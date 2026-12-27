@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { expectLargeTargets, expectToFit, signIn, useSampleServer } from './helpers'
 
-const NOTE = 'Catat apa aja'
+const NOTE = 'Tanya atau catat'
 
 test.beforeEach(async ({ page }) => {
   await useSampleServer(page)
@@ -34,14 +34,4 @@ test('several notes are shown before they are saved', async ({ page }, testInfo)
   await page.goBack()
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByLabel(NOTE)).toHaveValue(/belanja sayur/)
-})
-
-test('a note that is not clear is still there after a reload', async ({
-  page,
-}, testInfo) => {
-  await write(page, 'tadi ketemu Bu Contoh di pasar, titip salam')
-  await expect(page.getByRole('alert')).toBeVisible()
-  await expectToFit(page, testInfo, 'note-unclear')
-  await page.reload()
-  await expect(page.getByLabel(NOTE)).toHaveValue(/titip salam/)
 })

@@ -1,6 +1,7 @@
 import { formatMoment, formatNumber } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
+import { useMailOrigins } from '../automation/use-automation'
 import { useAccounts } from '../use-finance'
 import type { MoneyEntry } from './api'
 
@@ -10,8 +11,10 @@ export function nameOf({ merchant, note, direction }: MoneyEntry): string {
 
 export function EntryHeading({ entry }: { entry: MoneyEntry }) {
   const { data: accounts = [] } = useAccounts()
+  const { data: origins = [] } = useMailOrigins()
   const details = [
-    accounts.find(({ id }) => id === entry.account_id)?.name,
+    accounts.find(({ id }) => id === entry.account_id)?.name ??
+      origins.find(({ id }) => id === entry.origin_id)?.bank,
     formatMoment(entry.occurred_at, toDateKey(new Date())),
   ].filter(Boolean)
 

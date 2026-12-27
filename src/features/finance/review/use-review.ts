@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/shared/query-keys'
 import { useSave } from '@/shared/use-save'
-import { fetchOpenEntries, reviewEntry } from './api'
+import { fetchOpenEntries, reviewAsTransfer, reviewEntry } from './api'
 
 const CHANGED = [
   queryKeys.openMoneyEntries,
@@ -12,6 +12,9 @@ const CHANGED = [
   queryKeys.balance,
   queryKeys.currentMonthExpense,
   queryKeys.moneyPlan,
+  queryKeys.mailOrigins,
+  queryKeys.transferRules,
+  queryKeys.categoryRules,
 ]
 
 export function useOpenEntries() {
@@ -19,3 +22,5 @@ export function useOpenEntries() {
 }
 
 export const useReviewEntry = () => useSave(reviewEntry, CHANGED)
+
+export const useReviewAsTransfer = () => useSave(reviewAsTransfer, CHANGED)

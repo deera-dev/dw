@@ -7,6 +7,9 @@ export const queryKeys = {
   accounts: ['accounts'] as const,
   moneyPlan: ['moneyPlan'] as const,
   openMoneyEntries: ['openMoneyEntries'] as const,
+  mailOrigins: ['mailOrigins'] as const,
+  transferRules: ['transferRules'] as const,
+  categoryRules: ['categoryRules'] as const,
   purchaseAdvice: ['purchaseAdvice'] as const,
   moneyTodo: ['moneyTodo'] as const,
   purchases: ['purchases'] as const,
@@ -34,5 +37,6 @@ export const queryKeys = {
   locations: ['locations'] as const,
   savedPlaces: ['savedPlaces'] as const,
   pushDevice: ['pushDevice'] as const,
+  notes: ['notes'] as const,
   activityLog: ['activityLog'] as const,
 }
