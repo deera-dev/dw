@@ -159,6 +159,8 @@ Fitur **analisa otomatis berbasis rumus/aturan (bukan AI)**, yang menghasilkan r
 - Data Keuangan: rangkuman pengeluaran ("bulan ini pengeluaran makan di luar naik 30% dibanding bulan lalu"), proyeksi sisa saldo sampai akhir bulan berdasarkan pola pengeluaran, kategori mana yang paling boros.
 - Data Kesehatan: rangkuman tren berat badan/tensi ("tensi Wulan 3x terakhir cenderung naik, rata-rata 132/86"), kategori BMI/tensi berdasarkan tabel referensi standar, pengingat pola yang perlu diperhatikan.
 
+> Diubah 27 Desember 2026: DW sekarang menjawab boleh, tunggu, atau jangan beli. Tetap dari hitungan, tanpa AI. Lihat `docs/keputusan/2026-12-27-asisten-keuangan.md`.
+
 **Yang secara sengaja TIDAK dilakukan:**
 - Tidak ada kolom chat/tanya-jawab bebas — bukan chatbot, murni kartu hasil hitungan.
 - Tidak memanggil AI/model bahasa eksternal apa pun — semua logika berupa rumus & aturan yang bisa dibaca/diaudit langsung dari kode, tidak ada biaya API berjalan.
