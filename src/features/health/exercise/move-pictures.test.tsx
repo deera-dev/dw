@@ -40,8 +40,3 @@ test('shows the first and the last position when the phone asks for less motion'
   expect(screen.queryByRole('button')).toBeNull()
   expect(visibleFrames()).toEqual(['/moves/squat-1.svg', '/moves/squat-3.svg'])
 })
-
-test('shows nothing for a move without a fitting picture', () => {
-  const { container } = render(<MovePictures name="Tangga" ids={[]} isDone={false} />)
-  expect(container).toBeEmptyDOMElement()
-})

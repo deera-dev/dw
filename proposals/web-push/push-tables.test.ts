@@ -10,7 +10,7 @@ import {
 let db: TestDatabase
 
 beforeAll(async () => {
-  db = await openDatabase('proposals/web-push/migrations/20261227180000_web_push.sql')
+  db = await openDatabase([], 'proposals/web-push/migrations/20261227180000_web_push.sql')
 })
 beforeEach(() => db.run('begin'))
 afterEach(() => db.run('rollback'))

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { messages } from '@/shared/messages'
-import { type PictureId, pictures, readPicture } from './pictures'
+import { type PictureId, type PictureIds, pictures, readPicture } from './pictures'
 import { useFlipbook, useReducedMotion } from './use-flipbook'
 
 const IMAGE = 'max-h-60 w-full object-contain'
@@ -46,14 +46,13 @@ function StillFrames({ id }: { id: PictureId }) {
 
 type MovePicturesProps = {
   name: string
-  ids: readonly PictureId[]
+  ids: PictureIds
   isDone: boolean
 }
 
 export function MovePictures({ name, ids, isDone }: MovePicturesProps) {
   const isStill = useReducedMotion()
   const [isPaused, setIsPaused] = useState(false)
-  if (ids.length === 0) return null
 
   const style = `flex w-full items-center gap-4 bg-raised px-4 py-4 ${
     isDone ? 'opacity-50' : ''
