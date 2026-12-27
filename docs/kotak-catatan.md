@@ -2,7 +2,7 @@
 
 Satu kotak di Beranda untuk mencatat apa saja, diketik atau didikte. DW yang menaruhnya. Denny, 27 Desember 2026: "Boleh pakai AI", untuk kotak ini saja. Ringkasan dan hitungan lain tetap rumus di kode.
 
-Status: pembaca di HP (`src/features/capture`) dan kotaknya di Beranda (`src/app/capture`) sudah ada. Bagian AI (`supabase/functions/file-note`) sudah ditulis tapi belum dipasang, langkahnya di `pasang-kotak-catatan.md`. Selama belum dipasang, kalimat yang tidak jelas tetap di kotak dan tidak disimpan.
+Status: pembaca di HP (`src/features/capture`) dan kotaknya di Beranda (`src/app/capture`) sudah ada. Bagian AI (`proposals/note-box`) sudah ditulis tapi belum dipasang, langkahnya di `pasang-kotak-catatan.md`. Selama belum dipasang, kalimat yang tidak jelas tetap di kotak dan tidak disimpan.
 
 ## Urutannya
 1. Kalimat dibaca di HP dulu (`readNote`). Kalau setiap bagiannya jelas, AI tidak dipanggil dan tidak ada yang dikirim keluar.

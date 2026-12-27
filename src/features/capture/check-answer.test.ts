@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import type { NoteItem } from '../../../supabase/functions/file-note/answer.ts'
 import { checkAnswer } from './check-answer'
+import type { NoteItem } from './note-answer'
 
 const now = new Date('2026-12-30T14:00:00')
 

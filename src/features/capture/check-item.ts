@@ -1,7 +1,7 @@
 import { addDays, toDateKey, toIso } from '@/shared/local-date'
-import type { NoteItem } from '../../../supabase/functions/file-note/answer.ts'
 import { saysAmount, saysNumber } from './check-numbers'
 import type { BodyNote, NoteEntry } from './entry'
+import type { NoteItem } from './note-answer'
 import { isPossible } from './read-body'
 
 const LONGEST_LABEL = 80

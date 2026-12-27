@@ -1,10 +1,6 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
-import {
-  type NoteAnswer,
-  noteAnswer,
-} from '../../../supabase/functions/file-note/answer.ts'
-import type { NoteRequest } from '../../../supabase/functions/file-note/request.ts'
+import { type NoteAnswer, type NoteRequest, noteAnswer } from './note-answer'
 
 const LONGEST_WAIT_MS = 12_000
 const FULL = 429

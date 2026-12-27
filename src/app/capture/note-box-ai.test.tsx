@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
+import type { NoteItem } from '@/features/capture/note-answer'
 import { addDays, toDateKey } from '@/shared/local-date'
 import {
   fakeSupabase,
@@ -10,7 +11,6 @@ import {
 } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
-import type { NoteItem } from '../../../supabase/functions/file-note/answer.ts'
 
 const today = toDateKey(new Date())
 const invoke = vi.fn()

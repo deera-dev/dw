@@ -1,6 +1,6 @@
-import type { NoteAnswer } from '../../../supabase/functions/file-note/answer.ts'
 import { checkItem } from './check-item'
 import type { NoteEntry } from './entry'
+import type { NoteAnswer } from './note-answer'
 
 export type Reading = { entries: NoteEntry[]; leftOver: string }
 
