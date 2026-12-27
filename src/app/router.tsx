@@ -13,6 +13,7 @@ import { CalendarLayout } from '@/features/reminders/calendar-layout'
 import { CalendarPage } from '@/features/reminders/calendar-page'
 import { DatesPage } from '@/features/reminders/dates-page'
 import { RemindersPage } from '@/features/reminders/reminders-page'
+import { NotificationsPage } from '@/features/settings/notifications-page'
 import { SettingsPage } from '@/features/settings/settings-page'
 import { PlacesPage } from '@/features/travel/places-page'
 import { PlansPage } from '@/features/travel/plans-page'
@@ -139,6 +140,11 @@ const routeTree = rootRoute.addChildren([
     getParentRoute: () => rootRoute,
     path: '/settings',
     component: SettingsPage,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/settings/notifications',
+    component: NotificationsPage,
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),
   createRoute({

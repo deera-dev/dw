@@ -993,6 +993,41 @@ export type Database = {
           },
         ]
       }
+      push_preferences: {
+        Row: {
+          hides_amounts: boolean
+          muted: string[]
+          profile_id: string
+          quiet_from: string
+          quiet_to: string
+          updated_at: string
+        }
+        Insert: {
+          hides_amounts?: boolean
+          muted?: string[]
+          profile_id?: string
+          quiet_from?: string
+          quiet_to?: string
+          updated_at?: string
+        }
+        Update: {
+          hides_amounts?: boolean
+          muted?: string[]
+          profile_id?: string
+          quiet_from?: string
+          quiet_to?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'push_preferences_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       push_subscriptions: {
         Row: {
           auth: string
