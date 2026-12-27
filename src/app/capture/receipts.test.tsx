@@ -109,3 +109,27 @@ test('filling up a wallet moves money instead of spending it', async () => {
     to_account_id: 'wallet',
   })
 })
+
+test('a screenshot of money that came in is saved as money in', async () => {
+  const transfer = { ...lunch, merchant: 'Budi Contoh', category: null }
+  answerWith({
+    ...transfer,
+    direction: 'in',
+    amount: 500_000,
+    printedTotal: '+Rp500.000,00',
+  })
+  const user = await send('incoming')
+  const sheet = await screen.findByRole('dialog', { name: 'Tinggal ini' })
+  await user.click(within(sheet).getByRole('button', { name: 'Lainnya' }))
+  expect(await screen.findByText('Tersimpan: Budi Contoh, Rp500.000')).toBeVisible()
+  expect(recordedMoney()).toEqual([
+    expect.objectContaining({ direction: 'in', amount: 500_000, account_id: 'bank' }),
+  ])
+})
+
+test('a screenshot of a salary needs no question', async () => {
+  answerWith({ ...lunch, direction: 'in', merchant: 'Gaji Kantor', category: null })
+  await send('salary')
+  expect(await screen.findByText('Hari ini, BCA, Gaji')).toBeVisible()
+  expect(recordedMoney()[0]).toMatchObject({ direction: 'in', category: 'Gaji' })
+})

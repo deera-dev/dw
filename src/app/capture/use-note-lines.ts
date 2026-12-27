@@ -1,8 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import type { NoteEntry } from '@/features/capture/entry'
 import type { NoteLine } from '@/features/capture/note-line'
-import type { Account, Transaction } from '@/features/finance/account-balance'
-import { fetchAccounts, fetchAllTransactions } from '@/features/finance/api'
+import { saysOnlyWho } from '@/features/capture/plain-label'
+import type { Account, Transaction, Transfer } from '@/features/finance/account-balance'
+import {
+  fetchAccounts,
+  fetchAllTransactions,
+  fetchTransfers,
+} from '@/features/finance/api'
 import { certainAccountId } from '@/features/finance/certain-account'
 import { guessCategories } from '@/features/finance/guess-category'
 import { frequentCategories } from '@/features/finance/transaction-list'
@@ -10,15 +15,19 @@ import {
   NOT_CHOSEN,
   useCategorySuggestions,
 } from '@/features/finance/use-category-suggestions'
-import { usualCategory } from '@/features/finance/usual-category'
 import { queryKeys } from '@/shared/query-keys'
-import { TYPE_OF } from './match-record'
+import { chooseCategory } from './choose-category'
+import { matchRecord, TYPE_OF } from './match-record'
 
 const LONGEST_WAIT_MS = 4000
 const FRESH_MS = 30_000
 export const MOST_CATEGORIES = 40
 
-export type Books = { accounts: Account[]; transactions: Transaction[] }
+export type Books = {
+  accounts: Account[]
+  transactions: Transaction[]
+  transfers?: Transfer[]
+}
 
 const NO_BOOKS: Books = { accounts: [], transactions: [] }
 
@@ -30,34 +39,37 @@ export function orElse<Value>(wanted: Promise<Value>, fallback: Value): Promise<
 }
 
 function toLine(
-  { accounts, transactions }: Books,
+  { accounts, transactions, transfers = [] }: Books,
   entry: NoteEntry,
   id: string,
   guess = '',
 ): NoteLine {
   const line = { id, entry, toAccountId: null, receipt: null, record: null }
-  if (entry.kind !== 'money' || entry.direction === 'transfer') {
-    return { ...line, accountId: null, category: '' }
+  if (entry.kind !== 'money') return { ...line, accountId: null, category: '' }
+  const { accountName, toAccountName, amount, date, label, direction } = entry
+  const idOf = (wanted: string | null | undefined) =>
+    accounts.find(({ name }) => name.toLowerCase() === wanted?.toLowerCase())?.id ?? null
+  const named = idOf(accountName)
+  if (direction === 'transfer') {
+    const { twin } = matchRecord({ transactions, transfers }, entry, named, new Set())
+    const toAccountId = idOf(toAccountName)
+    return { ...line, accountId: named, toAccountId, category: '', twin }
   }
-  const { accountName, amount, date } = entry
-  const type = TYPE_OF[entry.direction]
-  const usual = usualCategory(transactions, type, entry.label)
-  const category = usual && usual !== NOT_CHOSEN ? usual : guess
-  const named = accounts.find(
-    ({ name }) => name.toLowerCase() === accountName?.toLowerCase(),
-  )
+  const type = TYPE_OF[direction]
+  const category = chooseCategory(transactions, direction, label, guess)
   const accountIds = accounts.map((account) => account.id)
   return {
     ...line,
     category,
     accountId: accountName
-      ? (named?.id ?? null)
+      ? named
       : certainAccountId(transactions, accountIds, { type, amount, date }, category),
   }
 }
 
 function isUncategorized({ entry, category }: NoteLine, direction: 'in' | 'out') {
-  return entry.kind === 'money' && entry.direction === direction && !category
+  if (entry.kind !== 'money' || entry.direction !== direction) return false
+  return !category && !saysOnlyWho(entry.label)
 }
 
 export function useNoteLines() {
@@ -87,10 +99,14 @@ export function useNoteLines() {
   }
 
   async function toLines(
-    books: Books,
+    known: Books,
     entries: NoteEntry[],
     ids: string[] = [],
   ): Promise<NoteLine[]> {
+    const isMoved = entries.some(
+      (entry) => entry.kind === 'money' && entry.direction === 'transfer',
+    )
+    const books = isMoved ? { ...known, transfers: await loadTransfers() } : known
     const lines = entries.map((entry, index) =>
       toLine(books, entry, ids[index] ?? crypto.randomUUID()),
     )
@@ -116,7 +132,17 @@ export function useNoteLines() {
     })
   }
 
+  function loadTransfers(): Promise<Transfer[]> {
+    return orElse(
+      queryClient.ensureQueryData({
+        queryKey: queryKeys.accountTransfers,
+        queryFn: fetchTransfers,
+      }),
+      [],
+    )
+  }
+
   const loadBooks = () => orElse(fetchBooks(), NO_BOOKS)
 
-  return { loadBooks, categoriesOf, toLines }
+  return { loadBooks, loadTransfers, categoriesOf, toLines }
 }

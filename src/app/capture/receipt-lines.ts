@@ -2,9 +2,8 @@ import type { ReceiptReading } from '@/features/capture/check-receipt'
 import type { NoteLine } from '@/features/capture/note-line'
 import { chooseKey, type KnownReceipt } from '@/features/capture/record-money'
 import type { Transfer } from '@/features/finance/account-balance'
-import { NOT_CHOSEN } from '@/features/finance/use-category-suggestions'
-import { usualCategory } from '@/features/finance/usual-category'
-import { matchRecord, TYPE_OF } from './match-record'
+import { chooseCategory } from './choose-category'
+import { matchRecord } from './match-record'
 import type { Books } from './use-note-lines'
 
 export type ReceiptBooks = Books & {
@@ -13,12 +12,10 @@ export type ReceiptBooks = Books & {
   shopping: string[]
 }
 
-function chooseCategory(books: ReceiptBooks, { entry, category }: ReceiptReading) {
+function categoryOf(books: ReceiptBooks, { entry, category }: ReceiptReading) {
   if (entry.direction === 'transfer') return ''
-  const type = TYPE_OF[entry.direction]
-  const usual = usualCategory(books.transactions, type, entry.label)
-  if (usual && usual !== NOT_CHOSEN) return usual
-  return books.categories[entry.direction].includes(category) ? category : ''
+  const read = books.categories[entry.direction].includes(category) ? category : ''
+  return chooseCategory(books.transactions, entry.direction, entry.label, read)
 }
 
 export function toReceiptLines(
@@ -50,7 +47,7 @@ export function toReceiptLines(
         entry,
         accountId,
         toAccountId: accountIdOf(toAccountName),
-        category: chooseCategory(books, reading),
+        category: categoryOf(books, reading),
         receipt: { key, picture, time, doubts, amounts, items, twin },
         record: null,
       },
