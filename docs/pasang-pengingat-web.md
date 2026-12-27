@@ -1,6 +1,6 @@
 # Memasang pengingat versi web
 
-Semua langkah ini mengubah Supabase yang dipakai sekarang, jadi baru dijalankan setelah Denny setuju. Pengingat aplikasi Android lama tidak ikut berubah.
+Semua langkah ini sudah dijalankan Denny di Supabase pada 27 Desember 2026. Jangan dijalankan lagi, catatan ini buat yang memasang dari awal. Pengingat aplikasi Android lama tidak ikut berubah.
 
 ## Yang ditambahkan
 - Tabel `push_settings`: kunci buat kirim kabar. Cuma server yang bisa membukanya, dan aplikasinya cuma bisa membaca kunci publiknya lewat `push_public_key()`.
@@ -9,9 +9,8 @@ Semua langkah ini mengubah Supabase yang dipakai sekarang, jadi baru dijalankan 
 - Edge Function `send-web-push`: jalan tiap 5 menit. Pengingat tepat waktu dikirim di jamnya, ringkasan dikirim jam 07.00 dan 20.00.
 
 ## Urutan
-1. Jalankan `migrations/20261227180000_web_push.sql`, lalu `schedule.sql`, di SQL Editor. Keduanya ada di `proposals/web-push`. Selama masih di `proposals`, tidak ada layanan yang bisa memasangnya sendiri waktu `main` berubah.
+1. Jalankan `supabase/migrations/20261227200000_web_push.sql`, lalu `supabase/functions/send-web-push/schedule.sql`, di SQL Editor.
 2. Pasang fungsi `send-web-push` dengan `verify_jwt` mati. Fungsinya memeriksa sendiri teks rahasia yang dikirim jadwalnya.
-3. Pindahkan isi `proposals/web-push` ke `supabase`.
 
 Tidak ada kunci yang perlu dibuat atau disalin. Teks rahasianya dibuat database, dan pasangan kuncinya dibuat fungsi itu sendiri waktu pertama jalan, paling lama 5 menit setelah dipasang. Sebelum kuncinya ada, pilihannya tidak muncul di Pengaturan.
 

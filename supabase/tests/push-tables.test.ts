@@ -1,16 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest'
-import {
-  DENNY,
-  openDatabase,
-  STRANGER,
-  type TestDatabase,
-  WULAN,
-} from '../../supabase/tests/database'
+import { DENNY, openDatabase, STRANGER, type TestDatabase, WULAN } from './database'
 
 let db: TestDatabase
 
 beforeAll(async () => {
-  db = await openDatabase([], 'proposals/web-push/migrations/20261227180000_web_push.sql')
+  db = await openDatabase()
 })
 beforeEach(() => db.run('begin'))
 afterEach(() => db.run('rollback'))
