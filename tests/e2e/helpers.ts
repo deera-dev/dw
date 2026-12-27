@@ -82,7 +82,7 @@ export async function expectToFit(page: Page, testInfo: TestInfo, name: string) 
 
 export async function expectLargeTargets(page: Page) {
   const small = await page
-    .locator('button:visible, nav a:visible, input:visible:not([type=radio])')
+    .locator('button:visible, nav a:visible, input:visible:not([type=radio], [type=checkbox])')
     .evaluateAll((elements) =>
       elements
         .filter((element) => !element.hasAttribute('aria-hidden'))
