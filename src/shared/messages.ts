@@ -1,11 +1,15 @@
 export const messages = {
+  start: {
+    starting: 'Sebentar, DW dibuka lagi.',
+    notStarted: 'DW belum bisa dibuka. Cek internetnya, lalu coba lagi.',
+  },
   loading: 'Sebentar',
   tabs: {
     home: 'Beranda',
     money: 'Uang',
     meals: 'Makan',
     calendar: 'Kalender',
-    menu: 'Menu',
+    menu: 'Lainnya',
   },
   people: {
     denny: 'Denny',
@@ -357,7 +361,7 @@ export const messages = {
     overnight: 'Kemungkinan menginap',
     somewhere: 'Belum pindah',
     since: (duration: string) => `Sudah ${duration}`,
-    lastPosition: (moment: string) => `Posisi ${moment}`,
+    lastPosition: (moment: string) => `Terakhir terkirim: ${moment}`,
     togetherFor: (duration: string) => `Lagi bareng, sudah ${duration}`,
     apart: (distance: string) => `Terpisah ${distance}`,
     positionRefused: 'Izin lokasi mati. Nyalakan izin lokasi buat DW di pengaturan HP.',
@@ -444,6 +448,14 @@ export const messages = {
     exactReminders: 'Pengingat tepat waktu',
     digest: 'Ringkasan',
     digestTimes: 'Jam 07.00 dan 20.00',
+    thisPhone: 'Kabari di HP ini',
+    thisPhoneOn: 'HP ini bakal bunyi, walau DW lagi ditutup.',
+    thisPhoneOff: 'HP ini belum dikabari apa-apa.',
+    installFirst:
+      'Biar bisa dikabari di iPhone, buka DW lewat Safari, tekan Bagikan, lalu Tambah ke Layar Utama. Setelah itu buka DW dari ikonnya.',
+    notSupported: 'Browser ini tidak bisa menerima kabar.',
+    notificationsRefused:
+      'Izin notifikasinya mati. Nyalakan notifikasi buat DW di pengaturan HP.',
     data: 'Data kalian',
     exportHint: 'Simpan salinan semua catatan kalian dalam satu berkas.',
     prepareExport: 'Siapkan salinan',

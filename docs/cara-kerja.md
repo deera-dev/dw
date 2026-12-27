@@ -44,6 +44,10 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 ## Pengingat
 - Jam pengingat harian boleh lebih dari satu. Kalau cuma satu, `daily_times` dikosongkan dan jamnya diambil dari `start_at`.
 - `is_urgent` berarti dikabari tepat jamnya. Sisanya masuk ringkasan jam 07.00 dan 20.00.
+- Kabar ke HP lewat web push, satu langganan per HP di `push_subscriptions`. Cara memasangnya di `docs/pasang-pengingat-web.md`. Belum terpasang.
+- Kabar yang telat masih dikirim sampai 15 menit. `push_deliveries` memastikan tiap kabar cuma sekali per HP.
+- iPhone cuma bisa dikabari kalau DW dibuka dari ikon di Layar Utama.
+- Keluar dari DW memutus kabar ke HP itu.
 - Menghapus pengingat hanya mengisi `is_active` dengan `false`, supaya catatan notifikasinya tidak kehilangan induk.
 - Tanggal penting adalah pengingat tahunan jam 08.00 dengan kategori `tanggal_penting`.
 
@@ -76,6 +80,12 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Riwayat diisi trigger di database. Aplikasi hanya membaca.
 - Supabase memberi paling banyak 1.000 baris sekali minta. Hitungan saldo dan salinan data memakai `unwrapAll`, yang meminta lagi sampai habis.
 - Salinan data tidak memuat lokasi.
+
+## Pemasangan
+- Cara memasang dan kunci Google Maps ada di `docs/pasang-web.md`.
+- Header keamanan ditentukan di `config/security-headers.ts`, dan `vercel.json` harus berisi hal yang sama. Tesnya gagal kalau berbeda. Kalau menambah layanan luar, ubah dua-duanya.
+- Alamat database ada di `config/database-url.ts`, karena alamat itu memang terlihat di aplikasi. Yang diisi di Vercel cuma kunci publiknya.
+- `public/recover-start.js` membuka ulang DW sendiri kalau berkasnya belum sampai setelah versi baru dipasang. Disalin dari maryam-app.
 
 ## Aplikasi Android lama
 - Kodenya ada di riwayat git sampai `feat/home-and-money`. Aplikasi yang sudah terpasang tidak bergantung pada repo ini, cuma pada database.
