@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { expectToFit, signIn, useSampleServer } from './helpers'
+import { expectLargeTargets, expectToFit, signIn, useSampleServer } from './helpers'
 
 const MOMENTS = [0, 1, 2, 3, 4, 5]
 
@@ -41,4 +41,64 @@ test('the cats hold still for people who asked for less motion', async ({
     testInfo.outputPath(`still-${moment}.png`),
   )
   expect(seen).toBe(1)
+})
+
+const HOMES = {
+  joji: ['/money', '/money/plan', '/money/ask', '/money/review', '/history', '/settings'],
+  jejen: [
+    '/meals',
+    '/meals/shopping',
+    '/calendar',
+    '/health',
+    '/health/exercise',
+    '/travel',
+    '/map',
+    '/notes',
+    '/menu',
+  ],
+}
+
+test('a cat sits on every page without covering anything', async ({ page }, testInfo) => {
+  test.slow()
+  for (const [name, paths] of Object.entries(HOMES)) {
+    for (const path of paths) {
+      await page.goto(path)
+      const cat = page.getByRole('link', {
+        name: new RegExp(`Ngobrol sama ${name}`, 'i'),
+      })
+      const picture = cat.locator('img')
+      await expect(picture).toBeVisible()
+      await expect
+        .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0)
+      const covered = await cat.evaluate((link) => {
+        const own = link.querySelector('img')?.getBoundingClientRect()
+        if (!own) return ['no picture']
+        const most = 5
+        return [...document.querySelectorAll('main a, main button, main input')]
+          .filter((other) => other !== link)
+          .filter((other) => {
+            const box = other.getBoundingClientRect()
+            return (
+              box.top < own.bottom - most &&
+              box.bottom > own.top &&
+              box.left < own.right &&
+              box.right > own.left
+            )
+          })
+          .map((other) => other.outerHTML.slice(0, 120))
+      })
+      expect(covered, path).toEqual([])
+      await expectLargeTargets(page)
+      await expectToFit(page, testInfo, `cat${path.replaceAll('/', '-')}`)
+    }
+  }
+})
+
+test('a press on Joji takes the subject of the page to the chat', async ({ page }) => {
+  await page.goto('/money/plan')
+  await page.getByRole('link', { name: /Ngobrol sama Joji/ }).click()
+  await expect(page.getByRole('button', { name: /^Sisa .+ berapa\?$/ })).toBeVisible()
+  await page.getByRole('link', { name: 'Kembali' }).click()
+  await expect(page).toHaveURL(/\/money$/)
 })

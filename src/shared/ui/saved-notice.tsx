@@ -1,6 +1,7 @@
-import { useRouter } from '@tanstack/react-router'
+import { useLocation, useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect } from 'react'
 import { create } from 'zustand'
+import { Cat } from '@/shared/cats/cat'
 import { messages } from '@/shared/messages'
 
 const SHOWN_MS = 6000
@@ -28,6 +29,7 @@ export function useSaved() {
 export function SavedNotice() {
   const router = useRouter()
   const notice = useNoticeStore((state) => state.notice)
+  const isMoney = useLocation({ select: ({ pathname }) => pathname.startsWith('/money') })
 
   useEffect(() => {
     if (!notice) return
@@ -46,7 +48,14 @@ export function SavedNotice() {
       className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabs-space)+4.75rem)] z-30 mx-auto flex max-w-120 justify-center px-gutter"
     >
       {notice ? (
-        <div className="notice-in pointer-events-auto flex min-h-14 items-center gap-2 rounded-full bg-raised py-1.5 pr-1.5 pl-5 font-bold shadow-raised">
+        <div className="notice-in pointer-events-auto flex min-h-14 items-center gap-2 rounded-full bg-raised py-1.5 pr-1.5 pl-2 font-bold shadow-raised">
+          <Cat
+            who={isMoney ? 'joji' : 'jejen'}
+            mood="happy"
+            pose="head"
+            alt=""
+            className="size-11"
+          />
           <span className="pr-3.5">{messages.actions.saved}</span>
           {notice.again ? (
             <button
