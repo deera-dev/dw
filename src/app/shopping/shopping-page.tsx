@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { BuyForm } from '@/features/finance/assistant/buy-form'
 import { RoomNote } from '@/features/finance/assistant/room-note'
+import { useRoom } from '@/features/finance/assistant/use-room'
 import { useAllTransactions } from '@/features/finance/use-finance'
 import { usualCategory } from '@/features/finance/usual-category'
+import { CheaperMenu } from '@/features/meals/shopping/cheaper-menu'
 import { estimateList, priceOf } from '@/features/meals/shopping/estimate'
 import { JustBought } from '@/features/meals/shopping/just-bought'
 import { MenuIngredients } from '@/features/meals/shopping/menu-ingredients'
@@ -36,6 +38,8 @@ export function ShoppingPage() {
   const category = usualCategory(transactions, 'pengeluaran', text.name) ?? text.name
   const prices = useItemPrices()
   const estimate = estimateList(items?.map(({ title }) => title) ?? [], prices)
+  const room = useRoom(category)
+  const isTooMuch = room !== null && estimate.total > room
   const bought = items?.filter((item) => item.is_done).map(({ id }) => id) ?? []
 
   function describePrice({ title }: { title: string }) {
@@ -98,6 +102,7 @@ export function ShoppingPage() {
           <Button onClick={startFinishing}>{text.finish}</Button>
         ) : null}
       </div>
+      {isTooMuch ? <CheaperMenu /> : null}
       <JustBought />
       <Sheet title={text.finish} open={overlay === FINISH} onClose={close}>
         <BuyForm

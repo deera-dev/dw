@@ -82,6 +82,16 @@ export const messages = {
           ? `Kira-kira habis ${total}.`
           : `Kira-kira ${total} buat ${priced} dari ${count} barang. Sisanya belum ada harganya.`,
       tooMuch: (missing: string) => `Kurang ${missing} dari yang bisa dipakai.`,
+      cheaperTitle: 'Menu yang lebih murah',
+      cheaper: (from: string, to: string) => `${from} jadi ${to}`,
+      cheaperSaving: (saving: string, unknown: string) =>
+        unknown
+          ? `Hemat sekitar ${saving}, belum termasuk ${unknown}.`
+          : `Hemat sekitar ${saving}.`,
+      cheaperRemoved: (titles: string) => `Dihapus dari daftar: ${titles}.`,
+      cheaperAdded: (titles: string) => `Ditambah: ${titles}.`,
+      cheaperSwap: 'Ganti menunya',
+      cheaperSwapTo: (name: string) => `Ganti menunya jadi ${name}`,
       justBought: (count: number) => `Baru dibeli, ${count} barang`,
       putBack: 'Balikin',
       putBackItem: (title: string) => `Balikin ${title}`,
