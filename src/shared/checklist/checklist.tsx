@@ -23,6 +23,7 @@ type ChecklistProps = {
   items: ChecklistItem[] | undefined
   commonItems?: readonly string[]
   newItemLabel?: string
+  describeItem?: (item: ChecklistItem) => string | null
   actions: ChecklistActions
 }
 
@@ -31,6 +32,7 @@ export function Checklist({
   items,
   commonItems = [],
   newItemLabel = messages.checklist.newItem,
+  describeItem,
   actions,
 }: ChecklistProps) {
   const { overlay, open, close } = useOverlay()
@@ -70,6 +72,7 @@ export function Checklist({
             crossOut
             key={item.id}
             label={item.title}
+            detail={describeItem?.(item)}
             checked={item.is_done}
             onChange={(isDone) => run(() => actions.update(item.id, { is_done: isDone }))}
             action={

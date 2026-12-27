@@ -100,7 +100,10 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Bahan diambil dari resep yang ada di menu hari ini sampai lusa. Satu baris satu bahan. Kalau resepnya cuma satu baris, dipisah di koma.
 - Yang sudah ada di daftar, atau baru dibeli tiga hari terakhir, tidak ditawarkan lagi.
 - "Belanja selesai" mencatat satu pengeluaran lewat `record_purchase`, lalu yang dicentang hilang dari daftar. Yang belum dibeli tetap ada.
-- Isinya tidak dihapus, cuma diberi `cleared_at`.
+- Isinya tidak dihapus, cuma diberi `cleared_at`. Tiga hari terakhir tampil di "Baru dibeli" dan bisa dibalikin.
+- Harga diambil dari foto struk, lewat `record_receipt_items`. Yang ada di daftar sekalian ditandai sudah dibeli. Struk yang dibatalkan harganya tidak dipakai. Barangnya balik ke daftar lewat `putBackBought`.
+- Yang disimpan harga satu barang, atau satu kilo buat barang timbangan. Kalau beratnya tidak ditulis di daftar, dipakai yang dibayar terakhir kali.
+- Harga dicocokkan dari nama yang sama, lalu dari kata di namanya tanpa jumlah dan satuan. Karena itu selalu ditulis "sekitar" dan "kira-kira".
 
 ## Pengingat
 - Jam pengingat harian boleh lebih dari satu. Kalau cuma satu, `daily_times` dikosongkan dan jamnya diambil dari `start_at`.
