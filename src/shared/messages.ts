@@ -224,6 +224,7 @@ export const messages = {
     amount: 'Jumlah',
     category: 'Kategori',
     otherCategory: 'Lainnya',
+    salary: 'Gaji',
     account: 'Akun',
     note: 'Catatan',
     amountMissing: 'Isi jumlahnya.',

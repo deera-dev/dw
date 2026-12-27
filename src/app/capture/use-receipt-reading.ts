@@ -5,7 +5,6 @@ import { pictureOf } from '@/features/capture/note-line'
 import type { ReceiptDetails } from '@/features/capture/receipt-prompt'
 import { fetchKnownReceipts, fetchPictured } from '@/features/capture/record-money'
 import { shrinkPicture } from '@/features/capture/shrink-picture'
-import { fetchTransfers } from '@/features/finance/api'
 import { fetchShoppingItems } from '@/features/meals/shopping/api'
 import type { AiFailure } from '@/lib/ask-claude'
 import { describeAiFailure } from '@/shared/describe-ai-failure'
@@ -87,16 +86,10 @@ function takenAtOf({ lastModified }: File, now: Date): Date {
 export function useReceiptReading() {
   const queryClient = useQueryClient()
   const personId = useUserId()
-  const { loadBooks, categoriesOf } = useNoteLines()
+  const { loadBooks, loadTransfers, categoriesOf } = useNoteLines()
 
   async function loadReceiptBooks(): Promise<ReceiptBooks> {
-    const transfers = orElse(
-      queryClient.ensureQueryData({
-        queryKey: queryKeys.accountTransfers,
-        queryFn: fetchTransfers,
-      }),
-      [],
-    )
+    const transfers = loadTransfers()
     const shopping = orElse(
       queryClient.ensureQueryData({
         queryKey: queryKeys.shoppingItems,

@@ -44,7 +44,12 @@ export type NoteLine = {
   category: string
   receipt: Receipt | null
   reading?: Reading
+  twin?: string | null
   record: MoneyRecord | null
+}
+
+export function twinOf({ receipt, twin }: NoteLine): string | null {
+  return receipt?.twin ?? twin ?? null
 }
 
 export function pictureOf({ receipt, reading }: NoteLine): string | null {

@@ -22,6 +22,12 @@ function spent(label: string, amount: number, more: Partial<Money> = {}): Money 
   }
 }
 
+const got = (label: string, amount: number, more: Partial<Money> = {}) =>
+  spent(label, amount, { direction: 'in', ...more })
+
+const move = (accountName: string | null, toAccountName: string) =>
+  spent('pindah uang', 200_000, { direction: 'transfer', accountName, toAccountName })
+
 function remind(title: string, date: string, time: string, more: Partial<Reminder> = {}) {
   return {
     kind: 'reminder',
@@ -46,7 +52,34 @@ export const CLEAR_NOTES: [string, NoteEntry[]][] = [
   ['kemarin parkir 5000', [spent('parkir', 5_000, { date: YESTERDAY })]],
   ['makan siang 45rb kemarin', [spent('makan siang', 45_000, { date: YESTERDAY })]],
   ['50 ribu buat pulsa', [spent('pulsa', 50_000)]],
-  ['gaji masuk 8 juta', [spent('gaji', 8_000_000, { direction: 'in' })]],
+  ['gaji masuk 8 juta', [got('gaji', 8_000_000)]],
+  ['gaji masuk 5 juta ke BCA', [got('gaji', 5_000_000, { accountName: 'BCA' })]],
+  ['gaji masuk ke BCA 5 juta', [got('gaji', 5_000_000, { accountName: 'BCA' })]],
+  ['gaji wulan udah masuk 5jt', [got('gaji wulan', 5_000_000)]],
+  [
+    'terima gaji 5 juta dari kantor di bca',
+    [got('gaji dari kantor', 5_000_000, { accountName: 'BCA' })],
+  ],
+  ['uang masuk 500 ribu', [got('uang masuk', 500_000)]],
+  ['masuk 500 ribu ke dompet', [got('uang masuk', 500_000, { accountName: 'Dompet' })]],
+  [
+    'kemarin transferan masuk 500 ribu dari budi ke bca',
+    [got('uang dari budi', 500_000, { accountName: 'BCA', date: YESTERDAY })],
+  ],
+  ['terima 500 ribu dari budi', [got('uang dari budi', 500_000)]],
+  [
+    'dapat Rp250.000 dari pak rt ke rekening bca',
+    [got('uang dari pak rt', 250_000, { accountName: 'BCA' })],
+  ],
+  ['uang masuk 1,5 juta ke bri', [got('uang masuk', 1_500_000, { accountName: 'bri' })]],
+  ['transfer 200 ribu ke budi', [spent('transfer ke budi', 200_000)]],
+  [
+    'tf ke tukang ledeng 200rb dari bca',
+    [spent('transfer ke tukang ledeng', 200_000, { accountName: 'BCA' })],
+  ],
+  ['pindah 200 ribu dari BCA ke Dompet', [move('BCA', 'Dompet')]],
+  ['pindahin uang 200 ribu dari BCA ke blu', [move('BCA', 'blu')]],
+  ['transfer 200 ribu ke dompet', [move(null, 'Dompet')]],
   ['minum', [{ kind: 'water', glasses: 1 }]],
   ['minum air putih 2 gelas', [{ kind: 'water', glasses: 2 }]],
   ['minum segelas', [{ kind: 'water', glasses: 1 }]],
@@ -115,7 +148,20 @@ export const UNCLEAR_NOTES = [
   '2 kopi 50 ribu',
   'makan sama Wulan 150 ribu',
   'Wulan minum 2 gelas',
-  'pindah 200 ribu dari BCA ke Dompet',
+  'pindah 200 ribu dari jajan ke makan',
+  'pindah 200 ribu dari BCA ke BCA',
+  'pindah 200 ribu ke jajan',
+  'gaji belum masuk 5 juta',
+  'gaji 2 juta ke mbak',
+  'bayar gaji mbak 2 juta',
+  'gaji ke 13 5 juta',
+  'masuk ancol 50 ribu',
+  'masuk 50 ribu di ancol',
+  'uang masuk 500 ribu dari BCA',
+  'uang masuk 500 ribu dari wulan',
+  'terima 1 juta dari pinjaman budi',
+  'transfer 200 ribu ke wulan',
+  'transfer 200 ribu ke budi bayar utang',
   'top up ovo 100 ribu',
   'kasih adik 500 ribu',
   'dapat kembalian 20 ribu',

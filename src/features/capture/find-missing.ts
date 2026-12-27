@@ -1,5 +1,11 @@
 import { findLineProblem } from './line-problem'
-import type { Doubt, NoteLine, Reading, ReadingDoubt } from './note-line'
+import {
+  type Doubt,
+  type NoteLine,
+  type Reading,
+  type ReadingDoubt,
+  twinOf,
+} from './note-line'
 
 export type Missing =
   | 'figures'
@@ -43,7 +49,7 @@ export function findMissing(line: NoteLine, now: Date): Missing[] {
     figures: false,
     owner: false,
     taken: false,
-    twin: Boolean(receipt?.twin),
+    twin: twinOf(line) !== null,
     amount: entry.amount <= 0 || AMOUNT_DOUBTS.some((doubt) => doubts.includes(doubt)),
     date: doubts.includes('date'),
     account: !accountId || doubts.includes('account'),

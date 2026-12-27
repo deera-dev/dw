@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { findMissing, type Missing, withoutDoubts } from '@/features/capture/find-missing'
-import type { Doubt, NoteLine } from '@/features/capture/note-line'
+import { type Doubt, type NoteLine, twinOf } from '@/features/capture/note-line'
 import type { Account } from '@/features/finance/account-balance'
 import { useCategorySuggestions } from '@/features/finance/use-category-suggestions'
 import { formatClock, formatDay, formatRupiah } from '@/shared/format'
@@ -27,7 +27,10 @@ export function LineQuestions(props: LineQuestionsProps) {
   const now = new Date()
   const today = toDateKey(now)
   const isIncome = entry.kind === 'money' && entry.direction === 'in'
-  const categories = useCategorySuggestions(isIncome ? 'pemasukan' : 'pengeluaran')
+  const suggested = useCategorySuggestions(isIncome ? 'pemasukan' : 'pengeluaran')
+  const categories = isIncome
+    ? [...new Set([...suggested, messages.money.salary, messages.money.otherCategory])]
+    : suggested
   const missing = findMissing(line, now)
   const other: Option = { label: text.another, choose: onOther }
   const accountOptions = (choose: (id: string) => void, without?: string | null) =>
@@ -63,13 +66,17 @@ export function LineQuestions(props: LineQuestionsProps) {
   const questions: Partial<Record<Missing, ReactNode>> = {
     twin: (
       <Question
-        asked={text.askTwin(receipt?.twin ?? '')}
+        asked={text.askTwin(twinOf(line) ?? '')}
         options={[
           { label: text.isTwin, choose: onDrop },
           {
             label: text.isNotTwin,
             choose: () =>
-              onAnswer({ ...line, receipt: receipt && { ...receipt, twin: null } }),
+              onAnswer({
+                ...line,
+                twin: null,
+                receipt: receipt && { ...receipt, twin: null },
+              }),
           },
         ]}
       />

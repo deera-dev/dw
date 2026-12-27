@@ -4,6 +4,7 @@ export type MoneyNote = {
   amount: number
   label: string
   accountName: string | null
+  toAccountName?: string | null
   date: string
 }
 

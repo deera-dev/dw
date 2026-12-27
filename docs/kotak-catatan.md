@@ -88,6 +88,10 @@ DW tidak mengomentari angkanya. Tidak ada diagnosis dan tidak ada saran obat.
 
 - Beberapa catatan dalam satu kalimat jadi beberapa baris. Yang jelas langsung tersimpan, hanya sisanya yang ditanyakan.
 - **Akun yang pasti** (`certainAccountId`): disebut di catatannya, satu-satunya akun yang ada, akun dari catatan yang sama di hari itu, atau akun yang sama di tiga catatan terakhir dengan kategori itu. Selain itu ditanyakan.
+- **Uang masuk** dibaca DW sendiri (`readMovedMoney`): "gaji masuk 5 juta ke BCA", "uang masuk 500 ribu", "dapat 200 ribu dari Budi ke blu". Gaji langsung masuk kategori Gaji. Email BCA tidak memberi tahu uang masuk, jadi ini jalannya.
+- **"Transfer ke Budi"** jadi uang keluar. **"Pindah 200 ribu dari BCA ke blu"** jadi pindah uang. Kalau di hari itu sudah ada catatan dengan jumlah yang sama, DW bertanya dulu, supaya email bank tidak terhitung dua kali.
+- **Nama orang tidak dikirim ke Claude** untuk menebak kategori. Kategorinya ditanya sekali, lalu diingat.
+- **Bank yang belum ada di DW**, atau namanya cocok dengan lebih dari satu akun, ditanyakan.
 - **Ubah** membuka yang baru tersimpan. Yang lama baru dibatalkan setelah Simpan ditekan, jadi menutupnya tidak mengubah apa-apa.
 - Yang Claude taruh diperiksa lagi (`checkItems`): potongan kalimatnya memang ada, angkanya masuk akal, dan jumlah uangnya memang tertulis. Yang tidak lolos jadi catatan biasa.
 - Yang masih bisa dua arti ditampilkan sebagai pilihan sekali tekan, misal jam 09.00 atau 21.00.
