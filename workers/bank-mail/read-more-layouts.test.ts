@@ -160,6 +160,30 @@ test('a virtual account paid through a payment service', async () => {
   })
 })
 
+test.each([
+  ['0000000000000000', 'ORANG CONTOH'],
+  ['Bank Lain • 0000000000', 'ORANG CONTOH, Bank Lain'],
+])('a destination in a column beside the source, then %s', async (place, merchant) => {
+  const html = `<div>Kamu baru aja melakukan pembayaran dengan detail sebagai berikut:</div>
+    <table><tr><td><table><tr><td><b>Tujuan</b></td></tr><tr><td>ORANG CONTOH</td></tr>
+    <tr><td>${place}</td></tr></table></td><td></td><td><table>
+    <tr><td><b>Sumber dana</b></td></tr><tr><td>ORANG LAIN</td></tr>
+    <tr><td>TABUNGAN • *******000</td></tr></table></td></tr></table>${rows([
+      ['Tanggal', '27-Des-2026'],
+      ['Waktu', '12:10 WIB'],
+      ['Nominal', 'Rp90.000'],
+      ['Biaya admin', 'Rp1.000'],
+      ['Total', 'Rp91.000'],
+      ['Reference ID', '00000000000000000000'],
+    ])}`
+  expect(await read(html, 'Transaksi berhasil!')).toMatchObject({
+    direction: 'out',
+    amount: 91_000,
+    merchant: merchant,
+    occurredAt,
+  })
+})
+
 test('a notice about a new sign-in is left out', async () => {
   const html = paragraphs(['Kamu sudah masuk dari perangkat baru.', '27 Des 2026, 12:10'])
   expect(await read(html, 'Kamu sudah masuk dari perangkat baru')).toBe('other')

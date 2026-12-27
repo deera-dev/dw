@@ -22,6 +22,7 @@ const PAYER = ['Nama Pengirim', 'Sender Name', 'Pengirim', 'Dari', 'From']
 const DESTINATION = 'tujuan'
 const LINES_OF_BOTH_SIDES = 4
 const BANK_AND_NUMBER = /^(\p{L}[^•]*?)\s*•\s*\d[\d\s]*$/u
+const HIDDEN_NUMBER = /\s*•\s*[\d*][\d*\s]*$/
 const NUMBER_ALONE = /^\d[\d\s]{5,}$/
 
 const hasLetters = (line: string) => /\p{L}/u.test(line)
@@ -43,7 +44,9 @@ function destinationOf(lines: string[]): string | null {
   const start = lines.findIndex((line) => line.toLowerCase() === DESTINATION) + 1
   if (!start) return null
   const end = lines.findIndex((line, index) => index >= start && !hasLetters(line))
-  return end > start ? lines.slice(start, end).slice(0, 2).join(', ') : null
+  if (end <= start) return null
+  const [name = '', place] = lines.slice(start, end)
+  return [name, place?.replace(HIDDEN_NUMBER, '')].filter(Boolean).join(', ')
 }
 
 function sideOf(lines: string[], direction: Direction): string | null {
