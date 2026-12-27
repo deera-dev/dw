@@ -1,15 +1,26 @@
-export const MOODS = ['calm', 'happy', 'stern', 'thinking', 'asleep'] as const
+export const SHARED_MOODS = ['calm', 'happy', 'thinking', 'asleep'] as const
+export const JOJI_MOODS = [...SHARED_MOODS, 'stern', 'hissing', 'carried'] as const
+export const JEJEN_MOODS = [...SHARED_MOODS, 'playful'] as const
 
-export type Mood = (typeof MOODS)[number]
+export type JojiMood = (typeof JOJI_MOODS)[number]
+export type JejenMood = (typeof JEJEN_MOODS)[number]
+export type Mood = JojiMood | JejenMood
 
 export type Coat = {
   fur: string
   shade: string
-  light: string
+  muzzle: string
+  blaze: string | null
+  chest: string
+  legs: string
   inner: string
   nose: string
+  tongue: string
   eyes: string
   dark: string
+  shine: string
 }
 
 export type DrawingProps = { coat: Coat; mood: Mood }
+
+export const MIRROR = 'matrix(-1 0 0 1 120 0)'

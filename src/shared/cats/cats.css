@@ -1,6 +1,6 @@
 .cat-blink {
   animation: cat-blink 5.5s infinite;
-  transform-origin: 60px 61px;
+  transform-origin: 60px 62px;
 }
 
 .cat-ear {
@@ -18,11 +18,22 @@
   transform-origin: 110px 234px;
 }
 
+.cat-dangle {
+  animation: cat-dangle 2.8s ease-in-out infinite alternate;
+  transform-origin: 100px 130px;
+}
+
+.cat-ball {
+  animation: cat-ball 1.6s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cat-blink,
   .cat-ear,
   .cat-tail,
-  .cat-breathe {
+  .cat-breathe,
+  .cat-dangle,
+  .cat-ball {
     animation: none;
   }
 }
@@ -63,5 +74,20 @@
 @keyframes cat-breathe {
   to {
     transform: scaleY(1.035);
+  }
+}
+
+@keyframes cat-dangle {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes cat-ball {
+  to {
+    transform: translateX(-8px);
   }
 }

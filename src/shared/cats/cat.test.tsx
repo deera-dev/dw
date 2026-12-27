@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { Cat } from './cat'
-import { MOODS } from './cat-look'
+import { JEJEN_MOODS, JOJI_MOODS } from './cat-look'
 
 test('a cat on its own says who it is and how it feels', () => {
   render(<Cat who="joji" mood="happy" className="w-12" />)
@@ -13,12 +13,14 @@ test('a cat next to its name stays quiet for screen readers', () => {
   expect(screen.queryByRole('img')).toBeNull()
 })
 
-test.each(['head', 'sitting'] as const)('every mood has its own %s', (pose) => {
-  const drawings = MOODS.map((mood) => {
-    const { container } = render(
-      <Cat who="joji" mood={mood} pose={pose} isNamedNearby className="w-12" />,
-    )
-    return container.innerHTML
-  })
-  expect(new Set(drawings).size).toBe(MOODS.length)
+test.each(['head', 'whole'] as const)('every mood has its own %s drawing', (pose) => {
+  const joji = JOJI_MOODS.map((mood) => (
+    <Cat key={mood} who="joji" mood={mood} pose={pose} className="" />
+  ))
+  const jejen = JEJEN_MOODS.map((mood) => (
+    <Cat key={mood} who="jejen" mood={mood} pose={pose} className="" />
+  ))
+  render([...joji, ...jejen])
+  const drawings = screen.getAllByRole('img').map((cat) => cat.innerHTML)
+  expect(new Set(drawings).size).toBe(JOJI_MOODS.length + JEJEN_MOODS.length)
 })

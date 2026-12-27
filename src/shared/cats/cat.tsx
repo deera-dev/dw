@@ -1,15 +1,20 @@
 import { messages } from '../messages'
-import { CatBody } from './cat-body'
 import { CatHead } from './cat-head'
-import type { Mood } from './cat-look'
-import { type CatName, COATS } from './coats'
+import type { JejenMood, JojiMood, Mood } from './cat-look'
+import { CarriedCat, PlayingCat, SleepingCat } from './cat-poses'
+import { SittingCat } from './cat-sitting'
+import { COATS } from './coats'
 
 type CatProps = {
-  who: CatName
-  mood: Mood
-  pose?: 'head' | 'sitting'
+  pose?: 'head' | 'whole'
   isNamedNearby?: boolean
   className: string
+} & ({ who: 'joji'; mood: JojiMood } | { who: 'jejen'; mood: JejenMood })
+
+const POSES: Partial<Record<Mood, typeof SittingCat>> = {
+  asleep: SleepingCat,
+  carried: CarriedCat,
+  playful: PlayingCat,
 }
 
 export function Cat({
@@ -20,7 +25,7 @@ export function Cat({
   className,
 }: CatProps) {
   const isHead = pose === 'head'
-  const Drawing = isHead ? CatHead : CatBody
+  const Drawing = isHead ? CatHead : (POSES[mood] ?? SittingCat)
   return (
     <svg
       viewBox={isHead ? '0 0 120 112' : '0 0 200 240'}
