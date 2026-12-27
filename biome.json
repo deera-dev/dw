@@ -49,7 +49,11 @@
   },
   "overrides": [
     {
-      "includes": ["src/shared/messages.ts", "src/lib/database.types.ts"],
+      "includes": [
+        "src/shared/messages.ts",
+        "src/lib/database.types.ts",
+        "src/features/health/exercise/moves.ts"
+      ],
       "linter": {
         "rules": {
           "style": {

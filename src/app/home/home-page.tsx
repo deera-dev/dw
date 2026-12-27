@@ -1,4 +1,5 @@
 import { useCurrentBalance, useCurrentMonthExpense } from '@/features/finance/use-finance'
+import { WaterPanel } from '@/features/health/water-panel'
 import { formatRupiah } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import { Figure } from '@/shared/ui/figure'
@@ -6,7 +7,6 @@ import { LoadError } from '@/shared/ui/load-error'
 import { usePeople } from '@/shared/use-people'
 import { SpendingTrend } from './spending-trend'
 import { TodayList } from './today-list'
-import { WaterPanel } from './water-panel'
 import { WeightTrend } from './weight-trend'
 
 export function HomePage() {

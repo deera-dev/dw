@@ -1,0 +1,40 @@
+import type { ReactNode } from 'react'
+
+type CheckRowProps = {
+  label: string
+  detail?: ReactNode
+  checked: boolean
+  disabled?: boolean
+  onChange: (checked: boolean) => void
+  action?: ReactNode
+}
+
+export function CheckRow({
+  label,
+  detail,
+  checked,
+  disabled = false,
+  onChange,
+  action,
+}: CheckRowProps) {
+  return (
+    <li className="flex items-center gap-2 pr-3">
+      <label className="flex min-h-15 min-w-0 flex-1 cursor-pointer items-start gap-3.5 py-3 pl-gutter has-disabled:cursor-default">
+        <input
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={({ target }) => onChange(target.checked)}
+          className="mt-0.5 size-6 shrink-0 accent-action"
+        />
+        <span className="min-w-0 break-words">
+          <span className={checked ? 'block text-faint line-through' : 'block font-bold'}>
+            {label}
+          </span>{' '}
+          {detail ? <span className="block text-faint text-sm">{detail}</span> : null}
+        </span>
+      </label>
+      {action}
+    </li>
+  )
+}

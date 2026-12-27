@@ -1,19 +1,30 @@
+import { Link } from '@tanstack/react-router'
 import { messages } from '@/shared/messages'
 import { useSessionStore } from '@/shared/session/session-store'
 import { PageTitle } from '@/shared/ui/page-title'
+
+const ITEMS = [{ to: '/health', label: messages.menu.health }] as const
+
+const ROW = 'flex min-h-15 items-center px-gutter font-bold active:bg-raised'
 
 export function MenuPage() {
   const signOut = useSessionStore((state) => state.signOut)
   return (
     <>
       <PageTitle title={messages.tabs.menu} />
-      <button
-        type="button"
-        onClick={signOut}
-        className="min-h-15 border-line border-b px-gutter text-left font-bold active:bg-raised"
+      <nav
+        aria-label={messages.tabs.menu}
+        className="flex flex-col divide-y divide-line border-line border-b"
       >
-        {messages.actions.signOut}
-      </button>
+        {ITEMS.map(({ to, label }) => (
+          <Link key={to} to={to} className={ROW}>
+            {label}
+          </Link>
+        ))}
+        <button type="button" onClick={signOut} className={ROW}>
+          {messages.actions.signOut}
+        </button>
+      </nav>
     </>
   )
 }

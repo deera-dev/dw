@@ -24,6 +24,8 @@ const pages = [
   { name: 'calendar', path: '/calendar', content: 'Bayar internet' },
   { name: 'reminders', path: '/calendar/reminders', content: 'Vitamin' },
   { name: 'dates', path: '/calendar/dates', content: 'Hari jadi' },
+  { name: 'health', path: '/health', content: 'Tensi' },
+  { name: 'exercise', path: '/health/exercise', content: 'Pemanasan' },
   { name: 'menu', path: '/menu', content: 'Keluar' },
 ]
 
@@ -42,6 +44,8 @@ const sheets = [
   { name: 'meal-form', path: '/meals', button: /Soto ayam Siang/ },
   { name: 'reminder-form', path: '/calendar/reminders', button: /Vitamin/ },
   { name: 'date-form', path: '/calendar/dates', button: 'Tambah tanggal' },
+  { name: 'weight-form', path: '/health', button: 'Catat berat' },
+  { name: 'pressure-form', path: '/health', button: 'Catat tensi' },
   { name: 'recipe-form', path: '/meals/recipes/r1', button: 'Ubah' },
 ]
 
