@@ -1,9 +1,9 @@
 import type { NoteLine } from '@/features/capture/note-line'
+import { type CatName, moodFor } from '@/shared/cats/moods'
 
 export const CATS = ['joji', 'jejen'] as const
 export const MOODS = ['calm', 'happy', 'thinking', 'stern', 'hissing', 'playful'] as const
 
-export type CatName = (typeof CATS)[number]
 export type Mood = (typeof MOODS)[number]
 export type Row = { label: string; value: string }
 export type PurchaseWish = { name: string; price: number }
@@ -45,13 +45,6 @@ export type Turn = MyTurn | CatTurn
 
 export type CatReply = Pick<CatTurn, 'from' | 'mood' | 'say'> & Partial<CatTurn>
 
-const ONLY_JOJI: Mood[] = ['stern', 'hissing']
-
-function moodOf(cat: CatName, mood: Mood): Mood {
-  const isBorrowed = cat === 'jejen' ? ONLY_JOJI.includes(mood) : mood === 'playful'
-  return isBorrowed ? 'calm' : mood
-}
-
 export function toMyTurn(text: string, noteIds: string[]): MyTurn {
   return {
     id: crypto.randomUUID(),
@@ -77,6 +70,6 @@ export function toCatTurn(reply: CatReply): CatTurn {
     problem: null,
     hasFailed: false,
     ...reply,
-    mood: moodOf(reply.from, reply.mood),
+    mood: moodFor(reply.from, reply.mood),
   }
 }
