@@ -6,6 +6,7 @@ import { isBetween, readDecimal } from '@/shared/read-number'
 import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
+import { StepField } from '@/shared/ui/step-field'
 import { useSavePregnancy } from './use-pregnancy'
 
 type Mode = 'siklus' | 'hamil' | 'off'
@@ -59,12 +60,12 @@ export function TrackingForm({ tracked, onClose }: TrackingFormProps) {
             value={lastPeriod}
             onChange={({ target }) => setLastPeriod(target.value)}
           />
-          <Field
+          <StepField
             label={text.cycleLength}
-            inputMode="numeric"
-            autoComplete="off"
+            lowest={15}
+            highest={60}
             value={length}
-            onChange={({ target }) => setLength(target.value)}
+            onChange={setLength}
           />
         </>
       ) : null}

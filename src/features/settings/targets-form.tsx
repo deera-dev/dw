@@ -5,7 +5,7 @@ import { isBetween, readDecimal } from '@/shared/read-number'
 import { AmountField } from '@/shared/ui/amount-field'
 import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
-import { Field } from '@/shared/ui/field'
+import { StepField } from '@/shared/ui/step-field'
 import { useUpdateProfile } from './use-settings'
 
 const text = messages.settings
@@ -40,19 +40,20 @@ export function TargetsForm({ profile, onClose }: FormProps) {
 
   return (
     <EntryForm onSave={save} onClose={onClose}>
-      <Field
+      <StepField
         label={text.glasses}
-        inputMode="numeric"
-        autoComplete="off"
+        lowest={1}
+        highest={30}
         value={glasses}
-        onChange={({ target }) => setGlasses(target.value)}
+        onChange={setGlasses}
       />
-      <Field
+      <StepField
         label={text.minutes}
-        inputMode="numeric"
-        autoComplete="off"
+        step={10}
+        lowest={1}
+        highest={5000}
         value={minutes}
-        onChange={({ target }) => setMinutes(target.value)}
+        onChange={setMinutes}
       />
       <Choices
         label={text.smoking}
@@ -66,12 +67,12 @@ export function TargetsForm({ profile, onClose }: FormProps) {
       {smokes ? (
         <>
           <AmountField label={text.packPrice} digits={price} onChange={setPrice} />
-          <Field
+          <StepField
             label={text.perPack}
-            inputMode="numeric"
-            autoComplete="off"
+            lowest={1}
+            highest={100}
             value={perPack}
-            onChange={({ target }) => setPerPack(target.value)}
+            onChange={setPerPack}
           />
         </>
       ) : null}

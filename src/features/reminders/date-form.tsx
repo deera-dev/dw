@@ -4,10 +4,9 @@ import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
-import { IMPORTANT_DATE, type Reminder } from './reminder-values'
+import { MORNING, toYearlyRow } from './known-dates'
+import type { Reminder } from './reminder-values'
 import { useAddReminder, useRemoveReminder, useUpdateReminder } from './use-reminders'
-
-const MORNING = '08:00'
 
 export function DateForm({
   edited,
@@ -27,15 +26,13 @@ export function DateForm({
     if (!title.trim()) return messages.calendar.dateTitleMissing
     if (!date) return messages.calendar.dateMissing
     const next = nextYearly(toIso(date, MORNING), toDateKey(new Date()))
-    const values = { title: title.trim(), start_at: toIso(next, MORNING) }
-    if (edited) return updateReminder.mutateAsync({ id: edited.id, patch: values })
-    return addReminder.mutateAsync({
-      ...values,
-      created_by: userId,
-      category: IMPORTANT_DATE,
-      recurrence: 'tahunan',
-      is_urgent: false,
-    })
+    if (edited) {
+      return updateReminder.mutateAsync({
+        id: edited.id,
+        patch: { title: title.trim(), start_at: toIso(next, MORNING) },
+      })
+    }
+    return addReminder.mutateAsync(toYearlyRow({ title: title.trim(), next }, userId))
   }
 
   return (

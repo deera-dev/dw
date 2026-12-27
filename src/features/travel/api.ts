@@ -2,6 +2,8 @@ import type { Tables, TablesInsert, TablesUpdate } from '@/lib/database.types'
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 
+export const TRIP_CATEGORY = 'Jalan-Jalan'
+
 export type Plan = Tables<'travel_plans'>
 
 export function fetchPlans() {
@@ -13,8 +15,25 @@ export function fetchPlans() {
   )
 }
 
-export function insertPlan(input: TablesInsert<'travel_plans'>) {
-  return unwrap(supabase.from('travel_plans').insert(input))
+export async function insertPlan(
+  input: TablesInsert<'travel_plans'>,
+  preparations: readonly string[],
+) {
+  const { id } = await unwrap(
+    supabase.from('travel_plans').insert(input).select('id').single(),
+  )
+  try {
+    await insertItems(
+      preparations.map((title) => ({
+        title,
+        created_by: input.created_by,
+        travel_plan_id: id,
+      })),
+    )
+  } catch (error) {
+    await supabase.from('travel_plans').delete().eq('id', id)
+    throw error
+  }
 }
 
 export function updatePlan(id: string, patch: TablesUpdate<'travel_plans'>) {
@@ -29,6 +48,18 @@ export function fetchAccountNames() {
   return unwrap(
     supabase.from('accounts').select('id, name').order('created_at', { ascending: true }),
   )
+}
+
+export async function fetchTripSpending(since: string) {
+  const expenses = await unwrap(
+    supabase
+      .from('transactions')
+      .select('amount')
+      .eq('type', 'pengeluaran')
+      .eq('category', TRIP_CATEGORY)
+      .gte('transaction_date', since),
+  )
+  return expenses.reduce((sum, { amount }) => sum + amount, 0)
 }
 
 export async function finishPlan(

@@ -137,8 +137,8 @@ test('the main button stays above the tabs', async ({ page }) => {
 test('an entry from the first page comes back to it', async ({ page }, testInfo) => {
   await signIn(page)
   await page.getByRole('link', { name: 'Tensi' }).click()
-  await page.getByLabel('Atas (sistol)').fill('118')
-  await page.getByLabel('Bawah (diastol)').fill('76')
+  await page.getByLabel('Atas (sistol)', { exact: true }).fill('118')
+  await page.getByLabel('Bawah (diastol)', { exact: true }).fill('76')
   await page.getByRole('button', { name: 'Simpan', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Catat lagi' })).toBeVisible()
   await expect(page.getByText('Sisa uang')).toBeVisible()

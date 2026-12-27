@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import type { Tables } from '@/lib/database.types'
-import { formatDecimal } from '@/shared/format'
+import { formatDecimal, formatMoment } from '@/shared/format'
+import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
 import { isBetween, readDecimal } from '@/shared/read-number'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
+import { StepField } from '@/shared/ui/step-field'
 import {
   useAddWeight,
   useRemoveLog,
@@ -16,13 +18,15 @@ import {
 type WeightFormProps = {
   me: Person
   edited: Tables<'weight_logs'> | undefined
+  last: Tables<'weight_logs'> | undefined
   onClose: () => void
 }
 
-export function WeightForm({ me, edited, onClose }: WeightFormProps) {
+export function WeightForm({ me, edited, last, onClose }: WeightFormProps) {
   const savedHeight = me.profile.height_cm
-  const [weight, setWeight] = useState(edited ? formatDecimal(edited.weight_kg) : '')
-  const [height, setHeight] = useState(savedHeight ? formatDecimal(savedHeight) : '')
+  const known = edited ?? last
+  const [weight, setWeight] = useState(known ? formatDecimal(known.weight_kg) : '')
+  const [height, setHeight] = useState('')
   const addWeight = useAddWeight()
   const updateWeight = useUpdateWeight()
   const updateHeight = useUpdateHeight(me.id)
@@ -39,7 +43,7 @@ export function WeightForm({ me, edited, onClose }: WeightFormProps) {
   }
 
   async function saveBoth(weightKg: number, heightCm: number | null) {
-    if (heightCm && heightCm !== savedHeight) await updateHeight.mutateAsync(heightCm)
+    if (heightCm) await updateHeight.mutateAsync(heightCm)
     if (edited) {
       await updateWeight.mutateAsync({ id: edited.id, patch: { weight_kg: weightKg } })
     } else {
@@ -58,20 +62,31 @@ export function WeightForm({ me, edited, onClose }: WeightFormProps) {
         }
       }
     >
-      <Field
+      {last && !edited ? (
+        <p className="text-muted">
+          {messages.health.lastWeight(
+            formatDecimal(last.weight_kg),
+            formatMoment(last.recorded_at, toDateKey(new Date())),
+          )}
+        </p>
+      ) : null}
+      <StepField
         label={messages.health.weightField}
-        inputMode="decimal"
-        autoComplete="off"
+        step={0.1}
+        lowest={20}
+        highest={300}
         value={weight}
-        onChange={({ target }) => setWeight(target.value)}
+        onChange={setWeight}
       />
-      <Field
-        label={messages.health.heightField}
-        inputMode="decimal"
-        autoComplete="off"
-        value={height}
-        onChange={({ target }) => setHeight(target.value)}
-      />
+      {savedHeight ? null : (
+        <Field
+          label={messages.health.heightField}
+          inputMode="decimal"
+          autoComplete="off"
+          value={height}
+          onChange={({ target }) => setHeight(target.value)}
+        />
+      )}
     </EntryForm>
   )
 }

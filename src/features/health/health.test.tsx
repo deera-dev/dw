@@ -37,13 +37,28 @@ beforeEach(() => {
   setSignedIn(true)
 })
 
-test('records weight and height in one go', async () => {
+test('starts from the last weight and never saves it by itself', async () => {
   const { user } = renderApp('/health')
   await user.click(await screen.findByRole('button', { name: 'Catat berat' }))
-  await user.type(await screen.findByLabelText('Berat (kg)'), '69,5')
-  const height = screen.getByLabelText('Tinggi (cm)')
-  await user.clear(height)
-  await user.type(height, '171')
+  expect(await screen.findByLabelText('Berat (kg)')).toHaveValue('70')
+  expect(screen.getByText(/^Hari ini, .*: 70 kg/)).toBeVisible()
+  expect(recordedWrites).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'Kurangi Berat (kg)' }))
+  await user.click(screen.getByRole('button', { name: 'Kurangi Berat (kg)' }))
+  await user.click(screen.getByRole('button', { name: 'Tambah Berat (kg)' }))
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() => expect(recordedWrites).toHaveLength(1))
+  expect(recordedWrites).toMatchObject([{ value: { weight_kg: 69.9 } }])
+})
+
+test('records weight and height in one go', async () => {
+  setTables({ ...tables, profiles: people.map((each) => ({ ...each, height_cm: null })) })
+  const { user } = renderApp('/health')
+  await user.click(await screen.findByRole('button', { name: 'Catat berat' }))
+  const weight = await screen.findByLabelText('Berat (kg)')
+  await user.clear(weight)
+  await user.type(weight, '69,5')
+  await user.type(screen.getByLabelText('Tinggi (cm)'), '171')
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(recordedWrites).toEqual([
@@ -59,8 +74,10 @@ test('records weight and height in one go', async () => {
 test('refuses a blood pressure that cannot be right', async () => {
   const { user } = renderApp('/health')
   await user.click(await screen.findByRole('button', { name: 'Catat tensi' }))
-  await user.type(await screen.findByLabelText('Atas (sistol)'), '76')
-  await user.type(screen.getByLabelText('Bawah (diastol)'), '118')
+  const upper = await screen.findByLabelText('Atas (sistol)')
+  expect(upper).toHaveValue('118')
+  await user.clear(upper)
+  await user.type(upper, '70')
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Isi angka atas dan bawah')
   expect(recordedWrites).toEqual([])
@@ -92,7 +109,7 @@ test('ticks an exercise of the day, only for the person who is signed in', async
   await user.click(await screen.findByRole('checkbox', { name: /^Pemanasan/ }))
   await waitFor(() =>
     expect(recordedWrites).toMatchObject([
-      { table: 'exercise_logs', action: 'insert', value: { created_by: 'first' } },
+      { table: 'exercise_logs', action: 'insert', value: [{ created_by: 'first' }] },
     ]),
   )
   await user.click(screen.getByRole('radio', { name: 'Wulan' }))

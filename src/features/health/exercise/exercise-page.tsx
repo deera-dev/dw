@@ -52,6 +52,7 @@ export function ExercisePage() {
       ) : (
         <>
           <ProgramList
+            key={person.id}
             person={person}
             category={category}
             gender={gender}

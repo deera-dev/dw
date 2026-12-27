@@ -97,7 +97,7 @@ export function PressureSection() {
         open={overlay === NEW || Boolean(edited)}
         onClose={close}
       >
-        <PressureForm edited={edited} onClose={close} />
+        <PressureForm edited={edited} last={own[0]} onClose={close} />
       </Sheet>
     </Metric>
   )
