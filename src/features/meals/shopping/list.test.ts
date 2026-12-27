@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { composeList, mealsStillAhead } from './list'
+import { composeList, mealsStillAhead, menusWithoutIngredients } from './list'
 
 const now = new Date('2026-12-10T16:00:00')
 
@@ -7,6 +7,7 @@ const meal = (recipe_id: string, meal_date = '2026-12-10', meal_type = 'malam') 
   meal_date,
   meal_type,
   recipe_id,
+  menu_description: recipe_id,
 })
 
 const row = (title: string, cleared_at: string | null = null) => ({
@@ -17,9 +18,9 @@ const row = (title: string, cleared_at: string | null = null) => ({
 })
 
 const recipes = [
-  { id: 'soup', ingredients: 'Ayam 1 ekor\nGaram' },
-  { id: 'fried', ingredients: 'Tempe, garam 1 sdt' },
-  { id: 'unplanned', ingredients: 'Udang' },
+  { id: 'soup', name: 'Soto', ingredients: 'Ayam 1 ekor\nGaram' },
+  { id: 'fried', name: 'Tempe goreng', ingredients: 'Tempe, garam 1 sdt' },
+  { id: 'unplanned', name: 'Pecel udang', ingredients: 'Udang' },
 ]
 
 const kitchen = {
@@ -54,4 +55,23 @@ test('a meal that has passed needs nothing any more', () => {
   const lunch = meal('soup', '2026-12-10', 'siang')
   const meals = [lunch, meal('fried'), { ...lunch, meal_date: '2026-12-11' }]
   expect(mealsStillAhead(meals, now)).toEqual(meals.slice(1))
+})
+
+test('a menu that was only typed uses the recipe with the same name', () => {
+  const typed = { ...meal('soup'), recipe_id: null, menu_description: ' pecel Udang' }
+  expect(titles({ meals: [typed] })).toEqual(['Udang'])
+})
+
+test('says which menus have no ingredients yet, each once', () => {
+  const typed = (menu: string) => ({
+    ...meal('soup'),
+    recipe_id: null,
+    menu_description: menu,
+  })
+  const empty = { id: 'empty', name: 'Sayur asem', ingredients: null }
+  const meals = [meal('soup'), typed('Rawon'), typed('rawon'), typed('Sayur asem')]
+  expect(menusWithoutIngredients(meals, [...recipes, empty], now)).toEqual([
+    { menu: 'rawon', recipe: undefined },
+    { menu: 'Sayur asem', recipe: empty },
+  ])
 })

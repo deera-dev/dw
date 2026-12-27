@@ -107,6 +107,10 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - "Saran menu" mengisi tujuh hari ke depan yang masih kosong, dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan. Waktu makannya ikut yang biasa diisi.
 - Sarannya baru jadi menu setelah "Pakai menu ini" ditekan. Butuh paling sedikit tiga pilihan masakan.
 
+## Resep
+- "Isi bahannya" meminta Claude mengisi bahan dan cara masak dari nama masakannya, buat dua orang (`recipe-help.ts`). Hasilnya dicek dulu, lihat `docs/keputusan/2026-12-27-resep-diisi-claude.md`.
+- Menu yang belum punya bahan ditampilkan di atas daftar belanja. Menu yang diketik sendiri memakai resep yang namanya sama.
+
 ## Daftar belanja
 - Bahan dari resep di menu yang belum lewat, sampai lusa, langsung tampil di daftar dengan tulisan "Dari menu". Bahan itu dihitung di HP (`composeList`), baru disimpan setelah dicentang atau diubah. Jadi kalau menunya ganti, daftarnya ikut ganti.
 - "Ayam 1 ekor" dan "Ayam 2 kg" dianggap barang yang sama (`thingOf`).

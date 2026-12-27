@@ -1,12 +1,16 @@
 import type { Tables } from '@/lib/database.types'
 import { addDays, toDateKey } from '@/shared/local-date'
+import { recipeOf } from '../recipe-of'
 import type { ShoppingItem } from './api'
 import { splitIngredients } from './ingredients'
 import type { ItemPrice } from './prices-api'
 import { thingOf, wordsOf } from './thing'
 
-type Meal = Pick<Tables<'meal_plans'>, 'meal_date' | 'meal_type' | 'recipe_id'>
-type Recipe = Pick<Tables<'recipes'>, 'id' | 'ingredients'>
+type Meal = Pick<
+  Tables<'meal_plans'>,
+  'meal_date' | 'meal_type' | 'recipe_id' | 'menu_description'
+>
+type Recipe = Pick<Tables<'recipes'>, 'id' | 'name' | 'ingredients'>
 type Row = Pick<ShoppingItem, 'id' | 'title' | 'is_done' | 'cleared_at'>
 
 export type ListItem = Row & { isFromMenu: boolean }
@@ -39,11 +43,11 @@ export function mealsStillAhead<Planned extends Meal>(
 }
 
 export function menuIngredients(meals: Meal[], recipes: Recipe[], now: Date): string[] {
-  const planned = new Set(mealsStillAhead(meals, now).map(({ recipe_id: id }) => id))
+  const planned = mealsStillAhead(meals, now).map((meal) => recipeOf(meal, recipes))
   const things = new Map<string, string>()
-  for (const { id, ingredients } of recipes) {
-    if (!planned.has(id)) continue
-    for (const title of splitIngredients(ingredients ?? '')) {
+  for (const recipe of recipes) {
+    if (!planned.includes(recipe)) continue
+    for (const title of splitIngredients(recipe.ingredients ?? '')) {
       if (!things.has(thingOf(title))) things.set(thingOf(title), capitalize(title))
     }
   }
@@ -51,6 +55,20 @@ export function menuIngredients(meals: Meal[], recipes: Recipe[], now: Date): st
 }
 
 const capitalize = (title: string) => title.charAt(0).toUpperCase() + title.slice(1)
+
+export function menusWithoutIngredients<Known extends Recipe>(
+  meals: Meal[],
+  recipes: Known[],
+  now: Date,
+): { menu: string; recipe: Known | undefined }[] {
+  const menus = new Map(
+    mealsStillAhead(meals, now).map((meal) => {
+      const menu = meal.menu_description.trim()
+      return [menu.toLowerCase(), { menu, recipe: recipeOf(meal, recipes) }]
+    }),
+  )
+  return [...menus.values()].filter(({ menu, recipe }) => menu && !recipe?.ingredients)
+}
 
 function isStillAtHome(title: string, boughtOn: string, today: string): boolean {
   const days = wordsOf(title).some((word) => PANTRY.has(word)) ? PANTRY_DAYS : FRESH_DAYS

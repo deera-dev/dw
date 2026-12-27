@@ -6,7 +6,7 @@ const PROBABLY_UNPAID = [400, 402]
 
 const text = messages.capture
 
-export function describeFailure(failure: AiFailure): string {
+export function describeAiFailure(failure: AiFailure): string {
   if (failure.problem === 'full') return text.aiFull
   if (failure.problem === 'unavailable') return text.aiAway
   const { code } = failure

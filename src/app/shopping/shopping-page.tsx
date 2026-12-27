@@ -7,6 +7,7 @@ import { usualCategory } from '@/features/finance/usual-category'
 import { CheaperMenu } from '@/features/meals/shopping/cheaper-menu'
 import { estimateList, priceOf } from '@/features/meals/shopping/estimate'
 import { JustBought } from '@/features/meals/shopping/just-bought'
+import { MissingRecipes } from '@/features/meals/shopping/missing-recipes'
 import {
   useClearShopping,
   useItemPrices,
@@ -70,6 +71,7 @@ export function ShoppingPage() {
 
   return (
     <>
+      <MissingRecipes />
       {isError ? (
         <div className="px-gutter pt-4">
           <LoadError />
