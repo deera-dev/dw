@@ -72,3 +72,16 @@ $$;
 
 revoke execute on function public.push_public_key() from public, anon;
 grant execute on function public.push_public_key() to authenticated;
+
+do $$
+declare
+  v_function regprocedure;
+begin
+  for v_function in
+    select oid from pg_proc
+    where pronamespace = 'public'::regnamespace and proname = 'f_upcoming_reminders'
+  loop
+    execute format('grant execute on function %s to service_role', v_function);
+  end loop;
+end;
+$$;
