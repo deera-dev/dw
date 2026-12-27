@@ -101,7 +101,7 @@ export function MapPage() {
         ) : null}
         {shown?.length === 0 ? <p className="text-muted">{text.noPlaces}</p> : null}
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="pt-3">
         {shown?.map((place) => (
           <PlaceRow key={place.id} place={place} onOpen={() => open(place.id)} />
         ))}

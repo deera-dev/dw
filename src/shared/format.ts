@@ -25,6 +25,10 @@ export function formatDay(dateKey: string, todayKey: string): string {
   return `${DAYS[date.getDay()]}, ${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`
 }
 
+export function formatToday(now: Date): string {
+  return `${DAYS[now.getDay()]}, ${now.getDate()} ${SHORT_MONTHS[now.getMonth()]}`
+}
+
 export function formatMonth(monthKey: string): string {
   const [year, month] = monthKey.split('-')
   return `${MONTHS[Number(month) - 1]} ${year}`

@@ -13,7 +13,7 @@ export function WeekPanel({ person, minutes }: { person: Person; minutes: number
   return (
     <section
       aria-label={person.name}
-      className={`relative flex min-w-0 flex-1 flex-col justify-between gap-3 px-gutter py-4 ${personBase[person.key]}`}
+      className={`relative flex min-w-0 flex-1 flex-col justify-between gap-3 overflow-hidden rounded-panel p-4 ${personBase[person.key]}`}
     >
       <div
         aria-hidden

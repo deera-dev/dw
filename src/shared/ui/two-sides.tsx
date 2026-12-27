@@ -6,11 +6,11 @@ type TwoSidesProps = { people: Person[]; children: (person: Person) => ReactNode
 
 export function TwoSides({ people, children }: TwoSidesProps) {
   return (
-    <div className="flex">
+    <div className="flex gap-3 px-gutter">
       {people.map((person) => (
         <div
           key={person.id}
-          className={`flex min-w-0 flex-1 flex-col gap-1 px-gutter py-4 ${personBase[person.key]}`}
+          className={`flex min-w-0 flex-1 flex-col gap-1 rounded-panel p-4 ${personBase[person.key]}`}
         >
           <h3 className="font-bold">{person.name}</h3>
           {children(person)}

@@ -48,7 +48,7 @@ export function PlanPage() {
         </div>
       ) : null}
       {plans ? (
-        <ul className="divide-y divide-line border-line border-b">
+        <ul className="pt-4">
           {MEAL_TYPES.map((type) => (
             <ListRow
               key={type}

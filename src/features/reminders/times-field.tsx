@@ -8,13 +8,13 @@ type TimesFieldProps = {
   onChange: (times: TimeEntry[]) => void
 }
 
-const SMALL_BUTTON = 'press min-h-13 rounded-control bg-raised px-4 font-bold'
+const SMALL_BUTTON = 'pill min-h-13'
 
 export function TimesField({ times, canAdd, onChange }: TimesFieldProps) {
   return (
     <div className="flex flex-col gap-2">
       {times.map(({ id, clock }, index) => (
-        <div key={id} className="flex items-end gap-2">
+        <div key={id} className="flex items-center gap-2">
           <Field
             type="time"
             className="flex-1"

@@ -3,7 +3,10 @@ import { describeError } from '@/shared/describe-error'
 import { messages } from '@/shared/messages'
 import { Button } from './button'
 import { FormMessage } from './form-message'
+import { goToNextField } from './next-field'
 import { RemoveButton } from './remove-button'
+import { SaveBar } from './save-bar'
+import { useSaved } from './saved-notice'
 
 type Result = string | Promise<unknown>
 
@@ -12,6 +15,7 @@ type EntryFormProps = {
   onClose: () => void
   onRemoved?: (() => void) | undefined
   removal?: { question: string; remove: () => Promise<unknown> } | null | undefined
+  saysSaved?: boolean
   children: ReactNode
 }
 
@@ -20,8 +24,10 @@ export function EntryForm({
   onClose,
   onRemoved = onClose,
   removal = null,
+  saysSaved = true,
   children,
 }: EntryFormProps) {
+  const announce = useSaved()
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState<'saving' | 'removing' | null>(null)
 
@@ -35,7 +41,10 @@ export function EntryForm({
       const refusal = await result
       if (typeof refusal === 'string') setProblem(refusal)
       else if (step === 'removing') onRemoved()
-      else onClose()
+      else {
+        if (saysSaved) announce()
+        onClose()
+      }
     } catch (error) {
       const failure =
         step === 'saving' ? messages.errors.notSaved : messages.errors.notRemoved
@@ -50,24 +59,26 @@ export function EntryForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={submit}
+      onKeyDown={goToNextField}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       {children}
-      <FormMessage problem={problem} />
-      <div className="flex flex-col gap-1">
+      {removal ? (
+        <RemoveButton
+          question={removal.question}
+          busy={busy === 'removing'}
+          onRemove={() => run('removing', removal.remove)}
+        />
+      ) : null}
+      <SaveBar>
+        <FormMessage problem={problem} />
         <Button type="submit" busy={busy === 'saving'}>
           {messages.actions.save}
         </Button>
-        {removal ? (
-          <RemoveButton
-            question={removal.question}
-            busy={busy === 'removing'}
-            onRemove={() => run('removing', removal.remove)}
-          />
-        ) : null}
-        <Button quiet onClick={onClose}>
-          {messages.actions.cancel}
-        </Button>
-      </div>
+      </SaveBar>
     </form>
   )
 }

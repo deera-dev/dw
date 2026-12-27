@@ -35,6 +35,20 @@ create table public.transactions (
   created_at timestamptz not null default now()
 );
 
+create table public.reminders (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  category text not null default 'umum',
+  start_at timestamptz not null,
+  recurrence text not null default 'sekali',
+  daily_times text[],
+  is_urgent boolean not null default true,
+  is_active boolean not null default true,
+  created_by uuid not null references public.profiles (id),
+  created_at timestamptz not null default now()
+);
+
 create table public.activity_log (
   id uuid primary key default gen_random_uuid(),
   table_name text not null,
@@ -67,6 +81,7 @@ create trigger activity_log_transactions
 alter table public.profiles enable row level security;
 alter table public.accounts enable row level security;
 alter table public.transactions enable row level security;
+alter table public.reminders enable row level security;
 
 create policy "read profiles" on public.profiles for select to authenticated using (true);
 create policy "add own profile" on public.profiles for insert to authenticated with check (id = auth.uid());
@@ -81,5 +96,10 @@ create policy "read transactions" on public.transactions for select to authentic
 create policy "add transactions" on public.transactions for insert to authenticated with check (recorded_by = auth.uid());
 create policy "change transactions" on public.transactions for update to authenticated using (true);
 create policy "remove transactions" on public.transactions for delete to authenticated using (true);
+
+create policy "read reminders" on public.reminders for select to authenticated using (true);
+create policy "add reminders" on public.reminders for insert to authenticated with check (created_by = auth.uid());
+create policy "change reminders" on public.reminders for update to authenticated using (true);
+create policy "remove reminders" on public.reminders for delete to authenticated using (true);
 
 grant all on all tables in schema public to authenticated, service_role;
