@@ -18,7 +18,7 @@ const TODAY = '2027-01-13'
 const week = { from: '2027-01-11', to: '2027-01-17' }
 
 test('a week so far is compared with the same days of the weeks before', () => {
-  const { total, categories, to, comparedWith } = compareSpending(
+  const { total, categories, to, periodsBefore } = compareSpending(
     [
       pay('2027-01-12', 90_000),
       pay('2027-01-13', 10_000, 'Jajan'),
@@ -30,14 +30,10 @@ test('a week so far is compared with the same days of the weeks before', () => {
     TODAY,
   )
   expect(to).toBe(TODAY)
-  expect(comparedWith).toMatch(/^2 /)
-  expect(total).toEqual({
-    spent: 'Rp100.000',
-    usual: 'Rp30.000',
-    difference: 'lebih Rp70.000',
-  })
-  expect(categories.map(({ category }) => category)).toEqual(['Makan', 'Jajan'])
-  expect(categories[1]).toMatchObject({ usual: 'Rp0', difference: 'lebih Rp10.000' })
+  expect(periodsBefore).toBe(2)
+  expect(total).toMatchObject({ spent: 100_000, usual: 30_000 })
+  expect(categories.map(({ name }) => name)).toEqual(['Makan', 'Jajan'])
+  expect(categories[1]).toMatchObject({ spent: 10_000, usual: 0 })
 })
 
 test('a month is compared with the same days of the months before', () => {
@@ -51,10 +47,10 @@ test('a month is compared with the same days of the months before', () => {
     { from: '2027-01-01', to: '2027-01-31' },
     TODAY,
   )
-  expect(total).toMatchObject({ usual: 'Rp90.000', difference: 'kurang Rp40.000' })
+  expect(total).toMatchObject({ spent: 50_000, usual: 90_000 })
 })
 
 test('young records give no usual amount', () => {
   const { total } = compareSpending([pay('2027-01-12', 90_000)], week, TODAY)
-  expect(total).toEqual({ spent: 'Rp90.000' })
+  expect(total).toMatchObject({ spent: 90_000, usual: null })
 })

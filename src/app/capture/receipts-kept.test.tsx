@@ -33,6 +33,7 @@ test('the same picture is not recorded twice', async () => {
   await send('lunch')
   expect(await screen.findByText('1 transaksi di foto ini sudah tercatat.')).toBeVisible()
   expect(screen.queryByRole('dialog')).toBeNull()
+  expect(invoke).not.toHaveBeenCalled()
 })
 
 test('a picture that was taken back can be recorded again', async () => {

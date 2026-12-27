@@ -114,12 +114,13 @@ export function useReceiptReading() {
   ): Promise<Omit<Outcome, 'file'>> {
     const picture = await shrinkPicture(file).catch(() => null)
     if (!picture) return { ...NOTHING, isClosed: true }
-    const [answer, known] = await Promise.all([
-      askAboutReceipt(picture.data, toDetails(books, now)).catch(() => AWAY),
-      fetchKnownReceipts(picture.id).catch(() => null),
-    ])
+    const { lines: waiting } = useReceiptStore.getState()
+    if (waiting.some(({ receipt }) => receipt?.picture === picture.id)) return NOTHING
+    const known = await fetchKnownReceipts(picture.id)
+    const recorded = known.filter(({ isUndone }) => !isUndone).length
+    if (recorded > 0) return { ...NOTHING, repeated: recorded }
+    const answer = await askAboutReceipt(picture.data, toDetails(books, now))
     if ('problem' in answer) return { ...NOTHING, failure: answer }
-    if (!known) return { ...NOTHING, failure: AWAY }
     const { readings, unfinished } = checkReceipt(answer, now, text.one)
     const { lines, repeated } = toReceiptLines(books, picture.id, readings, known)
     if (lines.length > 0) addReceiptLines(lines, picture)

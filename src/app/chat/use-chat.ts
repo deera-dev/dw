@@ -10,6 +10,7 @@ import { usePeople } from '@/shared/use-people'
 import { describeFailure } from '../capture/describe-failure'
 import { useNoteLines } from '../capture/use-note-lines'
 import { useSaving } from '../capture/use-saving'
+import { answerKnown } from './answer-known'
 import {
   addTurn,
   clearTurns,
@@ -18,6 +19,7 @@ import {
   setWaiting,
   useChatStore,
 } from './chat-store'
+import { readKnownQuestion } from './known-question'
 import type { ChatQuestion } from './prompt'
 import { replyToAnswer, replyToEntries } from './reply-to-answer'
 import { runQuestion } from './run-question'
@@ -60,6 +62,10 @@ export function useChat() {
       const { reply, entries } = replyToEntries(clear)
       return file(reply, entries, turn)
     }
+    const context = { now, personId, queryClient }
+    const known = readKnownQuestion(text)
+    const looked = known && (await answerKnown(known, context).catch(() => null))
+    if (looked) return looked
     const { turns: all } = useChatStore.getState()
     const question: ChatQuestion = {
       text,
@@ -71,7 +77,7 @@ export function useChat() {
         all.findIndex(({ id }) => id === turn.id),
       ),
     }
-    const outcome = await runQuestion(question, { now, personId, queryClient })
+    const outcome = await runQuestion(question, context)
     if ('problem' in outcome) return describeAway(outcome)
     if ('wishes' in outcome) {
       return { from: 'joji', mood: 'thinking', say: [], wishes: outcome.wishes }

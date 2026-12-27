@@ -6,11 +6,21 @@ Kodenya: kotak di Beranda dan foto di `src/app/capture`, obrolan di `src/app/cha
 
 ## Urutannya
 1. Tulisan dibaca di HP dulu (`readNote`, `readWish`). Kalau setiap bagiannya jelas, Claude tidak dipanggil dan tidak ada yang dikirim keluar.
-2. Kalau ada yang tidak jelas, atau itu pertanyaan, obrolannya terbuka dan Claude yang menjawab.
+2. Kalau ada yang tidak jelas, atau itu pertanyaan, obrolannya terbuka. Pertanyaan yang sudah dikenal (`readKnownQuestion`) dijawab DW sendiri. Sisanya dijawab Claude.
 3. Jawabannya diperiksa lagi di HP sebelum tampil atau tersimpan.
 4. Kalau Claude tidak bisa dihubungi, tulisannya tetap ada di obrolan, dengan tombol **Coba lagi** dan **Simpan di Catatan**.
 
 Pembaca di HP sengaja kaku. Ragu berarti tidak dibaca, bukan ditebak. Contoh yang harus terbaca dan yang harus ditolak ada di `sample-notes.ts`. Setiap salah baca yang ketemu ditambahkan ke sana.
+
+## Supaya hemat
+Denny, 27 Desember 2026: "berasa mahal banget ya".
+
+- **Tanpa Claude sama sekali:** catatan yang jelas, "boleh beli", sisa pos, jadwal hari ini, besok, dan lusa, boros di mana, habis berapa minggu atau bulan ini, tagihan yang belum dibayar, kapan terakhir beli sesuatu, daftar belanja, dan saldo. Semua contoh pertanyaan di layar termasuk yang ini.
+- **Foto:** dikecilkan sampai tulisan kecil masih terbaca. Dicek 27 Desember 2026 dengan struk karangan 18 baris yang difoto dari jauh. Di setengah ukuran batas Claude semua angkanya terbaca, juga di sepertiganya.
+- Foto yang sudah tercatat, atau hasilnya masih menunggu disimpan, tidak dikirim lagi.
+- **Petunjuk dan daftar alat** ditandai supaya dipakai ulang Claude selama lima menit. Bagian itu jadi jauh lebih murah untuk pertanyaan berikutnya.
+- Pemakaian bulan ini dilihat di Console Claude. DW belum bisa menampilkannya, karena fungsi server tidak mengirim jumlah pemakaiannya.
+- Batas bulanan tercapai: Claude menolak dengan kode 400 dan DW mengatakannya. Tulisan tetap ada di obrolan. Foto ditahan selama DW terbuka.
 
 ## Joji dan Jejen
 Dua kucing Denny dan Wulan. Joji menjawab soal uang: pendek, agak cuek, kadang "Hsss." kalau ada pos yang lebih, lalu mengalah. Jejen menjawab soal harian: ramai dan tidak pernah marah. Dua-duanya tidak menyalahkan siapa pun. Suasana hatinya (`mood`) sudah ikut di setiap jawaban. Gambarnya menyusul setelah Denny setuju.
@@ -33,7 +43,7 @@ Hanya di HP itu, 24 jam, lalu hilang sendiri. Tidak ada tabel baru. Alasannya: y
 Denny, 27 Desember 2026: "saya cuma input screenshot atau foto dari struk transaksi, nanti otomatis masuk".
 
 1. Tombol **Foto** di kotaknya. Bisa sampai 10 foto sekali kirim, dan satu screenshot boleh berisi banyak transaksi.
-2. Foto dikecilkan di HP (`shrinkPicture`): paling panjang 2576 titik, sebesar yang benar-benar dilihat Claude. Lokasi dan data lain di dalam foto ikut hilang.
+2. Foto dikecilkan di HP (`shrinkPicture`): jadi paling banyak 2.400 kotak 28 titik, setengah dari batas Claude. Lokasi dan data lain di dalam foto ikut hilang.
 3. Satu foto satu panggilan. Yang ikut terkirim: tanggal hari ini, nama akun, dan nama kategori. Saldo dan riwayat tidak.
 4. Jawabannya diperiksa di HP (`checkReceipt`): jumlahnya harus sama dengan yang tercetak dan dengan jumlah isi struknya, tanggalnya masuk akal, akun dan kategorinya memang ada di DW. Nomor rekening, kartu, dan telepon dibuang dari nama toko.
 5. Semua ditunjukkan dulu, dengan fotonya. Yang tidak jelas atau tidak cocok ditandai dan isiannya langsung terbuka.

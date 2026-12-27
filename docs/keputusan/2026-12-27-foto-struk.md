@@ -10,6 +10,6 @@
 
 **Fotonya tidak disimpan.** Yang dibutuhkan hanya catatannya, dan struk sering memuat nama dan nomor rekening. Anthropic menghapus isi permintaan API paling lama 30 hari dan tidak memakainya untuk melatih model.
 
-**Perkiraan biaya:** satu foto paling besar 4.784 token gambar, sekitar $0,02. Sepuluh foto sehari sekitar $7 sebulan. Ini hitungan, belum diukur.
+**Perkiraan biaya:** satu foto paling besar 2.400 token gambar, sekitar $0,015. Lima foto sehari sekitar $2,25 sebulan. Ini hitungan, belum diukur.
 
 **Membagikan dari aplikasi lain.** Di Android, aplikasi web yang dipasang bisa muncul di menu Bagikan. Di iPhone belum bisa (Safari sampai 27.3), jadi pilih fotonya dari tombol **Foto**.

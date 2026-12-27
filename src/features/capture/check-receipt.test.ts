@@ -103,17 +103,17 @@ test('only moving money keeps the second account', () => {
   expect(topUp).toMatchObject({ toAccountName: 'OVO', category: '' })
 })
 
-test.each([
-  [1080, 2400, 1080, 2400],
-  [600, 900, 600, 900],
-])('a picture of %i by %i is sent as it is', (width, height, newWidth, newHeight) => {
-  expect(fitPicture(width, height)).toEqual({ width: newWidth, height: newHeight })
+test('a small picture is sent as it is', () => {
+  expect(fitPicture(600, 900)).toEqual({ width: 600, height: 900 })
 })
 
-test('a large photo becomes no larger than what Claude looks at', () => {
-  const { width, height } = fitPicture(3024, 4032)
-  expect(Math.max(width, height)).toBeLessThanOrEqual(2576)
-  expect(Math.ceil(width / 28) * Math.ceil(height / 28)).toBeLessThanOrEqual(4784)
-  expect(width / height).toBeCloseTo(0.75, 2)
-  expect(width).toBeGreaterThan(1600)
+test.each([
+  [3024, 4032, 1100],
+  [1080, 2400, 850],
+])('a picture of %i by %i costs less and stays readable', (width, height, narrowest) => {
+  const small = fitPicture(width, height)
+  const patches = Math.ceil(small.width / 28) * Math.ceil(small.height / 28)
+  expect(patches).toBeLessThanOrEqual(2400)
+  expect(small.width / small.height).toBeCloseTo(width / height, 2)
+  expect(small.width).toBeGreaterThan(narrowest)
 })

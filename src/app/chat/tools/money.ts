@@ -1,10 +1,4 @@
 import { z } from 'zod'
-import { computeAccountBalance } from '@/features/finance/account-balance'
-import {
-  fetchAccounts,
-  fetchAllTransactions,
-  fetchTransfers,
-} from '@/features/finance/api'
 import { fetchTodo } from '@/features/finance/assistant/api'
 import { describeTodo } from '@/features/finance/assistant/describe-todo'
 import { fetchPlan } from '@/features/finance/plan/api'
@@ -13,20 +7,12 @@ import { dateOf } from '@/features/finance/transaction-list'
 import { formatDate, formatMonth, formatRupiah } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
 import { resemblesText } from '@/shared/match-text'
-import { queryKeys } from '@/shared/query-keys'
-import { compareSpending } from './spending'
-import { createTool, dayInput, describeDay, type ToolContext } from './tool'
+import { loadBalances, loadTransactions } from './records'
+import { type Compared, compareSpending } from './spending'
+import { createTool, dayInput, describeDay } from './tool'
 
-const FRESH_MS = 30_000
 const MOST_FOUND = 15
-
-function loadTransactions({ queryClient }: ToolContext) {
-  return queryClient.fetchQuery({
-    queryKey: queryKeys.allTransactions,
-    queryFn: fetchAllTransactions,
-    staleTime: FRESH_MS,
-  })
-}
+const MOST_CATEGORIES = 10
 
 function describePocket(pocket: Pocket) {
   const { name, kind, allocated, spent, available, dueOn, targetAmount } = pocket
@@ -38,6 +24,17 @@ function describePocket(pocket: Pocket) {
     left: formatRupiah(available),
     ...(kind === 'bill' && { dueOn, isPaid: isPaid(pocket) }),
     ...(targetAmount !== null && { target: formatRupiah(targetAmount) }),
+  }
+}
+
+function describeCompared({ spent, usual }: Compared) {
+  if (usual === null) return { spent: formatRupiah(spent) }
+  const word = spent > usual ? 'lebih' : 'kurang'
+  return {
+    spent: formatRupiah(spent),
+    usual: formatRupiah(usual),
+    difference:
+      spent === usual ? 'sama' : `${word} ${formatRupiah(Math.abs(spent - usual))}`,
   }
 }
 
@@ -75,8 +72,23 @@ export const moneyTools = [
     description:
       'What was spent from one day to another, by category, beside what is usual for such a period. Use it for where the money went and whether it is more than usual. A week starts on Monday.',
     input: z.object({ from: dayInput, to: dayInput }),
-    run: async (period, context) =>
-      compareSpending(await loadTransactions(context), period, toDateKey(context.now)),
+    run: async (period, context) => {
+      const { from, to, periodsBefore, total, categories } = compareSpending(
+        await loadTransactions(context),
+        period,
+        toDateKey(context.now),
+      )
+      return {
+        from,
+        to,
+        comparedWith: `${periodsBefore} earlier periods of the same length`,
+        total: describeCompared(total),
+        categories: categories.slice(0, MOST_CATEGORIES).map((category) => ({
+          category: category.name,
+          ...describeCompared(category),
+        })),
+      }
+    },
   }),
   createTool({
     name: 'find_transactions',
@@ -117,15 +129,7 @@ export const moneyTools = [
       'What should be in each bank account, wallet and in cash now, counted from the records.',
     input: z.object({}),
     run: async (_input, context) => {
-      const [accounts, transfers, transactions] = await Promise.all([
-        fetchAccounts(),
-        fetchTransfers(),
-        loadTransactions(context),
-      ])
-      const balances = accounts.map((account) => ({
-        name: account.name,
-        balance: computeAccountBalance(account, transactions, transfers),
-      }))
+      const balances = await loadBalances(context)
       const total = balances.reduce((sum, { balance }) => sum + balance, 0)
       return {
         accounts: balances.map(({ name, balance }) => ({

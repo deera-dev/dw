@@ -32,7 +32,7 @@ test('a question is answered from the records that it needs', async () => {
         }),
       ),
     )
-  await ask('besok ada jadwal apa?')
+  await ask('besok aku harus ngapain aja?')
   expect(await screen.findByText('Besok ada satu.')).toBeVisible()
   expect(screen.getByText('Bayar internet')).toBeVisible()
   expect(screen.getByText('Jejen')).toBeVisible()
@@ -51,14 +51,16 @@ test('nothing of the records is sent along with the question', async () => {
   const { task, messages } = bodyOf(0)
   expect(task).toBe('chat')
   expect(messages).toHaveLength(1)
-  expect(messages[0].content).toContain('<writer>Denny</writer>')
-  expect(messages[0].content).toContain('halo kalian lagi apa')
-  expect(messages[0].content).not.toContain('BCA')
+  const [opening, question] = messages[0].content
+  expect(opening.cache_control).toEqual({ type: 'ephemeral' })
+  expect(question.text).toContain('<writer>Denny</writer>')
+  expect(question.text).toContain('halo kalian lagi apa')
+  expect(JSON.stringify(messages)).not.toContain('BCA')
 })
 
 test('a figure that is not in the records is never shown', async () => {
   invoke.mockResolvedValue(toReply(answer({ say: ['Totalnya Rp870.000.'] })))
-  const user = await ask('minggu ini habis berapa?')
+  const user = await ask('minggu ini habis berapa buat jajan?')
   expect(await screen.findByText(/Ada angka di jawabanku/)).toBeVisible()
   expect(screen.queryByText(/870/)).toBeNull()
   invoke.mockResolvedValue(toReply(answer({ say: ['Belum ada catatannya.'] })))
@@ -86,7 +88,7 @@ const failures: [string, unknown, RegExp][] = [
     new FunctionsHttpError(
       Response.json({ problem: 'refused', code: 400 }, { status: 502 }),
     ),
-    /kodenya 400\. Biasanya saldonya habis/,
+    /kodenya 400\. Biasanya batas bulanan/,
   ],
 ]
 

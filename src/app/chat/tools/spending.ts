@@ -1,14 +1,15 @@
 import type { Transaction } from '@/features/finance/account-balance'
 import { dateOf } from '@/features/finance/transaction-list'
-import { formatRupiah } from '@/shared/format'
 import { addDays, addMonths, daysBetween } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 
 type Period = { from: string; to: string }
+type Sums = Map<string, { name: string; amount: number }>
+
+export type Compared = { name: string; spent: number; usual: number | null }
 
 const PERIODS_BEFORE = 4
 const WEEK = 7
-const MOST_CATEGORIES = 10
 
 function earlierPeriods({ from, to }: Period, lastDay: string): Period[] {
   const isMonth = from.endsWith('-01') && lastDay.startsWith(from.slice(0, 7))
@@ -26,34 +27,26 @@ function earlierPeriods({ from, to }: Period, lastDay: string): Period[] {
   })
 }
 
-function sumByCategory(
-  spent: Transaction[],
-  { from, to }: Period,
-): Map<string, { name: string; amount: number }> {
-  const sums = new Map<string, { name: string; amount: number }>()
+function sumByCategory(spent: Transaction[], { from, to }: Period): Sums {
+  const sums: Sums = new Map()
   for (const transaction of spent) {
     const day = dateOf(transaction)
     if (day < from || day > to) continue
     const name = transaction.category.trim() || messages.money.otherCategory
-    const key = name.toLowerCase()
-    const before = sums.get(key)?.amount ?? 0
-    sums.set(key, {
-      name: sums.get(key)?.name ?? name,
-      amount: before + transaction.amount,
+    const known = sums.get(name.toLowerCase())
+    sums.set(name.toLowerCase(), {
+      name: known?.name ?? name,
+      amount: (known?.amount ?? 0) + transaction.amount,
     })
   }
   return sums
 }
 
-function describeDifference(amount: number, usual: number): string {
-  if (amount === usual) return 'sama'
-  const word = amount > usual ? 'lebih' : 'kurang'
-  return `${word} ${formatRupiah(Math.abs(amount - usual))}`
-}
-
 function total(amounts: number[]): number {
   return amounts.reduce((sum, amount) => sum + amount, 0)
 }
+
+const totalOf = (sums: Sums) => total([...sums.values()].map(({ amount }) => amount))
 
 export function compareSpending(
   transactions: Transaction[],
@@ -68,32 +61,24 @@ export function compareSpending(
     .map((earlier) => sumByCategory(spent, earlier))
   const now = sumByCategory(spent, period)
 
-  function compare(amount: number, amountsBefore: number[]) {
-    if (before.length === 0) return { spent: formatRupiah(amount) }
-    const usual = Math.round(total(amountsBefore) / before.length)
-    return {
-      spent: formatRupiah(amount),
-      usual: formatRupiah(usual),
-      difference: describeDifference(amount, usual),
-    }
-  }
+  const compare = (name: string, amount: number, amounts: number[]): Compared => ({
+    name,
+    spent: amount,
+    usual: before.length > 0 ? Math.round(total(amounts) / before.length) : null,
+  })
 
   return {
     ...period,
-    comparedWith: `${before.length} earlier periods of the same length`,
-    total: compare(
-      total([...now.values()].map(({ amount }) => amount)),
-      before.map((sums) => total([...sums.values()].map(({ amount }) => amount))),
-    ),
+    periodsBefore: before.length,
+    total: compare('', totalOf(now), before.map(totalOf)),
     categories: [...now]
       .toSorted(([, a], [, b]) => b.amount - a.amount)
-      .slice(0, MOST_CATEGORIES)
-      .map(([key, { name, amount }]) => ({
-        category: name,
-        ...compare(
+      .map(([key, { name, amount }]) =>
+        compare(
+          name,
           amount,
           before.map((sums) => sums.get(key)?.amount ?? 0),
         ),
-      })),
+      ),
   }
 }

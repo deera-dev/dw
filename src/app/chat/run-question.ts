@@ -18,6 +18,7 @@ import type { PurchaseWish } from './turn'
 
 const MOST_ROUNDS = 4
 const PURCHASE = 'purchase_advice'
+const OPENING = 'What they wrote follows.'
 const PRICE_MISSING = 'The price is not in the newest message. Ask for it.'
 
 const wishInput = z.object({ name: z.string().min(1), price: z.number() })
@@ -73,7 +74,13 @@ export async function runQuestion(
   context: ToolContext,
 ): Promise<Outcome> {
   let messages: ModelRequest['messages'] = [
-    { role: 'user', content: writeQuestion(question) },
+    {
+      role: 'user',
+      content: [
+        { type: 'text', text: OPENING, cache_control: { type: 'ephemeral' } },
+        { type: 'text', text: writeQuestion(question) },
+      ],
+    },
   ]
   const read: string[] = []
   for (let round = 0; round < MOST_ROUNDS; round++) {
