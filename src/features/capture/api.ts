@@ -74,9 +74,13 @@ export async function saveLine(line: NoteLine, personId: string) {
   if (error && error.code !== ALREADY_SAVED) throw error
 }
 
-export function undoLine({ id, entry }: NoteLine) {
+export async function undoLine({ id, entry }: NoteLine) {
   const table = TABLE_OF_KIND[entry.kind]
-  return table === 'reminders'
-    ? unwrap(supabase.from(table).update({ is_active: false }).eq('id', id))
-    : unwrap(supabase.from(table).delete().eq('id', id))
+  if (table === 'reminders') {
+    await unwrap(supabase.from(table).update({ is_active: false }).eq('id', id))
+    return
+  }
+  await unwrap(supabase.from(table).delete().eq('id', id))
+  const left = await unwrap(supabase.from(table).select('id').eq('id', id))
+  if (left && left.length > 0) throw new Error(`${table} kept the row`)
 }
