@@ -13,9 +13,10 @@ import {
   updateShoppingItem,
 } from './api'
 import { missingIngredients } from './ingredients'
+import { fetchItemPrices } from './prices-api'
 
 const KEYS = [queryKeys.shoppingItems]
-const DAYS_AHEAD = 2
+export const DAYS_AHEAD = 2
 
 export function useShopping() {
   const { data, isError } = useQuery({
@@ -34,6 +35,19 @@ export function useMenuIngredients(): string[] {
 }
 
 export const useAddShopping = () => useSave(insertShoppingItems, KEYS)
+export function useItemPrices() {
+  const { data } = useQuery({
+    queryKey: queryKeys.itemPrices,
+    queryFn: fetchItemPrices,
+  })
+  return data ?? []
+}
+
+export const useRestoreShopping = () =>
+  useSave(
+    (id: string) => updateShoppingItem(id, { is_done: false, cleared_at: null }),
+    KEYS,
+  )
 export const useClearShopping = () => useSave(clearShoppingItems, KEYS)
 
 export function useShoppingActions(): ChecklistActions {

@@ -5,6 +5,7 @@ import {
   purchases,
 } from './sample-assistant'
 import { healthTables } from './sample-health'
+import { mealTables } from './sample-meals'
 import {
   accounts,
   accountTransfers,
@@ -14,6 +15,7 @@ import {
   transferRules,
 } from './sample-money-entries'
 import { moneyPlan } from './sample-money-plan'
+import { shoppingTables } from './sample-shopping'
 import { dateKey, daysAgo, month, now } from './sample-time'
 import { travelTables } from './sample-travel'
 
@@ -109,37 +111,8 @@ export const tables: Record<string, unknown> = {
       placed_at: null,
     },
   ],
-  recipes: [
-    {
-      id: 'r1',
-      name: 'Soto ayam',
-      ingredients: 'Ayam kampung\nKunyit\nSerai\nDaun jeruk',
-      instructions: 'Rebus ayam sampai empuk.\nTumis bumbu, masukkan ke kuah.',
-      is_favorite: true,
-    },
-    { id: 'r2', name: 'Tempe goreng', ingredients: 'Tempe, bawang putih' },
-    { id: 'r3', name: 'Sayur asem', ingredients: 'Kacang panjang, jagung, asam' },
-  ],
-  shopping_items: [
-    { id: 's1', title: 'Telur satu papan', is_done: true, cleared_at: null },
-    { id: 's2', title: 'Sabun cuci piring', is_done: false, cleared_at: null },
-    { id: 's3', title: 'Beras 5 kg', is_done: false, cleared_at: null },
-  ],
-  meal_plans: [
-    {
-      id: 'p1',
-      meal_date: dateKey(0),
-      meal_type: 'siang',
-      menu_description: 'Soto ayam',
-      recipe_id: 'r1',
-    },
-    {
-      id: 'p2',
-      meal_date: dateKey(0),
-      meal_type: 'malam',
-      menu_description: 'Sayur asem, tempe goreng',
-    },
-  ],
+  ...mealTables,
+  ...shoppingTables,
   reminders: [
     {
       id: 'vitamin',

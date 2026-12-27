@@ -42,6 +42,10 @@ export function formatDecimal(value: number): string {
   return String(Math.round(value * 10) / 10).replace('.', ',')
 }
 
+export function formatWeight(kilograms: number): string {
+  return String(Math.round(kilograms * 1000) / 1000).replace('.', ',')
+}
+
 export function formatShortAmount(value: number): string {
   if (value >= 1_000_000) return `${formatDecimal(value / 1_000_000)} jt`
   if (value >= 1_000) return `${Math.round(value / 1_000)} rb`

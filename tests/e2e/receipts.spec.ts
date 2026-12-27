@@ -31,6 +31,7 @@ const lunch = {
   merchant: 'Warung Contoh',
   printedTotal: '48.500',
   amount: 48_500,
+  items: [],
   parts: [30_000, 14_000, 4_500],
   date: null,
   time: null,
@@ -83,4 +84,43 @@ test('a receipt is read, checked and saved', async ({ page, browser }, testInfo)
   await sheet.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByText('Tersimpan: Uang keluar, Rp48.500')).toBeVisible()
   await expectToFit(page, testInfo, 'receipt-saved')
+})
+
+test('the prices on a shop receipt are shown before saving', async ({
+  page,
+  browser,
+}, testInfo) => {
+  const buffer = await drawReceipt(browser)
+  const item = { listName: null, quantity: 1, unit: 'piece' }
+  const shop = {
+    ...lunch,
+    merchant: 'Toko Contoh',
+    account: 'BCA',
+    category: 'Belanja',
+    items: [
+      { ...item, name: 'Telur Ayam 10 Butir', listName: 'Telur', total: 20_500 },
+      { ...item, name: 'Mi Goreng Contoh 85 g', quantity: 5, total: 15_500 },
+      { ...item, name: 'Apel Merah', quantity: 0.532, unit: 'kg', total: 12_500 },
+    ],
+    parts: [],
+  }
+  await useSampleServer(page)
+  await page.route('**/functions/v1/ask-claude', (route) =>
+    route.fulfill({ headers: HEADERS, json: toReply({ transactions: [shop] }) }),
+  )
+  await page.route('**/money_entries?*source_key*', (route) =>
+    route.fulfill({ headers: HEADERS, json: [] }),
+  )
+  await signIn(page)
+  await page
+    .getByLabel('Foto')
+    .setInputFiles({ name: 'sample.png', mimeType: 'image/png', buffer })
+  const prices = page.getByRole('region', { name: 'Harga barangnya ikut disimpan' })
+  await expect(prices).toContainText('5 buah, Rp3.100 per buah')
+  await expect(prices).toContainText('0,532 kg, Rp23.496 per kg')
+  await prices.getByRole('button', { name: 'Buang Mi Goreng Contoh 85 g' }).click()
+  await expect(prices).not.toContainText('Mi Goreng')
+  await prices.scrollIntoViewIfNeeded()
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'receipt-prices')
 })

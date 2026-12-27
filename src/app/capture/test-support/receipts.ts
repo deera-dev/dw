@@ -24,6 +24,7 @@ export const lunch: ReceiptTransaction = {
   merchant: 'Warung Contoh',
   printedTotal: '48.500',
   amount: 48_500,
+  items: [],
   parts: [],
   date: today,
   time: '12:40',
@@ -49,6 +50,7 @@ export const tables = {
   profiles,
   accounts,
   transactions: [paidBefore],
+  shopping_items: [{ id: 'eggs', title: 'Telur', is_done: false, cleared_at: null }],
   record_money_entry: { entry_id: 'entry', status: 'recorded' },
 }
 

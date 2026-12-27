@@ -40,3 +40,7 @@ export function clearShoppingItems(ids: string[]) {
       .in('id', ids),
   )
 }
+
+export function deleteShoppingItems(ids: string[]) {
+  return unwrap(supabase.from('shopping_items').delete().in('id', ids))
+}

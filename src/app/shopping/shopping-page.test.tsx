@@ -18,15 +18,33 @@ const item = (title: string, patch = {}) => ({
   ...patch,
 })
 
-function show(path: string, shopping: unknown[]) {
+const price = (title: string, amount: number) => ({
+  title,
+  unit: 'piece',
+  price: amount,
+  total: amount,
+  bought_on: '2026-12-08',
+})
+
+function show(path: string, shopping: unknown[], prices: unknown[] = []) {
   setTables({
     profiles,
     accounts: [{ id: 'bank', name: 'Rekening', type: 'bank', initial_balance: 0 }],
-    recipes: [{ id: 'soup', name: 'Soto', ingredients: 'Ayam\nKunyit\nGaram' }],
+    recipes: [
+      { id: 'soup', name: 'Soto', ingredients: 'Ayam\nKunyit\nGaram' },
+      { id: 'tempeh', name: 'Tempe goreng', ingredients: 'Tempe\nGaram' },
+    ],
     meal_plans: [
-      { id: 'm', meal_date: '2026-12-10', meal_type: 'malam', recipe_id: 'soup' },
+      {
+        id: 'm',
+        meal_date: '2026-12-10',
+        meal_type: 'malam',
+        menu_description: 'Soto',
+        recipe_id: 'soup',
+      },
     ],
     shopping_items: shopping,
+    latest_item_prices: prices,
     purchase_advice: sampleAdvice(),
     record_purchase: { id: 'x', status: 'recorded' },
   })
@@ -51,7 +69,7 @@ test('puts the ingredients of the menu on the list, without what is already ther
       { table: 'shopping_items', action: 'insert', value: [{ title: 'Kunyit' }] },
     ]),
   )
-  expect(screen.queryByText('Garam')).toBeNull()
+  expect(screen.queryByRole('checkbox', { name: /Garam/ })).toBeNull()
 })
 
 test('finishing records one expense and clears only what was bought', async () => {
@@ -78,4 +96,69 @@ test('the first page says what is still to buy', async () => {
   expect(
     await screen.findByRole('link', { name: 'Belanja 2 belum dibeli' }),
   ).toBeVisible()
+})
+
+test('adds up the prices of the last receipts and says what it does not know', async () => {
+  show(
+    '/meals/shopping',
+    [item('Telur satu papan'), item('Sabun')],
+    [price('Telur', 28_000)],
+  )
+  expect(await screen.findByText('Sekitar 28.000')).toBeVisible()
+  expect(
+    screen.getByText(
+      'Kira-kira Rp28.000 buat 1 dari 2 barang. Sisanya belum ada harganya.',
+    ),
+  ).toBeVisible()
+})
+
+test('warns when the list costs more than what is left for it', async () => {
+  show('/meals/shopping', [item('Beras')], [price('Beras', 9_000_000)])
+  expect(await screen.findByText(/^Kurang Rp.* dari yang bisa dipakai\.$/)).toBeVisible()
+})
+
+test('offers a cheaper recipe only when the list costs too much', async () => {
+  const prices = [price('Ayam', 9_000_000), price('Tempe', 8_000)]
+  const { user } = show('/meals/shopping', [item('Ayam'), item('Garam')], prices)
+  expect(await screen.findByText('Soto jadi Tempe goreng')).toBeVisible()
+  await user.click(
+    screen.getByRole('button', { name: 'Ganti menunya jadi Tempe goreng' }),
+  )
+  await waitFor(() => expect(recordedWrites).toHaveLength(3))
+  expect(recordedWrites).toMatchObject([
+    {
+      table: 'meal_plans',
+      action: 'upsert',
+      value: { meal_date: '2026-12-10', meal_type: 'malam', recipe_id: 'tempeh' },
+    },
+    { table: 'shopping_items', action: 'delete' },
+    {
+      table: 'shopping_items',
+      action: 'insert',
+      value: [{ title: 'Tempe' }],
+    },
+  ])
+})
+
+test('keeps the menu when the list fits what is left', async () => {
+  const prices = [price('Ayam', 20_000), price('Tempe', 8_000)]
+  show('/meals/shopping', [item('Ayam'), item('Garam')], prices)
+  expect(await screen.findByText('Sekitar 20.000')).toBeVisible()
+  expect(screen.queryByText('Menu yang lebih murah')).toBeNull()
+})
+
+test('something taken off the list by mistake can be put back', async () => {
+  const cleared = { is_done: true, cleared_at: '2026-12-10T08:00:00Z' }
+  const { user } = show('/meals/shopping', [item('Garam', cleared)])
+  await user.click(await screen.findByText('Baru dibeli, 1 barang'))
+  await user.click(screen.getByRole('button', { name: 'Balikin Garam' }))
+  await waitFor(() =>
+    expect(recordedWrites).toEqual([
+      {
+        table: 'shopping_items',
+        action: 'update',
+        value: { is_done: false, cleared_at: null },
+      },
+    ]),
+  )
 })

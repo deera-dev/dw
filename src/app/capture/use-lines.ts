@@ -24,13 +24,15 @@ function describeSaved(lines: NoteLine[]): string {
   const merged = lines.filter(({ record }) => record?.status === 'merged')
   const asked = lines.filter(({ record }) => record?.status === 'needs_review')
   const kept = lines.filter((line) => !merged.includes(line) && !asked.includes(line))
-  return [
-    kept.length > 0 ? describeKept(kept) : null,
+  const others = [
     merged.length > 0 ? text.alreadyRecorded(merged.length) : null,
     asked.length > 0 ? text.askedInMoney(asked.length) : null,
+    lines.some(({ record }) => record?.arePricesLost) ? text.receipts.pricesLost : null,
   ]
     .filter(Boolean)
     .join(' ')
+  if (kept.length === 0) return others
+  return others ? `${describeKept(kept)}. ${others}` : describeKept(kept)
 }
 
 type LinesSetup = {

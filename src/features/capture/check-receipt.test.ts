@@ -11,6 +11,7 @@ const lunch: ReceiptTransaction = {
   merchant: 'Warung Contoh',
   printedTotal: 'Rp 48.500',
   amount: 48_500,
+  items: [],
   parts: [30_000, 14_000, 4_500],
   date: '2026-12-26',
   time: '12:40',
@@ -22,7 +23,7 @@ const lunch: ReceiptTransaction = {
 
 function check(patch: Partial<ReceiptTransaction>) {
   const answer = { transactions: [{ ...lunch, ...patch }] }
-  const [reading] = checkReceipt(answer, now, 'Struk').readings
+  const [reading] = checkReceipt(answer, now, 'Struk', ['Telur']).readings
   if (!reading) throw new Error('Nothing was read')
   return reading
 }
@@ -53,7 +54,46 @@ test('a clear receipt has no doubts', () => {
     category: 'Makan',
     time: '12:40',
     doubts: [],
+    items: [],
   })
+})
+
+const eggs = {
+  name: 'Telur Ayam 10 Butir',
+  listName: 'Telur',
+  quantity: 1,
+  unit: 'piece' as const,
+  total: 28_500,
+}
+
+test('the things on a receipt count towards its total', () => {
+  const patch = { items: [eggs, { ...eggs, name: 'Beras', total: 22_000 }] }
+  expect(check({ ...patch, parts: [-2_000] }).doubts).toEqual([])
+  expect(check({ ...patch, parts: [] }).doubts).toEqual(['parts'])
+})
+
+test('a thing scanned twice is one, and one that is not clear is left out', () => {
+  const { items, doubts } = check({
+    items: [
+      eggs,
+      { ...eggs, name: 'Gula', total: null },
+      { ...eggs, name: 'Apel', quantity: 0.532, unit: 'kg', total: 21_280 },
+      { ...eggs, name: 'Roti', quantity: 1.5 },
+      eggs,
+    ],
+    parts: [],
+  })
+  expect(items).toEqual([
+    { ...eggs, quantity: 2, total: 57_000 },
+    { ...eggs, name: 'Apel', quantity: 0.532, unit: 'kg', total: 21_280 },
+  ])
+  expect(doubts).toEqual([])
+})
+
+test('a title that is not on the shopping list is not kept', () => {
+  const answer = { transactions: [{ ...lunch, items: [eggs] }] }
+  const [reading] = checkReceipt(answer, now, 'Struk', ['Beras']).readings
+  expect(reading?.items).toEqual([{ ...eggs, listName: null }])
 })
 
 test('an amount that does not match the receipt is asked', () => {
