@@ -10,6 +10,7 @@ import {
   NOT_CHOSEN,
   useCategorySuggestions,
 } from '@/features/finance/use-category-suggestions'
+import { fetchShoppingItems } from '@/features/meals/shopping/api'
 import type { AiFailure } from '@/lib/ask-claude'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
@@ -23,6 +24,7 @@ const MOST_PICTURES = 10
 const AT_ONCE = 3
 const LONGEST_NAME = 60
 const MOST_CATEGORIES = 40
+const MOST_TITLES = 60
 
 const text = messages.capture.receipts
 
@@ -75,6 +77,7 @@ function toDetails(books: ReceiptBooks, now: Date): ReceiptDetails {
       out: books.categories.out.filter(isShort).slice(0, MOST_CATEGORIES),
       in: books.categories.in.filter(isShort).slice(0, MOST_CATEGORIES),
     },
+    shopping: books.shopping.slice(-MOST_TITLES),
   }
 }
 
@@ -92,6 +95,13 @@ export function useReceiptReading() {
       }),
       [],
     )
+    const shopping = orElse(
+      queryClient.ensureQueryData({
+        queryKey: queryKeys.shoppingItems,
+        queryFn: fetchShoppingItems,
+      }),
+      [],
+    )
     const books = await loadBooks()
     const categoriesOf = (type: string, suggested: string[]) => {
       const used = frequentCategories(books.transactions, type, MOST_CATEGORIES)
@@ -100,6 +110,7 @@ export function useReceiptReading() {
     return {
       ...books,
       transfers: await transfers,
+      shopping: (await shopping).map(({ title }) => title),
       categories: {
         out: categoriesOf('pengeluaran', spending),
         in: categoriesOf('pemasukan', earning),
@@ -121,7 +132,7 @@ export function useReceiptReading() {
     if (recorded > 0) return { ...NOTHING, repeated: recorded }
     const answer = await askAboutReceipt(picture.data, toDetails(books, now))
     if ('problem' in answer) return { ...NOTHING, failure: answer }
-    const { readings, unfinished } = checkReceipt(answer, now, text.one)
+    const { readings, unfinished } = checkReceipt(answer, now, text.one, books.shopping)
     const { lines, repeated } = toReceiptLines(books, picture.id, readings, known)
     if (lines.length > 0) addReceiptLines(lines, picture)
     const isEmpty = answer.transactions.length === 0

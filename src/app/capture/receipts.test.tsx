@@ -60,7 +60,10 @@ test('only the picture, the day and the names to choose from are sent', async ()
 </categories>
 <categories direction="in">
 
-</categories>`)
+</categories>
+<shopping>
+- Telur
+</shopping>`)
 })
 
 test('an amount that is not clear is asked with its field open', async () => {

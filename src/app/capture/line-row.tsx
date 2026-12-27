@@ -55,7 +55,9 @@ export function LineRow(props: LineRowProps) {
             onClick={onDrop}
             className="press min-h-11 font-bold text-muted"
           >
-            {messages.capture.drop}
+            {line.receipt?.items.length
+              ? messages.capture.dropReceipt
+              : messages.capture.drop}
           </button>
         ) : null}
       </div>

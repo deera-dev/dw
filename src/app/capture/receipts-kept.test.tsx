@@ -77,3 +77,24 @@ test('a list that is closed waits on the phone', async () => {
   await again.user.click(await screen.findByRole('button', { name: 'Lihat' }))
   expect(await screen.findByRole('dialog')).toHaveTextContent('Rp48.500')
 })
+
+test('a price that was read wrong can be left out before saving', async () => {
+  const item = { listName: null, quantity: 1, unit: 'piece' as const }
+  answerWith({
+    ...lunch,
+    items: [
+      { ...item, name: 'Telur Ayam', listName: 'Telur', quantity: 2, total: 28_500 },
+      { ...item, name: 'Susu Contoh', total: 20_000 },
+    ],
+  })
+  const user = await send('lunch')
+  const prices = await screen.findByRole('region', {
+    name: 'Harga barangnya ikut disimpan',
+  })
+  expect(prices).toHaveTextContent('Telur Ayam, Rp28.500')
+  expect(prices).toHaveTextContent('Buat Telur di daftar belanja')
+  expect(prices).toHaveTextContent('2 buah, Rp14.250 per buah')
+  await user.click(screen.getByRole('button', { name: 'Buang Susu Contoh' }))
+  expect(prices).not.toHaveTextContent('Susu Contoh')
+  expect(prices).toHaveTextContent('Telur Ayam')
+})
