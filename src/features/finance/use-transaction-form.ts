@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { describeError } from '@/shared/describe-error'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
@@ -41,11 +40,9 @@ function valuesOf(transaction: Transaction): Values {
   }
 }
 
-export function useTransactionForm(edited: Transaction | undefined, onDone: () => void) {
+export function useTransactionForm(edited: Transaction | undefined) {
   const userId = useUserId()
   const [values, setValues] = useState(edited ? valuesOf(edited) : EMPTY)
-  const [problem, setProblem] = useState<string | null>(null)
-  const [justSaved, setJustSaved] = useState(false)
   const { data: accounts = [] } = useAccounts()
   const { data: transactions = [] } = useAllTransactions()
   const addTransaction = useAddTransaction()
@@ -57,15 +54,13 @@ export function useTransactionForm(edited: Transaction | undefined, onDone: () =
     values.accountId ?? (edited ? null : usualAccountId(transactions, accountIds, userId))
 
   function change(patch: Partial<Values>) {
-    setProblem(null)
-    setJustSaved(false)
     setValues((current) => ({ ...current, ...patch }))
   }
 
-  async function save({ addAnother }: { addAnother: boolean }) {
+  function save() {
     const amount = Number(values.amount)
-    if (!(amount > 0)) return setProblem(messages.money.amountMissing)
-    if (!accountId) return setProblem(messages.money.accountMissing)
+    if (!(amount > 0)) return messages.money.amountMissing
+    if (!accountId) return messages.money.accountMissing
     const saved = {
       type: values.type,
       amount,
@@ -73,29 +68,11 @@ export function useTransactionForm(edited: Transaction | undefined, onDone: () =
       description: values.description.trim() || null,
       account_id: accountId,
     }
-    try {
-      if (edited) await updateTransaction.mutateAsync({ id: edited.id, patch: saved })
-      else {
-        await addTransaction.mutateAsync({
-          ...saved,
-          recorded_by: userId,
-          transaction_date: toDateKey(new Date()),
-        })
-      }
-      if (!addAnother) return onDone()
-      setValues({ ...EMPTY, type: values.type, accountId })
-      setJustSaved(true)
-    } catch (error) {
-      setProblem(`${messages.errors.notSaved}. ${describeError(error)}`)
-    }
-  }
-
-  function remove() {
-    if (!edited) return
-    deleteTransaction.mutate(edited.id, {
-      onSuccess: onDone,
-      onError: (error) =>
-        setProblem(`${messages.errors.notRemoved}. ${describeError(error)}`),
+    if (edited) return updateTransaction.mutateAsync({ id: edited.id, patch: saved })
+    return addTransaction.mutateAsync({
+      ...saved,
+      recorded_by: userId,
+      transaction_date: toDateKey(new Date()),
     })
   }
 
@@ -103,13 +80,8 @@ export function useTransactionForm(edited: Transaction | undefined, onDone: () =
     values,
     change,
     accounts,
-    transactions,
     accountId,
-    problem,
-    justSaved,
     save,
-    remove,
-    isSaving: addTransaction.isPending || updateTransaction.isPending,
-    isRemoving: deleteTransaction.isPending,
+    remove: (id: string) => deleteTransaction.mutateAsync(id),
   }
 }

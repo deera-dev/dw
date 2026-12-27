@@ -1,6 +1,6 @@
 import type { Transaction } from '@/features/finance/account-balance'
 import { dateOf } from '@/features/finance/transaction-list'
-import { useAccounts, useTransactions } from '@/features/finance/use-finance'
+import { useAccounts, useAllTransactions } from '@/features/finance/use-finance'
 import { usePlaces as useSavedPlaces } from '@/features/map/use-map'
 import { useRecipes } from '@/features/meals/use-meals'
 import { describeSchedule, IMPORTANT_DATE } from '@/features/reminders/reminder-values'
@@ -37,7 +37,7 @@ function fromTransaction(transaction: Transaction, today: string): Result {
 
 export function useRecords(): Group[] {
   const today = toDateKey(new Date())
-  const { data: transactions = [] } = useTransactions()
+  const { data: transactions = [] } = useAllTransactions()
   const { data: accounts = [] } = useAccounts()
   const { data: recipes = [] } = useRecipes()
   const { data: reminders = [] } = useReminders()

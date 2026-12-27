@@ -43,5 +43,11 @@ function describeInsight(insight: FinanceInsight): Detail[] {
 }
 
 export function MonthInsight({ insight }: { insight: FinanceInsight }) {
-  return <DetailList details={describeInsight(insight)} />
+  const details = describeInsight(insight)
+  if (details.length === 0) return null
+  return (
+    <div className="panel py-2">
+      <DetailList details={details} />
+    </div>
+  )
 }
