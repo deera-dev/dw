@@ -6,9 +6,9 @@ export type Plan = Record<string, unknown> & { unassigned: number; pockets: Pock
 
 export let db: TestDatabase
 
-export function openTestDatabase(proposals: string[] = []) {
+export function openTestDatabase() {
   beforeAll(async () => {
-    db = await openDatabase({ proposals })
+    db = await openDatabase()
   })
   beforeEach(async () => {
     await db.run('begin')

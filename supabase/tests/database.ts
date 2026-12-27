@@ -16,12 +16,7 @@ export type TestDatabase = {
   close: () => Promise<void>
 }
 
-type Extra = { olderSchemas?: string[]; proposals?: string[] }
-
-export async function openDatabase({
-  olderSchemas = [],
-  proposals = [],
-}: Extra = {}): Promise<TestDatabase> {
+export async function openDatabase(olderSchemas: string[] = []): Promise<TestDatabase> {
   const db = new PGlite()
   const loadSchema = (file: string) =>
     db.exec(readFileSync(resolve(FOLDER, 'tests', file), 'utf8'))
@@ -33,11 +28,8 @@ export async function openDatabase({
     'wulan',
   ])
   for (const file of olderSchemas) await loadSchema(file)
-  const migrations = readdirSync(MIGRATIONS)
-    .sort()
-    .map((file) => resolve(MIGRATIONS, file))
-  for (const file of [...migrations, ...proposals]) {
-    await db.exec(readFileSync(file, 'utf8'))
+  for (const file of readdirSync(MIGRATIONS).sort()) {
+    await db.exec(readFileSync(resolve(MIGRATIONS, file), 'utf8'))
   }
 
   async function value<Value>(sql: string, params: unknown[] = []) {

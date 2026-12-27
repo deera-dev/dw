@@ -12,7 +12,7 @@ async function withoutLogin() {
 }
 
 beforeEach(async () => {
-  db = await openDatabase({ olderSchemas: ['open-schema.sql'] })
+  db = await openDatabase(['open-schema.sql'])
   await db.run('begin')
 })
 

@@ -8,9 +8,7 @@ export default defineConfig({
     minify: false,
     outDir: 'dist-bank-mail',
     lib: {
-      entry: fileURLToPath(
-        new URL('../proposals/bank-mail/worker/index.ts', import.meta.url),
-      ),
+      entry: fileURLToPath(new URL('../workers/bank-mail/index.ts', import.meta.url)),
       formats: ['es'],
       fileName: 'worker',
     },

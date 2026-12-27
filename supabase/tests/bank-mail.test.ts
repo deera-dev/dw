@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest'
-import { DENNY, STRANGER } from '../../../supabase/tests/database'
+import { DENNY, STRANGER } from './database'
 import {
   BANK,
   openEntryDatabase,
@@ -7,8 +7,8 @@ import {
   saved,
   transfers,
   WALLET,
-} from '../../../supabase/tests/money-entry-steps'
-import { db } from '../../../supabase/tests/money-plan-steps'
+} from './money-entry-steps'
+import { db } from './money-plan-steps'
 
 type Entry = {
   id: string
@@ -17,7 +17,7 @@ type Entry = {
   account_id: string | null
 }
 
-openEntryDatabase(['proposals/bank-mail/migrations/20261227180000_bank_mail.sql'])
+openEntryDatabase()
 
 let key = ''
 let mails = 0
