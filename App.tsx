@@ -15,7 +15,7 @@ import { colors } from './src/shared/theme/colors'
 export default function App() {
   const init = useAuthStore((s) => s.init)
   const keyboardBehavior = useKeyboardBehavior()
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     SchibstedGrotesk_400Regular: require('./assets/fonts/SchibstedGrotesk_400Regular.ttf'),
     SchibstedGrotesk_500Medium: require('./assets/fonts/SchibstedGrotesk_500Medium.ttf'),
     SchibstedGrotesk_700Bold: require('./assets/fonts/SchibstedGrotesk_700Bold.ttf'),
@@ -26,7 +26,7 @@ export default function App() {
     init()
   }, [init])
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded && !fontError) {
     return <View style={{ flex: 1, backgroundColor: colors.surface }} />
   }
 
