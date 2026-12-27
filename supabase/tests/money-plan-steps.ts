@@ -41,7 +41,12 @@ export function allocate(month: string, amounts: Record<string, number>) {
   return db.run('select save_allocations($1, $2)', [month, JSON.stringify(amounts)])
 }
 
-export async function record(date: string, category: string, amount: number, person = DENNY) {
+export async function record(
+  date: string,
+  category: string,
+  amount: number,
+  person = DENNY,
+) {
   await db.as(person)
   await db.run(
     `insert into transactions (type, amount, category, recorded_by, transaction_date)
