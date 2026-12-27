@@ -50,6 +50,7 @@ function createQuery(name: string) {
     'limit',
     'in',
     'neq',
+    'or',
     'range',
   ]) {
     query[method] = () => query

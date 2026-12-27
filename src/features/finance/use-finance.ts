@@ -9,6 +9,7 @@ import {
   fetchCurrentMonthExpense,
   fetchMonthlySummary,
   fetchTransactions,
+  fetchTransfers,
   insertAccount,
   insertTransaction,
   removeAccount,
@@ -51,6 +52,10 @@ export function useFinanceOverview() {
   }
 }
 
+export function useTransfers() {
+  return useQuery({ queryKey: queryKeys.accountTransfers, queryFn: fetchTransfers })
+}
+
 function invalidateFinance(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: queryKeys.transactions })
   queryClient.invalidateQueries({ queryKey: queryKeys.allTransactions })
@@ -58,6 +63,7 @@ function invalidateFinance(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: queryKeys.balance })
   queryClient.invalidateQueries({ queryKey: queryKeys.currentMonthExpense })
   queryClient.invalidateQueries({ queryKey: queryKeys.moneyPlan })
+  queryClient.invalidateQueries({ queryKey: queryKeys.openMoneyEntries })
 }
 
 export function useAddTransaction() {

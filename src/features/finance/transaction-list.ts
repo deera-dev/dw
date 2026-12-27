@@ -1,7 +1,27 @@
-import type { Transaction } from './account-balance'
+import type { Transaction, Transfer } from './account-balance'
 
 export function dateOf(transaction: Transaction): string {
   return transaction.transaction_date.slice(0, 10)
+}
+
+export type MoneyRecord = Transaction | Transfer
+
+export function dayOf(record: MoneyRecord): string {
+  return 'transfer_date' in record ? record.transfer_date.slice(0, 10) : dateOf(record)
+}
+
+export function mergeRecords(
+  transactions: Transaction[],
+  transfers: Transfer[],
+): MoneyRecord[] {
+  const oldest = transactions.at(-1)
+  const shown = transfers.filter(
+    (transfer) => !oldest || dayOf(transfer) >= dateOf(oldest),
+  )
+  return [...transactions, ...shown].sort(
+    (a, b) =>
+      dayOf(b).localeCompare(dayOf(a)) || b.created_at.localeCompare(a.created_at),
+  )
 }
 
 export function frequentCategories(

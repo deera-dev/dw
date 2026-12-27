@@ -17,17 +17,21 @@ export function useOverlay() {
     if (!overlay) closing.current = false
   }, [overlay])
 
-  const open = useCallback(
-    (name: string) => {
+  const show = useCallback(
+    (name: string, replace: boolean) => {
       navigate({
         to: '.',
         search: true,
         state: (current) => ({ ...current, overlay: name }),
         resetScroll: false,
+        replace,
       })
     },
     [navigate],
   )
+
+  const open = useCallback((name: string) => show(name, false), [show])
+  const swap = useCallback((name: string) => show(name, true), [show])
 
   const close = useCallback(() => {
     if (closing.current) return
@@ -35,5 +39,5 @@ export function useOverlay() {
     router.history.back()
   }, [router])
 
-  return { overlay, open, close }
+  return { overlay, open, swap, close }
 }

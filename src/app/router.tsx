@@ -1,16 +1,4 @@
-import {
-  createRootRoute,
-  createRoute,
-  createRouter,
-  type RouterHistory,
-} from '@tanstack/react-router'
-import { AccountsPage } from '@/features/finance/accounts-page'
-import { MoneyLayout } from '@/features/finance/money-layout'
-import { readMonthSearch } from '@/features/finance/plan/month-search'
-import { PlanPage as MoneyPlanPage } from '@/features/finance/plan/plan-page'
-import { PocketPage } from '@/features/finance/plan/pocket-page'
-import { SummaryPage } from '@/features/finance/summary-page'
-import { TransactionsPage } from '@/features/finance/transactions-page'
+import { createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
 import { BodyPage } from '@/features/health/body/body-page'
 import { ExercisePage } from '@/features/health/exercise/exercise-page'
 import { HealthLayout } from '@/features/health/health-layout'
@@ -33,16 +21,9 @@ import { TravelLayout } from '@/features/travel/travel-layout'
 import { readDateSearch } from '@/shared/date-search'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
+import { moneyRoutes } from './money-routes'
 import { ErrorPage, NotFoundPage } from './pages'
-import { Shell } from './shell'
-
-const rootRoute = createRootRoute({ component: Shell })
-
-const moneyRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/money',
-  component: MoneyLayout,
-})
+import { rootRoute } from './root-route'
 
 const mealsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -70,35 +51,7 @@ const travelRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage }),
-  moneyRoute.addChildren([
-    createRoute({
-      getParentRoute: () => moneyRoute,
-      path: '/',
-      component: TransactionsPage,
-    }),
-    createRoute({
-      getParentRoute: () => moneyRoute,
-      path: '/plan',
-      validateSearch: readMonthSearch,
-      component: MoneyPlanPage,
-    }),
-    createRoute({
-      getParentRoute: () => moneyRoute,
-      path: '/summary',
-      component: SummaryPage,
-    }),
-    createRoute({
-      getParentRoute: () => moneyRoute,
-      path: '/accounts',
-      component: AccountsPage,
-    }),
-  ]),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/money/plan/$pocketId',
-    validateSearch: readMonthSearch,
-    component: PocketPage,
-  }),
+  ...moneyRoutes,
   mealsRoute.addChildren([
     createRoute({
       getParentRoute: () => mealsRoute,

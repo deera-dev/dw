@@ -13,6 +13,8 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
     queryKeys.moneyPlan,
   ],
   accounts: [queryKeys.accounts, queryKeys.balance],
+  account_transfers: [queryKeys.accountTransfers],
+  money_entries: [queryKeys.openMoneyEntries],
   budget_settings: [queryKeys.moneyPlan],
   pockets: [queryKeys.moneyPlan],
   pocket_categories: [queryKeys.moneyPlan],

@@ -7,7 +7,7 @@ import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
 import { ACCOUNT_TYPE_OPTIONS, type Account, type AccountType } from './account-balance'
 import { toAmount, toAmountText } from './amount-text'
-import { countTransactionsForAccount } from './api'
+import { countRecordsForAccount } from './api'
 import { useAddAccount, useDeleteAccount, useUpdateAccount } from './use-finance'
 
 const TYPES = ACCOUNT_TYPE_OPTIONS.map((value) => ({
@@ -40,7 +40,7 @@ export function AccountForm({
   }
 
   async function remove(id: string) {
-    const count = await countTransactionsForAccount(id)
+    const count = await countRecordsForAccount(id)
     if (count > 0) return messages.money.accountInUseReason(count)
     await deleteAccount.mutateAsync(id)
   }

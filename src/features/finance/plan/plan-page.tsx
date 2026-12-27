@@ -9,6 +9,7 @@ import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { PeriodNav } from '@/shared/ui/period-nav'
 import { useOverlay } from '@/shared/use-overlay'
+import { NOT_CHOSEN } from '../use-category-suggestions'
 import { groupPockets, includesDay, type MoneyPlan } from './plan'
 import { ASSIGN, DIVIDE, NEW_POCKET, PlanSheets, START } from './plan-sheets'
 import { PocketRow } from './pocket-row'
@@ -85,6 +86,11 @@ export function PlanPage() {
     navigate({ to: '/money/plan', search: { month: next }, replace: true })
   }
 
+  function assign(category: string) {
+    if (category === NOT_CHOSEN) navigate({ to: '/money/review' })
+    else open(ASSIGN + category)
+  }
+
   return (
     <>
       {isError ? (
@@ -101,7 +107,7 @@ export function PlanPage() {
             onMove={moveMonth}
           />
           <PlanSummary plan={plan} />
-          <PocketLists plan={plan} onAssign={(category) => open(ASSIGN + category)} />
+          <PocketLists plan={plan} onAssign={assign} />
           {hasPockets ? null : (
             <p className="px-gutter py-3 text-muted">{messages.plan.noPockets}</p>
           )}
