@@ -30,7 +30,8 @@
 - Untuk virtual account, yang diingat nama produknya dan nama pemiliknya. Jadi isi saldo sendiri dan isi saldo orang lain tidak tertukar.
 - Email dari bank dan dompet digital yang dipakai Wulan juga sudah dicocokkan, dari contoh yang Wulan teruskan sendiri. Gmail Wulan tidak dibuka.
 - Kirim uang ke orang mencatat nama banknya juga, kalau emailnya menulis itu. Dua rekening atas nama yang sama jadi tidak tertukar waktu "Pindah uang" diingat.
-- Struk dari toko atau aplikasi belanja tidak dibaca, karena uang yang sama sudah dikabarkan banknya. Kalau dibaca juga, belanjanya tercatat dua kali.
+- Struk dari toko atau aplikasi belanja tidak dibaca kalau uang yang sama sudah dikabarkan banknya. Kalau dibaca juga, belanjanya tercatat dua kali.
+- Kecuali struk yang dibayar lewat bank yang tidak mengabarkannya. Pengirimnya ditulis di `BANKS` dengan `paidWith`, dan hanya struk dengan cara bayar itu yang dicatat. Cara bayar lain dilewati, supaya tidak dobel. Struk pesanan yang sama hanya dicatat sekali, walau emailnya dikirim ulang.
 - `BANKS` berisi alamat pengirim, bukan domainnya, supaya email promo tidak ikut.
 
 **Kalau belanja yang sama juga difoto**
@@ -43,7 +44,6 @@
 - Tidak semua dompet digital mengirim email transaksi. Yang tidak mengirim hanya ketahuan waktu saldonya diisi dari bank.
 
 **Belum pasti**
-- Belanja di aplikasi yang memotong saldo bank langsung: belum tentu banknya mengirim email.
 - Apakah tanda lolos DMARC tetap ada setelah diteruskan Gmail.
 
 **Library:** `postal-mime` (MIT-0), membaca susunan email di dalam Worker. Tidak ikut ke aplikasi.

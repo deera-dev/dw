@@ -2,7 +2,8 @@ import type { Email } from 'postal-mime'
 
 const RECEIVER = 'mx.cloudflare.net'
 
-export type Banks = Record<string, string>
+export type Sender = string | { paidWith: string }
+export type Banks = Record<string, Sender>
 
 const GOOGLE_CONFIRMATION = 'forwarding-noreply@google.com'
 
@@ -34,7 +35,7 @@ function senderOf(mail: Email): string | null {
   return isGenuine(mail) ? (mail.from?.address?.trim().toLowerCase() ?? null) : null
 }
 
-export function bankOf(mail: Email, banks: Banks): string | null {
+export function bankOf(mail: Email, banks: Banks): Sender | null {
   const sender = senderOf(mail) ?? ''
   const known = [sender, sender.split('@').at(-1) ?? ''].find((name) =>
     Object.hasOwn(banks, name),
