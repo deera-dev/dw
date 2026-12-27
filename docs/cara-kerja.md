@@ -103,9 +103,9 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 ## Saran pembagian uang
 - Muncul di Rencana kalau bulan ini belum dibagi. Dihitung di HP (`src/features/finance/plan/draft`), baru disimpan setelah "Pakai pembagian ini" ditekan.
 - Butuh catatan satu bulan penuh. Sebelum itu DW bilang mulai kapan sarannya ada, bukan menebak.
-- Tiap kategori diambil nilai tengah dari paling banyak tiga bulan terakhir. Kalau dibayar tepat sekali tiap bulan, tanggal dan jumlahnya mirip, dianggap tagihan beserta tanggalnya. Kategori yang kecil-kecil digabung ke "Lainnya".
+- Tiap kategori diambil nilai tengah dari paling banyak tiga bulan terakhir. Kalau dibayar tepat sekali tiap bulan, tanggal dan jumlahnya mirip, dianggap tagihan beserta tanggalnya, kecuali "Lainnya". Kategori yang kecil-kecil digabung ke "Lainnya".
 - Pos yang sudah ada tetap memakai jatah bulan lalu, karena itu pilihan mereka. Biasanya habis berapa ditulis di bawahnya.
-- Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
+- Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Kalau ada saldo yang belum diisi, saran pertama menunggu itu dulu. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
 
 ## Menu
 - "Saran menu" mengisi tujuh hari ke depan yang masih kosong, dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan. Waktu makannya ikut yang biasa diisi.

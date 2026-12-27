@@ -1,7 +1,7 @@
 import { toDateKey } from '@/shared/local-date'
 import { queryKeys } from '@/shared/query-keys'
 import { useSave } from '@/shared/use-save'
-import { computeAccountBalance } from '../../account-balance'
+import { computeTotalWealth, listUnknownBalances } from '../../account-balance'
 import { useAccounts, useAllTransactions, useTransfers } from '../../use-finance'
 import type { MoneyPlan } from '../plan'
 import { acceptDraft } from './accept-draft'
@@ -9,31 +9,45 @@ import { draftMoney, draftReadyOn, type MoneyDraft } from './money-draft'
 
 const SET_ASIDE = ['tabungan', 'saham']
 
-type DraftState = { draft: MoneyDraft | null; readyOn: string | null }
+type MoneyNow = { amount: number | null; withoutBalance: string[] }
 
-export function useMoneyNow(): number | null {
-  const { data: accounts } = useAccounts()
+type DraftState = {
+  draft: MoneyDraft | null
+  readyOn: string | null
+  withoutBalance: string[]
+}
+
+export function useMoneyNow(): MoneyNow {
+  const { data: accounts = [] } = useAccounts()
   const { data: transactions } = useAllTransactions()
   const { data: transfers } = useTransfers()
-  if (!accounts?.length || !transactions || !transfers) return null
-  return accounts
-    .filter(({ type }) => !SET_ASIDE.includes(type))
-    .reduce(
-      (total, account) => total + computeAccountBalance(account, transactions, transfers),
-      0,
-    )
+  const spendable = accounts.filter(({ type }) => !SET_ASIDE.includes(type))
+  const withoutBalance = listUnknownBalances(spendable)
+  const isKnown = transactions && transfers && spendable.length > 0
+  return {
+    amount:
+      isKnown && withoutBalance.length === 0
+        ? computeTotalWealth(spendable, transactions, transfers)
+        : null,
+    withoutBalance,
+  }
 }
 
 export function useMoneyDraft(plan: MoneyPlan | null | undefined): DraftState {
   const { data: transactions } = useAllTransactions()
-  const moneyNow = useMoneyNow()
-  if (plan === undefined || !transactions || moneyNow === null) {
-    return { draft: null, readyOn: null }
+  const { amount, withoutBalance } = useMoneyNow()
+  if (plan === undefined || !transactions) {
+    return { draft: null, readyOn: null, withoutBalance: [] }
   }
-  const situation = { plan, transactions, moneyNow, today: toDateKey(new Date()) }
+  const today = toDateKey(new Date())
+  const situation = { plan, transactions, moneyNow: amount ?? 0, today }
   const draft = draftMoney(situation)
   const isWaiting = !draft && !plan?.pockets.length
-  return { draft, readyOn: isWaiting ? draftReadyOn(situation) : null }
+  return {
+    draft,
+    readyOn: isWaiting ? draftReadyOn(situation) : null,
+    withoutBalance,
+  }
 }
 
 export const useAcceptDraft = () =>

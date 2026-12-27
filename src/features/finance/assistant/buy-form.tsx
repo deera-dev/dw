@@ -6,6 +6,7 @@ import { useUserId } from '@/shared/session/session-store'
 import { AmountField } from '@/shared/ui/amount-field'
 import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
+import { AccountPicker } from '../account-picker'
 import { usualAccountId } from '../transaction-list'
 import { useAccounts, useAllTransactions } from '../use-finance'
 import { type CoverSource, type JudgedAdvice, shortageOf, type Wish } from './advice'
@@ -89,9 +90,8 @@ export function BuyForm({ wish, advice, purchaseId, onBought, onClose }: BuyForm
           onChange={setCover}
         />
       ) : null}
-      <Choices
+      <AccountPicker
         label={messages.money.account}
-        options={accounts.map(({ id, name }) => ({ value: id, label: name }))}
         value={accountId}
         onChange={setPickedAccount}
       />
