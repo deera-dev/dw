@@ -1,10 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { type NoteEntry, needsCheck } from '@/features/capture/entry'
+import type { NoteEntry } from '@/features/capture/entry'
+import { findMissing } from '@/features/capture/find-missing'
 import { readNote } from '@/features/capture/read-note'
 import { readWish } from '@/features/capture/read-wish'
 import { fetchPlan } from '@/features/finance/plan/api'
 import type { AiFailure } from '@/lib/ask-claude'
+import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
 import { usePeople } from '@/shared/use-people'
 import { describeFailure } from '../capture/describe-failure'
@@ -31,7 +33,7 @@ export function useChat() {
   const queryClient = useQueryClient()
   const personId = useUserId()
   const people = usePeople()
-  const { loadBooks, toLine } = useNoteLines()
+  const { loadBooks, toLines } = useNoteLines()
   const { save, markNotes } = useSaving()
   const { turns, isWaiting } = useChatStore()
 
@@ -44,11 +46,15 @@ export function useChat() {
   ): Promise<CatReply> {
     if (entries.length === 0) return reply
     const books = await loadBooks()
-    const lines = entries.map((entry) => toLine(books, entry, crypto.randomUUID()))
-    if (needsCheck(entries)) return { ...reply, lines, noteIds }
-    const { left, saved, problem } = await save(lines)
-    if (!problem) markNotes(noteIds, true)
-    return { ...reply, lines: left, saved, problem, noteIds }
+    const lines = await toLines(books, entries)
+    const now = new Date()
+    const clear = lines.filter((line) => findMissing(line, now).length === 0)
+    const { saved, problem } = await save(clear)
+    const left = lines.filter(({ id }) => !saved.some((line) => line.id === id))
+    if (left.length === 0) markNotes(noteIds, true)
+    const isKept = reply.say[0] === messages.chat.kept
+    const say = isKept && left.length > 0 ? [messages.chat.askFirst] : reply.say
+    return { ...reply, say, lines: left, saved, problem, noteIds }
   }
 
   async function answer(turn: MyTurn): Promise<CatReply> {

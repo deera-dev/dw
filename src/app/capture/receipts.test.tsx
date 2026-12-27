@@ -14,16 +14,12 @@ vi.mock('@/features/capture/shrink-picture', () => ({ shrinkPicture: vi.fn() }))
 
 beforeEach(startReceipts)
 
-test('a receipt is shown with its picture before it is saved', async () => {
+test('a receipt that is clear is saved at once', async () => {
   answerWith(lunch)
-  const user = await send('lunch')
-  const sheet = await screen.findByRole('dialog', { name: 'Sebelum disimpan' })
-  expect(sheet).toHaveTextContent('Rp48.500')
-  expect(sheet).toHaveTextContent('Hari ini, BCA, Makan')
-  expect(within(sheet).getByAltText('Foto struk')).toHaveAttribute('src', 'blob:lunch')
-  expect(recordedMoney()).toEqual([])
-  await user.click(within(sheet).getByRole('button', { name: 'Simpan' }))
-  expect(await screen.findByText('Tersimpan: Uang keluar, Rp48.500')).toBeVisible()
+  await send('lunch')
+  expect(await screen.findByText('Tersimpan: Warung Contoh, Rp48.500')).toBeVisible()
+  expect(screen.getByText('Hari ini, BCA, Makan')).toBeVisible()
+  expect(screen.queryByRole('dialog')).toBeNull()
   expect(recordedMoney()).toEqual([
     {
       source: 'statement',
@@ -36,6 +32,7 @@ test('a receipt is shown with its picture before it is saved', async () => {
       account_id: 'bank',
       to_account_id: null,
       occurred_at: new Date(`${today}T12:40:00`).toISOString(),
+      remember: true,
     },
   ])
 })
@@ -43,7 +40,7 @@ test('a receipt is shown with its picture before it is saved', async () => {
 test('only the picture, the day and the names to choose from are sent', async () => {
   answerWith(lunch)
   await send('lunch')
-  await screen.findByRole('dialog')
+  await screen.findByText(/^Tersimpan/)
   const [[, { body }] = []] = invoke.mock.calls
   const { task, messages, tools } = body
   expect({ task, tools }).toEqual({ task: 'receipt', tools: [] })
@@ -66,34 +63,45 @@ test('only the picture, the day and the names to choose from are sent', async ()
 </shopping>`)
 })
 
-test('an amount that is not clear is asked with its field open', async () => {
+test('an amount that is not clear is asked with one tap', async () => {
+  answerWith({ ...lunch, parts: [30_000, 14_000] })
+  const user = await send('lunch')
+  const sheet = await screen.findByRole('dialog', { name: 'Tinggal ini' })
+  expect(within(sheet).getByAltText('Foto struk')).toHaveAttribute('src', 'blob:lunch')
+  expect(within(sheet).getByRole('button', { name: 'Rp48.500' })).toBeVisible()
+  expect(recordedMoney()).toEqual([])
+  await user.click(within(sheet).getByRole('button', { name: 'Rp44.000' }))
+  expect(await screen.findByText('Tersimpan: Warung Contoh, Rp44.000')).toBeVisible()
+  expect(recordedMoney()).toHaveLength(1)
+})
+
+test('another amount can still be typed', async () => {
   answerWith({ ...lunch, unsure: ['amount'] })
   const user = await send('lunch')
-  await screen.findByText('Angkanya kurang jelas. Cek jumlahnya.')
+  await user.click(await screen.findByRole('button', { name: 'Yang lain' }))
   const amount = screen.getByLabelText('Jumlah')
   await user.clear(amount)
   await user.type(amount, '43500')
-  expect(screen.queryByText('Angkanya kurang jelas. Cek jumlahnya.')).toBeNull()
+  expect(recordedMoney()).toEqual([])
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   await waitFor(() => expect(recordedMoney()).toHaveLength(1))
   expect(recordedMoney()[0]).toMatchObject({ amount: 43_500 })
 })
 
-test('an account that the picture does not show has to be picked', async () => {
+test('an account that the picture does not show is asked with one tap', async () => {
   answerWith({ ...lunch, account: null })
   const user = await send('lunch')
-  await user.click(await screen.findByRole('button', { name: 'Simpan' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('Pilih akun.')
+  await screen.findByText('Bayar pakai apa?')
   expect(recordedMoney()).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'OVO' }))
+  await waitFor(() => expect(recordedMoney()).toHaveLength(1))
+  expect(recordedMoney()[0]).toMatchObject({ account_id: 'wallet' })
 })
 
 test('filling up a wallet moves money instead of spending it', async () => {
   answerWith({ ...lunch, direction: 'transfer', toAccount: 'OVO', category: null })
-  const user = await send('topup')
-  const sheet = await screen.findByRole('dialog')
-  expect(sheet).toHaveTextContent('Hari ini, BCA ke OVO')
-  await user.click(within(sheet).getByRole('button', { name: 'Simpan' }))
-  await waitFor(() => expect(recordedMoney()).toHaveLength(1))
+  await send('topup')
+  expect(await screen.findByText('Hari ini, BCA ke OVO')).toBeVisible()
   expect(recordedMoney()[0]).toMatchObject({
     direction: 'transfer',
     category: null,

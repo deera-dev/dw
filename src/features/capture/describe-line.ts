@@ -29,14 +29,11 @@ const MONEY_KINDS = {
   transfer: messages.money.transfer,
 }
 
-function describeMoneyPlace({ accountName, toAccountName, category }: Context): string {
+function describeMoneyPlace({ accountName, toAccountName, category }: Context) {
   if (accountName && toAccountName) {
-    return messages.money.betweenAccounts(accountName, toAccountName)
+    return [messages.money.betweenAccounts(accountName, toAccountName)]
   }
-  return [
-    accountName ?? text.accountUnknown,
-    category || messages.money.otherCategory,
-  ].join(', ')
+  return [accountName, category].flatMap((known) => known || [])
 }
 
 export function describeLine(entry: NoteEntry, context: Context): LineText {
@@ -46,12 +43,10 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         kind: MONEY_KINDS[entry.direction],
         title: capitalize(entry.label),
         value: formatRupiah(entry.amount),
-        detail: `${formatDay(entry.date, context.today)}, ${
-          entry.direction === 'transfer' &&
-          !(context.accountName && context.toAccountName)
-            ? text.accountUnknown
-            : describeMoneyPlace(context)
-        }`,
+        detail: [
+          formatDay(entry.date, context.today),
+          ...describeMoneyPlace(context),
+        ].join(', '),
       }
     case 'reminder':
       return {

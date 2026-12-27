@@ -11,6 +11,7 @@ import {
 } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
+import { startStandIn } from '@/test/stand-in-claude'
 
 const today = toDateKey(new Date())
 
@@ -37,6 +38,7 @@ const recorded = { entry_id: 'entry', status: 'recorded' }
 
 beforeEach(() => {
   vi.restoreAllMocks()
+  startStandIn()
   setTables({
     profiles,
     transactions: [fuel],
@@ -97,40 +99,43 @@ test('an undo that the server ignored is not called undone', async () => {
   expect(screen.getByRole('button', { name: 'Batalkan' })).toBeVisible()
 })
 
-test('one line that needs a look makes the whole note wait', async () => {
-  const user = await write('minum 2 gelas, bensin 100 ribu')
-  await screen.findByRole('dialog')
-  expect(recordedWrites).toEqual([])
-  await user.click(screen.getByRole('button', { name: 'Simpan semua' }))
-  expect(await screen.findByText('Tersimpan: 2 catatan')).toBeVisible()
+test('what is clear is saved, and only the rest is asked', async () => {
+  const user = await write('minum 2 gelas, parkir 5 ribu')
+  await screen.findByRole('dialog', { name: 'Tinggal ini' })
   expect(savedTables()).toEqual(['water_logs insert'])
-  expect(recordedMoney()).toHaveLength(1)
+  expect(recordedMoney()).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'BCA' }))
+  expect(recordedMoney()).toEqual([])
+  await user.click(screen.getByRole('button', { name: 'Transport' }))
+  expect(await screen.findByText('Tersimpan: Parkir, Rp5.000')).toBeVisible()
+  expect(screen.getByText('Tersimpan: Minum, 2 gelas')).toBeVisible()
+  expect(savedTables()).toEqual(['water_logs insert'])
+  expect(screen.getByLabelText('Tanya atau catat')).toHaveValue('')
 })
 
-test('closing the sheet saves nothing and keeps the note', async () => {
-  const user = await write('bensin 100 ribu')
+test('closing the question saves nothing and keeps the note', async () => {
+  const user = await write('parkir 5 ribu')
   await user.click(await screen.findByRole('button', { name: 'Tutup' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  expect(screen.getByLabelText('Tanya atau catat')).toHaveValue('bensin 100 ribu')
+  expect(screen.getByLabelText('Tanya atau catat')).toHaveValue('parkir 5 ribu')
   expect(recordedWrites).toEqual([])
 })
 
 test('a note that is not saved yet is kept on the phone', async () => {
-  const user = await write('bensin 100 ribu')
+  const user = await write('parkir 5 ribu')
   await user.click(await screen.findByRole('button', { name: 'Tutup' }))
   cleanup()
   renderApp()
-  expect(await screen.findByLabelText('Tanya atau catat')).toHaveValue('bensin 100 ribu')
+  expect(await screen.findByLabelText('Tanya atau catat')).toHaveValue('parkir 5 ribu')
 })
 
 test('a retry after a lost connection saves only what is left', async () => {
   refuseNextCall('record_money_entry')
   const user = await write('minum 2 gelas, bensin 100 ribu')
-  await user.click(await screen.findByRole('button', { name: 'Simpan semua' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Belum tersimpan')
   expect(savedTables()).toEqual(['water_logs insert'])
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
-  expect(await screen.findByText('Tersimpan: 2 catatan')).toBeVisible()
+  expect(await screen.findByText('Tersimpan: Bensin, Rp100.000')).toBeVisible()
   expect(savedTables()).toEqual(['water_logs insert'])
   expect(recordedMoney()).toHaveLength(1)
 })

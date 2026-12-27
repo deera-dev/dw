@@ -5,6 +5,15 @@ const NOTE = 'Tanya atau catat'
 
 test.beforeEach(async ({ page }) => {
   await useSampleServer(page)
+  await page.route('**/rpc/record_money_entry', (route) =>
+    route.fulfill({
+      headers: {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': '*',
+      },
+      json: { entry_id: 'sample', status: 'recorded' },
+    }),
+  )
   await signIn(page)
 })
 
@@ -22,16 +31,25 @@ test('water is saved at once with a way back', async ({ page }, testInfo) => {
   await expect(page.getByText('Dibatalkan')).toBeVisible()
 })
 
-test('several notes are shown before they are saved', async ({ page }, testInfo) => {
-  await write(page, 'belanja sayur 85 ribu, ingetin bayar arisan besok jam 9')
-  await expect(page.getByRole('dialog')).toContainText('Rp85.000')
+test('only what is missing is asked, with a tap', async ({ page }, testInfo) => {
+  await write(page, 'minum 2 gelas, parkir motor 5 ribu')
+  const sheet = page.getByRole('dialog')
+  await expect(sheet).toContainText('Rp5.000')
+  await expect(sheet).toContainText('Masuk kategori apa?')
   await expectLargeTargets(page)
-  await expectToFit(page, testInfo, 'note-review')
-  await page.getByRole('button', { name: 'Ubah belanja sayur' }).click()
-  await expect(page.getByLabel('Jumlah')).toHaveValue('85.000')
+  await expectToFit(page, testInfo, 'note-question')
+  await sheet.getByRole('button', { name: 'Dompet' }).click()
+  await sheet.getByRole('button', { name: 'Bensin' }).click()
+  await expect(page.getByText('Tersimpan: Parkir motor, Rp5.000')).toBeVisible()
+  await expect(sheet).toBeHidden()
   await expectLargeTargets(page)
-  await expectToFit(page, testInfo, 'note-review-open')
+  await expectToFit(page, testInfo, 'note-both-saved')
+
+  await page.getByRole('button', { name: 'Ubah' }).click()
+  await expect(page.getByLabel('Jumlah')).toHaveValue('5.000')
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'note-change')
   await page.goBack()
-  await expect(page.getByRole('dialog')).toBeHidden()
-  await expect(page.getByLabel(NOTE)).toHaveValue(/belanja sayur/)
+  await expect(sheet).toBeHidden()
+  await expect(page.getByText('Tersimpan: Parkir motor, Rp5.000')).toBeVisible()
 })

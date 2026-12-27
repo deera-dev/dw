@@ -8,50 +8,75 @@ import { FormMessage } from '@/shared/ui/form-message'
 import { goToNextField } from '@/shared/ui/next-field'
 import { SaveBar } from '@/shared/ui/save-bar'
 import { usePeople } from '@/shared/use-people'
+import { LineQuestions } from './line-questions'
 import { LineRow } from './line-row'
 import { MoneyEditor } from './money-editor'
+import { OpenEditor } from './open-editor'
 import { ReceiptItems } from './receipt-items'
 import { ReminderEditor } from './reminder-editor'
 import type { LineBox } from './use-lines'
 
-const text = messages.capture
+type LineProps = { line: NoteLine; accounts: Account[]; box: LineBox }
 
-type EditorProps = { line: NoteLine; accounts: Account[]; box: LineBox }
-
-function LineEditor({ line, accounts, box }: EditorProps) {
+function LineEditor({ line, accounts, box }: LineProps) {
   const { entry } = line
   if (entry.kind === 'money') {
     return (
-      <MoneyEditor line={line} entry={entry} accounts={accounts} onChange={box.change} />
+      <>
+        <MoneyEditor
+          line={line}
+          entry={entry}
+          accounts={accounts}
+          onChange={box.change}
+        />
+        <ReceiptItems line={line} onChange={box.change} />
+      </>
     )
   }
-  if (entry.kind === 'reminder') {
-    return <ReminderEditor line={line} entry={entry} onChange={box.change} />
-  }
-  return null
+  if (entry.kind !== 'reminder') return null
+  return <ReminderEditor line={line} entry={entry} onChange={box.change} />
 }
 
-function LineDoubts({ line }: { line: NoteLine }) {
-  if (!line.receipt) return null
-  const { doubts, twin } = line.receipt
-  const warnings = [
-    ...(twin ? [text.receipts.twin(twin)] : []),
-    ...doubts.map((doubt) => text.receipts.doubts[doubt]),
-  ]
-  return warnings.map((warning) => (
-    <p key={warning} className="pt-1 font-medium text-danger">
-      {warning}
-    </p>
-  ))
+function LineBody({ line, accounts, box }: LineProps) {
+  if (box.isEdited(line.id)) {
+    return <LineEditor line={line} accounts={accounts} box={box} />
+  }
+  const { entry } = line
+  const isEditable = entry.kind === 'money' || entry.kind === 'reminder'
+  const startEditing = () => box.startEditing(line.id)
+  return (
+    <>
+      <LineQuestions
+        line={line}
+        accounts={accounts}
+        onAnswer={box.answer}
+        onDrop={() => box.drop(line.id)}
+        onOther={startEditing}
+      />
+      {isEditable ? (
+        <OpenEditor
+          title={entry.kind === 'money' ? entry.label : entry.title}
+          onOpen={startEditing}
+        />
+      ) : null}
+    </>
+  )
 }
 
 type ReviewFormProps = {
   box: LineBox
   intro: string | null
   pictures?: Record<string, string>
+  isInline?: boolean
 }
 
-export function ReviewForm({ box, intro, pictures = {} }: ReviewFormProps) {
+export function ReviewForm({
+  box,
+  intro,
+  pictures = {},
+  isInline = false,
+}: ReviewFormProps) {
+  const { lines } = box
   const me = usePeople().find(({ isMe }) => isMe)
   const { data: accounts = [] } = useAccounts()
   const nameOf = (accountId: string | null) =>
@@ -63,10 +88,22 @@ export function ReviewForm({ box, intro, pictures = {} }: ReviewFormProps) {
   }
 
   function pictureOf(index: number): string | undefined {
-    const picture = box.lines[index]?.receipt?.picture
-    const isFirst = picture !== box.lines[index - 1]?.receipt?.picture
+    const picture = lines[index]?.receipt?.picture
+    const isFirst = picture !== lines[index - 1]?.receipt?.picture
     return picture && isFirst ? pictures[picture] : undefined
   }
+
+  const canDrop = lines.length > 1 || !(box.isChanging || isInline)
+  const save = (
+    <>
+      <FormMessage problem={box.problem} />
+      {box.isReady ? (
+        <Button type="submit" busy={box.busy}>
+          {messages.actions.save}
+        </Button>
+      ) : null}
+    </>
+  )
 
   return (
     <form
@@ -76,8 +113,10 @@ export function ReviewForm({ box, intro, pictures = {} }: ReviewFormProps) {
       className="flex flex-col gap-4"
     >
       {intro ? <p className="break-words text-muted">{intro}</p> : null}
-      <ul className="-mx-gutter divide-y divide-line border-line border-y">
-        {box.lines.map((line, index) => (
+      <ul
+        className={`-mx-gutter divide-y divide-line border-line ${isInline ? '' : 'border-y'}`}
+      >
+        {lines.map((line, index) => (
           <LineRow
             key={line.id}
             line={line}
@@ -85,20 +124,13 @@ export function ReviewForm({ box, intro, pictures = {} }: ReviewFormProps) {
             pictureUrl={pictureOf(index)}
             accountName={nameOf(line.accountId)}
             toAccountName={nameOf(line.toAccountId)}
-            onDrop={box.lines.length > 1 || line.receipt ? () => box.drop(line.id) : null}
+            onDrop={canDrop ? () => box.drop(line.id) : null}
           >
-            <LineDoubts line={line} />
-            <LineEditor line={line} accounts={accounts} box={box} />
-            <ReceiptItems line={line} onChange={box.change} />
+            <LineBody line={line} accounts={accounts} box={box} />
           </LineRow>
         ))}
       </ul>
-      <SaveBar>
-        <FormMessage problem={box.problem} />
-        <Button type="submit" busy={box.busy}>
-          {box.lines.length > 1 ? text.saveAll : messages.actions.save}
-        </Button>
-      </SaveBar>
+      {box.isReady && !isInline ? <SaveBar>{save}</SaveBar> : save}
     </form>
   )
 }

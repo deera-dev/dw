@@ -24,6 +24,7 @@ const keptLine: z.ZodType<NoteLine> = z.object({
     picture: z.string(),
     time: z.string().nullable(),
     doubts: z.array(doubt),
+    amounts: z.array(z.number()).default([]),
     twin: z.string().nullable(),
     items: z
       .array(
@@ -44,6 +45,8 @@ type Progress = { done: number; total: number }
 
 type ReceiptState = {
   lines: NoteLine[]
+  saved: NoteLine[]
+  problem: string | null
   pictures: Record<string, string>
   progress: Progress | null
   report: string | null
@@ -67,7 +70,14 @@ function keep(lines: NoteLine[]) {
   }
 }
 
-const EMPTY = { pictures: {}, progress: null, report: null, unread: [] }
+const EMPTY = {
+  saved: [],
+  problem: null,
+  pictures: {},
+  progress: null,
+  report: null,
+  unread: [],
+}
 
 export const useReceiptStore = create<ReceiptState>(() => ({
   ...EMPTY,

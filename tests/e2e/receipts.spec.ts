@@ -66,7 +66,7 @@ test('a receipt is read, checked and saved', async ({ page, browser }, testInfo)
   const sheet = page.getByRole('dialog')
   await expect(sheet).toContainText('Rp48.500')
   await expect(sheet.getByAltText('Foto struk')).toBeVisible()
-  await expect(sheet).toContainText('Tanggalnya tidak jelas')
+  await expect(sheet).toContainText('Tanggal berapa?')
   const picture = Buffer.from(
     sent[0]?.messages[0]?.content[0]?.source?.data ?? '',
     'base64',
@@ -80,13 +80,15 @@ test('a receipt is read, checked and saved', async ({ page, browser }, testInfo)
   await expectLargeTargets(page)
   await expectToFit(page, testInfo, 'receipt-waiting')
   await page.getByRole('button', { name: 'Lihat' }).click()
-  await sheet.getByRole('radio').first().check({ force: true })
-  await sheet.getByRole('button', { name: 'Simpan' }).click()
-  await expect(page.getByText('Tersimpan: Uang keluar, Rp48.500')).toBeVisible()
+  await sheet.getByRole('button', { name: 'Hari ini' }).click()
+  await sheet.getByRole('button', { name: 'Dompet' }).click()
+  await sheet.getByRole('button', { name: 'Belanja' }).click()
+  await expect(page.getByText('Tersimpan: Warung Contoh, Rp48.500')).toBeVisible()
+  await expectLargeTargets(page)
   await expectToFit(page, testInfo, 'receipt-saved')
 })
 
-test('the prices on a shop receipt are shown before saving', async ({
+test('a clear receipt is saved at once, and its prices can be changed', async ({
   page,
   browser,
 }, testInfo) => {
@@ -95,8 +97,9 @@ test('the prices on a shop receipt are shown before saving', async ({
   const shop = {
     ...lunch,
     merchant: 'Toko Contoh',
-    account: 'BCA',
+    account: 'Rekening contoh',
     category: 'Belanja',
+    date: new Date().toLocaleDateString('sv'),
     items: [
       { ...item, name: 'Telur Ayam 10 Butir', listName: 'Telur', total: 20_500 },
       { ...item, name: 'Mi Goreng Contoh 85 g', quantity: 5, total: 15_500 },
@@ -111,10 +114,20 @@ test('the prices on a shop receipt are shown before saving', async ({
   await page.route('**/money_entries?*source_key*', (route) =>
     route.fulfill({ headers: HEADERS, json: [] }),
   )
+  await page.route('**/rpc/record_money_entry', (route) =>
+    route.fulfill({ headers: HEADERS, json: { entry_id: 'sample', status: 'recorded' } }),
+  )
+  await page.route('**/rpc/record_receipt_items', (route) =>
+    route.fulfill({ headers: HEADERS, json: null }),
+  )
   await signIn(page)
   await page
     .getByLabel('Foto')
     .setInputFiles({ name: 'sample.png', mimeType: 'image/png', buffer })
+  await expect(page.getByText('Tersimpan: Toko Contoh, Rp48.500')).toBeVisible()
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'receipt-at-once')
+  await page.getByRole('button', { name: 'Ubah' }).click()
   const prices = page.getByRole('region', { name: 'Harga barangnya ikut disimpan' })
   await expect(prices).toContainText('5 buah, Rp3.100 per buah')
   await expect(prices).toContainText('0,532 kg, Rp23.496 per kg')

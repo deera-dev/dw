@@ -43,6 +43,7 @@ export async function recordMoney(
         account_id: accountId,
         to_account_id: isTransfer ? toAccountId : null,
         occurred_at: momentOf(date, receipt?.time ?? null),
+        remember: isNamed && line.category.trim() !== '',
       },
     }),
   )
@@ -69,6 +70,24 @@ export async function fetchKnownReceipts(picture: string): Promise<KnownReceipt[
     key,
     isUndone: status === 'undone',
   }))
+}
+
+export async function fetchPictured(transactionIds: string[]): Promise<Set<string>> {
+  if (transactionIds.length === 0) return new Set()
+  const rows = await unwrap(
+    supabase
+      .from('money_entries')
+      .select('transaction_id')
+      .eq('source', PICTURES)
+      .neq('status', 'undone')
+      .in('transaction_id', transactionIds),
+  )
+  return new Set(rows.flatMap(({ transaction_id: id }) => id ?? []))
+}
+
+export function renewKey(key: string): string {
+  const [base = key, count = '0'] = key.split('~')
+  return `${base}~${Number(count) + 1}`
 }
 
 export function chooseKey(base: string, known: KnownReceipt[]): string | null {
