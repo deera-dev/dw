@@ -23,6 +23,45 @@ export const messages = {
     history: 'Riwayat',
     settings: 'Pengaturan',
   },
+  features: {
+    groups: {
+      together: 'Tanya dan catat',
+      money: 'Uang',
+      meals: 'Makan',
+      health: 'Sehat',
+      calendar: 'Kalender',
+      travel: 'Jalan-jalan',
+      app: 'Aplikasi',
+    },
+    items: {
+      chat: ['Ngobrol', 'Tanya atau catat apa aja ke Joji dan Jejen'],
+      notes: ['Catatan', 'Tulisan bebas yang mau diingat'],
+      money: ['Transaksi', 'Uang masuk dan keluar'],
+      plan: ['Rencana', 'Bagi uang bulan ini ke tiap pos'],
+      ask: ['Boleh beli?', 'Joji cek dulu uangnya cukup atau tidak'],
+      summary: ['Ringkasan', 'Bulan ini habis buat apa'],
+      accounts: ['Akun', 'Saldo tiap bank dan dompet'],
+      automation: ['Catat otomatis', 'Email bank langsung jadi catatan'],
+      meals: ['Menu', 'Makan apa hari ini dan seminggu ke depan'],
+      shopping: ['Belanja', 'Daftarnya terisi dari menu'],
+      recipes: ['Resep', 'Bahan dan cara masak'],
+      body: ['Badan', 'Minum, berat, dan tensi'],
+      exercise: ['Olahraga', 'Gerakan bergambar, tercatat sendiri'],
+      pregnancy: ['Kehamilan', 'Siklus, masa subur, dan persiapan'],
+      calendar: ['Bulan ini', 'Semua jadwal dalam satu kalender'],
+      reminders: ['Pengingat', 'HP bunyi waktu ada yang harus diurus'],
+      dates: ['Tanggal penting', 'Ulang tahun dan hari jadi'],
+      travel: ['Rencana jalan', 'Tujuan, anggaran, dan persiapannya'],
+      places: ['Tempat impian', 'Yang mau didatangi berdua'],
+      map: ['Peta', 'Lagi di mana, dan tempat yang disimpan'],
+      history: ['Riwayat', 'Siapa mengubah apa'],
+      settings: ['Pengaturan', 'Notifikasi, profil, dan target'],
+    },
+    tried: (name: string) => `Sudah pernah buka ${name}?`,
+    try: 'Coba',
+    known: 'Sudah tahu',
+    introduction: 'Kenalan sama DW',
+  },
   home: {
     balance: 'Sisa uang',
     spentThisMonth: 'Keluar bulan ini',
@@ -885,6 +924,19 @@ export const messages = {
     thisPhoneOff: 'HP ini belum dikabari apa-apa.',
     installFirst:
       'Biar bisa dikabari di iPhone, buka DW lewat Safari, tekan Bagikan, lalu Tambah ke Layar Utama. Setelah itu buka DW dari ikonnya.',
+    senderNotReady:
+      'Pengirim notifikasinya belum siap, jadi belum bisa dinyalakan. Bukan salah HP ini.',
+    testPhone: 'Coba notifikasi',
+    testSent:
+      'Sudah dikirim. Kalau tidak muncul dalam semenit, cek mode Jangan Ganggu dan izin notifikasi DW di pengaturan HP.',
+    testFailures: {
+      permission:
+        'Izin notifikasinya mati. Nyalakan notifikasi buat DW di pengaturan HP.',
+      phone: 'HP ini belum terdaftar. Matikan lalu nyalakan lagi Kabari di HP ini.',
+      refused: (status: number) =>
+        `Layanan notifikasi HP ini menolak kirimannya (kode ${status}). Matikan lalu nyalakan lagi Kabari di HP ini.`,
+      sender: 'Pengirim notifikasinya tidak menjawab. Coba lagi sebentar lagi.',
+    },
     notSupported: 'Browser ini tidak bisa menerima kabar.',
     notificationsRefused:
       'Izin notifikasinya mati. Nyalakan notifikasi buat DW di pengaturan HP.',
@@ -1035,6 +1087,7 @@ export const messages = {
     hello:
       'Halo! Tanya aja, atau kirim yang mau dicatat. Joji ngurus uang, aku ngurus harian.',
     examples: [
+      'Kamu bisa apa?',
       'Minggu ini boros di mana?',
       'Besok ada jadwal apa?',
       'Tagihan apa yang belum dibayar?',
@@ -1058,6 +1111,7 @@ export const messages = {
     chooseCategory: 'Pilih dulu ini masuk kategori apa.',
     choices: 'Buka pilihannya',
     known: {
+      features: 'Banyak! Pencet aja yang mau dicoba.',
       left: (amount: string) => `Sisa ${amount}.`,
       over: (amount: string) => `Hsss, lebih ${amount}.`,
       plannedAndSpent: (planned: string, spent: string) =>

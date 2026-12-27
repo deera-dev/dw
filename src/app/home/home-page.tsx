@@ -3,6 +3,7 @@ import { formatToday } from '@/shared/format'
 import { PageTitle } from '@/shared/ui/page-title'
 import { usePeople } from '@/shared/use-people'
 import { NoteBox } from '../capture/note-box'
+import { FeatureIntroduction } from '../features/feature-introduction'
 import { DayAhead } from './day-ahead'
 import { MoneyPanel } from './money-panel'
 import { QuickEntries } from './quick-entries'
@@ -16,6 +17,7 @@ export function HomePage() {
       <PageTitle title={formatToday(new Date())} />
       <div className="pb-8">
         <DayAhead />
+        <FeatureIntroduction />
         <div className="flex min-h-59 gap-3 px-gutter pt-3">
           {people.map((person) => (
             <WaterPanel key={person.id} person={person} />

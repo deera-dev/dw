@@ -37,6 +37,7 @@ export type CatTurn = {
   wishes: PurchaseWish[]
   move: PocketMove | null
   isMoved: boolean
+  showsFeatures: boolean
   problem: string | null
   hasFailed: boolean
 }
@@ -67,6 +68,7 @@ export function toCatTurn(reply: CatReply): CatTurn {
     wishes: [],
     move: null,
     isMoved: false,
+    showsFeatures: false,
     problem: null,
     hasFailed: false,
     ...reply,
