@@ -1077,6 +1077,33 @@ export type Database = {
           },
         ]
       }
+      shopping_items: {
+        Row: {
+          cleared_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+          is_done: boolean
+          title: string
+        }
+        Insert: {
+          cleared_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_done?: boolean
+          title: string
+        }
+        Update: {
+          cleared_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_done?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
       smoking_logs: {
         Row: {
           cigarette_count: number

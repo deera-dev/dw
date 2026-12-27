@@ -43,7 +43,7 @@ export function BuyForm({ wish, advice, purchaseId, onBought, onClose }: BuyForm
   const userId = useUserId()
   const { data: accounts = [] } = useAccounts()
   const { data: transactions = [] } = useAllTransactions()
-  const [price, setPrice] = useState(String(wish.price))
+  const [price, setPrice] = useState(wish.price > 0 ? String(wish.price) : '')
   const [pickedAccount, setPickedAccount] = useState<string | null>(null)
   const [cover, setCover] = useState<string | null>(null)
   const buy = useBuy()

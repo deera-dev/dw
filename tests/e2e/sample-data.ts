@@ -116,6 +116,11 @@ export const tables: Record<string, unknown> = {
     { id: 'r2', name: 'Tempe goreng', ingredients: 'Tempe, bawang putih' },
     { id: 'r3', name: 'Sayur asem', ingredients: 'Kacang panjang, jagung, asam' },
   ],
+  shopping_items: [
+    { id: 's1', title: 'Telur satu papan', is_done: true, cleared_at: null },
+    { id: 's2', title: 'Sabun cuci piring', is_done: false, cleared_at: null },
+    { id: 's3', title: 'Beras 5 kg', is_done: false, cleared_at: null },
+  ],
   meal_plans: [
     {
       id: 'p1',

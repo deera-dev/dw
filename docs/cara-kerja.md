@@ -90,6 +90,12 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
 
+## Daftar belanja
+- Bahan diambil dari resep yang ada di menu hari ini sampai lusa. Satu baris satu bahan. Kalau resepnya cuma satu baris, dipisah di koma.
+- Yang sudah ada di daftar, atau baru dibeli tiga hari terakhir, tidak ditawarkan lagi.
+- "Belanja selesai" mencatat satu pengeluaran lewat `record_purchase`, lalu yang dicentang hilang dari daftar. Yang belum dibeli tetap ada.
+- Isinya tidak dihapus, cuma diberi `cleared_at`.
+
 ## Pengingat
 - Jam pengingat harian boleh lebih dari satu. Kalau cuma satu, `daily_times` dikosongkan dan jamnya diambil dari `start_at`.
 - `is_urgent` berarti dikabari tepat jamnya. Sisanya masuk ringkasan jam 07.00 dan 20.00.
