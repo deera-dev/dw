@@ -1,20 +1,28 @@
 import { formatDate, formatMonth } from '@/shared/format'
-import { toDateKey } from '@/shared/local-date'
+import { daysBetween, toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
+import { Button } from '@/shared/ui/button'
 import { DetailList } from '@/shared/ui/detail-list'
 import { Figure } from '@/shared/ui/figure'
 import { computeCycle, computePregnancy } from './calculations'
 
 const text = messages.pregnancy
+const DAYS_EARLY = 7
 
 export function CycleSummary({
   lastPeriod,
   length,
+  isSaving,
+  onStartedToday,
 }: {
   lastPeriod: string
   length: number
+  isSaving: boolean
+  onStartedToday: () => void
 }) {
-  const cycle = computeCycle(lastPeriod, length, toDateKey(new Date()))
+  const today = toDateKey(new Date())
+  const cycle = computeCycle(lastPeriod, length, today)
+  const isDue = daysBetween(lastPeriod, today) >= length - DAYS_EARLY
   return (
     <div className="panel mt-4">
       <Figure label={text.nextPeriod} value={text.daysLeft(cycle.daysUntilNextPeriod)} />
@@ -31,6 +39,11 @@ export function CycleSummary({
         ]}
       />
       <p className="pt-2 text-faint text-sm">{text.estimate}</p>
+      {isDue ? (
+        <Button className="mt-3" busy={isSaving} onClick={onStartedToday}>
+          {text.startedToday}
+        </Button>
+      ) : null}
     </div>
   )
 }

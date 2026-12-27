@@ -4,7 +4,7 @@
 
 **Modelnya Claude Sonnet 5.6 untuk foto.** Denny: "jangan model hemat kalau sering salah". Tulisan dan obrolan memakai model yang sama. Bisa diganti dari Supabase tanpa memasang ulang.
 
-**Jumlahnya selalu ditunjukkan sebelum disimpan.** Salah satu angka saja sudah merusak saldo dan rencana. Fotonya tampil di sebelah angkanya, jadi mengeceknya sekali lihat.
+**Jumlahnya selalu ditunjukkan sebelum disimpan.** *(Diganti di hari yang sama oleh `2026-12-27-serba-otomatis.md`.)* Salah satu angka saja sudah merusak saldo dan rencana. Fotonya tampil di sebelah angkanya, jadi mengeceknya sekali lihat.
 
 **Dicek dua kali.** Jumlah yang dibaca dibandingkan dengan tulisan aslinya dan dengan isi struknya. Kalau beda, DW bertanya, bukan memilih sendiri.
 

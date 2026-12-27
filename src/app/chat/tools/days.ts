@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { fetchMealPlans } from '@/features/meals/api'
-import { fetchShoppingItems } from '@/features/meals/shopping/api'
+import { loadShoppingList } from '@/features/meals/shopping/load-list'
 import { fetchOccurrences } from '@/features/reminders/api'
 import { fetchPlans } from '@/features/travel/api'
 import { formatTime } from '@/shared/format'
@@ -50,7 +50,7 @@ export const dayTools = [
     description: 'What is on the shared shopping list now.',
     input: z.object({}),
     run: async () => {
-      const items = (await fetchShoppingItems()).filter((item) => !item.cleared_at)
+      const items = await loadShoppingList()
       if (items.length === 0) return 'The shopping list is empty.'
       return items.map(({ title, is_done: isDone }) => ({ title, isDone }))
     },

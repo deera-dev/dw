@@ -1,4 +1,5 @@
 import { addDays, toDateKey } from '@/shared/local-date'
+import { guessCategory } from '@/shared/reminder-category'
 import type { ReminderNote } from './entry'
 import { readDay } from './read-day'
 import { readTime, type SpokenTime } from './read-time'
@@ -7,13 +8,6 @@ const OPENING =
   /^(?:tolong )?(?:ingetin|ingatin|ingatkan|ingetkan)(?: aku| saya)?(?: buat| untuk| soal)? /
 const LEFTOVER_TIME =
   /\d|\b(?:tiap|setiap|depan|nanti|minggu|bulan|tahun|sampai|kecuali|sebelum|sesudah|senin|selasa|rabu|kamis|jumat|sabtu|besok|lusa|tanggal|wulan|denny)\b/
-
-const CATEGORIES: [ReminderNote['category'], RegExp][] = [
-  ['obat', /\b(?:obat|vitamin|suplemen)\b/],
-  ['kontrol_dokter', /\b(?:kontrol|dokter|bidan|usg)\b/],
-  ['cek_kesehatan', /\b(?:timbang|tensi)\b/],
-  ['tagihan', /\b(?:bayar|tagihan|iuran)\b/],
-]
 
 function clockOf(date: Date): string {
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
@@ -43,7 +37,7 @@ export function readReminder(text: string, now: Date): ReminderNote | null {
   return {
     kind: 'reminder',
     title,
-    category: CATEGORIES.find(([, words]) => words.test(title))?.[0] ?? 'umum',
+    category: guessCategory(title),
     recurrence,
     date: date ?? (isPast ? addDays(today, 1) : today),
     time,

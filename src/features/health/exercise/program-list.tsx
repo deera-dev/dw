@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { Tables } from '@/lib/database.types'
 import { describeError } from '@/shared/describe-error'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
+import { Button } from '@/shared/ui/button'
 import { CheckLine } from '@/shared/ui/check-row'
 import { FormMessage } from '@/shared/ui/form-message'
 import { SectionTitle } from '@/shared/ui/section-title'
@@ -9,8 +11,11 @@ import type { BmiCategory } from '../bmi'
 import { useRemoveLog } from '../use-health'
 import { MovePictures } from './move-pictures'
 import type { Gender } from './moves'
-import { adviceFor, describeAmount, estimateMinutes, type ProgramItem } from './program'
-import { useAddExercise } from './use-exercise'
+import { adviceFor, describeAmount, type ProgramItem } from './program'
+import { SessionPanel } from './session-panel'
+import { useAddExercises } from './use-exercise'
+
+const text = messages.health.session
 
 type ProgramListProps = {
   person: Person
@@ -27,19 +32,25 @@ export function ProgramList({
   items,
   doneToday,
 }: ProgramListProps) {
-  const addExercise = useAddExercise()
+  const addExercise = useAddExercises(person.id)
+  const [session, setSession] = useState<ProgramItem[] | null>(null)
   const removeLog = useRemoveLog('exercise_logs')
   const failure = addExercise.error ?? removeLog.error
   const isBusy = addExercise.isPending || removeLog.isPending
+  const left = items.filter(
+    (item) => !doneToday.some(({ activity }) => activity === item.activity),
+  )
 
   function toggle(item: ProgramItem) {
     const log = doneToday.find(({ activity }) => activity === item.activity)
     if (log) return removeLog.mutate(log.id)
-    addExercise.mutate({
-      created_by: person.id,
-      activity: item.activity,
-      duration_minutes: estimateMinutes(item),
-    })
+    addExercise.mutate([item])
+  }
+
+  if (session && person.isMe) {
+    return (
+      <SessionPanel person={person} items={session} onClose={() => setSession(null)} />
+    )
   }
 
   return (
@@ -56,6 +67,14 @@ export function ProgramList({
             failure ? `${messages.errors.notSaved}. ${describeError(failure)}` : null
           }
         />
+        {person.isMe && left.length > 0 ? (
+          <>
+            <Button className="mt-3" onClick={() => setSession(left)}>
+              {left.length < items.length ? text.goOn : text.start}
+            </Button>
+            <p className="px-1 text-muted text-sm">{text.hint}</p>
+          </>
+        ) : null}
       </div>
       <ul className="flex flex-col gap-3 px-gutter pt-4">
         {items.map((item) => {
@@ -75,6 +94,18 @@ export function ProgramList({
           )
         })}
       </ul>
+      {person.isMe && left.length > 1 ? (
+        <div className="px-gutter pt-3">
+          <Button
+            quiet
+            className="bg-raised"
+            busy={addExercise.isPending}
+            onClick={() => addExercise.mutate(left)}
+          >
+            {text.allDone}
+          </Button>
+        </div>
+      ) : null}
     </section>
   )
 }

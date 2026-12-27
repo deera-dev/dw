@@ -1,112 +1,139 @@
 import { useState } from 'react'
-import { describeLine } from '@/features/capture/describe-line'
+import { findMissing } from '@/features/capture/find-missing'
 import { findLineProblem } from '@/features/capture/line-problem'
 import type { NoteLine } from '@/features/capture/note-line'
-import { toDateKey } from '@/shared/local-date'
-import { messages } from '@/shared/messages'
 import { useOverlay } from '@/shared/use-overlay'
+import { type LinesStore, renewLine } from './lines-state'
 import { useSaving } from './use-saving'
-
-const text = messages.capture
-
-function describeKept(lines: NoteLine[]): string {
-  const [only] = lines
-  if (!only || lines.length > 1) return text.savedMany(lines.length)
-  const { kind, title, value } = describeLine(only.entry, {
-    today: toDateKey(new Date()),
-    accountName: undefined,
-    category: only.category,
-  })
-  return text.savedOne(kind, value || title)
-}
-
-function describeSaved(lines: NoteLine[]): string {
-  const merged = lines.filter(({ record }) => record?.status === 'merged')
-  const asked = lines.filter(({ record }) => record?.status === 'needs_review')
-  const kept = lines.filter((line) => !merged.includes(line) && !asked.includes(line))
-  const others = [
-    merged.length > 0 ? text.alreadyRecorded(merged.length) : null,
-    asked.length > 0 ? text.askedInMoney(asked.length) : null,
-    lines.some(({ record }) => record?.arePricesLost) ? text.receipts.pricesLost : null,
-  ]
-    .filter(Boolean)
-    .join(' ')
-  if (kept.length === 0) return others
-  return others ? `${describeKept(kept)}. ${others}` : describeKept(kept)
-}
 
 type LinesSetup = {
   review: string
-  lines: NoteLine[]
-  setLines: (lines: NoteLine[]) => void
+  store: LinesStore
   onSaved: () => void
   onUndone: () => void
 }
 
-export function useLines({ review, lines, setLines, onSaved, onUndone }: LinesSetup) {
+const isClear = (line: NoteLine) => findMissing(line, new Date()).length === 0
+
+function replace(lines: NoteLine[], changed: NoteLine): NoteLine[] {
+  return lines.map((line) => (line.id === changed.id ? changed : line))
+}
+
+export function useLines({ review, store, onSaved, onUndone }: LinesSetup) {
+  const { state, read, change } = store
   const { overlay, open, close } = useOverlay()
   const saving = useSaving()
-  const [saved, setSaved] = useState<NoteLine[]>([])
-  const [notice, setNotice] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
+  const [renewed, setChanging] = useState<NoteLine[] | null>(null)
+  const [edited, setEdited] = useState<string[]>([])
+  const [isUndone, setIsUndone] = useState(false)
+  const changing = overlay === review ? renewed : null
+  const lines = changing ?? state.lines
 
-  function begin() {
-    setSaved([])
-    setNotice(null)
-    setProblem(null)
+  const closeReview = () => {
+    if (overlay === review) close()
   }
 
-  async function save(checked: NoteLine[], before: NoteLine[] = []) {
-    const result = await saving.save(checked)
-    const all = [...before, ...result.saved]
-    setSaved(all)
-    setLines(result.left)
-    setProblem(result.problem)
-    setNotice(all.length > 0 ? describeSaved(all) : null)
-    if (result.problem) return false
+  function begin() {
+    setIsUndone(false)
+    change({ saved: [], problem: null })
+  }
+
+  async function save(chosen: NoteLine[]): Promise<boolean> {
+    if (chosen.length === 0) return read().lines.length === 0
+    const result = await saving.save(chosen)
+    const ids = new Set(result.saved.map(({ id }) => id))
+    const left = read().lines.filter(({ id }) => !ids.has(id))
+    const saved = [...read().saved, ...result.saved]
+    change({ lines: left, saved, problem: result.problem })
+    if (result.problem || left.length > 0) return false
     onSaved()
     return true
   }
 
+  const settle = () => save(read().lines.filter(isClear))
+
+  function openReview() {
+    setChanging(null)
+    setEdited([])
+    open(review)
+  }
+
+  function startChanging() {
+    const again = read().saved.map(renewLine)
+    setChanging(again)
+    setEdited(again.map(({ id }) => id))
+    change({ problem: null })
+    open(review)
+  }
+
+  function edit(line: NoteLine) {
+    if (changing) setChanging(replace(changing, line))
+    else change({ lines: replace(read().lines, line), problem: null })
+  }
+
+  async function answer(line: NoteLine) {
+    edit(line)
+    if (!isClear(line) || edited.includes(line.id)) return
+    if (await save([line])) closeReview()
+  }
+
+  async function takeBack(): Promise<boolean> {
+    const result = await saving.undo(read().saved)
+    change({ saved: result.left, problem: result.problem })
+    return !result.problem
+  }
+
+  async function swap(next: NoteLine[]): Promise<boolean> {
+    if (!(await takeBack())) return false
+    change({ lines: [...read().lines, ...next] })
+    setChanging(null)
+    return save(next)
+  }
+
   async function saveReviewed() {
+    const ready = lines.filter((line) => edited.includes(line.id) || isClear(line))
     const now = new Date()
-    const missing = lines.map((line) => findLineProblem(line, now)).find(Boolean)
-    if (missing) return setProblem(missing)
-    if (await save(lines, saved)) close()
+    const problem = ready.map((line) => findLineProblem(line, now)).find(Boolean)
+    if (problem) return change({ problem })
+    const isSaved = changing ? await swap(changing) : await save(ready)
+    if (isSaved) closeReview()
   }
 
   async function undo() {
-    const result = await saving.undo(saved)
-    setSaved(result.left)
-    setProblem(result.problem)
-    setNotice(result.problem ? describeSaved(result.left) : text.undone)
-    if (!result.problem) onUndone()
+    if (!(await takeBack())) return
+    setIsUndone(true)
+    onUndone()
   }
 
   function drop(id: string) {
     const left = lines.filter((line) => line.id !== id)
-    setLines(left)
-    if (left.length === 0) close()
+    if (changing) return setChanging(left)
+    change({ lines: left, problem: null })
+    if (left.length === 0) closeReview()
   }
 
   return {
     begin,
-    save,
-    saveReviewed,
+    settle,
+    answer,
+    change: edit,
     drop,
-    change: (changed: NoteLine) => {
-      setProblem(null)
-      setLines(lines.map((line) => (line.id === changed.id ? changed : line)))
-    },
-    openReview: () => open(review),
-    closeReview: close,
+    saveReviewed,
+    openReview,
+    startChanging,
+    closeReview,
+    startEditing: (id: string) => setEdited([...edited, id]),
+    isEdited: (id: string) => edited.includes(id),
+    isChanging: changing !== null,
     isReviewing: overlay === review && lines.length > 0,
-    isPartlySaved: saved.length > 0 && lines.length > 0,
-    undo: saved.length > 0 ? undo : null,
+    isReady: lines.some((line) => edited.includes(line.id) || isClear(line)),
+    swapSaved: (next: NoteLine[]) => swap(next.map(renewLine)),
+    undo,
+    isUndone,
     lines,
-    notice,
-    problem,
-    clearProblem: () => setProblem(null),
+    waiting: state.lines.length,
+    saved: state.saved,
+    problem: state.problem,
     busy: saving.busy,
     markNotes: saving.markNotes,
   }
@@ -115,11 +142,14 @@ export function useLines({ review, lines, setLines, onSaved, onUndone }: LinesSe
 export type LineBox = Pick<
   ReturnType<typeof useLines>,
   | 'lines'
+  | 'answer'
   | 'change'
   | 'drop'
+  | 'startEditing'
+  | 'isEdited'
+  | 'isChanging'
+  | 'isReady'
   | 'saveReviewed'
-  | 'closeReview'
-  | 'isReviewing'
   | 'problem'
   | 'busy'
 >

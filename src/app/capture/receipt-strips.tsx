@@ -1,32 +1,36 @@
 import { messages } from '@/shared/messages'
 import { NoticeStrip } from './notice-strip'
+import { SavedStrip } from './saved-strip'
 import type { useReceiptBox } from './use-receipt-box'
 
 const text = messages.capture.receipts
 
 export function ReceiptStrips({ box }: { box: ReturnType<typeof useReceiptBox> }) {
-  const { lines, progress, report, notice, problem, undo, retry, busy } = box
-  const said = [notice, box.isReviewing ? null : problem].filter(Boolean)
+  const { progress, report, problem, retry, waiting } = box
   return (
     <>
       {progress ? (
         <NoticeStrip>{text.reading(progress.done, progress.total)}</NoticeStrip>
       ) : null}
-      {said.length > 0 ? (
-        <NoticeStrip
-          action={undo && { label: messages.capture.undo, run: undo, disabled: busy }}
-        >
-          {said.join(' ')}
-        </NoticeStrip>
-      ) : null}
+      <SavedStrip
+        lines={box.saved}
+        busy={box.busy}
+        onChange={box.startChanging}
+        onUndo={box.undo}
+        onSwap={box.swapSaved}
+      />
+      {box.isUndone ? <NoticeStrip>{messages.capture.undone}</NoticeStrip> : null}
+      {problem && !box.isReviewing ? <NoticeStrip>{problem}</NoticeStrip> : null}
       {report ? (
-        <NoticeStrip action={retry && { label: messages.actions.retry, run: retry }}>
+        <NoticeStrip
+          actions={retry ? [{ label: messages.actions.retry, run: retry }] : []}
+        >
           {report}
         </NoticeStrip>
       ) : null}
-      {lines.length > 0 && !progress ? (
-        <NoticeStrip action={{ label: text.open, run: box.openReview }}>
-          {text.waiting(lines.length)}
+      {waiting > 0 && !progress ? (
+        <NoticeStrip actions={[{ label: text.open, run: box.openReview }]}>
+          {text.waiting(waiting)}
         </NoticeStrip>
       ) : null}
     </>

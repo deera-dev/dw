@@ -8,9 +8,9 @@ export function fetchMealPlans(from: string, to: string) {
   )
 }
 
-export function saveMealPlan(input: TablesInsert<'meal_plans'>) {
+export function saveMealPlans(plans: TablesInsert<'meal_plans'>[]) {
   return unwrap(
-    supabase.from('meal_plans').upsert(input, { onConflict: 'meal_date,meal_type' }),
+    supabase.from('meal_plans').upsert(plans, { onConflict: 'meal_date,meal_type' }),
   )
 }
 

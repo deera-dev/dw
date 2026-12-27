@@ -72,7 +72,7 @@ test('divides the money of the month and shows what is left while typing', async
 
 test('a month that is not divided yet starts with the amounts of last month', async () => {
   const { user } = show(samplePlan({ isAllocated: false }))
-  await user.click(await screen.findByRole('button', { name: 'Bagi uang' }))
+  await user.click(await screen.findByRole('button', { name: 'Bagi sendiri' }))
   expect(await screen.findByLabelText('Makan')).toHaveValue('2.600.000')
 })
 

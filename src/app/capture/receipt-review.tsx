@@ -6,11 +6,15 @@ import type { useReceiptBox } from './use-receipt-box'
 export function ReceiptReview({ box }: { box: ReturnType<typeof useReceiptBox> }) {
   return (
     <Sheet
-      title={messages.capture.review}
+      title={box.isChanging ? messages.capture.changing : messages.capture.asking}
       open={box.isReviewing}
       onClose={box.closeReview}
     >
-      <ReviewForm box={box} intro={box.report} pictures={box.pictures} />
+      <ReviewForm
+        box={box}
+        intro={box.isChanging ? null : box.report}
+        pictures={box.pictures}
+      />
     </Sheet>
   )
 }

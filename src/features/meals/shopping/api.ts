@@ -1,9 +1,9 @@
-import type { Tables, TablesUpdate } from '@/lib/database.types'
+import type { Tables, TablesInsert, TablesUpdate } from '@/lib/database.types'
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 import { addDays, toDateKey, toIso } from '@/shared/local-date'
 
-const DAYS_REMEMBERED = 3
+const DAYS_REMEMBERED = 30
 
 export type ShoppingItem = Tables<'shopping_items'>
 
@@ -18,10 +18,8 @@ export function fetchShoppingItems() {
   )
 }
 
-export function insertShoppingItems(titles: string[]) {
-  return unwrap(
-    supabase.from('shopping_items').insert(titles.map((title) => ({ title }))),
-  )
+export function insertShoppingItems(items: TablesInsert<'shopping_items'>[]) {
+  return unwrap(supabase.from('shopping_items').insert(items))
 }
 
 export function updateShoppingItem(id: string, patch: TablesUpdate<'shopping_items'>) {

@@ -9,6 +9,7 @@ export type ReceiptReading = {
   category: string
   time: string | null
   doubts: Doubt[]
+  amounts: number[]
   items: ReceiptItem[]
 }
 
@@ -41,6 +42,10 @@ function isDay(date: string | null, today: string): date is string {
   return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === date
 }
 
+function isAmount(amount: number): boolean {
+  return Number.isInteger(amount) && amount > 0 && amount <= MOST_MONEY
+}
+
 function sum(parts: number[]): number {
   return parts.reduce((total, part) => total + part, 0)
 }
@@ -70,10 +75,16 @@ function checkItem(item: AnsweredItem, titles: string[]): ReceiptItem[] {
   return [{ name, listName, quantity, unit, total }]
 }
 
-function addsUp({ items, parts, amount }: ReceiptTransaction): boolean {
+function addUp({ items, parts }: ReceiptTransaction): number | null {
   const prices = items.flatMap(({ total }) => total ?? [])
-  if (prices.length < items.length || prices.length + parts.length === 0) return true
-  return sum([...prices, ...parts]) === amount
+  if (prices.length < items.length || prices.length + parts.length === 0) return null
+  return sum([...prices, ...parts])
+}
+
+function findAmounts(transaction: ReceiptTransaction): number[] {
+  const { amount, printedTotal } = transaction
+  const found = [amount, readPrinted(printedTotal), addUp(transaction)]
+  return [...new Set(found)].filter((one): one is number => one !== null && isAmount(one))
 }
 
 function checkTransaction(
@@ -84,13 +95,12 @@ function checkTransaction(
 ): ReceiptReading {
   const { direction, amount, items, unsure } = transaction
   const today = toDateKey(now)
-  const isAmount = Number.isInteger(amount) && amount > 0 && amount <= MOST_MONEY
   const isPrinted = readPrinted(transaction.printedTotal) === amount
   const label = tidyLabel(transaction.merchant)
   const date = isDay(transaction.date, today) ? transaction.date : null
   const doubts: Doubt[] = []
-  if (!isAmount || !isPrinted || unsure.includes('amount')) doubts.push('amount')
-  else if (!addsUp(transaction)) doubts.push('parts')
+  if (!isAmount(amount) || !isPrinted || unsure.includes('amount')) doubts.push('amount')
+  else if ((addUp(transaction) ?? amount) !== amount) doubts.push('parts')
   if (!date || unsure.includes('date')) doubts.push('date')
   if (!label || unsure.includes('merchant')) doubts.push('merchant')
   if (unsure.includes('account')) doubts.push('account')
@@ -98,7 +108,7 @@ function checkTransaction(
     entry: {
       kind: 'money',
       direction,
-      amount: isAmount ? amount : 0,
+      amount: isAmount(amount) ? amount : 0,
       label: label || fallbackLabel,
       accountName: transaction.account,
       date: date ?? today,
@@ -107,6 +117,7 @@ function checkTransaction(
     category: direction === 'transfer' ? '' : (transaction.category ?? ''),
     time: transaction.time && CLOCK.test(transaction.time) ? transaction.time : null,
     doubts,
+    amounts: findAmounts(transaction),
     items:
       direction === 'out'
         ? joinSame(items.flatMap((item) => checkItem(item, titles)))
@@ -115,7 +126,7 @@ function checkTransaction(
 }
 
 export function checkReceipt(
-  { transactions }: ReceiptAnswer,
+  { transactions }: Pick<ReceiptAnswer, 'transactions'>,
   now: Date,
   fallbackLabel: string,
   titles: string[] = [],

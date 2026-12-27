@@ -54,6 +54,7 @@ test('a clear receipt has no doubts', () => {
     category: 'Makan',
     time: '12:40',
     doubts: [],
+    amounts: [48_500],
     items: [],
   })
 })
@@ -98,7 +99,10 @@ test('a title that is not on the shopping list is not kept', () => {
 
 test('an amount that does not match the receipt is asked', () => {
   expect(check({ amount: 45_800 }).doubts).toEqual(['amount'])
-  expect(check({ parts: [30_000, 14_000] }).doubts).toEqual(['parts'])
+  expect(check({ parts: [30_000, 14_000] })).toMatchObject({
+    doubts: ['parts'],
+    amounts: [48_500, 44_000],
+  })
   expect(check({ parts: [50_000, -1_500] }).doubts).toEqual([])
   expect(check({ unsure: ['amount'] }).doubts).toEqual(['amount'])
   expect(check({ amount: 48_500.5 })).toMatchObject({

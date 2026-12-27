@@ -9,7 +9,7 @@ import {
   fetchRecipes,
   fetchTodayMeals,
   insertRecipe,
-  saveMealPlan,
+  saveMealPlans,
   updateRecipe,
 } from './api'
 
@@ -27,8 +27,8 @@ export function useTodayMeals() {
   return useQuery({ queryKey: queryKeys.todayMeals, queryFn: fetchTodayMeals })
 }
 
-export function useSaveMealPlan() {
-  return useSave(saveMealPlan, PLAN_KEYS)
+export function useSaveMealPlans() {
+  return useSave(saveMealPlans, PLAN_KEYS)
 }
 
 export function useDeleteMealPlan() {

@@ -2,7 +2,7 @@ import { fetchPlan } from '@/features/finance/plan/api'
 import { isPaid } from '@/features/finance/plan/plan'
 import { dateOf } from '@/features/finance/transaction-list'
 import { fetchMealPlans } from '@/features/meals/api'
-import { fetchShoppingItems } from '@/features/meals/shopping/api'
+import { loadShoppingList } from '@/features/meals/shopping/load-list'
 import { fetchOccurrences } from '@/features/reminders/api'
 import { formatDay, formatRupiah, formatTime } from '@/shared/format'
 import { addDays, addMonths, startOfWeek, toDateKey, toIso } from '@/shared/local-date'
@@ -158,8 +158,8 @@ const answerers: Answerers = {
       : jejen([text.planned(rows.length)], rows)
   },
   shopping: async () => {
-    const items = await fetchShoppingItems()
-    const open = items.filter((item) => !item.cleared_at && !item.is_done)
+    const items = await loadShoppingList()
+    const open = items.filter((item) => !item.is_done)
     if (open.length === 0) return jejen([text.nothingToBuy])
     return jejen([
       text.toBuy(open.length),

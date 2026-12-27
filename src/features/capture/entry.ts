@@ -34,15 +34,3 @@ export type FreeNote =
   { kind: 'note'; body: string } | { kind: 'shopping'; title: string }
 
 export type NoteEntry = MoneyNote | ReminderNote | BodyNote | PlanNote | FreeNote
-
-const SAVED_AT_ONCE: NoteEntry['kind'][] = [
-  'water',
-  'smoking',
-  'meal',
-  'shopping',
-  'note',
-]
-
-export function needsCheck(entries: NoteEntry[]): boolean {
-  return entries.some(({ kind }) => !SAVED_AT_ONCE.includes(kind))
-}

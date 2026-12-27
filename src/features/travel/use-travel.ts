@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { TablesInsert, TablesUpdate } from '@/lib/database.types'
 import type { ChecklistActions } from '@/shared/checklist/checklist'
+import { messages } from '@/shared/messages'
 import { queryKeys } from '@/shared/query-keys'
 import { useUserId } from '@/shared/session/session-store'
 import { useSave } from '@/shared/use-save'
@@ -12,6 +13,7 @@ import {
   fetchItems,
   fetchPlaces,
   fetchPlans,
+  fetchTripSpending,
   finishPlan,
   insertItems,
   insertPlace,
@@ -39,7 +41,10 @@ export function usePlans() {
 }
 
 export function useAddPlan() {
-  return useSave(insertPlan, PLAN_KEYS)
+  return useSave(
+    (plan: TablesInsert<'travel_plans'>) => insertPlan(plan, messages.travel.commonItems),
+    [...PLAN_KEYS, ...ITEM_KEYS],
+  )
 }
 
 export function useUpdatePlan() {
@@ -74,6 +79,14 @@ export function useAccountNames() {
   return useQuery({
     queryKey: [...queryKeys.accounts, 'names'],
     queryFn: fetchAccountNames,
+  })
+}
+
+export function useTripSpending(since: string | null) {
+  return useQuery({
+    queryKey: [...queryKeys.transactions, 'trip', since],
+    queryFn: () => fetchTripSpending(since ?? ''),
+    enabled: since !== null,
   })
 }
 

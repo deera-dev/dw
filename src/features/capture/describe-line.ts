@@ -7,6 +7,7 @@ import {
 } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { NoteEntry } from './entry'
+import { isPossible } from './read-body'
 
 export type LineText = { kind: string; title: string; value: string; detail: string }
 
@@ -29,14 +30,11 @@ const MONEY_KINDS = {
   transfer: messages.money.transfer,
 }
 
-function describeMoneyPlace({ accountName, toAccountName, category }: Context): string {
+function describeMoneyPlace({ accountName, toAccountName, category }: Context) {
   if (accountName && toAccountName) {
-    return messages.money.betweenAccounts(accountName, toAccountName)
+    return [messages.money.betweenAccounts(accountName, toAccountName)]
   }
-  return [
-    accountName ?? text.accountUnknown,
-    category || messages.money.otherCategory,
-  ].join(', ')
+  return [accountName, category].flatMap((known) => known || [])
 }
 
 export function describeLine(entry: NoteEntry, context: Context): LineText {
@@ -46,12 +44,10 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         kind: MONEY_KINDS[entry.direction],
         title: capitalize(entry.label),
         value: formatRupiah(entry.amount),
-        detail: `${formatDay(entry.date, context.today)}, ${
-          entry.direction === 'transfer' &&
-          !(context.accountName && context.toAccountName)
-            ? text.accountUnknown
-            : describeMoneyPlace(context)
-        }`,
+        detail: [
+          formatDay(entry.date, context.today),
+          ...describeMoneyPlace(context),
+        ].join(', '),
       }
     case 'reminder':
       return {
@@ -84,14 +80,16 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
       return {
         kind: messages.health.weight,
         title: text.now,
-        value: messages.home.kilograms(formatDecimal(entry.kilograms)),
+        value: isPossible(entry)
+          ? messages.home.kilograms(formatDecimal(entry.kilograms))
+          : '',
         detail: '',
       }
     case 'pressure':
       return {
         kind: messages.health.pressure,
         title: text.now,
-        value: `${entry.systolic}/${entry.diastolic}`,
+        value: isPossible(entry) ? `${entry.systolic}/${entry.diastolic}` : '',
         detail: entry.pulse ? messages.health.withPulse(entry.pulse) : '',
       }
     case 'exercise':

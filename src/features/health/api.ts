@@ -120,7 +120,7 @@ export async function fetchExerciseTimes(userId: string, since: string) {
   return logs.map((log) => log.recorded_at)
 }
 
-export function insertExercise(input: TablesInsert<'exercise_logs'>) {
+export function insertExercises(input: TablesInsert<'exercise_logs'>[]) {
   return unwrap(supabase.from('exercise_logs').insert(input))
 }
 

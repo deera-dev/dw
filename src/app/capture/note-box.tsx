@@ -11,6 +11,7 @@ import { PictureButton } from './picture-button'
 import { ReceiptReview } from './receipt-review'
 import { ReceiptStrips } from './receipt-strips'
 import { ReviewForm } from './review-form'
+import { SavedStrip } from './saved-strip'
 import { useNoteBox } from './use-note-box'
 import { useReceiptBox } from './use-receipt-box'
 
@@ -24,7 +25,7 @@ function ChatStrip() {
   if (count === 0) return null
   return (
     <NoticeStrip
-      action={{ label: messages.chat.open, run: () => navigate({ to: '/chat' }) }}
+      actions={[{ label: messages.chat.open, run: () => navigate({ to: '/chat' }) }]}
     >
       {messages.chat.today(count)}
     </NoticeStrip>
@@ -38,21 +39,14 @@ export function NoteBox() {
   return (
     <div className="above-tabs z-10 mt-auto rounded-t-panel bg-surface">
       <ReceiptStrips box={receipts} />
-      {box.notice ? (
-        <NoticeStrip
-          action={
-            box.undo && {
-              label: messages.capture.undo,
-              run: box.undo,
-              disabled: box.busy,
-            }
-          }
-        >
-          {box.notice}
-        </NoticeStrip>
-      ) : (
-        <ChatStrip />
-      )}
+      <SavedStrip
+        lines={box.saved}
+        busy={box.busy}
+        onChange={box.startChanging}
+        onUndo={box.undo}
+      />
+      {box.isUndone ? <NoticeStrip>{messages.capture.undone}</NoticeStrip> : null}
+      {box.saved.length === 0 && !box.isUndone ? <ChatStrip /> : null}
       <BoxForm
         text={box.text}
         busy={box.busy}
@@ -70,11 +64,11 @@ export function NoteBox() {
         ) : null}
       </BoxForm>
       <Sheet
-        title={messages.capture.review}
+        title={box.isChanging ? messages.capture.changing : messages.capture.asking}
         open={box.isReviewing}
         onClose={box.closeReview}
       >
-        <ReviewForm box={box} intro={box.text} />
+        <ReviewForm box={box} intro={null} />
       </Sheet>
       <ReceiptReview box={receipts} />
     </div>
