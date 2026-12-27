@@ -13,7 +13,7 @@ Langkah 1 sampai 3 dikerjakan Denny. Langkah 4 dan 5 mengubah Supabase yang dipa
 2. Buat workspace khusus DW dan pasang batas belanja bulanannya.
 3. Buat kunci di workspace itu, lalu langsung tempel di Supabase, Edge Functions, Secrets, dengan nama `ANTHROPIC_API_KEY`. Kuncinya tidak boleh masuk repo, chat, atau file.
 4. Pindahkan isi `proposals/note-box` ke `supabase`, lalu jalankan `20261227150000_note_ai_usage.sql` dan `20261227151000_notes.sql` di `supabase/migrations`. Selama masih di `proposals`, tidak ada layanan yang bisa memasangnya sendiri waktu `main` berubah.
-5. Pasang fungsinya: `supabase functions deploy file-note`. `verify_jwt` mati karena fungsinya memeriksa akunnya sendiri lewat `claim_note_ai_call`.
+5. Pasang fungsinya: `supabase functions deploy file-note`, atau lewat editor di dashboard dengan nama persis `file-note`. `verify_jwt` mati karena fungsinya memeriksa akunnya sendiri lewat `claim_note_ai_call`.
 
 Modelnya `claude-haiku-5-5`. Untuk menggantinya, isi secret `NOTE_AI_MODEL`.
 
