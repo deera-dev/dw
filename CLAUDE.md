@@ -1,32 +1,38 @@
 # DW
 
-Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, peta. Expo 54, React Native, NativeWind, React Query, Zustand, Supabase. Spesifikasi di `PRD.md`. Aturan ini diambil dari maryam-app dan disesuaikan, daftarnya di `docs/keputusan/2026-12-27-aturan-dari-maryam.md`.
+Aplikasi web pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, peta. Dibuka di browser dan dipasang di layar utama, di Android (Denny) dan iPhone (Wulan). React, Vite, TypeScript, Tailwind, shadcn/ui, TanStack Query dan Router, Supabase. Spesifikasi di `PRD.md`. Aturan ini diambil dari maryam-app, bedanya di `docs/keputusan/2026-12-27-aturan-dari-maryam.md`.
 
 ## Mulai setiap sesi
-- Baca file ini, lalu dokumen fitur yang dikerjakan.
+- Baca file ini, lalu bagian yang dikerjakan di `docs/`.
 - Satu sesi satu fitur, hasilnya satu PR kecil.
 - Keputusan baru dicatat di `docs/keputusan/`.
 - Tulis ke Denny dalam bahasa Indonesia santai dan sederhana.
-- Expo berubah tiap versi, dan yang terpasang SDK 54. Situs Expo bisa menampilkan versi yang lebih baru, jadi cocokkan dengan tipe di `node_modules` sebelum menulis kode.
+
+## Dari aplikasi HP ke web
+- Denny, 27 Des 2026: "kita ubah semua aja jadi versi web". Semua fitur pindah, termasuk Peta dan pengingat.
+- Aplikasi Android yang lama tetap dipakai sampai Denny bilang web menggantikannya. Jangan ubah database dengan cara yang membuatnya rusak.
+- Kode layar lama ada di riwayat git. Bacalah dari sana waktu memindahkan fitur, dan pastikan tidak ada yang tertinggal.
 
 ## Peta folder
-- `src/app` navigasi dan tema akar
+- `src/app` router, layout, Beranda, Menu. Hanya folder ini yang boleh menggabungkan beberapa fitur.
 - `src/features/<feature>` satu folder per fitur. Fitur tidak saling impor.
-- `src/shared` komponen, format, `messages.ts`, klien Supabase
+- `src/shared` komponen, format, `messages.ts`
+- `src/lib` klien Supabase, tipe hasil generate
+- `tests/e2e` Playwright
 
 ## Bahasa
 - Semua yang teknis bahasa Inggris: folder, file, variabel, fungsi, tes, tabel, kolom, RPC.
 - Bahasa Indonesia hanya untuk teks yang dilihat pemakai dan isi `docs/`.
-- Nilai lama di database yang berbahasa Indonesia (`pemasukan`, `pengeluaran`) tetap dipakai sampai Denny menyetujui migrasinya. Terjemahkan di satu tempat.
+- Nilai lama di database yang berbahasa Indonesia (`pemasukan`, `pengeluaran`) tetap dipakai sampai Denny menyetujui migrasinya.
 - Satu istilah punya satu nama Inggris di `docs/glossary.md`. Istilah baru ditambahkan di sana dulu.
 - Kunci di `messages.ts` bahasa Inggris, isinya bahasa Indonesia.
 
 ## Kode
 - TypeScript strict, tanpa `any`. Tipe database digenerate.
 - Satu file satu tugas, maksimal 200 baris. Kecuali `messages.ts`, tipe hasil generate, migrasi, dan data tetap.
-- Tanpa komentar di kode. Sebelum menghapus komentar lama, pindahkan alasan yang masih berlaku (misal soal papan ketik dan warna di Android) ke `docs/keputusan/`.
+- Tanpa komentar di kode. Alasan yang perlu diketahui sebelum mengubah sesuatu ditulis di `docs/`.
 - Tanpa `console.log` dan kode mati.
-- Format rupiah, tanggal, dan jam hanya dari `src/shared`. Jangan ditulis ulang di layar.
+- Format rupiah, tanggal, dan jam hanya dari `src/shared`. Tanggal memakai jam di HP, bukan `toISOString()`.
 - Warna hanya lewat token tema.
 - Pakai ulang yang sudah ada.
 - Hitungan yang menyangkut uang dilakukan di database.
@@ -40,20 +46,31 @@ Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, pet
 ## Keamanan
 - Setiap tabel memakai RLS yang hanya mengizinkan akun Denny dan Wulan, bukan semua yang bisa masuk.
 - Pendaftaran akun baru di Supabase mati.
-- Kata sandi tidak disimpan di HP. "Ingat saya" cukup menyimpan sesi, di penyimpanan aman.
+- Kata sandi tidak pernah disimpan. "Ingat saya" cukup mengingat nama.
 - `service_role` hanya di Edge Functions. Rahasia tidak pernah di repo.
+- Dilarang `dangerouslySetInnerHTML`.
 - Data asli kesehatan, uang, kehamilan, dan lokasi tidak boleh masuk repo, tes, atau contoh.
 
 ## Tes
 - Hitungan ditulis dengan tes dulu, lalu kode.
+- Setiap fitur: tes hitungan, tes tampilan, tes alur, di PR yang sama.
 - Setiap bug diperbaiki bersama tesnya.
 - Tes tampilan mencari elemen lewat label.
-- Merge hanya kalau tipe, lint, dan tes lolos.
+- Tes memakai pengganti Supabase, tidak pernah database asli.
+- Merge hanya kalau tipe, lint, tes, dan build lolos.
 
 ## Desain
 - Gaya Dua sisi, dipilih Denny 27 Des 2026. Ikuti `.interface-design/system.md` dan `docs/tampilan-dan-teks.md`.
 - Hindari tampilan generik dan pola buatan AI.
-- Sebelum PR yang mengubah tampilan: critique, audit, dan polish dari Impeccable, tanpa menjalankan programnya.
+- Sebelum PR yang mengubah tampilan: critique, audit, dan polish dari Impeccable tanpa menjalankan programnya, lalu `web-design-guidelines`.
+
+## Tanpa geser ke samping
+- Tidak ada geser ke samping di halaman mana pun, mulai lebar 360 px. Kecuali menggeser peta.
+- Tes Playwright 360 px dan 390 px: `scrollWidth` tidak boleh lebih dari lebar layar.
+
+## Tombol kembali
+- Tidak menutup aplikasi. Tutup lembar yang terbuka dulu, lalu ke halaman sebelumnya.
+- Lembar menambah satu langkah riwayat browser saat dibuka, dan membuangnya saat ditutup.
 
 ## Skill yang dipakai
 - Isinya di `.claude/skills` dan `.claude/agents`. Sumber dan perubahannya di `docs/keputusan/2026-12-27-skill-di-repo.md`.
@@ -62,7 +79,6 @@ Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, pet
 
 ## Library
 - Boleh kalau sangat membantu: populer, terawat, lisensi jelas, ukuran wajar. Catat alasannya di `docs/keputusan/`.
-- Library yang membawa kode native butuh build baru untuk HP, jadi butuh persetujuan Denny.
 
 ## Git
 - Branch dari `main`: `feat/<name>`, `fix/<name>`, `docs/<name>`. Squash merge.
@@ -71,4 +87,4 @@ Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, pet
 
 ## Butuh persetujuan Denny
 - Merge, sampai Denny bilang lain.
-- Perubahan database, pengaturan akun, build untuk HP, dan menyentuh data asli.
+- Perubahan database, alamat dan hosting, pengaturan akun, dan menyentuh data asli.

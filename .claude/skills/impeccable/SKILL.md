@@ -10,7 +10,7 @@ license: Apache 2.0
 > **DW project notes (added by us, not by the skill's author).**
 > - The `scripts/` folder is left out because it downloads and runs a prebuilt program. Do not download it without Denny's approval.
 > - Go straight to "Launcher unavailable": read `CLAUDE.md`, `docs/tampilan-dan-teks.md` and `.interface-design/system.md`, then continue with the guides in `reference/`.
-> - Skip every `scripts/impeccable ...` command in any file. Check rendered screens in the running app. This is React Native, so read `reference/adapt.native.md`, `reference/audit.native.md`, `reference/android.md` and `reference/ios.md`.
+> - Skip every `scripts/impeccable ...` command in any file. Check rendered pages with the Playwright tests.
 > - This app is in Operate mode.
 
 This skill gives you the tools and permission to make design that earns the name out-of-distribution craft. Work as an award-winning design director would: production-grade code, a clear POV, a deep grasp of what the client and its users need, and exceptional craft.

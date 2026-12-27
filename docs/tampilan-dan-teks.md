@@ -45,7 +45,7 @@ Apa yang terjadi, lalu apa yang bisa dilakukan. Tanpa kode atau istilah teknis. 
 Tidak ada isi yang harus digeser ke samping, mulai lebar 360. Pilihan turun ke baris berikutnya. Peta boleh digeser, saringan di atasnya tidak.
 
 ## Tombol kembali
-Menutup lembar yang terbuka dulu, lalu ke layar sebelumnya. Berlaku untuk semua lembar dan pilihan tanggal.
+Menutup lembar yang terbuka dulu, lalu ke halaman sebelumnya. Berlaku untuk semua lembar, di Android dan waktu menggeser dari tepi di iPhone.
 
 ## Draf
 Isian yang tertutup tidak sengaja masih ada waktu dibuka lagi, dengan tombol Mulai baru. Draf tidak pernah mengubah saldo. Kata sandi tidak pernah masuk draf. Tempat menyimpannya diputuskan waktu formulirnya dikerjakan.

@@ -18,7 +18,10 @@ Selalu gelap. Semua lewat token.
 | `denny-deep` | `#1B2F5C` | dasar bidang Denny |
 | `wulan` | `#B8366A` | bidang Wulan, tulisan putih |
 | `wulan-deep` | `#54203A` | dasar bidang Wulan |
-| `action` | `#F4F3F6`, tulisan `#101218` | tombol utama |
+| `action` | `#F4F3F6`, tulisan `on-action` `#101218` | tombol utama |
+| `raised` | `#1B1E27` | isian dan yang sedang ditekan |
+| `line` | `#343844` | garis antar baris |
+| `danger` | `#FF9384` | tulisan salah |
 
 - Tulisan putih di atas `denny` 6,0 banding 1, di atas `wulan` 5,6 banding 1.
 - Tombol utama putih, bukan biru atau merah muda, karena dua warna itu berarti orang.
@@ -34,13 +37,14 @@ Selalu gelap. Semua lewat token.
 - Tepi layar 20 px, jarak kelipatan 4. Sudut tombol dan isian 14 px, bidang tanpa sudut.
 
 ## Huruf
-Schibsted Grotesk (lisensi OFL), disimpan di aplikasi, menggantikan RealisticNature dan Sleggie. Angka sejajar.
+Schibsted Grotesk (lisensi OFL), ikut dibundel, menggantikan RealisticNature dan Sleggie. Angka sejajar.
 
 | Untuk | Ukuran |
 |---|---|
 | Angka utama layar | 42, tebal 800 |
 | Angka di bidang | 52, tebal 800 |
 | Judul layar | 28, tebal 800 |
+| Judul lembar | 20, tebal 800 |
 | Isi dan isian | 16 |
 | Keterangan dan tab | 14, paling kecil |
 
@@ -54,6 +58,10 @@ Lima tab: Beranda, Uang, Makan, Kalender, Menu. Sehat, Jalan-jalan, Peta, Riwaya
 - Satu tombol utama per layar, tinggi minimal 52, dengan tulisan. "Catat pengeluaran", bukan cuma tanda tambah.
 - Semua yang ditekan minimal 44 px.
 - Yang ditekan mengecil sedikit. Gerakan mati kalau HP mengurangi gerakan.
+
+## HP dan layar lebar
+- Dirancang untuk HP. Tab ada di bawah, di atas area aman iPhone.
+- Di layar lebar isinya selebar 480 px di tengah.
 
 ## Ikon
 Hanya kalau membantu mengenali. Tidak ada emoji, tidak ada ikon kilau, tidak ada ikon di depan setiap judul bagian. Layar kosong cukup satu kalimat dan satu tombol.
