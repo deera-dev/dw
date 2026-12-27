@@ -8,7 +8,7 @@ export type DayRowData = {
   id: string
   label: string
   value: string
-  link: Pick<LinkProps, 'to' | 'search' | 'state'>
+  link: Pick<LinkProps, 'to' | 'params' | 'search' | 'state'>
 }
 
 type Reminder = { reminder_id: string; occurs_at: string; title: string }

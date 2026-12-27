@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { Checklist } from '@/shared/checklist/checklist'
 import { describeError } from '@/shared/describe-error'
 import { messages } from '@/shared/messages'
@@ -58,7 +59,9 @@ function PlanStatus({ plan, onFinish }: { plan: Plan; onFinish: () => void }) {
   )
 }
 
-export function PlanPage() {
+type PlanPageProps = { renderSaving: (plan: Plan) => ReactNode }
+
+export function PlanPage({ renderSaving }: PlanPageProps) {
   const navigate = useNavigate()
   const { planId } = useParams({ from: '/travel/$planId' })
   const { overlay, open, close } = useOverlay()
@@ -97,6 +100,7 @@ export function PlanPage() {
             </button>
             <PlanStatus plan={plan} onFinish={() => open(FINISH)} />
           </div>
+          {plan.status === 'rencana' ? renderSaving(plan) : null}
           <Checklist
             title={text.preparation}
             items={items}

@@ -64,6 +64,7 @@ const sheets = [
   { name: 'meal-form', path: '/meals', button: /Soto ayam Siang/ },
   { name: 'reminder-form', path: '/calendar/reminders', button: /Vitamin/ },
   { name: 'date-form', path: '/calendar/dates', button: 'Tambah tanggal' },
+  { name: 'date-edit-form', path: '/calendar/dates', button: /Hari jadi contoh/ },
   { name: 'weight-form', path: '/health', button: 'Catat berat' },
   { name: 'pressure-form', path: '/health', button: 'Catat tensi' },
   { name: 'finish-form', path: '/travel/trip', button: 'Sudah jalan' },

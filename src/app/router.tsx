@@ -15,7 +15,6 @@ import { DatesPage } from '@/features/reminders/dates-page'
 import { RemindersPage } from '@/features/reminders/reminders-page'
 import { SettingsPage } from '@/features/settings/settings-page'
 import { PlacesPage } from '@/features/travel/places-page'
-import { PlanPage as TravelPlanPage } from '@/features/travel/plan-page'
 import { PlansPage } from '@/features/travel/plans-page'
 import { TravelLayout } from '@/features/travel/travel-layout'
 import { readDateSearch } from '@/shared/date-search'
@@ -26,6 +25,7 @@ import { moneyRoutes } from './money-routes'
 import { ErrorPage, NotFoundPage } from './pages'
 import { rootRoute } from './root-route'
 import { SearchPage } from './search/search-page'
+import { TripPage } from './trip-page'
 
 const mealsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -118,7 +118,7 @@ const routeTree = rootRoute.addChildren([
   createRoute({
     getParentRoute: () => rootRoute,
     path: '/travel/$planId',
-    component: TravelPlanPage,
+    component: TripPage,
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/notes', component: NotesPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/map', component: MapPage }),
