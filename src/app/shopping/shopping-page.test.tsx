@@ -30,9 +30,18 @@ function show(path: string, shopping: unknown[], prices: unknown[] = []) {
   setTables({
     profiles,
     accounts: [{ id: 'bank', name: 'Rekening', type: 'bank', initial_balance: 0 }],
-    recipes: [{ id: 'soup', name: 'Soto', ingredients: 'Ayam\nKunyit\nGaram' }],
+    recipes: [
+      { id: 'soup', name: 'Soto', ingredients: 'Ayam\nKunyit\nGaram' },
+      { id: 'tempeh', name: 'Tempe goreng', ingredients: 'Tempe\nGaram' },
+    ],
     meal_plans: [
-      { id: 'm', meal_date: '2026-12-10', meal_type: 'malam', recipe_id: 'soup' },
+      {
+        id: 'm',
+        meal_date: '2026-12-10',
+        meal_type: 'malam',
+        menu_description: 'Soto',
+        recipe_id: 'soup',
+      },
     ],
     shopping_items: shopping,
     latest_item_prices: prices,
@@ -106,6 +115,36 @@ test('adds up the prices of the last receipts and says what it does not know', a
 test('warns when the list costs more than what is left for it', async () => {
   show('/meals/shopping', [item('Beras')], [price('Beras', 9_000_000)])
   expect(await screen.findByText(/^Kurang Rp.* dari yang bisa dipakai\.$/)).toBeVisible()
+})
+
+test('offers a cheaper recipe only when the list costs too much', async () => {
+  const prices = [price('Ayam', 9_000_000), price('Tempe', 8_000)]
+  const { user } = show('/meals/shopping', [item('Ayam'), item('Garam')], prices)
+  expect(await screen.findByText('Soto jadi Tempe goreng')).toBeVisible()
+  await user.click(
+    screen.getByRole('button', { name: 'Ganti menunya jadi Tempe goreng' }),
+  )
+  await waitFor(() => expect(recordedWrites).toHaveLength(3))
+  expect(recordedWrites).toMatchObject([
+    {
+      table: 'meal_plans',
+      action: 'upsert',
+      value: { meal_date: '2026-12-10', meal_type: 'malam', recipe_id: 'tempeh' },
+    },
+    { table: 'shopping_items', action: 'delete' },
+    {
+      table: 'shopping_items',
+      action: 'insert',
+      value: [{ title: 'Tempe' }],
+    },
+  ])
+})
+
+test('keeps the menu when the list fits what is left', async () => {
+  const prices = [price('Ayam', 20_000), price('Tempe', 8_000)]
+  show('/meals/shopping', [item('Ayam'), item('Garam')], prices)
+  expect(await screen.findByText('Sekitar 20.000')).toBeVisible()
+  expect(screen.queryByText('Menu yang lebih murah')).toBeNull()
 })
 
 test('something taken off the list by mistake can be put back', async () => {

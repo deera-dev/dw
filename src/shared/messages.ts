@@ -82,6 +82,16 @@ export const messages = {
           ? `Kira-kira habis ${total}.`
           : `Kira-kira ${total} buat ${priced} dari ${count} barang. Sisanya belum ada harganya.`,
       tooMuch: (missing: string) => `Kurang ${missing} dari yang bisa dipakai.`,
+      cheaperTitle: 'Menu yang lebih murah',
+      cheaper: (from: string, to: string) => `${from} jadi ${to}`,
+      cheaperSaving: (saving: string, unknown: string) =>
+        unknown
+          ? `Hemat sekitar ${saving}, belum termasuk ${unknown}.`
+          : `Hemat sekitar ${saving}.`,
+      cheaperRemoved: (titles: string) => `Dihapus dari daftar: ${titles}.`,
+      cheaperAdded: (titles: string) => `Ditambah: ${titles}.`,
+      cheaperSwap: 'Ganti menunya',
+      cheaperSwapTo: (name: string) => `Ganti menunya jadi ${name}`,
       justBought: (count: number) => `Baru dibeli, ${count} barang`,
       putBack: 'Balikin',
       putBackItem: (title: string) => `Balikin ${title}`,
@@ -866,6 +876,8 @@ export const messages = {
     change: 'Ubah',
     changeLine: (title: string) => `Ubah ${title}`,
     drop: 'Buang yang ini',
+    dropReceipt: 'Buang struk ini',
+    dropItem: 'Buang',
     dropLine: (title: string) => `Buang ${title}`,
     whichTime: 'Jam yang mana?',
     timePassed: 'Waktunya sudah lewat. Pilih yang masih nanti.',
@@ -895,6 +907,11 @@ export const messages = {
         `${count} transaksi dilewati, belum berhasil dibayar.`,
       notRead: (count: number) => `${count} foto belum terbaca.`,
       tooMany: (most: number) => `Paling banyak ${most} foto sekali kirim.`,
+      items: 'Harga barangnya ikut disimpan',
+      pricesLost: 'Harga barangnya belum tersimpan.',
+      forListItem: (title: string) => `Cocok sama ${title} di daftar belanja`,
+      pieces: (count: string, each: string) => `${count} buah, ${each} per buah`,
+      weight: (count: string, each: string) => `${count} kg, ${each} per kg`,
       twin: (record: string) => `Mirip yang sudah tercatat: ${record}.`,
       doubts: {
         amount: 'Angkanya kurang jelas. Cek jumlahnya.',

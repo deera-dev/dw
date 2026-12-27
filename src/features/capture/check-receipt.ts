@@ -1,7 +1,7 @@
 import { addDays, toDateKey } from '@/shared/local-date'
 import type { MoneyNote } from './entry'
-import type { Doubt } from './note-line'
-import type { ReceiptAnswer, ReceiptTransaction } from './receipt-answer'
+import type { Doubt, ReceiptItem } from './note-line'
+import type { AnsweredItem, ReceiptAnswer, ReceiptTransaction } from './receipt-answer'
 
 export type ReceiptReading = {
   entry: MoneyNote
@@ -9,10 +9,12 @@ export type ReceiptReading = {
   category: string
   time: string | null
   doubts: Doubt[]
+  items: ReceiptItem[]
 }
 
 const MOST_MONEY = 10_000_000_000
 const LONGEST_LABEL = 80
+const MOST_THINGS = 1000
 const YEAR = 366
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 const WRITTEN_AMOUNT = /\d[\d.,\s]*/
@@ -43,12 +45,44 @@ function sum(parts: number[]): number {
   return parts.reduce((total, part) => total + part, 0)
 }
 
+function joinSame(items: ReceiptItem[]): ReceiptItem[] {
+  const joined = new Map<string, ReceiptItem>()
+  for (const item of items) {
+    const key = [item.name.toLowerCase(), item.unit, item.total / item.quantity].join()
+    const { quantity, total } = joined.get(key) ?? { quantity: 0, total: 0 }
+    joined.set(key, {
+      ...item,
+      quantity: quantity + item.quantity,
+      total: total + item.total,
+    })
+  }
+  return [...joined.values()]
+}
+
+function checkItem(item: AnsweredItem, titles: string[]): ReceiptItem[] {
+  const { quantity, unit, total } = item
+  const name = tidyLabel(item.name)
+  const isCount = quantity > 0 && quantity <= MOST_THINGS
+  const isWhole = unit === 'kg' || Number.isInteger(quantity)
+  const isPrice = total !== null && Number.isInteger(total) && total > 0
+  if (!name || !isCount || !isWhole || !isPrice || total > MOST_MONEY) return []
+  const listName = titles.find((title) => title === item.listName) ?? null
+  return [{ name, listName, quantity, unit, total }]
+}
+
+function addsUp({ items, parts, amount }: ReceiptTransaction): boolean {
+  const prices = items.flatMap(({ total }) => total ?? [])
+  if (prices.length < items.length || prices.length + parts.length === 0) return true
+  return sum([...prices, ...parts]) === amount
+}
+
 function checkTransaction(
   transaction: ReceiptTransaction,
   now: Date,
   fallbackLabel: string,
+  titles: string[],
 ): ReceiptReading {
-  const { direction, amount, parts, unsure } = transaction
+  const { direction, amount, items, unsure } = transaction
   const today = toDateKey(now)
   const isAmount = Number.isInteger(amount) && amount > 0 && amount <= MOST_MONEY
   const isPrinted = readPrinted(transaction.printedTotal) === amount
@@ -56,7 +90,7 @@ function checkTransaction(
   const date = isDay(transaction.date, today) ? transaction.date : null
   const doubts: Doubt[] = []
   if (!isAmount || !isPrinted || unsure.includes('amount')) doubts.push('amount')
-  else if (parts.length > 0 && sum(parts) !== amount) doubts.push('parts')
+  else if (!addsUp(transaction)) doubts.push('parts')
   if (!date || unsure.includes('date')) doubts.push('date')
   if (!label || unsure.includes('merchant')) doubts.push('merchant')
   if (unsure.includes('account')) doubts.push('account')
@@ -73,6 +107,10 @@ function checkTransaction(
     category: direction === 'transfer' ? '' : (transaction.category ?? ''),
     time: transaction.time && CLOCK.test(transaction.time) ? transaction.time : null,
     doubts,
+    items:
+      direction === 'out'
+        ? joinSame(items.flatMap((item) => checkItem(item, titles)))
+        : [],
   }
 }
 
@@ -80,10 +118,11 @@ export function checkReceipt(
   { transactions }: ReceiptAnswer,
   now: Date,
   fallbackLabel: string,
+  titles: string[] = [],
 ) {
   const finished = transactions.filter(({ isFinished }) => isFinished)
   return {
-    readings: finished.map((one) => checkTransaction(one, now, fallbackLabel)),
+    readings: finished.map((one) => checkTransaction(one, now, fallbackLabel, titles)),
     unfinished: transactions.length - finished.length,
   }
 }

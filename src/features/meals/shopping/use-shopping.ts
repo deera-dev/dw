@@ -16,7 +16,7 @@ import { missingIngredients } from './ingredients'
 import { fetchItemPrices } from './prices-api'
 
 const KEYS = [queryKeys.shoppingItems]
-const DAYS_AHEAD = 2
+export const DAYS_AHEAD = 2
 
 export function useShopping() {
   const { data, isError } = useQuery({
