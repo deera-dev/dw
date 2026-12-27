@@ -27,6 +27,7 @@ const MOST_CATEGORIES = 40
 const text = messages.capture.receipts
 
 type Outcome = {
+  file: File
   failure: AiFailure | null
   isClosed: boolean
   isEmpty: boolean
@@ -34,7 +35,7 @@ type Outcome = {
   unfinished: number
 }
 
-const NOTHING: Outcome = {
+const NOTHING: Omit<Outcome, 'file'> = {
   failure: null,
   isClosed: false,
   isEmpty: false,
@@ -106,7 +107,11 @@ export function useReceiptReading() {
     }
   }
 
-  async function readOne(file: File, books: ReceiptBooks, now: Date): Promise<Outcome> {
+  async function readOne(
+    file: File,
+    books: ReceiptBooks,
+    now: Date,
+  ): Promise<Omit<Outcome, 'file'>> {
     const picture = await shrinkPicture(file).catch(() => null)
     if (!picture) return { ...NOTHING, isClosed: true }
     const [answer, known] = await Promise.all([
@@ -131,22 +136,27 @@ export function useReceiptReading() {
       useReceiptStore.setState({
         progress: { done: outcomes.length, total: files.length },
       })
-    useReceiptStore.setState({ report: null })
+    useReceiptStore.setState(({ unread }) => ({
+      report: null,
+      unread: unread.filter((file) => !files.includes(file)),
+    }))
     showProgress()
     const now = new Date()
     const books = await loadReceiptBooks()
     async function work() {
       for (let file = waiting.shift(); file; file = waiting.shift()) {
-        const failed = (): Outcome => ({ ...NOTHING, failure: AWAY })
-        outcomes.push(await readOne(file, books, now).catch(failed))
+        const failed = () => ({ ...NOTHING, failure: AWAY })
+        outcomes.push({ ...(await readOne(file, books, now).catch(failed)), file })
         showProgress()
       }
     }
     await Promise.all(Array.from({ length: AT_ONCE }, work))
-    useReceiptStore.setState({
+    const failed = outcomes.flatMap(({ failure, file }) => (failure ? file : []))
+    useReceiptStore.setState(({ unread }) => ({
       progress: null,
       report: describeOutcomes(outcomes, chosen.length > files.length),
-    })
+      unread: [...unread, ...failed],
+    }))
   }
 
   return { read }

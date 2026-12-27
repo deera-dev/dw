@@ -36,6 +36,7 @@ type ReceiptState = {
   pictures: Record<string, string>
   progress: Progress | null
   report: string | null
+  unread: File[]
 }
 
 function readKept(): NoteLine[] {
@@ -55,7 +56,7 @@ function keep(lines: NoteLine[]) {
   }
 }
 
-const EMPTY = { pictures: {}, progress: null, report: null }
+const EMPTY = { pictures: {}, progress: null, report: null, unread: [] }
 
 export const useReceiptStore = create<ReceiptState>(() => ({
   ...EMPTY,

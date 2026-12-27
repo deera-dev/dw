@@ -842,7 +842,7 @@ export const messages = {
       repeated: (count: number) => `${count} transaksi di foto ini sudah tercatat.`,
       unfinished: (count: number) =>
         `${count} transaksi dilewati, belum berhasil dibayar.`,
-      notRead: (count: number) => `${count} foto belum terbaca. Pilih lagi fotonya.`,
+      notRead: (count: number) => `${count} foto belum terbaca.`,
       tooMany: (most: number) => `Paling banyak ${most} foto sekali kirim.`,
       twin: (record: string) => `Mirip yang sudah tercatat: ${record}.`,
       doubts: {

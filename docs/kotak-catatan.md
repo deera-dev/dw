@@ -42,6 +42,7 @@ Denny, 27 Desember 2026: "saya cuma input screenshot atau foto dari struk transa
 - **Tidak dobel:** foto yang sama tidak tercatat dua kali. Belanja yang sudah masuk dari email bank atau diketik akan digabung. Yang mirip catatan lama diberi tahu sebelum disimpan.
 - **Isi ulang dompet digital** jadi pindah uang, bukan pengeluaran.
 - **Belum dibayar, gagal, atau dibatalkan** dilewati dan disebut jumlahnya.
+- **Belum terbaca** karena Claude sibuk atau internet putus: fotonya ditahan selama DW terbuka, dengan tombol **Coba lagi**.
 - **Fotonya tidak disimpan DW.** Yang tersisa di HP hanya hasil bacaannya, sampai disimpan atau dibuang.
 
 ## Yang bisa ditaruh
