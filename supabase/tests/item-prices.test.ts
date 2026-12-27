@@ -56,7 +56,8 @@ test('the newest price counts, and an undone receipt no longer does', async () =
 
 test('takes what was on the list off it, once', async () => {
   await db.run(
-    "insert into shopping_items (title) values ('Telur satu papan'), ('Sabun')",
+    `insert into shopping_items (title, created_at) values
+     ('Telur satu papan', '2026-12-10T19:00:00+07:00'), ('Sabun', '2026-12-09T08:00:00+07:00')`,
   )
   const { entry_id: id } = await receipt('10')
   const items = [{ name: 'Telur ayam', listName: 'Telur satu papan', total: 28_000 }]
@@ -74,6 +75,18 @@ test('takes what was on the list off it, once', async () => {
        join item_prices p on p.title = s.title and p.created_at = s.cleared_at`,
     ),
   ).toEqual(['Telur satu papan'])
+})
+
+test('an older receipt leaves what was put on the list later', async () => {
+  await db.run(
+    "insert into shopping_items (title, created_at) values ('Telur', '2026-12-11T00:30:00+07:00')",
+  )
+  const { entry_id: id } = await receipt('10')
+  await keep(id, [{ name: 'Telur ayam', listName: 'Telur', total: 28_000 }])
+  expect(await prices()).toEqual({ Telur: 28_000 })
+  expect(
+    await db.value('select count(*)::int from shopping_items where cleared_at is null'),
+  ).toBe(1)
 })
 
 test('a stranger can neither read nor add prices', async () => {

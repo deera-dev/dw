@@ -58,6 +58,8 @@ begin
       where e.id = p_entry_id
         and e.status <> 'undone'
         and lower(btrim(i.item ->> 'listName')) = lower(btrim(s.title))
+        and (s.created_at at time zone 'Asia/Jakarta')::date
+          <= (e.occurred_at at time zone 'Asia/Jakarta')::date
     );
 end;
 $$;
