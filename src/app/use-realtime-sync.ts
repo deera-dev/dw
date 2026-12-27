@@ -20,6 +20,8 @@ const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   travel_plans: [queryKeys.travelPlans],
   travel_wishlist: [queryKeys.travelWishlist],
   travel_checklist_items: [queryKeys.travelChecklist],
+  locations: [queryKeys.locations],
+  saved_places: [queryKeys.savedPlaces],
   activity_log: [queryKeys.activityLog],
   weight_logs: [queryKeys.weights],
   blood_pressure_logs: [queryKeys.pressures],

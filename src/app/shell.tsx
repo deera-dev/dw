@@ -1,5 +1,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { LoginPage } from '@/features/login/login-page'
+import { useLocationSender } from '@/features/map/use-location-sender'
 import { useSessionStore } from '@/shared/session/session-store'
 import { Loading } from '@/shared/ui/loading'
 import { TabBar } from './tab-bar'
@@ -8,6 +9,7 @@ import { useRealtimeSync } from './use-realtime-sync'
 export function Shell() {
   const { session, loading } = useSessionStore()
   useRealtimeSync(Boolean(session))
+  useLocationSender()
 
   if (loading) return <Loading />
   if (!session) return <LoginPage />

@@ -61,6 +61,17 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 ## Jalan-jalan
 - "Sudah jalan" mencatat biayanya sebagai uang keluar dan menyimpan id transaksinya di rencana. Kalau rencananya dibuka lagi, transaksinya ikut dihapus. Kalau menyimpan rencananya gagal, transaksi yang baru dibuat dibatalkan supaya tidak tercatat dua kali.
 
+## Peta
+- Lokasi hanya terkirim selama DW terbuka, dan hanya dari HP yang menyalakannya. Browser tidak bisa mengirim lokasi di latar belakang.
+- Posisi dikirim setiap pindah 50 meter atau 90 detik. Tabel `locations` hanya menyimpan posisi terakhir, satu baris per orang. Tidak ada jejak perjalanan.
+- `arrived_at` tetap selama masih di radius 100 meter, dan diisi ulang waktu pindah.
+- Posisi 0,0 berarti orangnya belum pernah berbagi.
+- 8 meter per detik dianggap di jalan. Menginap berarti sudah 5 jam di satu tempat dan sampai antara jam 20.00 dan 05.00.
+- Peta dan pencarian memakai Google Maps dengan `VITE_GOOGLE_MAPS_KEY`. Tanpa kunci itu, petanya tidak muncul, tapi daftar tempat, tempel link, dan rute tetap jalan.
+- Kuncinya terlihat di browser, jadi wajib dibatasi ke alamat DW dan ke Maps JavaScript API serta Places API (New).
+- Pencarian memakai token sesi dan hanya meminta `location`, supaya biayanya tetap di kelas termurah. Nama tempat diambil dari saran pencariannya.
+- Link pendek `maps.app.goo.gl` tidak bisa dibaca dari browser. Itu butuh server.
+
 ## Riwayat dan salinan data
 - Riwayat diisi trigger di database. Aplikasi hanya membaca.
 - Supabase memberi paling banyak 1.000 baris sekali minta. Hitungan saldo dan salinan data memakai `unwrapAll`, yang meminta lagi sampai habis.

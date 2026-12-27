@@ -13,6 +13,7 @@ import { ExercisePage } from '@/features/health/exercise/exercise-page'
 import { HealthLayout } from '@/features/health/health-layout'
 import { PregnancyPage } from '@/features/health/pregnancy/pregnancy-page'
 import { HistoryPage } from '@/features/history/history-page'
+import { MapPage } from '@/features/map/map-page'
 import { MealsLayout } from '@/features/meals/meals-layout'
 import { PlanPage } from '@/features/meals/plan-page'
 import { RecipePage } from '@/features/meals/recipe-page'
@@ -149,6 +150,7 @@ const routeTree = rootRoute.addChildren([
     path: '/travel/$planId',
     component: TravelPlanPage,
   }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/map', component: MapPage }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: '/history',
