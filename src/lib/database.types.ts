@@ -293,6 +293,8 @@ export type Database = {
           position: number
           price: number
           title: string
+          total: number
+          unit: string
         }
         Insert: {
           bought_on: string
@@ -302,6 +304,8 @@ export type Database = {
           position: number
           price: number
           title: string
+          total: number
+          unit: string
         }
         Update: {
           bought_on?: string
@@ -311,6 +315,8 @@ export type Database = {
           position?: number
           price?: number
           title?: string
+          total?: number
+          unit?: string
         }
         Relationships: []
       }
@@ -1568,7 +1574,13 @@ export type Database = {
       }
       latest_item_prices: {
         Args: Record<PropertyKey, never>
-        Returns: { bought_on: string; price: number; title: string }[]
+        Returns: {
+          bought_on: string
+          price: number
+          title: string
+          total: number
+          unit: string
+        }[]
       }
       move_between_pockets: {
         Args: {

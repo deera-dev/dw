@@ -18,6 +18,14 @@ const item = (title: string, patch = {}) => ({
   ...patch,
 })
 
+const price = (title: string, amount: number) => ({
+  title,
+  unit: 'piece',
+  price: amount,
+  total: amount,
+  bought_on: '2026-12-08',
+})
+
 function show(path: string, shopping: unknown[], prices: unknown[] = []) {
   setTables({
     profiles,
@@ -85,7 +93,7 @@ test('adds up the prices of the last receipts and says what it does not know', a
   show(
     '/meals/shopping',
     [item('Telur satu papan'), item('Sabun')],
-    [{ title: 'Telur', price: 28_000, bought_on: '2026-12-08' }],
+    [price('Telur', 28_000)],
   )
   expect(await screen.findByText('Sekitar 28.000')).toBeVisible()
   expect(
@@ -96,11 +104,7 @@ test('adds up the prices of the last receipts and says what it does not know', a
 })
 
 test('warns when the list costs more than what is left for it', async () => {
-  show(
-    '/meals/shopping',
-    [item('Beras')],
-    [{ title: 'Beras', price: 9_000_000, bought_on: '2026-12-08' }],
-  )
+  show('/meals/shopping', [item('Beras')], [price('Beras', 9_000_000)])
   expect(await screen.findByText(/^Kurang Rp.* dari yang bisa dipakai\.$/)).toBeVisible()
 })
 

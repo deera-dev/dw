@@ -9,13 +9,16 @@ type Item = {
   name: string
   listName?: string | null
   quantity?: number
+  unit?: 'piece' | 'kg'
   total: number
 }
 
 const keep = (entryId: string, items: Item[]) =>
   db.run('select record_receipt_items($1, $2)', [
     entryId,
-    JSON.stringify(items.map((item) => ({ listName: null, quantity: 1, ...item }))),
+    JSON.stringify(
+      items.map((item) => ({ listName: null, quantity: 1, unit: 'piece', ...item })),
+    ),
   ])
 
 const prices = () =>
@@ -26,15 +29,19 @@ const prices = () =>
 const receipt = (day: string) =>
   send({ source: 'statement', occurred_at: `2026-12-${day}T10:00:00+07:00` })
 
-test('keeps the price of one piece, and the whole line when it was weighed', async () => {
+test('keeps the price of one piece or one kilo', async () => {
   const { entry_id: id } = await receipt('10')
   await keep(id, [
     { name: 'Susu', quantity: 2, total: 37_000 },
-    { name: 'Jeruk', quantity: 0.45, total: 13_500 },
+    { name: 'Jeruk', quantity: 0.45, unit: 'kg', total: 13_500 },
+    { name: 'Rusak', quantity: 0, total: 9_000 },
     { name: ' ', total: 5_000 },
     { name: 'Kantong', total: 0 },
   ])
-  expect(await prices()).toEqual({ Susu: 18_500, Jeruk: 13_500 })
+  expect(await prices()).toEqual({ Susu: 18_500, Jeruk: 30_000 })
+  expect(
+    await db.value("select total from latest_item_prices() where title = 'Jeruk'"),
+  ).toBe(13_500)
 })
 
 test('the newest price counts, and an undone receipt no longer does', async () => {

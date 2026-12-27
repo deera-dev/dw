@@ -2,7 +2,9 @@ create table public.item_prices (
   entry_id uuid not null references public.money_entries (id) on delete cascade,
   position smallint not null check (position > 0),
   title text not null check (char_length(btrim(title)) between 1 and 80),
+  unit text not null check (unit in ('piece', 'kg')),
   price bigint not null check (price > 0),
+  total bigint not null check (total > 0),
   bought_on date not null,
   created_by uuid not null default auth.uid() references public.profiles (id),
   created_at timestamptz not null default now(),
@@ -28,20 +30,14 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  insert into public.item_prices (entry_id, position, title, price, bought_on)
+  insert into public.item_prices (entry_id, position, title, unit, price, total, bought_on)
   select
     e.id,
     i.position,
     left(btrim(coalesce(i.item ->> 'listName', i.item ->> 'name')), 80),
-    round(
-      (i.item ->> 'total')::numeric
-      / case
-          when (i.item ->> 'quantity')::numeric >= 1
-            and (i.item ->> 'quantity')::numeric % 1 = 0
-          then (i.item ->> 'quantity')::numeric
-          else 1
-        end
-    ),
+    i.item ->> 'unit',
+    greatest(round((i.item ->> 'total')::numeric / (i.item ->> 'quantity')::numeric), 1),
+    round((i.item ->> 'total')::numeric),
     (e.occurred_at at time zone 'Asia/Jakarta')::date
   from public.money_entries e
   cross join lateral jsonb_array_elements(p_items) with ordinality i (item, position)
@@ -49,6 +45,7 @@ begin
     and e.status <> 'undone'
     and btrim(coalesce(i.item ->> 'listName', i.item ->> 'name', '')) <> ''
     and (i.item ->> 'total')::numeric >= 1
+    and (i.item ->> 'quantity')::numeric > 0
   on conflict (entry_id, position) do nothing;
 
   update public.shopping_items s
@@ -66,12 +63,13 @@ end;
 $$;
 
 create function public.latest_item_prices()
-returns table (title text, price bigint, bought_on date)
+returns table (title text, unit text, price bigint, total bigint, bought_on date)
 language sql
 stable
 set search_path = ''
 as $$
-  select distinct on (lower(btrim(p.title))) p.title, p.price, p.bought_on
+  select distinct on (lower(btrim(p.title)))
+    p.title, p.unit, p.price, p.total, p.bought_on
   from public.item_prices p
   join public.money_entries e on e.id = p.entry_id
   where e.status <> 'undone'

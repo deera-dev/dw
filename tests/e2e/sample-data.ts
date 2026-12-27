@@ -13,6 +13,7 @@ import {
   transferRules,
 } from './sample-money-entries'
 import { moneyPlan } from './sample-money-plan'
+import { shoppingTables } from './sample-shopping'
 import { dateKey, daysAgo, month, now } from './sample-time'
 import { travelTables } from './sample-travel'
 
@@ -122,16 +123,7 @@ export const tables: Record<string, unknown> = {
     { id: 'r2', name: 'Tempe goreng', ingredients: 'Tempe, bawang putih' },
     { id: 'r3', name: 'Sayur asem', ingredients: 'Kacang panjang, jagung, asam' },
   ],
-  shopping_items: [
-    { id: 's1', title: 'Telur satu papan', is_done: true, cleared_at: null },
-    { id: 's2', title: 'Sabun cuci piring', is_done: false, cleared_at: null },
-    { id: 's3', title: 'Beras 5 kg', is_done: false, cleared_at: null },
-    { id: 's4', title: 'Garam', is_done: true, cleared_at: now.toISOString() },
-  ],
-  latest_item_prices: [
-    { title: 'Telur', price: 28_000, bought_on: dateKey(3) },
-    { title: 'Beras 5 kg', price: 74_500, bought_on: dateKey(9) },
-  ],
+  ...shoppingTables,
   meal_plans: [
     {
       id: 'p1',

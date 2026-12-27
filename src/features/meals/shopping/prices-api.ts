@@ -7,11 +7,18 @@ export type ReceiptItem = {
   name: string
   listName: string | null
   quantity: number
+  unit: 'piece' | 'kg'
   total: number
 }
 
 const priceList = z.array(
-  z.object({ title: z.string(), price: z.number(), bought_on: z.string() }),
+  z.object({
+    title: z.string(),
+    unit: z.enum(['piece', 'kg']),
+    price: z.number(),
+    total: z.number(),
+    bought_on: z.string(),
+  }),
 )
 
 export type ItemPrice = z.infer<typeof priceList>[number]

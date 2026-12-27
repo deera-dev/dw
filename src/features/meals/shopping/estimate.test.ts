@@ -3,7 +3,9 @@ import { estimateList, priceOf } from './estimate'
 
 const price = (title: string, amount: number, bought_on = '2026-12-10') => ({
   title,
+  unit: 'piece' as const,
   price: amount,
+  total: amount,
   bought_on,
 })
 
@@ -24,6 +26,17 @@ test.each([
   ['2 kg', null],
 ])('%s', (title, amount) => {
   expect(priceOf(title, prices)).toBe(amount)
+})
+
+test.each([
+  ['Jeruk', 13_500],
+  ['Jeruk 2 kg', 60_000],
+  ['Jeruk 1,5 kilo', 45_000],
+  ['Jeruk 500 gram', 15_000],
+  ['jeruk setengah kg', 15_000],
+])('weighed: %s', (title, amount) => {
+  const oranges = { ...price('Jeruk', 30_000), unit: 'kg' as const, total: 13_500 }
+  expect(priceOf(title, [oranges])).toBe(amount)
 })
 
 test('adds only what has a price', () => {
