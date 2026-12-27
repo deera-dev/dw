@@ -23,6 +23,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   plan: { href: '/money/plan' },
   addPocket: { href: '/money/plan', overlay: 'pocket-new' },
   review: { href: '/money/review' },
+  automation: { href: '/money/automation' },
   summary: { href: '/money/summary' },
   accounts: { href: '/money/accounts' },
   meals: { href: '/meals' },

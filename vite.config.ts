@@ -25,7 +25,10 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       testTimeout: 20_000,
-      include: ['src/**/*.test.{ts,tsx}', '{config,proposals,supabase}/**/*.test.ts'],
+      include: [
+        'src/**/*.test.{ts,tsx}',
+        '{config,proposals,supabase,workers}/**/*.test.ts',
+      ],
       setupFiles: ['./src/test/setup.ts'],
     },
   }
