@@ -2,7 +2,7 @@
 
 Satu kotak di Beranda untuk mencatat apa saja, diketik, didikte, atau difoto. DW yang menaruhnya. Denny, 27 Desember 2026: "Boleh pakai AI", untuk kotak ini saja. Ringkasan dan hitungan lain tetap rumus di kode.
 
-Status: kotaknya di Beranda (`src/app/capture`), pembaca di HP (`src/features/capture`), dan halaman Catatan sudah ditulis. Bagian AI dan tabelnya (`proposals/note-box`) belum dipasang dan menunggu persetujuan Denny. Langkahnya di `pasang-kotak-catatan.md`.
+Status: kotaknya di Beranda (`src/app/capture`), pembaca di HP (`src/features/capture`), dan halaman Catatan sudah jalan. Tabelnya dipasang 27 Desember 2026. Fungsi AI-nya (`proposals/note-box`) belum dipasang, jadi `ai-switch.ts` masih mati: tombol Foto belum tampil, dan kalimat yang tidak jelas langsung masuk Catatan. Langkahnya di `pasang-kotak-catatan.md`.
 
 ## Urutannya
 1. Kalimat dibaca di HP dulu (`readNote`). Kalau setiap bagiannya jelas, AI tidak dipanggil dan tidak ada yang dikirim keluar.
@@ -76,6 +76,6 @@ Memakai tombol mikrofon di papan ketik HP, bukan tombol sendiri. Dicek 27 Desemb
 ## Catatan
 Halaman di Lainnya, isinya catatan bebas dan yang belum ketaruh. Bisa diubah, dihapus, atau ditaruh lagi lewat kotaknya. Yang sudah ketaruh hilang dari daftar, dan muncul lagi kalau dibatalkan.
 
-## Tabel baru yang diusulkan
+## Tabelnya
 - `notes`: isi, siapa yang mencatat, dan kapan ditaruh. Kalimat yang langsung ketaruh tidak disimpan di sini.
 - `note_ai_usage`: tanggal dan jumlah panggilan, untuk batas harian. Biayanya dilihat di Console Claude.

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isAiInstalled } from '@/features/capture/ai-switch'
 import { type AiFailure, askAi } from '@/features/capture/ask-ai'
 import { checkAnswer } from '@/features/capture/check-answer'
 import type { NoteEntry } from '@/features/capture/entry'
@@ -27,7 +28,7 @@ export function useReading(takeIds: (count: number) => string[]) {
     })
     const writer = people.find(({ isMe }) => isMe)?.name
     const partner = people.find(({ isMe }) => !isMe)?.name
-    if (!writer || !partner) return asNote(null)
+    if (!isAiInstalled || !writer || !partner) return asNote(null)
     const answer = await askAi({
       note,
       now: `${toDateKey(now)}T${toClock(now)}`,

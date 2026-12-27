@@ -14,6 +14,7 @@ import {
   today,
 } from './test-support/receipts'
 
+vi.mock('@/features/capture/ai-switch', () => ({ isAiInstalled: true }))
 vi.mock('@/features/capture/shrink-picture', () => ({ shrinkPicture: vi.fn() }))
 
 beforeEach(startReceipts)

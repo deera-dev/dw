@@ -1,4 +1,5 @@
 import type { FormEvent, KeyboardEvent } from 'react'
+import { isAiInstalled } from '@/features/capture/ai-switch'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { FormMessage } from '@/shared/ui/form-message'
@@ -63,7 +64,7 @@ export function NoteBox() {
             className="field-sizing-content max-h-40 min-h-15 min-w-0 flex-1 resize-none rounded-control bg-raised px-4 py-4 text-ink placeholder:text-faint placeholder:opacity-100"
           />
           <div className="shrink-0">
-            {box.text || box.busy ? (
+            {box.text || box.busy || !isAiInstalled ? (
               <Button type="submit" busy={box.busy && !box.isReviewing}>
                 {messages.capture.submit}
               </Button>

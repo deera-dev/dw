@@ -12,8 +12,8 @@ Langkah 1 sampai 3 dikerjakan Denny. Langkah 4 dan 5 mengubah Supabase yang dipa
 1. Buat akun di platform.claude.com dan isi saldo $10. Biarkan isi ulang otomatis mati, jadi kalau saldonya habis AI-nya berhenti.
 2. Buat workspace khusus DW dan pasang batas belanja $10 sebulan.
 3. Buat kunci di workspace itu, lalu langsung tempel di Supabase, Edge Functions, Secrets, dengan nama `ANTHROPIC_API_KEY`. Kuncinya tidak boleh masuk repo, chat, atau file.
-4. Pindahkan isi `proposals/note-box` ke `supabase`, lalu jalankan `20261227150000_note_ai_usage.sql` dan `20261227151000_notes.sql` di `supabase/migrations`. Selama masih di `proposals`, tidak ada layanan yang bisa memasangnya sendiri waktu `main` berubah.
-5. Pasang fungsinya: `supabase functions deploy file-note`, atau lewat editor di dashboard dengan nama persis `file-note`. `verify_jwt` mati karena fungsinya memeriksa akunnya sendiri lewat `claim_note_ai_call`.
+4. Tabelnya sudah dijalankan 27 Desember 2026 (`20261227150000_note_ai_usage.sql` dan `20261227151000_notes.sql`).
+5. Pasang fungsinya: `supabase functions deploy file-note`, atau lewat editor di dashboard dengan nama persis `file-note`. Selama fungsinya masih di `proposals`, tidak ada layanan yang bisa memasangnya sendiri waktu `main` berubah. `verify_jwt` mati karena fungsinya memeriksa akunnya sendiri lewat `claim_note_ai_call`.
 
 Tulisan dibaca `claude-haiku-5-5`, foto dibaca `claude-sonnet-5-6`. Untuk menggantinya, isi secret `NOTE_AI_MODEL` atau `RECEIPT_AI_MODEL`. Tidak perlu memasang ulang.
 

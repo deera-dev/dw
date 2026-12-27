@@ -140,3 +140,13 @@ test('a line the server already has counts as saved', async () => {
   await write('minum 2 gelas')
   expect(await screen.findByText('Tersimpan: Minum, 2 gelas')).toBeVisible()
 })
+
+test('a note that is not clear is kept as it is, without asking the AI', async () => {
+  await write('tadi ketemu teman lama')
+  expect(await screen.findByText('Disimpan di Catatan.')).toBeVisible()
+  expect(recordedWrites[0]).toMatchObject({
+    table: 'notes',
+    value: { body: 'tadi ketemu teman lama' },
+  })
+  expect(screen.queryByLabelText('Foto')).toBeNull()
+})

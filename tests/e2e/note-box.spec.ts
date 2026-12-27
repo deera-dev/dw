@@ -41,31 +41,3 @@ test('a note without a place is saved as it is', async ({ page }, testInfo) => {
   await expect(page.getByText('Disimpan di Catatan.')).toBeVisible()
   await expectToFit(page, testInfo, 'note-as-note')
 })
-
-test('an answer of the AI is shown before it is saved', async ({ page }, testInfo) => {
-  const items = [
-    {
-      kind: 'exercise',
-      quote: 'lari sejam',
-      isPartner: false,
-      activity: 'lari',
-      minutes: 60,
-    },
-    { kind: 'trip', quote: 'mau ke kota contoh', destination: 'kota contoh', date: null },
-    { kind: 'unplaced', quote: 'tadi ketemu teman lama' },
-  ]
-  await page.route('**/functions/v1/file-note', (route) =>
-    route.fulfill({
-      headers: {
-        'access-control-allow-origin': '*',
-        'access-control-allow-headers': '*',
-      },
-      json: { items },
-    }),
-  )
-  await write(page, 'lari sejam, mau ke kota contoh, tadi ketemu teman lama')
-  await expect(page.getByRole('dialog')).toContainText('60 menit')
-  await expect(page.getByRole('dialog')).toContainText('tadi ketemu teman lama')
-  await expectLargeTargets(page)
-  await expectToFit(page, testInfo, 'note-review-ai')
-})

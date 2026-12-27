@@ -119,11 +119,10 @@ test('the main button stays above the tabs', async ({ page }) => {
   for (const [path, name] of [
     ['/money', 'Catat transaksi'],
     ['/calendar', 'Tambah pengingat'],
-    ['/', 'Foto'],
+    ['/', 'Catat'],
   ] as const) {
     await page.goto(path)
-    const action = page.getByRole('button', { name, exact: true })
-    const button = await action.or(page.getByLabel(name, { exact: true })).boundingBox()
+    const button = await page.getByRole('button', { name, exact: true }).boundingBox()
     const tabs = await page.getByRole('link', { name: 'Kalender' }).boundingBox()
     expect(button && tabs && button.y + button.height).toBeLessThan(tabs?.y ?? 0)
   }

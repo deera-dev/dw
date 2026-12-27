@@ -13,6 +13,8 @@ import {
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
 
+vi.mock('@/features/capture/ai-switch', () => ({ isAiInstalled: true }))
+
 const today = toDateKey(new Date())
 const invoke = vi.fn()
 

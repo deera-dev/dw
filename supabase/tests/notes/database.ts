@@ -6,7 +6,7 @@ export const DENNY = '00000000-0000-4000-8000-000000000001'
 export const WULAN = '00000000-0000-4000-8000-000000000002'
 export const STRANGER = '00000000-0000-4000-8000-000000000009'
 
-const MIGRATIONS = 'proposals/note-box/migrations'
+const MIGRATIONS = 'supabase/migrations'
 
 const EXISTING_SCHEMA = `
   create role anon;
