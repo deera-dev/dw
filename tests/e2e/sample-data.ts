@@ -126,6 +126,11 @@ export const tables: Record<string, unknown> = {
     { id: 's1', title: 'Telur satu papan', is_done: true, cleared_at: null },
     { id: 's2', title: 'Sabun cuci piring', is_done: false, cleared_at: null },
     { id: 's3', title: 'Beras 5 kg', is_done: false, cleared_at: null },
+    { id: 's4', title: 'Garam', is_done: true, cleared_at: now.toISOString() },
+  ],
+  latest_item_prices: [
+    { title: 'Telur', price: 28_000, bought_on: dateKey(3) },
+    { title: 'Beras 5 kg', price: 74_500, bought_on: dateKey(9) },
   ],
   meal_plans: [
     {

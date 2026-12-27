@@ -284,6 +284,36 @@ export type Database = {
           },
         ]
       }
+      item_prices: {
+        Row: {
+          bought_on: string
+          created_at: string
+          created_by: string
+          entry_id: string
+          position: number
+          price: number
+          title: string
+        }
+        Insert: {
+          bought_on: string
+          created_at?: string
+          created_by?: string
+          entry_id: string
+          position: number
+          price: number
+          title: string
+        }
+        Update: {
+          bought_on?: string
+          created_at?: string
+          created_by?: string
+          entry_id?: string
+          position?: number
+          price?: number
+          title?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           arrived_at: string
@@ -1536,6 +1566,10 @@ export type Database = {
         Args: { p_today?: string }
         Returns: Json
       }
+      latest_item_prices: {
+        Args: Record<PropertyKey, never>
+        Returns: { bought_on: string; price: number; title: string }[]
+      }
       move_between_pockets: {
         Args: {
           p_amount: number
@@ -1552,6 +1586,10 @@ export type Database = {
       record_money_entry: {
         Args: { p_entry: Json }
         Returns: Json
+      }
+      record_receipt_items: {
+        Args: { p_entry_id: string; p_items: Json }
+        Returns: undefined
       }
       record_purchase: {
         Args: { p_purchase: Json; p_today?: string }

@@ -76,6 +76,15 @@ export const messages = {
       finish: 'Belanja selesai',
       left: (count: number) => `${count} belum dibeli`,
       name: 'Belanja',
+      about: (price: string) => `Sekitar ${price}`,
+      estimate: (total: string, priced: number, count: number) =>
+        priced === count
+          ? `Kira-kira habis ${total}.`
+          : `Kira-kira ${total} buat ${priced} dari ${count} barang. Sisanya belum ada harganya.`,
+      tooMuch: (missing: string) => `Kurang ${missing} dari yang bisa dipakai.`,
+      justBought: (count: number) => `Baru dibeli, ${count} barang`,
+      putBack: 'Balikin',
+      putBackItem: (title: string) => `Balikin ${title}`,
     },
     previousWeek: 'Minggu sebelumnya',
     nextWeek: 'Minggu berikutnya',
