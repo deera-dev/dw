@@ -3,12 +3,15 @@ import { type DrawingProps, MIRROR, type Mood } from './cat-look'
 
 type OpenMood = 'happy' | 'playful' | 'hissing'
 
+const WHISKER_DOTS = 'M39 80h.01M45 79h.01M41 85h.01M47 84h.01M43 90h.01M49 89h.01'
+
 const MOUTHS: Record<Exclude<Mood, OpenMood>, string> = {
   calm: 'M60 80v3q0 6-7 6q-4 0-6-3M60 83q0 6 7 6q4 0 6-3',
   stern: 'M60 80v4M51 90q9-6 18 0',
   thinking: 'M60 80v4M55 88q6-3 12 1',
   asleep: 'M60 80v2q0 5-5 5M60 82q0 5 5 5',
   carried: 'M60 80v5M53 88h14',
+  curious: 'M60 80v3q0 4-5 4M60 83q0 4 5 4',
 }
 
 function OpenMouth({ coat, mood }: DrawingProps) {
@@ -56,6 +59,12 @@ export function CatFace({ coat, mood }: DrawingProps) {
         <ellipse cx="47.5" cy="84" rx="16" ry="11.5" />
         <ellipse cx="72.5" cy="84" rx="16" ry="11.5" />
       </g>
+      {coat.hasHeavyLids ? null : (
+        <g fill="none" stroke={coat.marks} strokeWidth="2.6" strokeLinecap="round">
+          <path d={WHISKER_DOTS} />
+          <path d={WHISKER_DOTS} transform={MIRROR} />
+        </g>
+      )}
       <Mouth coat={coat} mood={mood} />
       <path d="M52.5 73q7.5-3 15 0q-1 6-7.5 8q-6.5-2-7.5-8z" fill={coat.nose} />
       <CatEye coat={coat} mood={mood} glance={3} />

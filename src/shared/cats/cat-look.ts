@@ -1,16 +1,24 @@
 export const SHARED_MOODS = ['calm', 'happy', 'thinking', 'asleep'] as const
 export const JOJI_MOODS = [...SHARED_MOODS, 'stern', 'hissing', 'carried'] as const
-export const JEJEN_MOODS = [...SHARED_MOODS, 'playful'] as const
+export const JEJEN_MOODS = [...SHARED_MOODS, 'playful', 'curious'] as const
 
 export type JojiMood = (typeof JOJI_MOODS)[number]
 export type JejenMood = (typeof JEJEN_MOODS)[number]
 export type Mood = JojiMood | JejenMood
 
+export type Collar = 'flowers' | 'chain'
+
 export type Coat = {
   fur: string
   shade: string
   muzzle: string
-  blaze: string | null
+  feet: string
+  marks: string
+  skull: string
+  ear: string
+  hasHeavyLids: boolean
+  isStocky: boolean
+  collar: Collar | null
   chest: string
   legs: string
   inner: string

@@ -1,3 +1,4 @@
+import { CatCollar } from './cat-collar'
 import { CatHead } from './cat-head'
 import type { DrawingProps } from './cat-look'
 
@@ -65,6 +66,7 @@ export function CarriedCat({ coat, mood }: DrawingProps) {
           <path d={frontLeg} stroke={coat.legs} strokeWidth="21" />
         </g>
       ))}
+      {coat.collar ? <CatCollar kind={coat.collar} /> : null}
       <g transform="translate(40 8)">
         <CatHead coat={coat} mood={mood} onBody />
       </g>

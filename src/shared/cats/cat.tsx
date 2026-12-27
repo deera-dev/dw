@@ -11,6 +11,7 @@ type CatProps = {
   className: string
 } & ({ who: 'joji'; mood: JojiMood } | { who: 'jejen'; mood: JejenMood })
 
+const HEAD_TILT = 'rotate(13 60 62) translate(7 7) scale(0.88)'
 const POSES: Partial<Record<Mood, typeof SittingCat>> = {
   asleep: SleepingCat,
   carried: CarriedCat,
@@ -34,7 +35,9 @@ export function Cat({
       aria-label={messages.cats.describe(who, mood)}
       aria-hidden={isNamedNearby || undefined}
     >
-      <Drawing coat={COATS[who]} mood={mood} />
+      <g transform={isHead && mood === 'curious' ? HEAD_TILT : undefined}>
+        <Drawing coat={COATS[who]} mood={mood} />
+      </g>
     </svg>
   )
 }

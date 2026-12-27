@@ -20,6 +20,7 @@ export const messages = {
       hissing: 'lagi hissing',
       carried: 'pasrah digendong',
       playful: 'lagi main',
+      curious: 'lagi penasaran',
       thinking: 'lagi mikir',
       asleep: 'lagi tidur',
     },

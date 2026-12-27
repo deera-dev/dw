@@ -9,14 +9,15 @@ const EAR_TURN: Record<Mood, number> = {
   stern: -6,
   hissing: -26,
   carried: -12,
-  playful: 4,
+  playful: 1,
+  curious: 2,
 }
-const EAR = 'M12 56C11 40 12 26 15 17c2-6 8-6 13-3l24 16z'
-const INNER_EAR = 'M20 42c0-8 0-13 1.5-17c1-3 3-3 6-1l12 8z'
-const SKULL = 'M60 23c27 0 46 14 50 36c5 30-19 49-50 49s-55-19-50-49c4-22 23-36 50-36z'
+const INNER_EAR = 'M19 43c-1-9-1-14 0-18c1-3 3-3 6-1l14 9z'
 const BLAZE =
-  'M60 34c2 16 7 24 17 31c13 7 20 15 16 25c-7 12-19 17-33 17s-26-5-33-17c-4-10 3-18 16-25c10-7 15-15 17-31z'
-const WHISKERS = 'M29 82L5 78M29 88L6 93'
+  'M60 45c2 11 5 17 10 21c15 2 26 9 28 18c-4 15-19 25-38 25s-34-10-38-25c2-9 13-16 28-18c5-4 8-10 10-21z'
+const FOREHEAD_LINES = 'M47 31l2 10M55.5 29l1 12M64.5 29l-1 12M73 31l-2 10'
+const WHISKERS = 'M31 82C22 78 13 77 3 78M31 88C22 88 13 91 6 96'
+const BROW_WHISKERS = 'M37 45C35 36 31 29 24 23M42 44C41 36 39 30 35 25'
 
 function turned(mood: Mood): string {
   return `rotate(${EAR_TURN[mood]} 40 40)`
@@ -25,28 +26,29 @@ function turned(mood: Mood): string {
 function Ear({ coat, mood }: DrawingProps) {
   return (
     <g transform={turned(mood)}>
-      <path d={EAR} fill={coat.fur} />
+      <path d={coat.ear} fill={coat.fur} />
       <path d={INNER_EAR} fill={coat.inner} />
     </g>
   )
 }
 
 function HeadShadow({ coat, mood }: DrawingProps) {
-  const ear = <path d={EAR} transform={turned(mood)} />
+  const ear = <path d={coat.ear} transform={turned(mood)} />
   return (
     <g fill={coat.shade} stroke={coat.shade} strokeWidth="7" strokeLinejoin="round">
       {ear}
       <g transform={MIRROR}>{ear}</g>
-      <path d={SKULL} />
+      <path d={coat.skull} />
     </g>
   )
 }
 
 function Whiskers({ coat }: { coat: Coat }) {
+  const lines = coat.hasHeavyLids ? WHISKERS + BROW_WHISKERS : WHISKERS
   return (
-    <g fill="none" stroke={coat.shine} strokeWidth="1.5" strokeLinecap="round">
-      <path d={WHISKERS} opacity="0.7" />
-      <path d={WHISKERS} opacity="0.7" transform={MIRROR} />
+    <g fill="none" stroke={coat.shine} strokeWidth="1.3" strokeLinecap="round">
+      <path d={lines} opacity="0.75" />
+      <path d={lines} opacity="0.75" transform={MIRROR} />
     </g>
   )
 }
@@ -54,7 +56,7 @@ function Whiskers({ coat }: { coat: Coat }) {
 type CatHeadProps = DrawingProps & { onBody?: boolean }
 
 export function CatHead({ coat, mood, onBody = false }: CatHeadProps) {
-  const isAlert = mood === 'thinking' || mood === 'playful'
+  const isAlert = ['thinking', 'playful', 'curious'].includes(mood)
   return (
     <>
       {onBody ? <HeadShadow coat={coat} mood={mood} /> : null}
@@ -64,8 +66,18 @@ export function CatHead({ coat, mood, onBody = false }: CatHeadProps) {
       <g transform={MIRROR}>
         <Ear coat={coat} mood={mood} />
       </g>
-      <path d={SKULL} fill={coat.fur} />
-      {coat.blaze ? <path d={BLAZE} fill={coat.blaze} /> : null}
+      <path d={coat.skull} fill={coat.fur} />
+      {coat.hasHeavyLids ? (
+        <path d={BLAZE} fill={coat.marks} />
+      ) : (
+        <path
+          d={FOREHEAD_LINES}
+          fill="none"
+          stroke={coat.marks}
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+      )}
       <CatFace coat={coat} mood={mood} />
       <Whiskers coat={coat} />
     </>
