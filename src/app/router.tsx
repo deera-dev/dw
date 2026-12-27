@@ -8,6 +8,9 @@ import { AccountsPage } from '@/features/finance/accounts-page'
 import { MoneyLayout } from '@/features/finance/money-layout'
 import { SummaryPage } from '@/features/finance/summary-page'
 import { TransactionsPage } from '@/features/finance/transactions-page'
+import { BodyPage } from '@/features/health/body/body-page'
+import { ExercisePage } from '@/features/health/exercise/exercise-page'
+import { HealthLayout } from '@/features/health/health-layout'
 import { MealsLayout } from '@/features/meals/meals-layout'
 import { PlanPage } from '@/features/meals/plan-page'
 import { RecipePage } from '@/features/meals/recipe-page'
@@ -40,6 +43,12 @@ const calendarRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'calendar',
   component: CalendarLayout,
+})
+
+const healthRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/health',
+  component: HealthLayout,
 })
 
 const routeTree = rootRoute.addChildren([
@@ -95,6 +104,14 @@ const routeTree = rootRoute.addChildren([
       getParentRoute: () => calendarRoute,
       path: '/calendar/dates',
       component: DatesPage,
+    }),
+  ]),
+  healthRoute.addChildren([
+    createRoute({ getParentRoute: () => healthRoute, path: '/', component: BodyPage }),
+    createRoute({
+      getParentRoute: () => healthRoute,
+      path: '/exercise',
+      component: ExercisePage,
     }),
   ]),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),

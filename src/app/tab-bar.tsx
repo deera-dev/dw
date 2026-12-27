@@ -16,7 +16,7 @@ export function TabBar() {
         <Link
           key={to}
           to={to}
-          activeOptions={{ exact }}
+          activeOptions={{ exact, includeSearch: false }}
           className="press flex h-14 flex-1 items-center justify-center text-faint text-sm aria-[current=page]:font-bold aria-[current=page]:text-ink"
         >
           {label}

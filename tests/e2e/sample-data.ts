@@ -1,11 +1,5 @@
-const now = new Date()
-const month = (back: number) => {
-  const date = new Date(now.getFullYear(), now.getMonth() - back, 1, 12)
-  return date.toISOString().slice(0, 10)
-}
-const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000)
-const dateKey = (days: number) =>
-  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(daysAgo(days))
+import { healthTables } from './sample-health'
+import { dateKey, daysAgo, month, now } from './sample-time'
 
 const profile = (id: string, name: string) => ({
   id,
@@ -153,32 +147,5 @@ export const tables: Record<string, unknown[]> = {
   f_today_reminders: [
     { reminder_id: 'r1', title: 'Bayar internet', occurs_at: now.toISOString() },
   ],
-  water_logs: [
-    {
-      id: 'w1',
-      created_by: 'first',
-      amount_glasses: 5,
-      recorded_at: now.toISOString(),
-    },
-    {
-      id: 'w2',
-      created_by: 'second',
-      amount_glasses: 3,
-      recorded_at: now.toISOString(),
-    },
-  ],
-  weight_logs: [0, 7, 14, 21, 28].flatMap((days, index) => [
-    {
-      id: `a${days}`,
-      created_by: 'first',
-      weight_kg: 70 + index * 0.4,
-      recorded_at: daysAgo(days).toISOString(),
-    },
-    {
-      id: `b${days}`,
-      created_by: 'second',
-      weight_kg: 60 - index * 0.2,
-      recorded_at: daysAgo(days).toISOString(),
-    },
-  ]),
+  ...healthTables,
 }

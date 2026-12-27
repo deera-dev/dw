@@ -1,4 +1,4 @@
-import { addDays } from './local-date'
+import { addDays, toDateKey } from './local-date'
 
 export function formatNumber(value: number): string {
   const digits = String(Math.abs(Math.round(value)))
@@ -63,4 +63,8 @@ export function formatDate(dateKey: string): string {
 
 export function formatClock(time: string): string {
   return time.slice(0, 5).replace(':', '.')
+}
+
+export function formatMoment(iso: string, todayKey: string): string {
+  return `${formatDay(toDateKey(new Date(iso)), todayKey)}, ${formatTime(iso)}`
 }

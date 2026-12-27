@@ -17,7 +17,11 @@ const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   recipes: [queryKeys.recipes],
   reminders: [queryKeys.reminders, queryKeys.occurrences, queryKeys.todayReminders],
   water_logs: [queryKeys.waterToday],
-  weight_logs: [queryKeys.weightRecentAll],
+  weight_logs: [queryKeys.weights],
+  blood_pressure_logs: [queryKeys.pressures],
+  smoking_logs: [queryKeys.smoking],
+  exercise_logs: [queryKeys.exercises],
+  pregnancy_profile: [queryKeys.pregnancyProfile],
 }
 
 export function useRealtimeSync(enabled: boolean) {

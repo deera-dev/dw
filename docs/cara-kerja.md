@@ -47,8 +47,15 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Menghapus pengingat hanya mengisi `is_active` dengan `false`, supaya catatan notifikasinya tidak kehilangan induk.
 - Tanggal penting adalah pengingat tahunan jam 08.00 dengan kategori `tanggal_penting`.
 
-## Minum
+## Sehat
 - Setelah jam 18.00, target minum yang belum tercapai disorot supaya bisa saling mengingatkan.
+- Kategori berat memakai batas Asia-Pasifik, dan tensi memakai acuan umum AHA dan Kemenkes. Keduanya tabel tetap di kode.
+- Selama mode hamil menyala, target berat dan program olahraga disembunyikan untuk semua yang jenis kelaminnya bukan pria. Keduanya dibuat untuk menurunkan atau menaikkan berat orang yang tidak hamil. Tensi 140/90 ke atas waktu hamil disuruh periksa segera.
+- Perkiraan waktu ke berat ideal memakai 0,5 kg per minggu dan bukan jaminan.
+- Program olahraga disusun per hari, kategori berat, dan jenis kelamin. Kategori yang lebih berat memakai gerakan yang ringan untuk lutut. Tahapnya dihitung dari catatan olahraga pertama dan naik tiap dua minggu.
+- Nama gerakan di `moves.ts` jangan diganti. Nama itu yang tersimpan di database dan dipakai untuk mengenali gerakan yang sudah dicentang, juga di aplikasi Android.
+- `duration_minutes` hanya perkiraan: 3 detik per repetisi dan 0,6 detik per langkah.
+- Hari berturut-turut tidak putus hanya karena hari ini belum dicatat.
 
 ## Aplikasi Android lama
 - Kodenya ada di riwayat git sampai `feat/home-and-money`. Aplikasi yang sudah terpasang tidak bergantung pada repo ini, cuma pada database.
