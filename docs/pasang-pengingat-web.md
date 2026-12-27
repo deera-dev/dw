@@ -8,7 +8,7 @@ Semua langkah ini mengubah Supabase yang dipakai sekarang, jadi baru dijalankan 
 - Edge Function `send-web-push`: jalan tiap 5 menit. Pengingat tepat waktu dikirim di jamnya, ringkasan dikirim jam 07.00 dan 20.00.
 
 ## Urutan
-1. Jalankan `supabase/migrations/20261227140000_web_push.sql`.
+1. Pindahkan isi `proposals/web-push` ke `supabase`, lalu jalankan `supabase/migrations/20261227140000_web_push.sql`. Selama masih di `proposals`, tidak ada layanan yang bisa memasangnya sendiri waktu `main` berubah.
 2. Buat pasangan kunci sekali saja dengan `pnpm exec web-push generate-vapid-keys`. Kunci privatnya tidak boleh masuk repo atau chat.
 3. Isi secret Edge Function: `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`, `PUSH_SUBJECT` (alamat web DW, diawali `https://`), dan `PUSH_CRON_SECRET` (teks acak yang panjang).
 4. Pasang fungsinya: `supabase functions deploy send-web-push`. `verify_jwt` mati karena fungsinya memeriksa `PUSH_CRON_SECRET` sendiri.
