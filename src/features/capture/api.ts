@@ -2,14 +2,17 @@ import type { TablesInsert } from '@/lib/database.types'
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 import { nextYearly, toDateKey, toIso } from '@/shared/local-date'
+import type { Measure } from './check-display'
 import type { NoteEntry, ReminderNote } from './entry'
-import { type NoteLine, TABLE_OF_KIND } from './note-line'
+import { type NoteLine, type Reading, TABLE_OF_KIND } from './note-line'
 import { recordMoney, undoMoney } from './record-money'
+import { writeMeasure } from './write-measure'
 
 type RowEntry = Exclude<NoteEntry, { kind: 'money' }>
 type EntryOf<Kind extends NoteEntry['kind']> = Extract<NoteEntry, { kind: Kind }>
 
 const ALREADY_THERE = '23505'
+const NOT_ALLOWED = '42501'
 const SAME_ID = '(id)='
 const MORNING = '08:00'
 
@@ -96,12 +99,42 @@ function insertRow(id: string, entry: RowEntry, personId: string) {
   }
 }
 
+async function saveReading(
+  line: NoteLine,
+  measure: Measure,
+  reading: Reading,
+  personId: string,
+): Promise<NoteLine> {
+  const ownerId = reading.ownerId ?? personId
+  const own = { id: line.id, created_by: ownerId, recorded_at: reading.takenAt }
+  const { error } =
+    measure.kind === 'weight'
+      ? await supabase
+          .from('weight_logs')
+          .insert({ ...own, weight_kg: measure.kilograms })
+      : await supabase.from('blood_pressure_logs').insert({
+          ...own,
+          systolic: measure.systolic,
+          diastolic: measure.diastolic,
+          pulse: measure.pulse,
+        })
+  if (!error || error.code === ALREADY_THERE) return line
+  if (error.code !== NOT_ALLOWED || ownerId === personId) throw error
+  const body = writeMeasure(measure)
+  await unwrap(supabase.from('notes').insert({ id: line.id, created_by: personId, body }))
+  return { ...line, reading: { ...reading, isNoted: true } }
+}
+
 export async function saveLine(
   line: NoteLine,
   personId: string,
 ): Promise<NoteLine | 'taken'> {
   const { id, entry } = line
   if (entry.kind === 'money') return { ...line, record: await recordMoney(line, entry) }
+  const { reading } = line
+  if (reading && (entry.kind === 'pressure' || entry.kind === 'weight')) {
+    return saveReading(line, entry, reading, personId)
+  }
   const { error } = await insertRow(id, entry, personId)
   if (!error) return line
   if (error.code !== ALREADY_THERE) throw error
@@ -110,7 +143,7 @@ export async function saveLine(
 
 export async function undoLine(line: NoteLine) {
   const { id, entry } = line
-  const table = TABLE_OF_KIND[entry.kind]
+  const table = line.reading?.isNoted ? 'notes' : TABLE_OF_KIND[entry.kind]
   if (table === 'transactions') return undoMoney(line)
   if (table === 'reminders') {
     await unwrap(supabase.from(table).update({ is_active: false }).eq('id', id))

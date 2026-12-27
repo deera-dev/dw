@@ -1,37 +1,17 @@
 import type { ReactNode } from 'react'
-import { findMissing, withoutDoubts } from '@/features/capture/find-missing'
+import { findMissing, type Missing, withoutDoubts } from '@/features/capture/find-missing'
 import type { Doubt, NoteLine } from '@/features/capture/note-line'
 import type { Account } from '@/features/finance/account-balance'
 import { useCategorySuggestions } from '@/features/finance/use-category-suggestions'
 import { formatClock, formatDay, formatRupiah } from '@/shared/format'
 import { addDays, toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
+import { type Option, Question } from './question'
+import { ReadingQuestions } from './reading-questions'
 
 const text = messages.capture
 
 const AMOUNT_DOUBTS: Doubt[] = ['amount', 'parts']
-
-type Option = { label: string; choose: () => void }
-
-function Question({ asked, options }: { asked: string; options: Option[] }) {
-  return (
-    <fieldset className="min-w-0 pt-3">
-      <legend className="float-left mb-2 w-full font-bold">{asked}</legend>
-      <div className="clear-both flex flex-wrap gap-2">
-        {options.map(({ label, choose }) => (
-          <button
-            key={label}
-            type="button"
-            onClick={choose}
-            className="press min-h-11 rounded-full bg-raised px-4 font-medium"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
 
 type LineQuestionsProps = {
   line: NoteLine
@@ -64,12 +44,23 @@ export function LineQuestions(props: LineQuestionsProps) {
     const asked = times.length > 0 ? text.whichTime : text.timePassed
     return <Question asked={asked} options={[...options, other]} />
   }
+  if (line.reading && (entry.kind === 'pressure' || entry.kind === 'weight')) {
+    return (
+      <ReadingQuestions
+        line={line}
+        measure={entry}
+        reading={line.reading}
+        onAnswer={onAnswer}
+        onOther={onOther}
+      />
+    )
+  }
   if (entry.kind !== 'money') return null
 
   const isTransfer = entry.direction === 'transfer'
   const days = [...new Set([entry.date, today, addDays(today, -1)])]
   const askAccount = isIncome ? text.askAccountIn : text.askAccount
-  const questions: Record<(typeof missing)[number], ReactNode> = {
+  const questions: Partial<Record<Missing, ReactNode>> = {
     twin: (
       <Question
         asked={text.askTwin(receipt?.twin ?? '')}
@@ -141,7 +132,6 @@ export function LineQuestions(props: LineQuestionsProps) {
         ]}
       />
     ),
-    time: null,
   }
   return missing.map((name) => <div key={name}>{questions[name]}</div>)
 }

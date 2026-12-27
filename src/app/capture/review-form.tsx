@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import type { NoteLine } from '@/features/capture/note-line'
+import { type NoteLine, pictureOf } from '@/features/capture/note-line'
 import type { Account } from '@/features/finance/account-balance'
 import { useAccounts } from '@/features/finance/use-finance'
 import { messages } from '@/shared/messages'
@@ -12,6 +12,7 @@ import { LineQuestions } from './line-questions'
 import { LineRow } from './line-row'
 import { MoneyEditor } from './money-editor'
 import { OpenEditor } from './open-editor'
+import { ReadingEditor } from './reading-editor'
 import { ReceiptItems } from './receipt-items'
 import { ReminderEditor } from './reminder-editor'
 import type { LineBox } from './use-lines'
@@ -32,6 +33,9 @@ function LineEditor({ line, accounts, box }: LineProps) {
         <ReceiptItems line={line} onChange={box.change} />
       </>
     )
+  }
+  if (entry.kind === 'pressure' || entry.kind === 'weight') {
+    return <ReadingEditor line={line} measure={entry} onChange={box.change} />
   }
   if (entry.kind !== 'reminder') return null
   return <ReminderEditor line={line} entry={entry} onChange={box.change} />
@@ -77,7 +81,9 @@ export function ReviewForm({
   isInline = false,
 }: ReviewFormProps) {
   const { lines } = box
-  const me = usePeople().find(({ isMe }) => isMe)
+  const people = usePeople()
+  const ownerOf = ({ reading }: NoteLine) =>
+    people.find(({ id }) => id === reading?.ownerId) ?? people.find(({ isMe }) => isMe)
   const { data: accounts = [] } = useAccounts()
   const nameOf = (accountId: string | null) =>
     accounts.find(({ id }) => id === accountId)?.name
@@ -87,9 +93,10 @@ export function ReviewForm({
     box.saveReviewed()
   }
 
-  function pictureOf(index: number): string | undefined {
-    const picture = lines[index]?.receipt?.picture
-    const isFirst = picture !== lines[index - 1]?.receipt?.picture
+  function urlOf(index: number): string | undefined {
+    const [before, line] = [lines[index - 1], lines[index]]
+    const picture = line && pictureOf(line)
+    const isFirst = !before || picture !== pictureOf(before)
     return picture && isFirst ? pictures[picture] : undefined
   }
 
@@ -120,8 +127,8 @@ export function ReviewForm({
           <LineRow
             key={line.id}
             line={line}
-            person={me}
-            pictureUrl={pictureOf(index)}
+            person={ownerOf(line)}
+            pictureUrl={urlOf(index)}
             accountName={nameOf(line.accountId)}
             toAccountName={nameOf(line.toAccountId)}
             onDrop={canDrop ? () => box.drop(line.id) : null}

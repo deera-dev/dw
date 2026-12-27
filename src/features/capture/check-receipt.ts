@@ -126,7 +126,7 @@ function checkTransaction(
 }
 
 export function checkReceipt(
-  { transactions }: ReceiptAnswer,
+  { transactions }: Pick<ReceiptAnswer, 'transactions'>,
   now: Date,
   fallbackLabel: string,
   titles: string[] = [],

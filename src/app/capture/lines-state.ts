@@ -13,7 +13,7 @@ export function renewLine(line: NoteLine): NoteLine {
   const { receipt } = line
   return {
     ...line,
-    id: crypto.randomUUID(),
+    id: line.reading ? line.id : crypto.randomUUID(),
     record: null,
     receipt: receipt && { ...receipt, key: renewKey(receipt.key) },
   }
