@@ -119,6 +119,14 @@ test('finishing records one expense and clears only what was bought', async () =
   })
 })
 
+test('fills in the amount only when every price is known', async () => {
+  const basket = [item('Telur', { is_done: true }), item('Beras', { is_done: true })]
+  const known = [price('Telur', 28_000), price('Beras', 70_000)]
+  const { user } = show('/meals/shopping', basket, known)
+  await user.click(await screen.findByRole('button', { name: 'Belanja selesai' }))
+  expect(await screen.findByLabelText('Jumlah')).toHaveValue('98.000')
+})
+
 test('the first page says what is still to buy', async () => {
   show('/', [item('Telur', { is_done: true }), item('Sabun'), item('Beras')])
   expect(

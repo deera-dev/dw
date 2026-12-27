@@ -40,10 +40,11 @@ export function ShoppingPage() {
   const room = useRoom(category)
   const isTooMuch = room !== null && estimate.total > room
   const basket = items?.filter((item) => item.is_done) ?? []
-  const basketPrice = estimateList(
+  const paid = estimateList(
     basket.map(({ title }) => title),
     prices,
-  ).total
+  )
+  const basketPrice = paid.priced === basket.length ? paid.total : 0
 
   function describePrice({ id, title }: { id: string; title: string }) {
     const price = priceOf(title, prices)

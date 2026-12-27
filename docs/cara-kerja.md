@@ -104,7 +104,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Bahan dari resep di menu yang belum lewat, sampai lusa, langsung tampil di daftar dengan tulisan "Dari menu". Bahan itu dihitung di HP (`composeList`), baru disimpan setelah dicentang atau diubah. Jadi kalau menunya ganti, daftarnya ikut ganti.
 - "Ayam 1 ekor" dan "Ayam 2 kg" dianggap barang yang sama (`thingOf`).
 - Yang baru dibeli tiga hari terakhir dianggap masih ada di rumah, bumbu dan minyak 30 hari. Menghapus bahan dari menu artinya barangnya masih ada.
-- "Belanja selesai" mengisi jumlahnya dari harga barang yang dicentang, lalu mencatat satu pengeluaran lewat `record_purchase`. Kalau struk atau email bank sudah mencatatnya, "Coret dari daftar aja" cuma mengosongkan yang dicentang.
+- "Belanja selesai" mengisi jumlahnya kalau semua yang dicentang ada harganya, lalu mencatat satu pengeluaran lewat `record_purchase`. Kalau struk atau email bank sudah mencatatnya, "Coret dari daftar aja" cuma mengosongkan yang dicentang.
 - Yang selesai dibeli tidak dihapus, cuma diberi `cleared_at`. Tiga hari terakhir tampil di "Baru dibeli" dan bisa dibalikin.
 - Harga diambil dari foto struk, lewat `record_receipt_items`. Yang ada di daftar sekalian ditandai sudah dibeli. Struk yang dibatalkan harganya tidak dipakai. Barangnya balik ke daftar lewat `putBackBought`.
 - Yang disimpan harga satu barang, atau satu kilo buat barang timbangan. Kalau beratnya tidak ditulis di daftar, dipakai yang dibayar terakhir kali.
