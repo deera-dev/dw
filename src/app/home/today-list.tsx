@@ -1,12 +1,14 @@
-import { useTodayMeals } from '@/features/meals/use-today-meals'
-import { useTodayReminders } from '@/features/reminders/use-today-reminders'
+import { Link } from '@tanstack/react-router'
+import { useTodayMeals } from '@/features/meals/use-meals'
+import { useTodayReminders } from '@/features/reminders/use-reminders'
 import { formatTime } from '@/shared/format'
 import { messages } from '@/shared/messages'
-import { type Detail, DetailList } from '@/shared/ui/detail-list'
 import { LoadError } from '@/shared/ui/load-error'
 import { SectionTitle } from '@/shared/ui/section-title'
 
 const MEAL_ORDER = ['sarapan', 'siang', 'malam'] as const
+
+type Detail = { id: string; label: string; value: string }
 
 type Meals = ReturnType<typeof useTodayMeals>['data']
 type Reminders = ReturnType<typeof useTodayReminders>['data']
@@ -41,6 +43,20 @@ function reminderDetails(reminders: Reminders): Detail[] {
   }))
 }
 
+function TodayRow({ detail, to }: { detail: Detail; to: '/meals' | '/calendar' }) {
+  return (
+    <li>
+      <Link
+        to={to}
+        className="flex min-h-11 items-center justify-between gap-4 py-2 active:bg-raised"
+      >
+        <span className="text-muted">{detail.label}</span>{' '}
+        <span className="min-w-0 break-words text-right font-bold">{detail.value}</span>
+      </Link>
+    </li>
+  )
+}
+
 export function TodayList() {
   const meals = useTodayMeals()
   const reminders = useTodayReminders()
@@ -48,9 +64,14 @@ export function TodayList() {
   return (
     <section>
       <SectionTitle title={messages.home.today} />
-      <DetailList
-        details={[...mealDetails(meals.data), ...reminderDetails(reminders.data)]}
-      />
+      <ul>
+        {mealDetails(meals.data).map((detail) => (
+          <TodayRow key={detail.id} detail={detail} to="/meals" />
+        ))}
+        {reminderDetails(reminders.data).map((detail) => (
+          <TodayRow key={detail.id} detail={detail} to="/calendar" />
+        ))}
+      </ul>
       {meals.isError || reminders.isError ? <LoadError /> : null}
     </section>
   )

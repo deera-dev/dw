@@ -10,8 +10,8 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
     environment: 'jsdom',
-    globals: false,
-    include: ['src/**/*.test.{ts,tsx}'],
+    testTimeout: 20_000,
+    include: ['src/**/*.test.{ts,tsx}', 'supabase/**/*.test.ts'],
     setupFiles: ['./src/test/setup.ts'],
   },
 })

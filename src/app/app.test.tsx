@@ -9,7 +9,7 @@ beforeEach(() => {
   setSignedIn(true)
 })
 
-test.each(['Uang', 'Menu'])('opens the %s tab', async (tab) => {
+test.each(['Uang', 'Lainnya'])('opens the %s tab', async (tab) => {
   const { user } = renderApp()
   await user.click(await screen.findByRole('link', { name: tab }))
   expect(await screen.findByRole('heading', { name: tab })).toBeVisible()

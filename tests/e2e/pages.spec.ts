@@ -18,6 +18,21 @@ const pages = [
   { name: 'money', path: '/money', content: 'Pasar dan sabun cuci' },
   { name: 'summary', path: '/money/summary', content: 'Paling banyak' },
   { name: 'accounts', path: '/money/accounts', content: 'Dompet' },
+  { name: 'meals', path: '/meals', content: 'Belum ada menu' },
+  { name: 'recipes', path: '/meals/recipes', content: 'Tempe goreng' },
+  { name: 'recipe', path: '/meals/recipes/r1', content: 'Cara masak' },
+  { name: 'calendar', path: '/calendar', content: 'Bayar internet' },
+  { name: 'reminders', path: '/calendar/reminders', content: 'Vitamin' },
+  { name: 'dates', path: '/calendar/dates', content: 'Hari jadi' },
+  { name: 'health', path: '/health', content: 'Tensi' },
+  { name: 'exercise', path: '/health/exercise', content: 'Pemanasan' },
+  { name: 'pregnancy', path: '/health/pregnancy', content: 'Kontak darurat' },
+  { name: 'travel', path: '/travel', content: 'Kota contoh' },
+  { name: 'travel-plan', path: '/travel/trip', content: 'Pesan penginapan' },
+  { name: 'places', path: '/travel/places', content: 'Pantai contoh' },
+  { name: 'map', path: '/map', content: 'Warung contoh' },
+  { name: 'history', path: '/history', content: 'Menambah resep' },
+  { name: 'settings', path: '/settings', content: 'Kabar pengingat' },
   { name: 'menu', path: '/menu', content: 'Keluar' },
 ]
 
@@ -28,6 +43,31 @@ for (const { name, path, content } of pages) {
     await expect(page.getByText(content).first()).toBeVisible()
     await expectLargeTargets(page)
     await expectToFit(page, testInfo, name)
+  })
+}
+
+const sheets = [
+  { name: 'account-form', path: '/money/accounts', button: 'Tambah akun' },
+  { name: 'meal-form', path: '/meals', button: /Soto ayam Siang/ },
+  { name: 'reminder-form', path: '/calendar/reminders', button: /Vitamin/ },
+  { name: 'date-form', path: '/calendar/dates', button: 'Tambah tanggal' },
+  { name: 'weight-form', path: '/health', button: 'Catat berat' },
+  { name: 'pressure-form', path: '/health', button: 'Catat tensi' },
+  { name: 'finish-form', path: '/travel/trip', button: 'Sudah jalan' },
+  { name: 'targets-form', path: '/settings', button: 'Ubah target' },
+  { name: 'place-form', path: '/map', button: 'Simpan tempat' },
+  { name: 'recipe-form', path: '/meals/recipes/r1', button: 'Ubah' },
+]
+
+for (const { name, path, button } of sheets) {
+  test(`the ${name} sheet fits the screen`, async ({ page }, testInfo) => {
+    await signIn(page)
+    await page.goto(path)
+    await page.getByRole('button', { name: button }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expectLargeTargets(page)
+    await expectToFit(page, testInfo, name)
+    await expect(page.getByRole('button', { name: 'Simpan', exact: true })).toBeEnabled()
   })
 }
 

@@ -1,17 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatMl, glassesToMl, waterProgress } from './hydration'
-
-test('counts a glass as 250 ml', () => {
-  expect(glassesToMl(3)).toBe(750)
-})
-
-test.each([
-  [750, '750 ml'],
-  [1000, '1 L'],
-  [1250, '1.3 L'],
-])('writes %s ml as %s', (ml, text) => {
-  expect(formatMl(ml)).toBe(text)
-})
+import { waterProgress } from './hydration'
 
 test('fills the panel with the glasses drunk and never past the top', () => {
   expect(waterProgress(5, 8, 12)).toEqual({ fill: 0.625, missing: 3, isLate: false })

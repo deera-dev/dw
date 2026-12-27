@@ -1,11 +1,6 @@
-const now = new Date()
-const month = (back: number) => {
-  const date = new Date(now.getFullYear(), now.getMonth() - back, 1, 12)
-  return date.toISOString().slice(0, 10)
-}
-const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000)
-const dateKey = (days: number) =>
-  new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(daysAgo(days))
+import { healthTables } from './sample-health'
+import { dateKey, daysAgo, month, now } from './sample-time'
+import { travelTables } from './sample-travel'
 
 const profile = (id: string, name: string) => ({
   id,
@@ -86,6 +81,66 @@ export const tables: Record<string, unknown[]> = {
       jumlah_transaksi: 1,
     },
   ]),
+  recipes: [
+    {
+      id: 'r1',
+      name: 'Soto ayam',
+      ingredients: 'Ayam kampung\nKunyit\nSerai\nDaun jeruk',
+      instructions: 'Rebus ayam sampai empuk.\nTumis bumbu, masukkan ke kuah.',
+      is_favorite: true,
+    },
+    { id: 'r2', name: 'Tempe goreng', ingredients: 'Tempe, bawang putih' },
+    { id: 'r3', name: 'Sayur asem', ingredients: 'Kacang panjang, jagung, asam' },
+  ],
+  meal_plans: [
+    {
+      id: 'p1',
+      meal_date: dateKey(0),
+      meal_type: 'siang',
+      menu_description: 'Soto ayam',
+      recipe_id: 'r1',
+    },
+    {
+      id: 'p2',
+      meal_date: dateKey(0),
+      meal_type: 'malam',
+      menu_description: 'Sayur asem, tempe goreng',
+    },
+  ],
+  reminders: [
+    {
+      id: 'vitamin',
+      title: 'Vitamin',
+      category: 'obat',
+      recurrence: 'harian',
+      start_at: '2026-01-01T00:00:00Z',
+      daily_times: ['07:00', '19:00'],
+      is_urgent: true,
+    },
+    {
+      id: 'internet',
+      title: 'Bayar internet',
+      category: 'tagihan',
+      recurrence: 'bulanan',
+      start_at: '2026-01-05T02:00:00Z',
+      daily_times: null,
+      is_urgent: false,
+    },
+    {
+      id: 'anniversary',
+      title: 'Hari jadi contoh',
+      category: 'tanggal_penting',
+      recurrence: 'tahunan',
+      start_at: '2026-06-01T01:00:00Z',
+      daily_times: null,
+      is_urgent: false,
+    },
+  ],
+  f_upcoming_reminders: [0, 1, 1, 3, 5].map((days, index) => ({
+    reminder_id: index % 2 === 0 ? 'internet' : 'vitamin',
+    title: index % 2 === 0 ? 'Bayar internet' : 'Vitamin',
+    occurs_at: new Date(now.getTime() + days * 86_400_000 + index * 60_000).toISOString(),
+  })),
   v_today_meals: [
     { id: 'm1', meal_type: 'siang', menu_description: 'Soto ayam' },
     { id: 'm2', meal_type: 'malam', menu_description: 'Sayur asem, tempe goreng' },
@@ -93,32 +148,6 @@ export const tables: Record<string, unknown[]> = {
   f_today_reminders: [
     { reminder_id: 'r1', title: 'Bayar internet', occurs_at: now.toISOString() },
   ],
-  water_logs: [
-    {
-      id: 'w1',
-      created_by: 'first',
-      amount_glasses: 5,
-      recorded_at: now.toISOString(),
-    },
-    {
-      id: 'w2',
-      created_by: 'second',
-      amount_glasses: 3,
-      recorded_at: now.toISOString(),
-    },
-  ],
-  weight_logs: [0, 7, 14, 21, 28].flatMap((days, index) => [
-    {
-      id: `a${days}`,
-      created_by: 'first',
-      weight_kg: 70 + index * 0.4,
-      recorded_at: daysAgo(days).toISOString(),
-    },
-    {
-      id: `b${days}`,
-      created_by: 'second',
-      weight_kg: 60 - index * 0.2,
-      recorded_at: daysAgo(days).toISOString(),
-    },
-  ]),
+  ...healthTables,
+  ...travelTables,
 }

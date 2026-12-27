@@ -37,7 +37,17 @@ function createQuery(name: string) {
     then: (resolve: (value: unknown) => unknown) =>
       Promise.resolve(result()).then(resolve),
   }
-  for (const method of ['select', 'eq', 'gte', 'lte', 'order', 'limit', 'in', 'neq']) {
+  for (const method of [
+    'select',
+    'eq',
+    'gte',
+    'lte',
+    'order',
+    'limit',
+    'in',
+    'neq',
+    'range',
+  ]) {
     query[method] = () => query
   }
   for (const method of ['single', 'maybeSingle']) {

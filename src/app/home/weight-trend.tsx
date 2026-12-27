@@ -3,11 +3,9 @@ import type { Tables } from '@/lib/database.types'
 import { formatDecimal } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
-import { personFill } from '@/shared/person-classes'
+import { PersonBars } from '@/shared/ui/person-bars'
 import { SectionTitle } from '@/shared/ui/section-title'
 
-const LOWEST_BAR = 30
-const BAR_RANGE = 70
 const SHOWN_LOGS = 6
 
 function PersonWeights({
@@ -17,10 +15,7 @@ function PersonWeights({
   person: Person
   logs: Tables<'weight_logs'>[]
 }) {
-  const weights = logs.map((log) => log.weight_kg)
-  const latest = weights.at(-1)
-  const lowest = Math.min(...weights)
-  const range = Math.max(...weights) - lowest || 1
+  const latest = logs.at(-1)?.weight_kg
 
   return (
     <div className="flex-1">
@@ -32,17 +27,10 @@ function PersonWeights({
           <p className="font-extrabold text-title">
             {messages.home.kilograms(formatDecimal(latest))}
           </p>
-          <div aria-hidden className="mt-2 flex h-10 items-end gap-1">
-            {logs.map(({ id, weight_kg: weight }) => (
-              <span
-                key={id}
-                className={`flex-1 ${personFill[person.key]}`}
-                style={{
-                  height: `${LOWEST_BAR + ((weight - lowest) / range) * BAR_RANGE}%`,
-                }}
-              />
-            ))}
-          </div>
+          <PersonBars
+            person={person}
+            bars={logs.map(({ id, weight_kg: value }) => ({ id, value }))}
+          />
         </>
       )}
     </div>

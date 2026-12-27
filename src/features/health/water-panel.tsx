@@ -1,4 +1,3 @@
-import { useAddWaterGlass, useTodayWater } from '@/features/health/use-health'
 import { describeError } from '@/shared/describe-error'
 import { formatTime } from '@/shared/format'
 import { waterProgress } from '@/shared/hydration'
@@ -6,10 +5,11 @@ import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
 import { personBase, personFill } from '@/shared/person-classes'
 import { Button } from '@/shared/ui/button'
+import { useAddWaterGlass, useTodayWater } from './use-health'
 
 export function WaterPanel({ person }: { person: Person }) {
   const { data: logs = [] } = useTodayWater()
-  const addGlass = useAddWaterGlass(person.id)
+  const addGlass = useAddWaterGlass()
   const own = logs.filter((log) => log.created_by === person.id)
   const glasses = own.reduce((sum, log) => sum + log.amount_glasses, 0)
   const lastDrink = own
@@ -38,7 +38,10 @@ export function WaterPanel({ person }: { person: Person }) {
       </p>
       <div className="relative">
         {person.isMe ? (
-          <Button onClick={() => addGlass.mutate()} disabled={addGlass.isPending}>
+          <Button
+            onClick={() => addGlass.mutate(person.id)}
+            disabled={addGlass.isPending}
+          >
             {messages.home.drink}
           </Button>
         ) : (

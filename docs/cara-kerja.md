@@ -37,8 +37,49 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
 - Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
 
-## Minum
+## Makan
+- Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
+- Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
+
+## Pengingat
+- Jam pengingat harian boleh lebih dari satu. Kalau cuma satu, `daily_times` dikosongkan dan jamnya diambil dari `start_at`.
+- `is_urgent` berarti dikabari tepat jamnya. Sisanya masuk ringkasan jam 07.00 dan 20.00.
+- Kabar ke HP lewat web push, satu langganan per HP di `push_subscriptions`. Cara memasangnya di `docs/pasang-pengingat-web.md`. Belum terpasang.
+- Kabar yang telat masih dikirim sampai 15 menit. `push_deliveries` memastikan tiap kabar cuma sekali per HP.
+- iPhone cuma bisa dikabari kalau DW dibuka dari ikon di Layar Utama.
+- Keluar dari DW memutus kabar ke HP itu.
+- Menghapus pengingat hanya mengisi `is_active` dengan `false`, supaya catatan notifikasinya tidak kehilangan induk.
+- Tanggal penting adalah pengingat tahunan jam 08.00 dengan kategori `tanggal_penting`.
+
+## Sehat
 - Setelah jam 18.00, target minum yang belum tercapai disorot supaya bisa saling mengingatkan.
+- Kategori berat memakai batas Asia-Pasifik, dan tensi memakai acuan umum AHA dan Kemenkes. Keduanya tabel tetap di kode.
+- Selama mode hamil menyala, target berat dan program olahraga disembunyikan untuk semua yang jenis kelaminnya bukan pria. Keduanya dibuat untuk menurunkan atau menaikkan berat orang yang tidak hamil. Tensi 140/90 ke atas waktu hamil disuruh periksa segera.
+- Hitungan siklus memakai ovulasi 14 hari sebelum haid berikutnya. Usia kehamilan dihitung dari hari pertama haid terakhir, perkiraan lahir 280 hari kemudian.
+- Perkiraan waktu ke berat ideal memakai 0,5 kg per minggu dan bukan jaminan.
+- Program olahraga disusun per hari, kategori berat, dan jenis kelamin. Kategori yang lebih berat memakai gerakan yang ringan untuk lutut. Tahapnya dihitung dari catatan olahraga pertama dan naik tiap dua minggu.
+- Nama gerakan di `moves.ts` jangan diganti. Nama itu yang tersimpan di database dan dipakai untuk mengenali gerakan yang sudah dicentang, juga di aplikasi Android.
+- `duration_minutes` hanya perkiraan: 3 detik per repetisi dan 0,6 detik per langkah.
+- Hari berturut-turut tidak putus hanya karena hari ini belum dicatat.
+
+## Jalan-jalan
+- "Sudah jalan" mencatat biayanya sebagai uang keluar dan menyimpan id transaksinya di rencana. Kalau rencananya dibuka lagi, transaksinya ikut dihapus. Kalau menyimpan rencananya gagal, transaksi yang baru dibuat dibatalkan supaya tidak tercatat dua kali.
+
+## Peta
+- Lokasi hanya terkirim selama DW terbuka, dan hanya dari HP yang menyalakannya. Browser tidak bisa mengirim lokasi di latar belakang.
+- Posisi dikirim setiap pindah 50 meter atau 90 detik. Tabel `locations` hanya menyimpan posisi terakhir, satu baris per orang. Tidak ada jejak perjalanan.
+- `arrived_at` tetap selama masih di radius 100 meter, dan diisi ulang waktu pindah.
+- Posisi 0,0 berarti orangnya belum pernah berbagi.
+- 8 meter per detik dianggap di jalan. Menginap berarti sudah 5 jam di satu tempat dan sampai antara jam 20.00 dan 05.00.
+- Peta dan pencarian memakai Google Maps dengan `VITE_GOOGLE_MAPS_KEY`. Tanpa kunci itu, petanya tidak muncul, tapi daftar tempat, tempel link, dan rute tetap jalan.
+- Kuncinya terlihat di browser, jadi wajib dibatasi ke alamat DW dan ke Maps JavaScript API serta Places API (New).
+- Pencarian memakai token sesi dan hanya meminta `location`, supaya biayanya tetap di kelas termurah. Nama tempat diambil dari saran pencariannya.
+- Link pendek `maps.app.goo.gl` tidak bisa dibaca dari browser. Itu butuh server.
+
+## Riwayat dan salinan data
+- Riwayat diisi trigger di database. Aplikasi hanya membaca.
+- Supabase memberi paling banyak 1.000 baris sekali minta. Hitungan saldo dan salinan data memakai `unwrapAll`, yang meminta lagi sampai habis.
+- Salinan data tidak memuat lokasi.
 
 ## Aplikasi Android lama
 - Kodenya ada di riwayat git sampai `feat/home-and-money`. Aplikasi yang sudah terpasang tidak bergantung pada repo ini, cuma pada database.
