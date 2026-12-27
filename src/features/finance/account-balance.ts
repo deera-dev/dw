@@ -1,0 +1,53 @@
+import type { Tables } from '@/lib/database.types'
+
+export type Account = Tables<'accounts'>
+export type Transaction = Tables<'transactions'>
+
+export type AccountType = 'bank' | 'tabungan' | 'saham' | 'cash' | 'lainnya'
+
+export const ACCOUNT_TYPE_OPTIONS: AccountType[] = [
+  'bank',
+  'tabungan',
+  'saham',
+  'cash',
+  'lainnya',
+]
+
+export function computeAccountBalance(
+  account: Account,
+  transactions: Transaction[],
+): number {
+  let balance = account.initial_balance
+  for (const tx of transactions) {
+    if (tx.account_id !== account.id) continue
+    if (tx.type === 'pemasukan') balance += tx.amount
+    else if (tx.type === 'pengeluaran') balance -= tx.amount
+  }
+  return balance
+}
+
+export function computeTotalWealth(
+  accounts: Account[],
+  transactions: Transaction[],
+): number {
+  return accounts.reduce((sum, acc) => sum + computeAccountBalance(acc, transactions), 0)
+}
+
+function isSameMonth(dateStr: string, ref: Date) {
+  const d = new Date(dateStr)
+  return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth()
+}
+
+export function computeCurrentMonthCashFlow(
+  transactions: Transaction[],
+  now: Date = new Date(),
+) {
+  let income = 0
+  let expense = 0
+  for (const tx of transactions) {
+    if (!isSameMonth(tx.transaction_date, now)) continue
+    if (tx.type === 'pemasukan') income += tx.amount
+    else if (tx.type === 'pengeluaran') expense += tx.amount
+  }
+  return { income, expense, net: income - expense }
+}

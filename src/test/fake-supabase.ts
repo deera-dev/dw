@@ -1,0 +1,79 @@
+import type { Session } from '@supabase/supabase-js'
+import { session } from './fixtures'
+
+type Rows = Record<string, unknown[]>
+
+export const recordedWrites: { table: string; action: string; value: unknown }[] = []
+
+export const recordedLogins: { email: string; password: string }[] = []
+
+let tables: Rows = {}
+let currentSession: Session | null = null
+let loginError: { code: string } | null = null
+let announce: (event: string, session: Session | null) => void = () => undefined
+
+export function setSignedIn(signedIn: boolean) {
+  currentSession = signedIn ? session : null
+  loginError = null
+  recordedLogins.length = 0
+}
+
+export function refuseLogin(code: string) {
+  loginError = { code }
+}
+
+export function setTables(next: Rows) {
+  tables = next
+  recordedWrites.length = 0
+}
+
+function createQuery(name: string) {
+  let single = false
+  const result = () => {
+    const rows = tables[name] ?? []
+    return { data: single ? (rows[0] ?? null) : rows, error: null, count: rows.length }
+  }
+  const query: Record<string, unknown> = {
+    then: (resolve: (value: unknown) => unknown) =>
+      Promise.resolve(result()).then(resolve),
+  }
+  for (const method of ['select', 'eq', 'gte', 'lte', 'order', 'limit', 'in', 'neq']) {
+    query[method] = () => query
+  }
+  for (const method of ['single', 'maybeSingle']) {
+    query[method] = () => {
+      single = true
+      return query
+    }
+  }
+  for (const action of ['insert', 'update', 'upsert', 'delete']) {
+    query[action] = (value: unknown) => {
+      recordedWrites.push({ table: name, action, value })
+      return query
+    }
+  }
+  return query
+}
+
+const channel = { on: () => channel, subscribe: () => channel }
+
+export const fakeSupabase = {
+  from: createQuery,
+  rpc: createQuery,
+  channel: () => channel,
+  removeChannel: () => undefined,
+  auth: {
+    onAuthStateChange: (listener: (event: string, session: Session | null) => void) => {
+      announce = listener
+      listener('INITIAL_SESSION', currentSession)
+      return { data: { subscription: { unsubscribe: () => undefined } } }
+    },
+    signInWithPassword: async (login: { email: string; password: string }) => {
+      recordedLogins.push(login)
+      if (loginError) return { error: loginError }
+      announce('SIGNED_IN', session)
+      return { error: null }
+    },
+    signOut: async () => announce('SIGNED_OUT', null),
+  },
+}

@@ -1,0 +1,23 @@
+import { Outlet } from '@tanstack/react-router'
+import { LoginPage } from '@/features/login/login-page'
+import { useSessionStore } from '@/shared/session/session-store'
+import { Loading } from '@/shared/ui/loading'
+import { TabBar } from './tab-bar'
+import { useRealtimeSync } from './use-realtime-sync'
+
+export function Shell() {
+  const { session, loading } = useSessionStore()
+  useRealtimeSync(Boolean(session))
+
+  if (loading) return <Loading />
+  if (!session) return <LoginPage />
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-120 flex-col pt-[env(safe-area-inset-top)]">
+      <main className="flex flex-1 flex-col">
+        <Outlet />
+      </main>
+      <TabBar />
+    </div>
+  )
+}

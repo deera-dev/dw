@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+
+@source not "../../.claude";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-surface: #101218;
+  --color-raised: #1b1e27;
+  --color-line: #343844;
+  --color-ink: #f4f3f6;
+  --color-muted: #b9bcc8;
+  --color-faint: #a4a8b5;
+  --color-action: #f4f3f6;
+  --color-on-action: #101218;
+  --color-denny: #2f5fbd;
+  --color-denny-deep: #1b2f5c;
+  --color-wulan: #b8366a;
+  --color-wulan-deep: #54203a;
+  --color-danger: #ff9384;
+  --color-shade: rgb(0 0 0 / 60%);
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-figure: 2.625rem;
+  --text-figure--line-height: 1.12;
+  --text-panel: 3.25rem;
+  --text-panel--line-height: 1.05;
+  --radius-control: 0.875rem;
+  --spacing-gutter: 1.25rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-surface);
+  }
+
+  body {
+    @apply min-h-dvh touch-manipulation bg-surface font-sans text-base text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+    overscroll-behavior-y: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility press {
+  transition: scale 120ms ease-out;
+
+  &:active {
+    scale: 0.98;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      scale: 1;
+    }
+  }
+}
+
+@utility sheet-in {
+  animation: sheet-in 180ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    translate: 0 2rem;
+    opacity: 0;
+  }
+}

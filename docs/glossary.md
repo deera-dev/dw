@@ -9,7 +9,9 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Uang keluar | `expense` | | nilai lama `pengeluaran` |
 | Akun | `account` | `accounts` | tempat uang: rekening, tabungan, tunai. Bukan akun untuk masuk. |
 | Saldo awal | `initialBalance` | `accounts.initial_balance` | |
-| Sisa uang | `cashFlow` | | uang masuk dikurangi uang keluar bulan ini, bukan jumlah saldo semua akun |
+| Sisa uang | `balance` | `v_current_balance` | semua uang masuk dikurangi semua uang keluar, tanpa saldo awal akun |
+| Sisa bulan ini | `cashFlow` | | uang masuk dikurangi uang keluar bulan ini |
+| Semua akun | `totalBalance` | | jumlah saldo semua akun, termasuk saldo awal |
 | Menu makan | `mealPlan` | `meal_plans` | |
 | Resep | `recipe` | `recipes` | |
 | Pengingat | `reminder` | `reminders` | kategori dan pengulangan memakai nilai lama berbahasa Indonesia |
