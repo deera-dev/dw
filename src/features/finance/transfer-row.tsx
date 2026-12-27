@@ -20,17 +20,17 @@ export function TransferRow({
 }: TransferRowProps) {
   const details = [
     day,
-    messages.money.betweenAccounts(
-      accountName(transfer.from_account_id) ?? '',
-      accountName(transfer.to_account_id) ?? '',
-    ),
+    messages.money.notCounted,
     transfer.description,
     isAutomatic && messages.automation.byItself,
   ].filter(Boolean)
 
   return (
     <ListRow
-      title={messages.money.transfer}
+      title={messages.money.movedBetween(
+        accountName(transfer.from_account_id) ?? '',
+        accountName(transfer.to_account_id) ?? '',
+      )}
       detail={details.join(' · ')}
       value={formatNumber(transfer.amount)}
       onOpen={onOpen}

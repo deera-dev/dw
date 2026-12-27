@@ -323,6 +323,24 @@ export type Database = {
         }
         Relationships: []
       }
+      known_parties: {
+        Row: {
+          is_own: boolean
+          match_key: string
+          updated_at: string
+        }
+        Insert: {
+          is_own: boolean
+          match_key: string
+          updated_at?: string
+        }
+        Update: {
+          is_own?: boolean
+          match_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           arrived_at: string
@@ -1534,6 +1552,10 @@ export type Database = {
       }
     }
     Functions: {
+      correct_transfer: {
+        Args: { p_direction?: string; p_transfer_id: string }
+        Returns: undefined
+      }
       answer_purchase: {
         Args: { p_agreed: boolean; p_id: string }
         Returns: undefined

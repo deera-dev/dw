@@ -13,8 +13,13 @@ import { db } from './money-plan-steps'
 openEntryDatabase()
 
 const topUp = { from: BANK, to: WALLET, amount: 200_000 }
-const out = { amount: 200_000, account_id: BANK }
-const into = { amount: 200_000, account_id: WALLET, direction: 'in' }
+const out = { amount: 200_000, account_id: BANK, merchant: 'WULAN CONTOH' }
+const into = {
+  amount: 200_000,
+  account_id: WALLET,
+  direction: 'in',
+  merchant: 'DENNY CONTOH',
+}
 const later = (time: string) => ({ occurred_at: `2026-12-10T${time}:00+07:00` })
 
 test('a named transfer is not spending', async () => {

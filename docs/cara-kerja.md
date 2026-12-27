@@ -66,7 +66,10 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - `source_key` membuat kabar yang sama tidak tercatat dua kali, juga waktu dikirim ulang.
 - Kabar digabung dengan transaksi yang sudah ada kalau arah, jumlah, dan akunnya sama. Dua email dibandingkan jamnya, paling jauh satu jam. Dengan yang diketik cukup harinya.
 - Dua kabar dari sumber yang sama tidak pernah digabung, jadi dua kali parkir tetap dua.
-- Uang keluar dan masuk di dua akun sendiri dengan jumlah sama dalam 15 menit jadi satu pindah uang. Lebih jauh dari itu, atau beda sampai 10.000, ditanyakan dulu. Selisihnya dicatat sebagai "Biaya admin".
+- Uang keluar dan masuk di dua akun sendiri dengan jumlah sama dalam 15 menit jadi satu pindah uang hanya kalau ada tanda kedua, yaitu nama Denny atau Wulan, isi saldo, atau nama yang pernah dijawab uang sendiri. Jumlah yang sama saja tidak cukup, karena transfer dari orang lain bisa kebetulan sama dengan belanja (`transfer_verdict`).
+- Kalau tandanya kurang, keduanya langsung terhitung sebagai uang keluar dan uang masuk, lalu paling banyak ditanyakan sekali. Jawabannya diingat di `known_parties`. Selisih sampai 10.000 dicatat sebagai "Biaya admin".
+- Tidak ditanyakan kalau uangnya ke toko yang dikenal, atau ke dan dari nama yang pernah dijawab orang lain.
+- Nama yang tidak berarti apa-apa, seperti "Transfer masuk", tidak pernah dihafal (`is_vague_party`).
 - Tanpa kategori, uangnya tetap terhitung keluar dengan kategori "Belum dipilih". Kemungkinan dobel belum dihitung sampai dijawab.
 - Toko dikenali dari namanya tanpa angka. Kalau tidak ada nama toko, dari kata di catatannya.
 - Membatalkan hanya menghapus yang dibuat catatan itu. Transaksi yang diketik sendiri tidak ikut terhapus.
@@ -84,6 +87,8 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
+- Yang salah dibetulkan dari lembarnya dengan satu tombol, lewat `correct_transfer`. Transaksi dari emailnya kembali seperti semula, aturan yang menyebabkannya dihapus, dan nama pengirimnya diingat sebagai orang lain.
+- Pindah uang yang tidak berasal dari email tidak punya transaksi asal, jadi tombolnya dua: uang masuk atau uang keluar.
 - Aplikasi Android lama tidak mengenalnya. Di sana saldo per akun bisa beda, tapi pengeluaran dan jumlah semuanya tetap benar.
 
 ## Email bank

@@ -27,7 +27,8 @@
 
 **Belajar dari jawaban**
 - Kategori yang diganti di transaksinya diingat untuk toko itu.
-- Isi saldo dan kirim uang ke akun sendiri dijawab "Pindah uang" sekali, lalu diingat. Kalau dua bank sama-sama memberi kabar, pindahnya ketahuan sendiri.
+- Isi saldo dan kirim uang ke akun sendiri dijawab "Pindah uang" sekali, lalu diingat. Kalau dua bank sama-sama memberi kabar dan namanya nama sendiri, pindahnya ketahuan sendiri.
+- Denny, 27 Des 2026: "pindah uang agak rancu nih, karena ada transfer masuk jadi pindah uang". Uangnya dari orang lain. Sejak itu jumlah dan waktu yang sama tidak cukup, harus ada tanda kedua. Yang telanjur salah dibetulkan dengan satu tombol di lembarnya.
 - Tarik dan setor tunai jadi pindah uang dengan akun tunai, kalau akun tunainya cuma satu.
 
 **Dicocokkan dengan email asli (27 Des 2026)**

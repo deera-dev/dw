@@ -11,6 +11,7 @@ export const queryKeys = {
   mailOrigins: ['mailOrigins'] as const,
   transferRules: ['transferRules'] as const,
   categoryRules: ['categoryRules'] as const,
+  knownParties: ['knownParties'] as const,
   purchaseAdvice: ['purchaseAdvice'] as const,
   moneyTodo: ['moneyTodo'] as const,
   purchases: ['purchases'] as const,

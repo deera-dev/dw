@@ -87,8 +87,8 @@ describe('money between our own accounts', () => {
   beforeEach(knowTheAccounts)
 
   test('is one transfer when both banks write', async () => {
-    await arrive({ merchant: 'ORANG CONTOH' }, 'first')
-    await arrive({ merchant: 'ORANG LAIN', direction: 'in' }, 'second')
+    await arrive({ merchant: 'WULAN CONTOH' }, 'first')
+    await arrive({ merchant: 'DENNY CONTOH', direction: 'in' }, 'second')
     expect(await saved()).toEqual([])
     expect(await transfers()).toEqual([{ from: BANK, to: WALLET, amount: 50_000 }])
   })
