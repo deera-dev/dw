@@ -83,17 +83,20 @@ export function useLines({ review, store, onSaved, onUndone }: LinesSetup) {
     return !result.problem
   }
 
+  async function swap(next: NoteLine[]): Promise<boolean> {
+    if (!(await takeBack())) return false
+    change({ lines: [...read().lines, ...next] })
+    setChanging(null)
+    return save(next)
+  }
+
   async function saveReviewed() {
     const ready = lines.filter((line) => edited.includes(line.id) || isClear(line))
     const now = new Date()
     const problem = ready.map((line) => findLineProblem(line, now)).find(Boolean)
     if (problem) return change({ problem })
-    if (changing) {
-      if (!(await takeBack())) return
-      change({ lines: [...read().lines, ...changing] })
-      setChanging(null)
-    }
-    if (await save(ready)) closeReview()
+    const isSaved = changing ? await swap(changing) : await save(ready)
+    if (isSaved) closeReview()
   }
 
   async function undo() {
@@ -124,6 +127,7 @@ export function useLines({ review, store, onSaved, onUndone }: LinesSetup) {
     isChanging: changing !== null,
     isReviewing: overlay === review && lines.length > 0,
     isReady: lines.some((line) => edited.includes(line.id) || isClear(line)),
+    swapSaved: (next: NoteLine[]) => swap(next.map(renewLine)),
     undo,
     isUndone,
     lines,

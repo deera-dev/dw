@@ -17,6 +17,7 @@ export function ReceiptStrips({ box }: { box: ReturnType<typeof useReceiptBox> }
         busy={box.busy}
         onChange={box.startChanging}
         onUndo={box.undo}
+        onSwap={box.swapSaved}
       />
       {box.isUndone ? <NoticeStrip>{messages.capture.undone}</NoticeStrip> : null}
       {problem && !box.isReviewing ? <NoticeStrip>{problem}</NoticeStrip> : null}

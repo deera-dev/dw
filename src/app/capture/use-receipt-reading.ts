@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { askAboutReceipt } from '@/features/capture/ask-about-receipt'
 import { checkReceipt } from '@/features/capture/check-receipt'
+import { pictureOf } from '@/features/capture/note-line'
 import type { ReceiptDetails } from '@/features/capture/receipt-prompt'
 import { fetchKnownReceipts, fetchPictured } from '@/features/capture/record-money'
 import { shrinkPicture } from '@/features/capture/shrink-picture'
@@ -10,8 +11,10 @@ import type { AiFailure } from '@/lib/ask-claude'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { queryKeys } from '@/shared/query-keys'
+import { useUserId } from '@/shared/session/session-store'
 import { describeFailure } from './describe-failure'
 import { findSame } from './match-record'
+import { isLogKnown, toReadingLine } from './read-display'
 import { type ReceiptBooks, toReceiptLines } from './receipt-lines'
 import { addReceiptLines, useReceiptStore } from './receipt-store'
 import { MOST_CATEGORIES, orElse, useNoteLines } from './use-note-lines'
@@ -76,8 +79,14 @@ function toDetails(books: ReceiptBooks, now: Date): ReceiptDetails {
   }
 }
 
+function takenAtOf({ lastModified }: File, now: Date): Date {
+  const isKnown = lastModified > 0 && lastModified < now.getTime()
+  return isKnown ? new Date(lastModified) : now
+}
+
 export function useReceiptReading() {
   const queryClient = useQueryClient()
+  const personId = useUserId()
   const { loadBooks, categoriesOf } = useNoteLines()
 
   async function loadReceiptBooks(): Promise<ReceiptBooks> {
@@ -115,12 +124,21 @@ export function useReceiptReading() {
     const picture = await shrinkPicture(file).catch(() => null)
     if (!picture) return { ...NOTHING, isClosed: true }
     const { lines: waiting } = useReceiptStore.getState()
-    if (waiting.some(({ receipt }) => receipt?.picture === picture.id)) return NOTHING
-    const known = await fetchKnownReceipts(picture.id)
-    const recorded = known.filter(({ isUndone }) => !isUndone).length
+    if (waiting.some((line) => pictureOf(line) === picture.id)) return NOTHING
+    const [known, isLogged] = await Promise.all([
+      fetchKnownReceipts(picture.id),
+      isLogKnown(picture.id),
+    ])
+    const recorded = isLogged ? 1 : known.filter(({ isUndone }) => !isUndone).length
     if (recorded > 0) return { ...NOTHING, repeated: recorded }
     const answer = await askAboutReceipt(picture.data, toDetails(books, now))
     if ('problem' in answer) return { ...NOTHING, failure: answer }
+    if (answer.display) {
+      const shown = { picture: picture.id, takenAt: takenAtOf(file, now) }
+      const line = await toReadingLine(answer.display, shown, { queryClient, personId })
+      addReceiptLines([line], picture)
+      return NOTHING
+    }
     const { readings, unfinished } = checkReceipt(answer, now, text.one, books.shopping)
     const alike = readings.flatMap(({ entry }) => findSame(books.transactions, entry))
     const pictured = await fetchPictured(alike.map(({ id }) => id))

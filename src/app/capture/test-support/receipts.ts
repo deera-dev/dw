@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 import { vi } from 'vitest'
+import type { DisplayAnswer } from '@/features/capture/display-answer'
 import type { ReceiptTransaction } from '@/features/capture/receipt-answer'
 import { shrinkPicture } from '@/features/capture/shrink-picture'
 import { toDateKey } from '@/shared/local-date'
@@ -69,12 +70,18 @@ export function startReceipts() {
 }
 
 export const answerWith = (...transactions: ReceiptTransaction[]) =>
-  invoke.mockResolvedValue(toReply({ transactions }))
+  invoke.mockResolvedValue(toReply({ transactions, display: null }))
+
+export const showDisplay = (display: DisplayAnswer) =>
+  invoke.mockResolvedValue(toReply({ transactions: [], display }))
 
 export async function send(...names: string[]) {
+  return sendFiles(names.map((name) => new File([name], name, { type: 'image/png' })))
+}
+
+export async function sendFiles(files: File[]) {
   const { user } = renderApp()
   await screen.findByRole('region', { name: 'Denny' })
-  const files = names.map((name) => new File([name], name, { type: 'image/png' }))
   await user.upload(screen.getByLabelText('Foto'), files)
   return user
 }

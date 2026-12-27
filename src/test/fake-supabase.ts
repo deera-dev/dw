@@ -13,6 +13,7 @@ type Refusal = { code: string; message: string }
 
 let tables: Rows = {}
 let refusedCall: string | null = null
+let closedTable: string | null = null
 let currentSession: Session | null = null
 let loginError: { code: string } | null = null
 let announce: (event: string, session: Session | null) => void = () => undefined
@@ -32,6 +33,11 @@ export function setTables(next: Rows) {
   recordedWrites.length = 0
   recordedCalls.length = 0
   refusedCall = null
+  closedTable = null
+}
+
+export function closeTable(name: string) {
+  closedTable = name
 }
 
 export function refuseNextCall(name: string) {
@@ -74,6 +80,9 @@ function createQuery(name: string, error: Refusal | null = null) {
   }
   for (const action of ['insert', 'update', 'upsert', 'delete']) {
     query[action] = (value: unknown) => {
+      if (action === 'insert' && name === closedTable) {
+        return createQuery(name, { code: '42501', message: 'not allowed' })
+      }
       recordedWrites.push({ table: name, action, value })
       return query
     }

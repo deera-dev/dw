@@ -7,6 +7,7 @@ import {
 } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { NoteEntry } from './entry'
+import { isPossible } from './read-body'
 
 export type LineText = { kind: string; title: string; value: string; detail: string }
 
@@ -79,14 +80,16 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
       return {
         kind: messages.health.weight,
         title: text.now,
-        value: messages.home.kilograms(formatDecimal(entry.kilograms)),
+        value: isPossible(entry)
+          ? messages.home.kilograms(formatDecimal(entry.kilograms))
+          : '',
         detail: '',
       }
     case 'pressure':
       return {
         kind: messages.health.pressure,
         title: text.now,
-        value: `${entry.systolic}/${entry.diastolic}`,
+        value: isPossible(entry) ? `${entry.systolic}/${entry.diastolic}` : '',
         detail: entry.pulse ? messages.health.withPulse(entry.pulse) : '',
       }
     case 'exercise':

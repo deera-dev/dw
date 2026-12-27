@@ -20,6 +20,16 @@ export type Receipt = {
   items: ReceiptItem[]
 }
 
+export type ReadingDoubt = 'figures' | 'owner' | 'taken'
+
+export type Reading = {
+  picture: string
+  takenAt: string
+  ownerId: string | null
+  isNoted: boolean
+  doubts: ReadingDoubt[]
+}
+
 export type MoneyRecord = {
   entryId: string
   status: 'recorded' | 'merged' | 'transfer' | 'needs_review'
@@ -33,7 +43,12 @@ export type NoteLine = {
   toAccountId: string | null
   category: string
   receipt: Receipt | null
+  reading?: Reading
   record: MoneyRecord | null
+}
+
+export function pictureOf({ receipt, reading }: NoteLine): string | null {
+  return receipt?.picture ?? reading?.picture ?? null
 }
 
 export const TABLE_OF_KIND = {

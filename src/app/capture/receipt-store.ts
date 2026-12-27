@@ -1,13 +1,21 @@
 import { z } from 'zod'
 import { create } from 'zustand'
-import type { NoteLine } from '@/features/capture/note-line'
+import { type NoteLine, pictureOf } from '@/features/capture/note-line'
 
 const KEY = 'dw-receipts'
 
 const doubt = z.enum(['amount', 'parts', 'date', 'account', 'merchant'])
 
-const keptLine: z.ZodType<NoteLine> = z.object({
+const place = {
   id: z.uuid(),
+  accountId: z.string().nullable(),
+  toAccountId: z.string().nullable(),
+  category: z.string(),
+  record: z.null(),
+}
+
+const keptReceipt = z.object({
+  ...place,
   entry: z.object({
     kind: z.literal('money'),
     direction: z.enum(['in', 'out', 'transfer']),
@@ -16,9 +24,6 @@ const keptLine: z.ZodType<NoteLine> = z.object({
     accountName: z.string().nullable(),
     date: z.string(),
   }),
-  accountId: z.string().nullable(),
-  toAccountId: z.string().nullable(),
-  category: z.string(),
   receipt: z.object({
     key: z.string(),
     picture: z.string(),
@@ -38,8 +43,30 @@ const keptLine: z.ZodType<NoteLine> = z.object({
       )
       .default([]),
   }),
-  record: z.null(),
 })
+
+const keptReading = z.object({
+  ...place,
+  entry: z.union([
+    z.object({
+      kind: z.literal('pressure'),
+      systolic: z.number(),
+      diastolic: z.number(),
+      pulse: z.number().nullable(),
+    }),
+    z.object({ kind: z.literal('weight'), kilograms: z.number() }),
+  ]),
+  receipt: z.null(),
+  reading: z.object({
+    picture: z.string(),
+    takenAt: z.string(),
+    ownerId: z.string().nullable(),
+    isNoted: z.boolean(),
+    doubts: z.array(z.enum(['figures', 'owner', 'taken'])),
+  }),
+})
+
+const keptLine: z.ZodType<NoteLine> = z.union([keptReceipt, keptReading])
 
 type Progress = { done: number; total: number }
 
@@ -86,7 +113,7 @@ export const useReceiptStore = create<ReceiptState>(() => ({
 
 export function setReceiptLines(lines: NoteLine[]) {
   const { pictures } = useReceiptStore.getState()
-  const used = new Set(lines.map(({ receipt }) => receipt?.picture))
+  const used = new Set(lines.map(pictureOf))
   const shown = Object.entries(pictures).filter(([id]) => used.has(id))
   for (const [id, url] of Object.entries(pictures)) {
     if (!used.has(id)) URL.revokeObjectURL(url)
@@ -100,8 +127,9 @@ export function addReceiptLines(lines: NoteLine[], picture: { id: string; url: s
   useReceiptStore.setState({
     pictures: { ...state.pictures, [picture.id]: picture.url },
   })
-  const newKeys = new Set(lines.map(({ receipt }) => receipt?.key))
-  const older = state.lines.filter(({ receipt }) => !newKeys.has(receipt?.key))
+  const keyOf = ({ id, receipt }: NoteLine) => receipt?.key ?? id
+  const newKeys = new Set(lines.map(keyOf))
+  const older = state.lines.filter((line) => !newKeys.has(keyOf(line)))
   setReceiptLines([...older, ...lines])
 }
 

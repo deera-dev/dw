@@ -1,6 +1,7 @@
 import { toIso } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import type { NoteLine } from './note-line'
+import { isPossible } from './read-body'
 
 export function findLineProblem(
   { entry, accountId, toAccountId }: NoteLine,
@@ -14,6 +15,9 @@ export function findLineProblem(
     }
     return accountId ? null : messages.money.accountMissing
   }
+  if (entry.kind === 'pressure' && !isPossible(entry))
+    return messages.health.pressureWrong
+  if (entry.kind === 'weight' && !isPossible(entry)) return messages.health.weightWrong
   if (entry.kind !== 'reminder') return null
   if (!entry.title.trim()) return messages.calendar.titleMissing
   const isPast = new Date(toIso(entry.date, entry.time)) <= now
