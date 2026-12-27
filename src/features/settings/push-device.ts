@@ -1,10 +1,7 @@
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 
-const PUBLIC_KEY = import.meta.env.VITE_PUSH_PUBLIC_KEY || null
 const IPHONE = /iPhone|iPad|iPod/
-
-export const isPushOffered = PUBLIC_KEY !== null
 
 export type PhoneState = 'on' | 'off' | 'refused' | 'install-first' | 'unsupported'
 
@@ -20,7 +17,12 @@ async function currentSubscription(): Promise<PushSubscription | null> {
   return (await registration?.pushManager.getSubscription()) ?? null
 }
 
-export async function readPhoneState(): Promise<PhoneState> {
+function readPublicKey(): Promise<string | null> {
+  return unwrap(supabase.rpc('push_public_key'))
+}
+
+export async function readPhoneState(): Promise<PhoneState | null> {
+  if (!(await readPublicKey())) return null
   if (!canReceive()) {
     return IPHONE.test(navigator.userAgent) ? 'install-first' : 'unsupported'
   }
@@ -39,12 +41,14 @@ export async function readPhoneState(): Promise<PhoneState> {
 
 export async function connectThisPhone() {
   if ((await Notification.requestPermission()) !== 'granted') return
+  const applicationServerKey = await readPublicKey()
+  if (!applicationServerKey) throw new Error('The push key is not ready')
   await navigator.serviceWorker.register('/sw.js')
   const { pushManager } = await navigator.serviceWorker.ready
   await (await pushManager.getSubscription())?.unsubscribe()
   const subscription = await pushManager.subscribe({
     userVisibleOnly: true,
-    applicationServerKey: PUBLIC_KEY,
+    applicationServerKey,
   })
   const { endpoint, keys } = subscription.toJSON()
   if (!endpoint || !keys?.p256dh || !keys.auth) {

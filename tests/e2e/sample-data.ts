@@ -5,6 +5,7 @@ import {
   purchases,
 } from './sample-assistant'
 import { healthTables } from './sample-health'
+import { mealTables } from './sample-meals'
 import {
   accountTransfers,
   categoryRules,
@@ -112,33 +113,8 @@ export const tables: Record<string, unknown> = {
       placed_at: null,
     },
   ],
-  recipes: [
-    {
-      id: 'r1',
-      name: 'Soto ayam',
-      ingredients: 'Ayam kampung\nKunyit\nSerai\nDaun jeruk',
-      instructions: 'Rebus ayam sampai empuk.\nTumis bumbu, masukkan ke kuah.',
-      is_favorite: true,
-    },
-    { id: 'r2', name: 'Tempe goreng', ingredients: 'Tempe, bawang putih' },
-    { id: 'r3', name: 'Sayur asem', ingredients: 'Kacang panjang, jagung, asam' },
-  ],
+  ...mealTables,
   ...shoppingTables,
-  meal_plans: [
-    {
-      id: 'p1',
-      meal_date: dateKey(0),
-      meal_type: 'siang',
-      menu_description: 'Soto ayam',
-      recipe_id: 'r1',
-    },
-    {
-      id: 'p2',
-      meal_date: dateKey(0),
-      meal_type: 'malam',
-      menu_description: 'Sayur asem, tempe goreng',
-    },
-  ],
   reminders: [
     {
       id: 'vitamin',

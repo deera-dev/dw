@@ -1568,6 +1568,10 @@ export type Database = {
         Args: { p_month?: string; p_today?: string }
         Returns: Json
       }
+      push_public_key: {
+        Args: never
+        Returns: string | null
+      }
       money_todo: {
         Args: { p_today?: string }
         Returns: Json
