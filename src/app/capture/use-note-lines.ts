@@ -7,7 +7,6 @@ import { usualAccountId } from '@/features/finance/transaction-list'
 import { useAccounts, useAllTransactions } from '@/features/finance/use-finance'
 import { usualCategory } from '@/features/finance/usual-category'
 import { queryKeys } from '@/shared/query-keys'
-import { useUserId } from '@/shared/session/session-store'
 
 const LONGEST_WAIT_MS = 4000
 
@@ -17,7 +16,6 @@ const NO_BOOKS: Books = { accounts: [], transactions: [] }
 
 function toLine(
   { accounts, transactions }: Books,
-  personId: string,
   entry: NoteEntry,
   id: string,
 ): NoteLine {
@@ -28,13 +26,12 @@ function toLine(
   return {
     id,
     entry,
-    accountId: named?.id ?? usualAccountId(transactions, accountIds, personId),
+    accountId: named?.id ?? usualAccountId(transactions, accountIds, undefined),
     category: usualCategory(transactions, type, entry.label) ?? '',
   }
 }
 
 export function useNoteLines() {
-  const personId = useUserId()
   const queryClient = useQueryClient()
   const { data: accounts = [] } = useAccounts()
   const { data: transactions = [] } = useAllTransactions()
@@ -60,11 +57,5 @@ export function useNoteLines() {
     return Promise.race([fetchBooks().catch(() => NO_BOOKS), giveUp])
   }
 
-  return {
-    accounts,
-    transactions,
-    loadBooks,
-    toLine: (books: Books, entry: NoteEntry, id: string) =>
-      toLine(books, personId, entry, id),
-  }
+  return { accounts, transactions, loadBooks, toLine }
 }

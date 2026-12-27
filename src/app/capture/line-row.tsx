@@ -20,14 +20,17 @@ export function LineRow({ line, person, accountName, onDrop, children }: LineRow
     accountName,
     category: line.category,
   })
+  const owner = line.entry.kind === 'money' ? undefined : person
   return (
     <li className="flex gap-3.5 px-gutter py-3">
-      <span
-        aria-hidden
-        className={`w-2 shrink-0 rounded-sm ${person ? personFill[person.key] : 'bg-line'}`}
-      />
+      {owner ? (
+        <span
+          aria-hidden
+          className={`w-2 shrink-0 rounded-sm ${personFill[owner.key]}`}
+        />
+      ) : null}
       <div className="min-w-0 flex-1">
-        <p className="text-faint text-sm">{person ? `${kind}, ${person.name}` : kind}</p>
+        <p className="text-faint text-sm">{owner ? `${kind}, ${owner.name}` : kind}</p>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h3 className="min-w-0 break-words font-bold text-lg">{title}</h3>
           <p className="shrink-0 font-extrabold text-xl">{value}</p>
