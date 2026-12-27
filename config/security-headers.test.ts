@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest'
+import vercel from '../vercel.json' with { type: 'json' }
+import { productionDatabaseUrl } from './database-url.ts'
 import { securityHeaders } from './security-headers.ts'
 
 const policy = (url?: string) => securityHeaders(url)['Content-Security-Policy']
@@ -18,4 +20,11 @@ test('refuses scripts written into the page and other sites that frame it', () =
 
 test('allows the location only for the app itself', () => {
   expect(securityHeaders(undefined)['Permissions-Policy']).toContain('geolocation=(self)')
+})
+
+test('ships the same headers with the app', () => {
+  const shipped = vercel.headers[0]?.headers.map(({ key, value }) => [key, value])
+  expect(Object.fromEntries(shipped ?? [])).toEqual(
+    securityHeaders(productionDatabaseUrl),
+  )
 })

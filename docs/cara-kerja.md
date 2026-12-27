@@ -83,7 +83,8 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 
 ## Pemasangan
 - Cara memasang dan kunci Google Maps ada di `docs/pasang-web.md`.
-- Header keamanan ditulis waktu build dari `config/security-headers.ts`. Kalau menambah layanan luar, alamatnya harus ditambah di sana.
+- Header keamanan ditentukan di `config/security-headers.ts`, dan `vercel.json` harus berisi hal yang sama. Tesnya gagal kalau berbeda. Kalau menambah layanan luar, ubah dua-duanya.
+- Alamat database ada di `config/database-url.ts`, karena alamat itu memang terlihat di aplikasi. Yang diisi di Vercel cuma kunci publiknya.
 - `public/recover-start.js` membuka ulang DW sendiri kalau berkasnya belum sampai setelah versi baru dipasang. Disalin dari maryam-app.
 
 ## Aplikasi Android lama

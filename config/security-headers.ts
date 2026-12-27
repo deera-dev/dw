@@ -41,18 +41,9 @@ export function securityHeaders(databaseUrl: string | undefined) {
   }
 }
 
-export function securityHeadersPlugin(databaseUrl: string | undefined): Plugin {
-  const headers = securityHeaders(databaseUrl)
+export function previewHeadersPlugin(databaseUrl: string | undefined): Plugin {
   return {
-    name: 'security-headers',
-    config: () => ({ preview: { headers } }),
-    generateBundle() {
-      const lines = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`)
-      this.emitFile({
-        type: 'asset',
-        fileName: '_headers',
-        source: `/*\n${lines.join('\n')}\n`,
-      })
-    },
+    name: 'preview-headers',
+    config: () => ({ preview: { headers: securityHeaders(databaseUrl) } }),
   }
 }
