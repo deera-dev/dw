@@ -1,4 +1,5 @@
 import type { BmiCategory } from '../bmi'
+import type { PictureId } from './pictures'
 
 export type MoveKind = 'reps' | 'hold' | 'steps' | 'stairs' | 'flex'
 
@@ -6,90 +7,94 @@ export type Move = {
   activity: string
   lowImpactActivity?: string
   lowImpactKind?: MoveKind
-  note: string
   kind: MoveKind
+  pictures: readonly PictureId[]
+  lowImpactPictures?: readonly PictureId[]
 }
 
 export const moves = {
   pushUp: {
     activity: 'Push-up',
     lowImpactActivity: 'Push-up dari lutut (knee push-up)',
-    note: 'Untuk dada, bahu, dan lengan. Jaga punggung tetap lurus.',
     kind: 'reps',
+    pictures: ['push-up'],
+    lowImpactPictures: ['knee-push-up'],
   },
   chairDip: {
     activity: 'Tricep dip pakai kursi',
-    note: 'Pegangan di tepi kursi, tekuk siku ke belakang lalu dorong naik.',
     kind: 'reps',
+    pictures: ['chair-dip'],
   },
   plank: {
     activity: 'Plank',
-    note: 'Tahan badan lurus dari kepala sampai tumit, perut dikencangkan.',
     kind: 'hold',
+    pictures: ['plank'],
   },
   sidePlank: {
     activity: 'Side plank (kanan-kiri)',
-    note: 'Latih otot samping perut, boleh lutut ditekuk kalau masih berat.',
     kind: 'hold',
+    pictures: ['side-plank'],
   },
   squat: {
     activity: 'Squat bodyweight',
-    note: 'Turun seperti mau duduk, lutut jangan melewati ujung jari kaki.',
     kind: 'reps',
+    pictures: ['squat'],
   },
   lunge: {
     activity: 'Lunge bergantian kaki',
-    note: 'Jaga keseimbangan, lutut depan tertekuk sekitar 90 derajat.',
     kind: 'reps',
+    pictures: ['lunge'],
   },
   gluteBridge: {
     activity: 'Glute bridge (angkat pinggul)',
-    note: 'Kencangkan otot bokong dan paha belakang waktu di atas.',
     kind: 'reps',
+    pictures: ['glute-bridge'],
   },
   wallSit: {
     activity: 'Wall sit (duduk bersandar tembok)',
-    note: 'Posisi seperti duduk di kursi, punggung menempel ke tembok.',
     kind: 'hold',
+    pictures: ['wall-sit'],
   },
   sitUp: {
     activity: 'Sit-up / crunch',
-    note: 'Kencangkan perut, jangan menarik leher.',
     kind: 'reps',
+    pictures: ['sit-up'],
   },
   bicycleCrunch: {
     activity: 'Bicycle crunch',
-    note: 'Gerakan siku ke lutut berlawanan pelan-pelan.',
     kind: 'reps',
+    pictures: ['bicycle-crunch'],
   },
   jumpingJack: {
     activity: 'Jumping jack',
     lowImpactActivity: 'Jalan cepat di tempat',
     lowImpactKind: 'steps',
-    note: 'Gerakan ringan untuk seluruh tubuh.',
     kind: 'reps',
+    pictures: ['jumping-jack'],
+    lowImpactPictures: [],
   },
   mountainClimber: {
     activity: 'Mountain climber',
     lowImpactActivity: 'Marching in place (jalan di tempat, lutut naik)',
     lowImpactKind: 'steps',
-    note: 'Posisi plank, tarik lutut bergantian ke arah dada.',
     kind: 'reps',
+    pictures: ['mountain-climber'],
+    lowImpactPictures: ['march'],
   },
   jalanCepat: {
     activity: 'Jalan cepat di tempat / keliling rumah',
-    note: 'Pastikan masih bisa mengobrol sambil jalan.',
     kind: 'steps',
+    pictures: [],
   },
   naikTurunTangga: {
     activity: 'Naik-turun tangga rumah',
-    note: 'Sesuaikan kecepatan dengan napas.',
     kind: 'stairs',
+    pictures: [],
   },
   yoga: {
     activity: 'Yoga / peregangan',
-    note: 'Meredakan pegal dan membuat badan lebih lentur.',
     kind: 'flex',
+    pictures: ['cat-cow', 'childs-pose', 'butterfly'],
   },
 } as const satisfies Record<string, Move>
 
