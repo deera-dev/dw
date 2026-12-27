@@ -12,7 +12,7 @@ const mealNames: Record<string, string> = messages.mealTypes
 
 function describeMeal({ meal_date, meal_type }: CheaperSwap['meal']) {
   const day = formatDay(meal_date, toDateKey(new Date()))
-  return `${day}, ${mealNames[meal_type] ?? meal_type}`
+  return `${day}, ${(mealNames[meal_type] ?? meal_type).toLowerCase()}`
 }
 
 export function CheaperMenu() {
