@@ -55,7 +55,7 @@ const DONE = /\b(berhasil|sukses|successful|success|completed)\b/i
 const FAILED =
   /\b(gagal|failed|ditolak|declined|dibatalkan|cancelled|tertunda|pending|diproses|tidak berhasil|belum berhasil|unsuccessful)\b/i
 const INCOMING =
-  /\b((?:dana|uang|transfer|transaksi) masuk|setor(?:an)? tunai|cash deposit|incoming|menerima (?:dana|transfer|uang)|received)\b/i
+  /\b((?:dana|uang|transfer|transaksi|udah|sudah|telah) masuk|setor(?:an)? tunai|cash deposit|incoming|menerima (?:dana|transfer|uang)|received)\b/i
 const CASH = /\b((?:tarik|penarikan|setor|setoran) tunai|cash (?:withdrawal|deposit))\b/i
 
 function isDone(lines: string[]): boolean {
@@ -89,9 +89,9 @@ export function readMail(mail: Email): Reading {
   if (status ? !isDone(lines) : FAILED.test(subject)) return 'other'
   const amount = amountOf(lines)
   const kind = fieldOf(lines, LABELS.kind) ?? ''
-  if (!amount || !(isDone(lines) || kind)) return 'unread'
-
   const direction = INCOMING.test(`${subject} ${kind}`) ? 'in' : 'out'
+  if (!amount || !(isDone(lines) || kind || direction === 'in')) return 'unread'
+
   const isCash = CASH.test(`${subject} ${kind}`)
   const other = isCash ? null : otherPartyOf(lines, direction)
   return {

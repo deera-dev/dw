@@ -1,6 +1,7 @@
 import PostalMime from 'postal-mime'
 import { readMail } from './read-mail'
 import { type Banks, bankOf, isForwardingConfirmation } from './sender'
+import { readReceipt } from './shop-receipt'
 
 type Env = {
   SUPABASE_URL: string
@@ -46,15 +47,17 @@ export async function receive(message: IncomingMail, env: Env) {
     await message.forward(env.CONFIRM_TO)
     return
   }
-  const bank = bankOf(mail, JSON.parse(env.BANKS) as Banks)
+  const sender = bankOf(mail, JSON.parse(env.BANKS) as Banks)
   const mailbox = mail.to?.length === 1 ? mail.to[0]?.address?.toLowerCase() : null
-  if (!bank || !mailbox || !mail.messageId) return
-  const reading = readMail(mail)
+  if (!sender || !mailbox || !mail.messageId) return
+  const isBank = typeof sender === 'string'
+  const reading = isBank ? readMail(mail) : readReceipt(mail, sender.paidWith)
   if (reading === 'code' || reading === 'other') return
+  const order = typeof reading === 'object' && 'order' in reading ? reading.order : null
   await save(env, {
-    bank,
+    bank: isBank ? sender : sender.paidWith,
     mailbox: await hash(mailbox),
-    message: await hash(mail.messageId),
+    message: await hash(order ? `order ${order}` : mail.messageId),
     ...(reading === 'unread'
       ? { unread: true }
       : {
