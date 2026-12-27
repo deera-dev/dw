@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons'
-import React from 'react'
 import { Text, View } from 'react-native'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import type { FinanceInsight } from '../lib/insights'

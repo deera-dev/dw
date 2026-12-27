@@ -1,4 +1,3 @@
-import React from 'react'
 import { FlatList, Text, View } from 'react-native'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import type { Tables } from '../../../shared/types/database'

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import { confirmAction } from '../../../shared/lib/confirm'

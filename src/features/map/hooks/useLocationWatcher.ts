@@ -1,6 +1,7 @@
 import * as Location from 'expo-location'
 import { useEffect, useRef } from 'react'
 import { showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { useUpsertLocation } from './useMap'
 
 // Selagi `enabled` (is_sharing dari toggle Pengaturan/Peta) aktif, pantau
@@ -8,7 +9,7 @@ import { useUpsertLocation } from './useMap'
 // ojek online, cukup tiap ~50m perpindahan atau 90 detik (lihat PRD §4.13:
 // "baterai & privasi", bukan aplikasi pelacakan presisi tinggi).
 export function useLocationWatcher(profileId: string | undefined, enabled: boolean) {
-  const upsert = useUpsertLocation()
+  const { mutate: upsertLocation } = useUpsertLocation()
   const subscriptionRef = useRef<Location.LocationSubscription | null>(null)
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function useLocationWatcher(profileId: string | undefined, enabled: boole
           distanceInterval: 50,
         },
         (loc) => {
-          upsert.mutate({
+          upsertLocation({
             profileId: pid,
             latitude: loc.coords.latitude,
             longitude: loc.coords.longitude,
@@ -53,15 +54,12 @@ export function useLocationWatcher(profileId: string | undefined, enabled: boole
       )
     }
 
-    start().catch((e: any) =>
-      showAlert('Gagal mengaktifkan lokasi', e?.message ?? String(e)),
-    )
+    start().catch((e: unknown) => showAlert('Gagal mengaktifkan lokasi', errorMessage(e)))
 
     return () => {
       cancelled = true
       subscriptionRef.current?.remove()
       subscriptionRef.current = null
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, profileId])
+  }, [enabled, profileId, upsertLocation])
 }

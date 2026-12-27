@@ -8,4 +8,4 @@
 // native-only (butuh development build, lihat PRD §4.13 & §5.1 — tidak jalan
 // penuh di Expo Go/web), file ini cuma jaga supaya import `./mapbox` di
 // App.tsx tidak ikut menyeret @rnmapbox/maps ke bundle web sama sekali.
-export default {} as any
+export default {}

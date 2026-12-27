@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons'
-import React from 'react'
 import { FlatList, Pressable, Text, View } from 'react-native'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
 import type { Tables } from '../../../shared/types/database'

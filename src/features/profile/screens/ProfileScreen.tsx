@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useProfilesList, useUpdateProfile } from '../../../shared/hooks/useProfiles'
 import { showAlert } from '../../../shared/lib/confirm'
 import { exportAllDataAsJson } from '../../../shared/lib/dataExport'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { formatMl, glassesToMl, WATER_GLASS_ML } from '../../../shared/lib/hydration'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import Card from '../../../shared/ui/Card'
@@ -39,12 +40,13 @@ function ProfileEditor() {
   const [saving, setSaving] = useState(false)
 
   if (!myProfile) return null
+  const profile = myProfile
 
   function startEditing() {
-    setName(myProfile!.name ?? '')
-    setBirthDate(myProfile!.birth_date ?? '')
-    setMarriageDate(myProfile!.marriage_date ?? '')
-    setGender((myProfile!.gender as 'pria' | 'wanita' | null) ?? null)
+    setName(profile.name ?? '')
+    setBirthDate(profile.birth_date ?? '')
+    setMarriageDate(profile.marriage_date ?? '')
+    setGender((profile.gender as 'pria' | 'wanita' | null) ?? null)
     setEditing(true)
   }
 
@@ -55,15 +57,15 @@ function ProfileEditor() {
       await updateProfile.mutateAsync({
         userId: session.user.id,
         patch: {
-          name: name.trim() || myProfile!.name,
+          name: name.trim() || profile.name,
           birth_date: birthDate || null,
           marriage_date: marriageDate || null,
           gender,
         },
       })
       setEditing(false)
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSaving(false)
     }
@@ -217,10 +219,11 @@ function HealthTargetsEditor() {
   const [saving, setSaving] = useState(false)
 
   if (!myProfile) return null
+  const profile = myProfile
 
   function startEditing() {
-    setWaterGlasses(String(myProfile!.daily_water_target_glasses))
-    setExerciseMinutes(String(myProfile!.weekly_exercise_target_minutes))
+    setWaterGlasses(String(profile.daily_water_target_glasses))
+    setExerciseMinutes(String(profile.weekly_exercise_target_minutes))
     setEditing(true)
   }
 
@@ -242,8 +245,8 @@ function HealthTargetsEditor() {
         },
       })
       setEditing(false)
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSaving(false)
     }
@@ -332,10 +335,11 @@ function SmokingSettingsEditor() {
   const [saving, setSaving] = useState(false)
 
   if (!myProfile) return null
+  const profile = myProfile
 
   function startEditing() {
-    setPackPrice(String(myProfile!.cigarette_pack_price))
-    setPerPack(String(myProfile!.cigarettes_per_pack))
+    setPackPrice(String(profile.cigarette_pack_price))
+    setPerPack(String(profile.cigarettes_per_pack))
     setEditing(true)
   }
 
@@ -346,8 +350,8 @@ function SmokingSettingsEditor() {
         userId: session.user.id,
         patch: { is_smoker: v },
       })
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     }
   }
 
@@ -369,8 +373,8 @@ function SmokingSettingsEditor() {
         patch: { cigarette_pack_price: price, cigarettes_per_pack: count },
       })
       setEditing(false)
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSaving(false)
     }
@@ -448,8 +452,8 @@ function DataExportButton() {
     setExporting(true)
     try {
       await exportAllDataAsJson()
-    } catch (e: any) {
-      showAlert('Gagal mengekspor', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal mengekspor', errorMessage(e))
     } finally {
       setExporting(false)
     }

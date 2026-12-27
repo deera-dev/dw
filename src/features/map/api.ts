@@ -50,7 +50,7 @@ export async function upsertLocation(
     speed_mps: speedMps,
     is_sharing: true,
     updated_at: now,
-    arrived_at: stillHere ? existing!.arrived_at : now,
+    arrived_at: stillHere ? existing.arrived_at : now,
   })
   if (error) throw error
 }

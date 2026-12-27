@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import { confirmAction } from '../../../shared/lib/confirm'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import type { Tables } from '../../../shared/types/database'
 import { useAuthStore } from '../../auth/store/authStore'
 import {
@@ -30,7 +29,6 @@ function ProfileSmokingRow({ profile, isSelf }: { profile: Profile; isSelf: bool
   const { data: logs = [] } = useTodaySmokingAllProfiles()
   const addSmoking = useAddSmokingLog(profile.id)
   const deleteSmoking = useDeleteSmokingLog(profile.id)
-  const { primary } = useThemeVars()
   const [showHistory, setShowHistory] = useState(false)
 
   const myLogs = [...logs.filter((l) => l.created_by === profile.id)].sort(

@@ -9,10 +9,6 @@ const token = process.env.EXPO_PUBLIC_MAPBOX_TOKEN as string | undefined
 
 if (token) {
   Mapbox.setAccessToken(token)
-} else if (__DEV__) {
-  console.warn(
-    'EXPO_PUBLIC_MAPBOX_TOKEN belum diset di .env — fitur Peta Berdua tidak akan menampilkan peta sampai token diisi.',
-  )
 }
 
 export default Mapbox

@@ -16,13 +16,16 @@ Notifications.setNotificationHandler({
   }),
 })
 
+export type PushRegistration =
+  'registered' | 'unsupported' | 'denied' | 'unavailable' | 'failed'
+
 // Dipanggil sekali setelah login berhasil. Minta izin notifikasi, ambil Expo push
 // token perangkat ini, simpan ke profiles.push_token — dipakai Edge Function
 // send-due-reminders / send-daily-digest untuk kirim push ke HP Denny & Wulan.
-export async function registerPushToken(userId: string) {
+export async function registerPushToken(userId: string): Promise<PushRegistration> {
   if (!Device.isDevice) {
     // Emulator/simulator tidak punya push token asli — jangan gagal berisik, cukup skip.
-    return
+    return 'unsupported'
   }
 
   const { status: existingStatus } = await Notifications.getPermissionsAsync()
@@ -31,7 +34,7 @@ export async function registerPushToken(userId: string) {
     const { status } = await Notifications.requestPermissionsAsync()
     finalStatus = status
   }
-  if (finalStatus !== 'granted') return
+  if (finalStatus !== 'granted') return 'denied'
 
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
@@ -43,18 +46,18 @@ export async function registerPushToken(userId: string) {
   // projectId cuma terisi setelah `eas build:configure` dijalankan (menulis ke app.json).
   const projectId = Constants.expoConfig?.extra?.eas?.projectId
   if (!projectId) {
-    console.warn('EAS projectId belum ada — jalankan `eas build:configure` dulu.')
-    return
+    return 'unavailable'
   }
 
   try {
     const tokenResponse = await Notifications.getExpoPushTokenAsync({ projectId })
-    await supabase
+    const { error } = await supabase
       .from('profiles')
       .update({ push_token: tokenResponse.data })
       .eq('id', userId)
-  } catch (e) {
-    console.warn('Gagal ambil/simpan push token:', e)
+    return error ? 'failed' : 'registered'
+  } catch {
+    return 'failed'
   }
 }
 

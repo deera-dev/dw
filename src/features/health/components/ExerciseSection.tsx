@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import { type BmiCategory, calculateBmi, categorizeBmi } from '../../../shared/lib/bmi'
 import { showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import {
   estimateMinutesForLog,
   formatPrescription,
@@ -94,7 +95,7 @@ function ProfileExerciseProgress({
   const myTodayLogs = todayLogsAllProfiles.filter((l) => l.created_by === profile.id)
   const weightGoal =
     latestWeightKg != null && profile.height_cm
-      ? getWeightGoalEstimate(latestWeightKg, profile.height_cm, bmiCategory)
+      ? getWeightGoalEstimate(latestWeightKg, profile.height_cm)
       : null
 
   function isDone(activity: string) {
@@ -112,8 +113,8 @@ function ProfileExerciseProgress({
           activity: item.activity,
           durationMinutes: estimateMinutesForLog(item),
         })
-      } catch (e: any) {
-        showAlert('Gagal menyimpan', e.message ?? String(e))
+      } catch (e) {
+        showAlert('Gagal menyimpan', errorMessage(e))
       }
     }
   }
@@ -207,7 +208,7 @@ function ProfileExerciseProgress({
       {showWeek && (
         <View className="mt-1.5 gap-1.5 border-t border-border pt-2">
           {getWeeklyProgram(bmiCategory, gender, weeksSinceStart).map((items, dayIdx) => (
-            <View key={dayIdx} className="flex-row justify-between">
+            <View key={getDayLabel(dayIdx)} className="flex-row justify-between">
               <Text
                 className={`text-[11px] ${dayIdx === getTodayDayIndex() ? 'font-bold text-primary' : 'text-muted'}`}
               >
@@ -274,7 +275,7 @@ export default function ExerciseSection() {
   }
 
   function bmiCategoryFor(profile?: Profile): BmiCategory | null {
-    if (!profile || !profile.height_cm) return null
+    if (!profile?.height_cm) return null
     const latestWeightKg = latestWeightFor(profile)
     if (latestWeightKg == null) return null
     return categorizeBmi(calculateBmi(latestWeightKg, profile.height_cm))

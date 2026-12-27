@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   FlatList,
   Modal,
@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import EmptyState from '../../../shared/ui/EmptyState'
 import FadeIn from '../../../shared/ui/FadeIn'
@@ -83,7 +84,7 @@ function WeeklyOverview({
   const todayISO = toISO(new Date())
 
   const filledByDate: Record<string, number> = {}
-  plans.forEach((p: any) => {
+  plans.forEach((p) => {
     filledByDate[p.meal_date] = (filledByDate[p.meal_date] ?? 0) + 1
   })
 
@@ -148,7 +149,7 @@ function DailyPlanner() {
     const map: Record<string, string> = {}
     const recipeMap: Record<string, string | null> = {}
     const ids: Record<string, string> = {}
-    mealPlans.forEach((r: any) => {
+    mealPlans.forEach((r) => {
       map[r.meal_type] = r.menu_description
       recipeMap[r.meal_type] = r.recipe_id ?? null
       ids[r.meal_type] = r.id
@@ -185,8 +186,8 @@ function DailyPlanner() {
         recipe_id: recipeIdDraft[mealType] ?? null,
         created_by: session.user.id,
       })
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSavingType(null)
     }
@@ -212,7 +213,7 @@ function DailyPlanner() {
   }
 
   const savedMap: Record<string, string> = {}
-  mealPlans.forEach((r: any) => {
+  mealPlans.forEach((r) => {
     savedMap[r.meal_type] = r.menu_description
   })
 

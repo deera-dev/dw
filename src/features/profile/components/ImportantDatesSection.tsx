@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import DatePickerField from '../../../shared/ui/DatePickerField'
 import { useAuthStore } from '../../auth/store/authStore'
 import {
@@ -57,8 +58,8 @@ export default function ImportantDatesSection() {
       setTitle('')
       setPickedDate('')
       setShowForm(false)
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSaving(false)
     }

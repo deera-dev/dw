@@ -15,13 +15,16 @@ import { darkPalette } from './theme'
 // tapi begitu app pindah ke tema dark itu jadi teks hitam di atas kartu
 // gelap alias tak kelihatan. Dengan default color di sini, teks yang belum
 // sempat dikasih class warna eksplisit tetap kebaca.
+type Renderable = { render?: (...args: unknown[]) => React.ReactElement<StyledProps> }
+type StyledProps = { style?: unknown; placeholderTextColor?: string }
+
 let patched = false
 
 export function applyGlobalFonts() {
   if (patched) return
   patched = true
 
-  const TextAny = Text as any
+  const TextAny = Text as unknown as Renderable
   const originalTextRender = TextAny.render
   if (originalTextRender) {
     TextAny.render = function patchedTextRender(...args: unknown[]) {
@@ -32,7 +35,7 @@ export function applyGlobalFonts() {
     }
   }
 
-  const TextInputAny = TextInput as any
+  const TextInputAny = TextInput as unknown as Renderable
   const originalInputRender = TextInputAny.render
   if (originalInputRender) {
     TextInputAny.render = function patchedTextInputRender(...args: unknown[]) {

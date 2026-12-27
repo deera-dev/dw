@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { View } from 'react-native'
 import ProfileScreen from '../../features/profile/screens/ProfileScreen'
 import TravelScreen from '../../features/travel/screens/TravelScreen'

@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { FlatList, Text, View } from 'react-native'
+import { useState } from 'react'
+import { FlatList, View } from 'react-native'
 import EmptyState from '../../../shared/ui/EmptyState'
 import Fab from '../../../shared/ui/Fab'
 import FadeIn from '../../../shared/ui/FadeIn'

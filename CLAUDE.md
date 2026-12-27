@@ -9,6 +9,12 @@ Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, pet
 - Tulis ke Denny dalam bahasa Indonesia santai dan sederhana.
 - Expo berubah tiap versi, dan yang terpasang SDK 54. Situs Expo bisa menampilkan versi yang lebih baru, jadi cocokkan dengan tipe di `node_modules` sebelum menulis kode.
 
+## Perintah
+- Jalankan lokal: `npm start`
+- Cek semua: `npm run check` (tipe, Biome, tes)
+- Rapikan format: `npm run format`
+- Coba bundel Android tanpa database asli: `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_ANON_KEY=test npx expo export --platform android --output-dir /tmp/dw-android`
+
 ## Peta folder
 - `src/app` navigasi dan tema akar
 - `src/features/<feature>` satu folder per fitur. Fitur tidak saling impor.

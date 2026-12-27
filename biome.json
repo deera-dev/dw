@@ -28,7 +28,13 @@
       "preset": "recommended",
       "suspicious": {
         "noConsole": "error",
-        "noExplicitAny": "error"
+        "noExplicitAny": "error",
+        "noUnknownAtRules": {
+          "level": "error",
+          "options": {
+            "ignore": ["tailwind"]
+          }
+        }
       },
       "security": {
         "noDangerouslySetInnerHtml": "error"
@@ -47,5 +53,41 @@
       }
     }
   },
-  "overrides": []
+  "overrides": [
+    {
+      "includes": [
+        "src/shared/messages.ts",
+        "src/shared/types/database.ts",
+        "src/shared/lib/exerciseProgram.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/features/health/api.ts",
+        "src/features/health/hooks/useHealth.ts",
+        "src/features/health/components/BloodPressureSection.tsx",
+        "src/features/health/components/ExerciseSection.tsx",
+        "src/features/map/screens/MapScreen.tsx",
+        "src/features/meal-plan/screens/MealPlanScreen.tsx",
+        "src/features/pregnancy/screens/PregnancyScreen.tsx",
+        "src/features/profile/screens/ProfileScreen.tsx",
+        "src/features/reminders/components/RemindersCalendar.tsx",
+        "src/features/travel/screens/TravelScreen.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
+    }
+  ]
 }

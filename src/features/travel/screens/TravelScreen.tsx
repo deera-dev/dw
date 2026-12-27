@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { TRAVEL_CHECKLIST_TEMPLATE } from '../../../shared/lib/checklistTemplates'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import type { Tables } from '../../../shared/types/database'
 import Card from '../../../shared/ui/Card'
@@ -272,8 +273,8 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
       } else {
         await updatePlan.mutateAsync({ id: plan.id, patch: { status: next } })
       }
-    } catch (e: any) {
-      showAlert('Gagal memperbarui status', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal memperbarui status', errorMessage(e))
     }
   }
 
@@ -300,8 +301,8 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
         },
       })
       setEditing(false)
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     }
   }
 
@@ -441,8 +442,8 @@ function AddTravelPlanForm({ userId }: { userId: string }) {
       setPlannedDate('')
       setBudget('')
       setShowForm(false)
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSaving(false)
     }

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { Session } from '@supabase/supabase-js'
 import { create } from 'zustand'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { clearPushToken, registerPushToken } from '../../../shared/lib/notifications'
 import { supabase } from '../../../shared/lib/supabase'
 
@@ -49,11 +50,11 @@ export const useAuthStore = create<AuthState>((set) => ({
         set({ session: data.session, loading: false })
         if (data.session) registerPushToken(data.session.user.id)
       })
-      .catch((e: any) => {
+      .catch((e: unknown) => {
         // Tanpa catch ini, kalau getSession() reject (mis. HP tidak bisa
         // menjangkau Supabase), loading tidak pernah jadi false —
         // aplikasi kelihatan "loading terus" tanpa pesan apa pun.
-        set({ loading: false, error: e?.message ?? 'Gagal terhubung ke server.' })
+        set({ loading: false, error: errorMessage(e, 'Gagal terhubung ke server.') })
       })
     supabase.auth.onAuthStateChange((event, session) => {
       set({ session })

@@ -6,10 +6,11 @@ import Mapbox, {
   MarkerView,
   PointAnnotation,
 } from '@rnmapbox/maps'
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native'
 import { useProfilesList, useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { distanceMeters, formatDurationShort } from '../../../shared/lib/geo'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import type { Tables } from '../../../shared/types/database'
@@ -339,8 +340,8 @@ export default function MapScreen() {
     if (!userId) return
     try {
       await setSharing.mutateAsync({ profileId: userId, isSharing: value })
-    } catch (e: any) {
-      showAlert('Gagal mengubah pengaturan lokasi', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal mengubah pengaturan lokasi', errorMessage(e))
     }
   }
 
@@ -457,7 +458,7 @@ export default function MapScreen() {
                   animationMode="none"
                 />
 
-                {myLocation && myLocation.is_sharing && (
+                {myLocation?.is_sharing && (
                   <PersonMarker
                     coordinate={[myLocation.longitude, myLocation.latitude]}
                     color={primary}

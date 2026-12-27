@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Animated, Pressable, View } from 'react-native'
 import { useThemeVars } from '../theme/useThemeVars'
 

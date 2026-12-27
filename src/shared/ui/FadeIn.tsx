@@ -24,8 +24,7 @@ export default function FadeIn({
       duration,
       useNativeDriver: true,
     }).start()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [opacity, duration])
 
   return <Animated.View style={[{ flex: 1, opacity }, style]}>{children}</Animated.View>
 }

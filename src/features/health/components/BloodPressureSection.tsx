@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import {
@@ -7,6 +7,7 @@ import {
   categorizeBloodPressure,
 } from '../../../shared/lib/bloodPressure'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import type { Tables } from '../../../shared/types/database'
 import { useAuthStore } from '../../auth/store/authStore'
 import {
@@ -182,8 +183,8 @@ export default function BloodPressureSection() {
       setPulse('')
       setEditingId(null)
       setShowForm(false)
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSaving(false)
     }

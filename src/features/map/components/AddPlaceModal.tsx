@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons'
 import * as Location from 'expo-location'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
 import { PLACE_CATEGORIES, type PlaceCategory } from '../constants'
@@ -59,8 +60,8 @@ export default function AddPlaceModal({
       })
       reset()
       onClose()
-    } catch (e: any) {
-      showAlert('Gagal menyimpan tempat', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan tempat', errorMessage(e))
     } finally {
       setSaving(false)
     }

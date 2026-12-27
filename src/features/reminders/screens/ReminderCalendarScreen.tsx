@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import FadeIn from '../../../shared/ui/FadeIn'
 import ScreenHeader from '../../../shared/ui/ScreenHeader'

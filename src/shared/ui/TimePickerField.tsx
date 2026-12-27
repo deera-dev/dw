@@ -1,5 +1,5 @@
 import DateTimePicker from '@react-native-community/datetimepicker'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Platform, Pressable, Text, TextInput, View } from 'react-native'
 
 type TimePickerFieldProps = {

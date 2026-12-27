@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import {
@@ -34,8 +34,7 @@ export default function MonthlySummary() {
   const byMonth = new Map<string, typeof data>()
   data.forEach((row) => {
     const key = row.month ?? ''
-    if (!byMonth.has(key)) byMonth.set(key, [])
-    byMonth.get(key)!.push(row)
+    byMonth.set(key, [...(byMonth.get(key) ?? []), row])
   })
 
   const months = [...byMonth.entries()]

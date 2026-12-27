@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { View } from 'react-native'
 import ExerciseScreen from '../../features/health/screens/ExerciseScreen'
 import HealthScreen from '../../features/health/screens/HealthScreen'

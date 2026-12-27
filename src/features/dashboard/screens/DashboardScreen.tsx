@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useQueryClient } from '@tanstack/react-query'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { RefreshControl, ScrollView, Text, View } from 'react-native'
 import { queryKeys } from '../../../app/queryClient'
 import Card from '../../../shared/ui/Card'

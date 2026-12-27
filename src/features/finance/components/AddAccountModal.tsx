@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { showAlert } from '../../../shared/lib/confirm'
+import { errorMessage } from '../../../shared/lib/errorMessage'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
 import { useAuthStore } from '../../auth/store/authStore'
@@ -42,8 +43,8 @@ export default function AddAccountModal() {
       }
       form.reset()
       form.closeModal()
-    } catch (e: any) {
-      showAlert('Gagal menyimpan', e.message ?? String(e))
+    } catch (e) {
+      showAlert('Gagal menyimpan', errorMessage(e))
     } finally {
       setSaving(false)
     }

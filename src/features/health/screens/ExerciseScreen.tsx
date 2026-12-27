@@ -1,4 +1,3 @@
-import React from 'react'
 import { ScrollView, View } from 'react-native'
 import ScreenHeader from '../../../shared/ui/ScreenHeader'
 import ExerciseSection from '../components/ExerciseSection'

@@ -563,7 +563,6 @@ const SAFE_KG_PER_WEEK = 0.5
 export function getWeightGoalEstimate(
   currentWeightKg: number,
   heightCm: number,
-  category?: BmiCategory | null,
 ): WeightGoalEstimate {
   const { min, max } = idealWeightRangeKg(heightCm)
 

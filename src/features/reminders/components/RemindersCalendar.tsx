@@ -1,12 +1,20 @@
 import { Ionicons } from '@expo/vector-icons'
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import EmptyState from '../../../shared/ui/EmptyState'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
 import { useRemindersInRange } from '../hooks/useReminders'
 
-const WEEKDAY_LABELS = ['M', 'S', 'S', 'R', 'K', 'J', 'S']
+const WEEKDAYS = [
+  { key: 'sunday', label: 'M' },
+  { key: 'monday', label: 'S' },
+  { key: 'tuesday', label: 'S' },
+  { key: 'wednesday', label: 'R' },
+  { key: 'thursday', label: 'K' },
+  { key: 'friday', label: 'J' },
+  { key: 'saturday', label: 'S' },
+]
 
 type ViewMode = 'harian' | 'mingguan' | 'bulanan'
 
@@ -38,9 +46,9 @@ function ReminderList({
     return <EmptyState icon="calendar-outline" text={emptyText} />
   return (
     <>
-      {reminders.map((r, idx) => (
+      {reminders.map((r) => (
         <View
-          key={`${r.reminder_id}-${idx}`}
+          key={`${r.reminder_id}-${r.occurs_at}`}
           className="flex-row justify-between border-b border-border py-2"
         >
           <Text className="text-sm font-medium text-ink">{r.title}</Text>
@@ -101,8 +109,7 @@ export default function RemindersCalendar() {
     const map = new Map<string, typeof monthReminders>()
     monthReminders.forEach((r) => {
       const key = toDateKey(new Date(r.occurs_at))
-      if (!map.has(key)) map.set(key, [])
-      map.get(key)!.push(r)
+      map.set(key, [...(map.get(key) ?? []), r])
     })
     return map
   }, [monthReminders])
@@ -111,8 +118,7 @@ export default function RemindersCalendar() {
     const map = new Map<string, typeof weekReminders>()
     weekReminders.forEach((r) => {
       const key = toDateKey(new Date(r.occurs_at))
-      if (!map.has(key)) map.set(key, [])
-      map.get(key)!.push(r)
+      map.set(key, [...(map.get(key) ?? []), r])
     })
     return map
   }, [weekReminders])
@@ -124,9 +130,10 @@ export default function RemindersCalendar() {
     const startOffset = firstDay.getDay()
     const daysInMonth = new Date(year, month + 1, 0).getDate()
 
-    const cells: (Date | null)[] = []
-    for (let i = 0; i < startOffset; i++) cells.push(null)
-    for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d))
+    const cells: { key: string; date: Date | null }[] = []
+    for (let i = 0; i < startOffset; i++) cells.push({ key: `empty-${i}`, date: null })
+    for (let d = 1; d <= daysInMonth; d++)
+      cells.push({ key: `day-${d}`, date: new Date(year, month, d) })
     return cells
   }, [viewMonth])
 
@@ -209,19 +216,21 @@ export default function RemindersCalendar() {
             </View>
 
             <View className="flex-row">
-              {WEEKDAY_LABELS.map((w, i) => (
-                <View key={`${w}-${i}`} className="flex-1 items-center">
-                  <Text className="text-[10px] font-semibold text-subtle">{w}</Text>
+              {WEEKDAYS.map((weekday) => (
+                <View key={weekday.key} className="flex-1 items-center">
+                  <Text className="text-[10px] font-semibold text-subtle">
+                    {weekday.label}
+                  </Text>
                 </View>
               ))}
             </View>
 
             <View className="mt-1 flex-row flex-wrap">
-              {gridDays.map((date, idx) => {
+              {gridDays.map(({ key: cellKey, date }) => {
                 if (!date)
                   return (
                     <View
-                      key={`empty-${idx}`}
+                      key={cellKey}
                       style={{ width: `${100 / 7}%` }}
                       className="py-1.5"
                     />
@@ -342,9 +351,9 @@ export default function RemindersCalendar() {
                     Tidak ada pengingat.
                   </Text>
                 ) : (
-                  items.map((r, idx) => (
+                  items.map((r) => (
                     <View
-                      key={`${r.reminder_id}-${idx}`}
+                      key={`${r.reminder_id}-${r.occurs_at}`}
                       className="flex-row justify-between py-0.5"
                     >
                       <Text className="text-sm font-medium text-ink">{r.title}</Text>
