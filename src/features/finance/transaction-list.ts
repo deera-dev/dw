@@ -1,19 +1,8 @@
 import { toDateKey } from '@/shared/local-date'
 import type { Transaction } from './account-balance'
 
-export type TransactionDay = { date: string; data: Transaction[] }
-
-function dateOf(transaction: Transaction): string {
+export function dateOf(transaction: Transaction): string {
   return transaction.transaction_date.slice(0, 10)
-}
-
-export function groupByDay(transactions: Transaction[]): TransactionDay[] {
-  const days = new Map<string, Transaction[]>()
-  for (const transaction of transactions) {
-    const date = dateOf(transaction)
-    days.set(date, [...(days.get(date) ?? []), transaction])
-  }
-  return [...days.entries()].map(([date, data]) => ({ date, data }))
 }
 
 export function spentThisMonthBy(

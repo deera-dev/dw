@@ -12,6 +12,7 @@ import { BodyPage } from '@/features/health/body/body-page'
 import { ExercisePage } from '@/features/health/exercise/exercise-page'
 import { HealthLayout } from '@/features/health/health-layout'
 import { PregnancyPage } from '@/features/health/pregnancy/pregnancy-page'
+import { HistoryPage } from '@/features/history/history-page'
 import { MealsLayout } from '@/features/meals/meals-layout'
 import { PlanPage } from '@/features/meals/plan-page'
 import { RecipePage } from '@/features/meals/recipe-page'
@@ -20,6 +21,11 @@ import { CalendarLayout } from '@/features/reminders/calendar-layout'
 import { CalendarPage } from '@/features/reminders/calendar-page'
 import { DatesPage } from '@/features/reminders/dates-page'
 import { RemindersPage } from '@/features/reminders/reminders-page'
+import { SettingsPage } from '@/features/settings/settings-page'
+import { PlacesPage } from '@/features/travel/places-page'
+import { PlanPage as TravelPlanPage } from '@/features/travel/plan-page'
+import { PlansPage } from '@/features/travel/plans-page'
+import { TravelLayout } from '@/features/travel/travel-layout'
 import { readDateSearch } from '@/shared/date-search'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
@@ -50,6 +56,12 @@ const healthRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/health',
   component: HealthLayout,
+})
+
+const travelRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'travel',
+  component: TravelLayout,
 })
 
 const routeTree = rootRoute.addChildren([
@@ -120,6 +132,33 @@ const routeTree = rootRoute.addChildren([
       component: PregnancyPage,
     }),
   ]),
+  travelRoute.addChildren([
+    createRoute({
+      getParentRoute: () => travelRoute,
+      path: '/travel',
+      component: PlansPage,
+    }),
+    createRoute({
+      getParentRoute: () => travelRoute,
+      path: '/travel/places',
+      component: PlacesPage,
+    }),
+  ]),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/travel/$planId',
+    component: TravelPlanPage,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/history',
+    component: HistoryPage,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/settings',
+    component: SettingsPage,
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),
 ])
 

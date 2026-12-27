@@ -21,7 +21,7 @@ export const queryKeys = {
   pressures: ['pressures'] as const,
   travelPlans: ['travelPlans'] as const,
   travelWishlist: ['travelWishlist'] as const,
-  travelChecklist: (planId: string) => ['travelChecklist', planId] as const,
+  travelChecklist: ['travelChecklist'] as const,
   smoking: ['smoking'] as const,
   locations: ['locations'] as const,
   savedPlaces: ['savedPlaces'] as const,

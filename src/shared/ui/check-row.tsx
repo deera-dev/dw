@@ -4,6 +4,7 @@ type CheckRowProps = {
   label: string
   detail?: ReactNode
   checked: boolean
+  crossOut?: boolean
   disabled?: boolean
   onChange: (checked: boolean) => void
   action?: ReactNode
@@ -13,6 +14,7 @@ export function CheckRow({
   label,
   detail,
   checked,
+  crossOut = false,
   disabled = false,
   onChange,
   action,
@@ -28,7 +30,11 @@ export function CheckRow({
           className="mt-0.5 size-6 shrink-0 accent-action"
         />
         <span className="min-w-0 break-words">
-          <span className={checked ? 'block text-faint line-through' : 'block font-bold'}>
+          <span
+            className={
+              checked && crossOut ? 'block text-faint line-through' : 'block font-bold'
+            }
+          >
             {label}
           </span>{' '}
           {detail ? <span className="block text-faint text-sm">{detail}</span> : null}

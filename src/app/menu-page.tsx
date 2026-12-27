@@ -3,7 +3,12 @@ import { messages } from '@/shared/messages'
 import { useSessionStore } from '@/shared/session/session-store'
 import { PageTitle } from '@/shared/ui/page-title'
 
-const ITEMS = [{ to: '/health', label: messages.menu.health }] as const
+const ITEMS = [
+  { to: '/health', label: messages.menu.health },
+  { to: '/travel', label: messages.menu.travel },
+  { to: '/history', label: messages.menu.history },
+  { to: '/settings', label: messages.menu.settings },
+] as const
 
 const ROW = 'flex min-h-15 items-center px-gutter font-bold active:bg-raised'
 
