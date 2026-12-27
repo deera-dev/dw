@@ -1,0 +1,7 @@
+The pictures in this folder are adapted from Workout Guide by Bryl Lim
+(https://github.com/bryllim/workout-guide), whose first pose drawings come from
+Everkinetic (https://github.com/everkinetic/data).
+
+License: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Changes: cropped, lined up between frames, renamed and recolored.
+The changed pictures are shared under the same license.
