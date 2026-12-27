@@ -9,6 +9,9 @@ import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { PeriodNav } from '@/shared/ui/period-nav'
 import { useOverlay } from '@/shared/use-overlay'
+import { LimitsRow } from '../assistant/limits-row'
+import { OpenPurchases } from '../assistant/open-purchases'
+import { TodoList } from '../assistant/todo-list'
 import { NOT_CHOSEN } from '../use-category-suggestions'
 import { groupPockets, includesDay, type MoneyPlan } from './plan'
 import { ASSIGN, DIVIDE, NEW_POCKET, PlanSheets, START } from './plan-sheets'
@@ -78,6 +81,8 @@ export function PlanPage() {
   const { overlay, open, close } = useOverlay()
   const { data: plan, isError } = useMoneyPlan(month)
   const hasPockets = Boolean(plan && plan.pockets.length > 0)
+  const isNow = Boolean(plan && includesDay(plan, toDateKey(new Date())))
+  const canAsk = Boolean(isNow && plan?.isAllocated && hasPockets)
 
   function moveMonth(step: number) {
     if (!plan) return
@@ -107,12 +112,20 @@ export function PlanPage() {
             onMove={moveMonth}
           />
           <PlanSummary plan={plan} />
+          {isNow ? <TodoList /> : null}
           <PocketLists plan={plan} onAssign={assign} />
+          {isNow ? <OpenPurchases /> : null}
+          {canAsk ? <LimitsRow /> : null}
           {hasPockets ? null : (
             <p className="px-gutter py-3 text-muted">{messages.plan.noPockets}</p>
           )}
-          <div className="flex gap-2 px-gutter pt-6 pb-4">
-            {includesDay(plan, toDateKey(new Date())) ? (
+          <div className="flex flex-wrap gap-2 px-gutter pt-6 pb-4">
+            {canAsk ? (
+              <Button quiet className="bg-raised" onClick={() => open(DIVIDE)}>
+                {messages.actions.divideMoney}
+              </Button>
+            ) : null}
+            {isNow ? (
               <Button quiet className="bg-raised" onClick={() => open(START)}>
                 {messages.plan.setup}
               </Button>
@@ -124,9 +137,15 @@ export function PlanPage() {
             ) : null}
           </div>
           <PageAction>
-            <Button onClick={() => open(hasPockets ? DIVIDE : NEW_POCKET)}>
-              {hasPockets ? messages.actions.divideMoney : messages.actions.addPocket}
-            </Button>
+            {canAsk ? (
+              <Button onClick={() => navigate({ to: '/money/ask' })}>
+                {messages.assistant.title}
+              </Button>
+            ) : (
+              <Button onClick={() => open(hasPockets ? DIVIDE : NEW_POCKET)}>
+                {hasPockets ? messages.actions.divideMoney : messages.actions.addPocket}
+              </Button>
+            )}
           </PageAction>
         </>
       ) : null}
