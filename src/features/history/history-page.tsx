@@ -53,7 +53,7 @@ export function HistoryPage() {
       </div>
       {days.map(({ date: day, items }) => (
         <section key={day}>
-          <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">
+          <h2 className="px-gutter pt-6 pb-2 font-bold text-muted">
             {formatDay(day, today)}
           </h2>
           <ul>

@@ -88,6 +88,32 @@ test('the back button closes the form first, then the page', async ({
   await expect(page.getByText('Sisa uang')).toBeVisible()
 })
 
+test('the main button stays above the tabs', async ({ page }) => {
+  await signIn(page)
+  for (const [path, name] of [
+    ['/money', 'Catat transaksi'],
+    ['/calendar', 'Tambah pengingat'],
+    ['/', 'Catat'],
+  ] as const) {
+    await page.goto(path)
+    const button = await page.getByRole('button', { name, exact: true }).boundingBox()
+    const tabs = await page.getByRole('link', { name: 'Kalender' }).boundingBox()
+    expect(button && tabs && button.y + button.height).toBeLessThan(tabs?.y ?? 0)
+  }
+})
+
+test('an entry from the first page comes back to it', async ({ page }, testInfo) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Tensi' }).click()
+  await page.getByLabel('Atas (sistol)').fill('118')
+  await page.getByLabel('Bawah (diastol)').fill('76')
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Catat lagi' })).toBeVisible()
+  await expect(page.getByText('Sisa uang')).toBeVisible()
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'saved-notice')
+})
+
 test('full stops and commas stay narrow in amounts', async ({ page }) => {
   await signIn(page)
   const [stop = 0, comma = 0, digit = 0] = await page

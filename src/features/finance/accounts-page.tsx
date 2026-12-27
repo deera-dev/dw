@@ -33,7 +33,7 @@ export function AccountsPage() {
               value={formatRupiah(computeTotalWealth(accounts, transactions))}
             />
           </div>
-          <ul className="divide-y divide-line border-line border-b">
+          <ul>
             {accounts.map((account) => (
               <ListRow
                 key={account.id}

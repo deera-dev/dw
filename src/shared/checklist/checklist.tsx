@@ -57,7 +57,7 @@ export function Checklist({ title, items, commonItems, actions }: ChecklistProps
       <div className="px-gutter">
         <SectionTitle title={title} />
       </div>
-      <ul className="divide-y divide-line">
+      <ul>
         {items?.map((item) => (
           <CheckRow
             crossOut
@@ -70,7 +70,7 @@ export function Checklist({ title, items, commonItems, actions }: ChecklistProps
                 type="button"
                 aria-label={messages.checklist.editItem(item.title)}
                 onClick={() => open(item.id)}
-                className="press min-h-11 rounded-control px-3 font-medium text-muted"
+                className="press min-h-11 rounded-full px-3 font-medium text-muted"
               >
                 {messages.actions.edit}
               </button>
@@ -79,7 +79,7 @@ export function Checklist({ title, items, commonItems, actions }: ChecklistProps
         ))}
       </ul>
       <form onSubmit={submit} className="flex flex-col gap-3 px-gutter pt-3">
-        <div className="flex items-end gap-2">
+        <div className="flex items-center gap-2">
           <Field
             className="flex-1"
             label={messages.checklist.newItem}
@@ -87,11 +87,7 @@ export function Checklist({ title, items, commonItems, actions }: ChecklistProps
             value={newTitle}
             onChange={({ target }) => setNewTitle(target.value)}
           />
-          <button
-            type="submit"
-            disabled={busy}
-            className="press min-h-13 rounded-control bg-raised px-4 font-bold disabled:opacity-60"
-          >
+          <button type="submit" disabled={busy} className="pill min-h-13">
             {messages.checklist.add}
           </button>
         </div>

@@ -95,7 +95,7 @@ export function WhereaboutsSection({
           aria-pressed={isVisible}
           disabled={stopSharing.isPending}
           onClick={toggle}
-          className="press min-h-13 rounded-control bg-raised font-bold disabled:opacity-60"
+          className="press min-h-13 rounded-full bg-raised font-bold disabled:opacity-60"
         >
           {isVisible ? text.stopSharing : text.share}
         </button>

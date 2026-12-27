@@ -40,6 +40,13 @@ export const messages = {
     weight: 'Berat badan',
     noWeight: 'Belum dicatat',
     kilograms: (weight: string) => `${weight} kg`,
+    quick: {
+      title: 'Catat',
+      money: 'Transaksi',
+      reminder: 'Pengingat',
+      weight: 'Berat',
+      pressure: 'Tensi',
+    },
   },
   mealTypes: {
     sarapan: 'Sarapan',
@@ -509,6 +516,8 @@ export const messages = {
     save: 'Simpan',
     saveAndAddAnother: 'Simpan, lalu catat lagi',
     cancel: 'Batal',
+    close: 'Tutup',
+    addAnother: 'Catat lagi',
     retry: 'Coba lagi',
     edit: 'Ubah',
     back: 'Kembali',

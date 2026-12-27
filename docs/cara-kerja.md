@@ -15,6 +15,8 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Kalimat kesalahan dibuat di `shared/describe-error.ts`. Pesan asli dari sistem tidak pernah ditampilkan.
 
 ## Tombol kembali
+- Catat cepat di Beranda membuka halamannya langsung dengan lembarnya (`state={{ overlay }}`). Karena lembar ditutup lewat tombol kembali, setelah simpan layarnya kembali ke Beranda.
+- Catat lagi hanya muncul untuk lembar yang namanya berakhiran `-new`.
 - Lembar yang terbuka disimpan di riwayat browser lewat `useOverlay`, jadi tombol kembali Android dan geser kembali iPhone menutup lembar dulu, baru pindah halaman.
 - Nama lembar adalah id barisnya, atau `...-new` untuk yang baru. Isian selalu mulai dari baris itu, tidak terbawa dari lembar sebelumnya.
 - Pindah antar bagian Uang tidak menambah riwayat, supaya kembali tidak perlu ditekan berkali-kali.

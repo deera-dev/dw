@@ -31,7 +31,7 @@ export function DatesPage() {
           <p className="text-muted">{messages.calendar.noDates}</p>
         ) : null}
       </div>
-      <ul className="divide-y divide-line">
+      <ul>
         {dates?.map(({ reminder, next }) => (
           <ListRow
             key={reminder.id}

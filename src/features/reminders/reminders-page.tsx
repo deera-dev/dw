@@ -30,7 +30,7 @@ export function RemindersPage() {
           </p>
         ) : null}
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="pt-4">
         {found?.map((reminder) => (
           <ListRow
             key={reminder.id}

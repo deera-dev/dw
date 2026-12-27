@@ -22,7 +22,7 @@ export function PlacesPage() {
         {isError ? <LoadError /> : null}
         {places?.length === 0 ? <p className="text-muted">{text.noPlaces}</p> : null}
       </div>
-      <ul className="divide-y divide-line">
+      <ul>
         {places?.map((place) => (
           <ListRow
             key={place.id}

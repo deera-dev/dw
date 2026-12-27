@@ -7,63 +7,79 @@ Aplikasi ini milik dua orang, dan layarnya dibentuk oleh dua orang itu. Biru sel
 
 Uang milik bersama (Denny, 27 Desember 2026). Angka, catatan, dan riwayat uang tidak memakai nama atau warna orang.
 
+Bentuknya mengikuti riset yang sudah dipakai aplikasi Maryam: sudut membulat, tombol utama besar, menu melayang, dan gerakan membal waktu ditekan. Yang tidak diambil: kain satin dan warna brand Maryam. Alasannya di `docs/keputusan/2026-12-27-tampilan-dari-riset-maryam.md`.
+
 ## Warna
 Selalu gelap. Semua lewat token.
 
 | Token | Nilai | Untuk |
 |---|---|---|
 | `surface` | `#101218` | latar layar |
+| `card` | `#1A1D27` | kotak isi, lembar, pindah halaman |
+| `raised` | `#282C3A` | isian, tombol kedua, menu bawah, yang sedang ditekan |
 | `ink` | `#F4F3F6` | tulisan utama |
 | `muted` | `#B9BCC8` | keterangan |
-| `faint` | `#A4A8B5` | keterangan kecil, tab tidak aktif |
+| `faint` | `#A4A8B5` | keterangan kecil |
 | `denny` | `#2F5FBD` | bidang Denny, tulisan putih |
 | `denny-deep` | `#1B2F5C` | dasar bidang Denny |
 | `wulan` | `#B8366A` | bidang Wulan, tulisan putih |
 | `wulan-deep` | `#54203A` | dasar bidang Wulan |
-| `action` | `#F4F3F6`, tulisan `on-action` `#101218` | tombol utama |
-| `raised` | `#1B1E27` | isian dan yang sedang ditekan |
-| `line` | `#343844` | garis antar baris |
-| `danger` | `#FF9384` | tulisan salah |
+| `action` | `#F4F3F6`, tulisan `on-action` `#101218` | tombol utama dan yang terpilih |
+| `line` | `#333849` | garis antar baris |
+| `danger` | `#FF9384` | tulisan salah dan Hapus |
 
 - Tulisan putih di atas `denny` 6,0 banding 1, di atas `wulan` 5,6 banding 1.
 - Tombol utama putih, bukan biru atau merah muda, karena dua warna itu berarti orang.
 - Warna orang selalu ditemani namanya.
-- Salah atau bahaya memakai tulisan yang jelas, bukan merah muda.
+- Jangan memberi nama yang sama untuk warna dan ukuran huruf. `text-…` jadi berarti dua hal.
 
 ## Bentuk
-- **Bidang, bukan kartu.** Bagian dibedakan dengan bidang warna yang sampai ke tepi layar dan jarak. Tidak ada kotak abu membulat untuk setiap isi, dan tidak ada garis warna di kiri kotak.
-- **Denny di kiri, Wulan di kanan**, tetap, di setiap perbandingan berdua.
-- **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, berat badan. Kalau tidak mewakili angka, jangan digambar.
-- Baris daftar: garis warna pendek 8 px di kiri untuk orangnya, nama, lalu angka di kanan. Baris uang tanpa warna orang.
-- Layar yang tidak soal berdua (uang, resep, rencana jalan-jalan) memakai `surface` dan tulisan besar. Warnanya tidak dipaksakan.
-- Tepi layar 20 px, jarak kelipatan 4. Sudut tombol dan isian 14 px, bidang tanpa sudut.
+- **Isi ada di kotak membulat** selebar layar dikurangi tepi 20 px. Kelas `panel` untuk satu kotak. Jangan menaruh kotak di dalam kotak.
+- **Daftar:** satu kotak per kelompok, barisnya dipisah garis tipis. `ListRow` dan `CheckRow` sudah membentuk sudutnya sendiri. Baris buatan sendiri memakai `LIST_ITEM` dan `ROW`.
+- **Denny di kiri, Wulan di kanan**, tetap, di setiap perbandingan berdua. Dua bidang terpisah dengan jarak 12 px.
+- **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, menit olahraga. Kalau tidak mewakili angka, jangan digambar.
+- Tanda orang di baris daftar: garis pendek 6 px di kiri. Baris uang tanpa warna orang.
+- **Sudut:** kotak dan lembar 28 px (`rounded-panel`), isian 20 px (`rounded-control`), tombol dan pilihan `rounded-full`.
+- Tepi layar 20 px, antar kotak 12 px, jarak kelipatan 4.
 
 ## Huruf
-Schibsted Grotesk (lisensi OFL), ikut dibundel, menggantikan RealisticNature dan Sleggie. Tanpa `tabular-nums`, karena titik dan koma ikut melebar.
+Schibsted Grotesk (lisensi OFL), ikut dibundel. Tanpa `tabular-nums`, karena titik dan koma ikut melebar.
 
 | Untuk | Ukuran |
 |---|---|
-| Angka utama layar | 42, tebal 800 |
 | Angka di bidang | 52, tebal 800 |
-| Judul layar | 28, tebal 800 |
-| Judul lembar | 20, tebal 800 |
-| Isi dan isian | 16 |
-| Keterangan dan tab | 14, paling kecil |
-
-## Kepala layar
-Judul saja. Tanpa ikon bulat dan tanpa kalimat keterangan di bawahnya. Beranda langsung dibuka dengan sisa uang.
-
-## Navigasi
-Lima tab: Beranda, Uang, Makan, Kalender, Menu. Sehat, Jalan-jalan, Peta, Riwayat, dan Pengaturan ada di Menu. Fitur yang sering dipakai punya jalan pintas di Beranda.
+| Angka utama layar | 42, tebal 800 |
+| Judul layar | 32, tebal 800 |
+| Judul lembar | 24, tebal 800 |
+| Judul bagian | 20, tebal 800 |
+| Tombol, nama di daftar, isian | 18 |
+| Isi | 16 |
+| Keterangan, nama isian, dan tab | 14, paling kecil |
 
 ## Tombol
-- Satu tombol utama per layar, tinggi minimal 52, dengan tulisan. "Catat pengeluaran", bukan cuma tanda tambah.
-- Semua yang ditekan minimal 44 px.
-- Yang ditekan mengecil sedikit. Gerakan mati kalau HP mengurangi gerakan.
+- Utama: tinggi 60 px, putih, selalu bertulisan. Di halaman daftar melayang di kanan bawah lewat `PageAction`. Di lembar selalu terlihat di bawah lewat `SaveBar`.
+- Kedua: kelas `pill`, dasar `raised`. Di dalam bidang orang tetap putih.
+- Hapus: tulisan `danger`, bertanya dulu.
+- Semua yang ditekan minimal 44 px dan memakai kelas `press`: mengecil lalu membal. Mati kalau HP mengurangi gerakan.
+
+## Isian
+- Nama isian ada di dalam kotaknya, di atas isinya.
+- 2 atau 3 pilihan berdampingan dalam satu kotak, lebih dari itu berupa pilihan yang turun ke baris berikutnya. Dua-duanya lewat `Choices`.
+- Enter pindah ke isian berikutnya, dan menyimpan di isian terakhir (`goToNextField`).
+- Setelah simpan muncul **Tersimpan** dengan **Catat lagi** kalau itu catatan baru. `EntryForm` sudah mengurusnya. Formulir sendiri memanggil `useSaved()`.
+
+## Navigasi
+- Lima tab melayang: Beranda, Uang, Makan, Kalender, Lainnya. Ikon selalu ditemani tulisan.
+- Halaman di dalam satu tab lewat `SectionNav`, satu deret membulat yang muat tanpa digeser.
+- Lainnya menampilkan tautan langsung ke halaman di dalam Sehat dan Jalan-jalan.
+- Yang menempel di atas tab memakai `above-tabs`. Jangan menulis jaraknya sendiri.
+
+## Beranda
+Urut dari yang perlu diketahui: hari ini (pengingat, lalu makan), minum, uang, catat cepat, berat badan, lalu kotak catatan yang menempel di bawah. Judulnya hari dan tanggal, tanpa sapaan.
 
 ## HP dan layar lebar
-- Dirancang untuk HP. Tab ada di bawah, di atas area aman iPhone.
+- Dirancang untuk HP. Menu bawah ada di atas area aman iPhone.
 - Di layar lebar isinya selebar 480 px di tengah.
 
 ## Ikon
-Hanya kalau membantu mengenali. Tidak ada emoji, tidak ada ikon kilau, tidak ada ikon di depan setiap judul bagian. Layar kosong cukup satu kalimat dan satu tombol.
+Digambar sendiri dalam satu gaya di `src/shared/ui/icon.tsx`: garis 2 px, ujung bulat. Dipakai di menu bawah, Lainnya, dan catat cepat, selalu dengan tulisan. Tidak ada emoji dan ikon kilau. Layar kosong cukup satu kalimat dan satu tombol.

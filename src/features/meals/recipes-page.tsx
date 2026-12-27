@@ -33,7 +33,7 @@ export function RecipesPage() {
           </p>
         ) : null}
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="pt-4">
         {found?.map((recipe) => (
           <ListRow
             key={recipe.id}

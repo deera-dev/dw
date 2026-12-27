@@ -8,8 +8,9 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-surface: #101218;
-  --color-raised: #1b1e27;
-  --color-line: #343844;
+  --color-card: #1a1d27;
+  --color-raised: #282c3a;
+  --color-line: #333849;
   --color-ink: #f4f3f6;
   --color-muted: #b9bcc8;
   --color-faint: #a4a8b5;
@@ -21,17 +22,27 @@
   --color-wulan-deep: #54203a;
   --color-danger: #ff9384;
   --color-shade: rgb(0 0 0 / 60%);
-  --text-title: 1.75rem;
-  --text-title--line-height: 1.2;
+  --text-title: 2rem;
+  --text-title--line-height: 1.15;
+  --text-value: 1.625rem;
+  --text-value--line-height: 1.2;
   --text-figure: 2.625rem;
   --text-figure--line-height: 1.12;
   --text-panel: 3.25rem;
   --text-panel--line-height: 1.05;
-  --radius-control: 0.875rem;
+  --radius-control: 1.25rem;
+  --radius-panel: 1.75rem;
+  --shadow-raised: 0 0.5rem 1.75rem rgb(0 0 0 / 45%);
+  --ease-spring: linear(0, 0.36 14%, 0.86 32%, 1.06 48%, 1.03 64%, 0.995 82%, 1);
   --spacing-gutter: 1.25rem;
 }
 
 @layer base {
+  :root {
+    --tabs-space: calc(5rem + max(0.75rem, env(safe-area-inset-bottom)));
+    --sheet-end: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+
   html {
     color-scheme: dark;
     background: var(--color-surface);
@@ -53,10 +64,11 @@
 }
 
 @utility press {
-  transition: scale 120ms ease-out;
+  transition: scale 380ms var(--ease-spring);
 
   &:active {
-    scale: 0.98;
+    scale: 0.95;
+    transition-duration: 90ms;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -68,8 +80,29 @@
   }
 }
 
+@utility pill {
+  @apply press inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-raised px-4 font-bold disabled:opacity-60;
+}
+
+@utility panel {
+  @apply mx-gutter rounded-panel bg-card px-4 py-4;
+}
+
+@utility above-tabs {
+  position: sticky;
+  bottom: var(--tabs-space);
+}
+
 @utility sheet-in {
-  animation: sheet-in 180ms ease-out;
+  animation: sheet-in 320ms var(--ease-spring);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility notice-in {
+  animation: sheet-in 320ms var(--ease-spring);
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -78,7 +111,7 @@
 
 @keyframes sheet-in {
   from {
-    translate: 0 2rem;
+    translate: 0 3rem;
     opacity: 0;
   }
 }

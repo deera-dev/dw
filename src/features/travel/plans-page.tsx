@@ -24,12 +24,12 @@ export function PlansPage() {
 
   return (
     <>
-      <div className="px-gutter pt-4">
+      <div className="px-gutter py-4">
         {isError ? <LoadError /> : null}
         {plans?.length === 0 ? <p className="text-muted">{text.noPlans}</p> : null}
         {quiet ? <p>{text.quietFor(quiet)}</p> : null}
       </div>
-      <ul className="divide-y divide-line">
+      <ul>
         {orderPlans(plans ?? []).map((plan) => (
           <ListRow
             key={plan.id}
