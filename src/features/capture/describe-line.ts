@@ -10,7 +10,12 @@ import type { NoteEntry } from './entry'
 
 export type LineText = { kind: string; title: string; value: string; detail: string }
 
-type Context = { today: string; accountName: string | undefined; category: string }
+type Context = {
+  today: string
+  accountName: string | undefined
+  toAccountName?: string | undefined
+  category: string
+}
 
 const text = messages.capture
 
@@ -18,18 +23,35 @@ function capitalize(words: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+const MONEY_KINDS = {
+  in: messages.money.income,
+  out: messages.money.expense,
+  transfer: messages.money.transfer,
+}
+
+function describeMoneyPlace({ accountName, toAccountName, category }: Context): string {
+  if (accountName && toAccountName) {
+    return messages.money.betweenAccounts(accountName, toAccountName)
+  }
+  return [
+    accountName ?? text.accountUnknown,
+    category || messages.money.otherCategory,
+  ].join(', ')
+}
+
 export function describeLine(entry: NoteEntry, context: Context): LineText {
   switch (entry.kind) {
     case 'money':
       return {
-        kind: entry.direction === 'in' ? messages.money.income : messages.money.expense,
+        kind: MONEY_KINDS[entry.direction],
         title: capitalize(entry.label),
         value: formatRupiah(entry.amount),
-        detail: [
-          formatDay(entry.date, context.today),
-          context.accountName ?? messages.money.accountMissing,
-          context.category || messages.money.otherCategory,
-        ].join(', '),
+        detail: `${formatDay(entry.date, context.today)}, ${
+          entry.direction === 'transfer' &&
+          !(context.accountName && context.toAccountName)
+            ? text.accountUnknown
+            : describeMoneyPlace(context)
+        }`,
       }
     case 'reminder':
       return {

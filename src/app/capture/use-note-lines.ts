@@ -10,7 +10,7 @@ import { queryKeys } from '@/shared/query-keys'
 
 const LONGEST_WAIT_MS = 4000
 
-type Books = { accounts: Account[]; transactions: Transaction[] }
+export type Books = { accounts: Account[]; transactions: Transaction[] }
 
 const NO_BOOKS: Books = { accounts: [], transactions: [] }
 
@@ -19,15 +19,15 @@ function toLine(
   entry: NoteEntry,
   id: string,
 ): NoteLine {
-  if (entry.kind !== 'money') return { id, entry, accountId: null, category: '' }
+  const line = { id, entry, toAccountId: null, receipt: null, record: null }
+  if (entry.kind !== 'money') return { ...line, accountId: null, category: '' }
   const named = accounts.find(
     ({ name }) => name.toLowerCase() === entry.accountName?.toLowerCase(),
   )
   const accountIds = accounts.map((account) => account.id)
   const type = entry.direction === 'in' ? 'pemasukan' : 'pengeluaran'
   return {
-    id,
-    entry,
+    ...line,
     accountId: entry.accountName
       ? (named?.id ?? null)
       : usualAccountId(transactions, accountIds, undefined),

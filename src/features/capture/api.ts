@@ -2,32 +2,16 @@ import type { TablesInsert } from '@/lib/database.types'
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 import { nextYearly, toDateKey, toIso } from '@/shared/local-date'
-import { messages } from '@/shared/messages'
 import type { NoteEntry, ReminderNote } from './entry'
 import { type NoteLine, TABLE_OF_KIND } from './note-line'
+import { recordMoney, undoMoney } from './record-money'
 
+type RowEntry = Exclude<NoteEntry, { kind: 'money' }>
 type EntryOf<Kind extends NoteEntry['kind']> = Extract<NoteEntry, { kind: Kind }>
 
 const ALREADY_THERE = '23505'
 const SAME_ID = '(id)='
 const MORNING = '08:00'
-
-function transactionRow(
-  { id, accountId, category }: NoteLine,
-  { direction, amount, label, date }: EntryOf<'money'>,
-  personId: string,
-): TablesInsert<'transactions'> {
-  return {
-    id,
-    type: direction === 'in' ? 'pemasukan' : 'pengeluaran',
-    amount,
-    category: category.trim() || messages.money.otherCategory,
-    description: label,
-    account_id: accountId,
-    recorded_by: personId,
-    transaction_date: date,
-  }
-}
 
 function reminderRow(
   id: string,
@@ -62,12 +46,9 @@ function importantDateRow(
   }
 }
 
-function insertLine(line: NoteLine, personId: string) {
-  const { id, entry } = line
+function insertRow(id: string, entry: RowEntry, personId: string) {
   const own = { id, created_by: personId }
   switch (entry.kind) {
-    case 'money':
-      return supabase.from('transactions').insert(transactionRow(line, entry, personId))
     case 'reminder':
       return supabase.from('reminders').insert(reminderRow(id, entry, personId))
     case 'water':
@@ -116,15 +97,19 @@ function insertLine(line: NoteLine, personId: string) {
 export async function saveLine(
   line: NoteLine,
   personId: string,
-): Promise<'saved' | 'taken'> {
-  const { error } = await insertLine(line, personId)
-  if (!error) return 'saved'
+): Promise<NoteLine | 'taken'> {
+  const { id, entry } = line
+  if (entry.kind === 'money') return { ...line, record: await recordMoney(line, entry) }
+  const { error } = await insertRow(id, entry, personId)
+  if (!error) return line
   if (error.code !== ALREADY_THERE) throw error
-  return error.details.includes(SAME_ID) ? 'saved' : 'taken'
+  return error.details.includes(SAME_ID) ? line : 'taken'
 }
 
-export async function undoLine({ id, entry }: NoteLine) {
+export async function undoLine(line: NoteLine) {
+  const { id, entry } = line
   const table = TABLE_OF_KIND[entry.kind]
+  if (table === 'transactions') return undoMoney(line)
   if (table === 'reminders') {
     await unwrap(supabase.from(table).update({ is_active: false }).eq('id', id))
     return

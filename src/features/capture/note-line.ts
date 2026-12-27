@@ -1,10 +1,28 @@
 import type { NoteEntry } from './entry'
 
+export type Doubt = 'amount' | 'parts' | 'date' | 'account' | 'merchant'
+
+export type Receipt = {
+  key: string
+  picture: string
+  time: string | null
+  doubts: Doubt[]
+  twin: string | null
+}
+
+export type MoneyRecord = {
+  entryId: string
+  status: 'recorded' | 'merged' | 'transfer' | 'needs_review'
+}
+
 export type NoteLine = {
   id: string
   entry: NoteEntry
   accountId: string | null
+  toAccountId: string | null
   category: string
+  receipt: Receipt | null
+  record: MoneyRecord | null
 }
 
 export const TABLE_OF_KIND = {

@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest'
 import type { NoteAnswer } from './answer.ts'
 import { type Helpers, handleNote } from './handle.ts'
 import { ModelRefusedError } from './model-refused.ts'
+import { LONGEST_PICTURE } from './request.ts'
 
 const answer: NoteAnswer = { items: [{ kind: 'unplaced', quote: 'ketemu teman' }] }
 
@@ -15,7 +16,8 @@ const sample = {
 function createHelpers(patch: Partial<Helpers> = {}) {
   return {
     claimCall: vi.fn<Helpers['claimCall']>(async () => 'allowed'),
-    askModel: vi.fn<Helpers['askModel']>(async () => answer),
+    readNote: vi.fn<Helpers['readNote']>(async () => answer),
+    readReceipt: vi.fn<Helpers['readReceipt']>(async () => ({ transactions: [] })),
     ...patch,
   }
 }
@@ -33,20 +35,20 @@ test('a note from one of the two accounts gets an answer', async () => {
   const response = await handleNote(post(sample), helpers)
   expect(await response.json()).toEqual(answer)
   expect(helpers.claimCall).toHaveBeenCalledWith('Bearer sample')
-  expect(helpers.askModel).toHaveBeenCalledWith(sample)
+  expect(helpers.readNote).toHaveBeenCalledWith(sample)
 })
 
 test('the model is never asked without a signed-in account or a free call', async () => {
   const withoutLogin = createHelpers()
   expect((await handleNote(post(sample, {}), withoutLogin)).status).toBe(401)
-  expect(withoutLogin.askModel).not.toHaveBeenCalled()
+  expect(withoutLogin.readNote).not.toHaveBeenCalled()
   for (const [claim, status] of [
     ['stranger', 401],
     ['full', 429],
   ] as const) {
     const helpers = createHelpers({ claimCall: async () => claim })
     expect((await handleNote(post(sample), helpers)).status).toBe(status)
-    expect(helpers.askModel).not.toHaveBeenCalled()
+    expect(helpers.readNote).not.toHaveBeenCalled()
   }
 })
 
@@ -65,9 +67,33 @@ test('a request that is too long or carries something else uses no call', async 
   }
 })
 
+const receipt = {
+  picture: 'c2FtcGxl',
+  today: '2026-12-30',
+  accounts: [{ name: 'BCA', isCash: false }],
+  categories: { out: ['Makan'], in: [] },
+}
+
+test('a picture goes to the reader of receipts and uses one call', async () => {
+  const helpers = createHelpers()
+  const response = await handleNote(post(receipt), helpers)
+  expect(await response.json()).toEqual({ transactions: [] })
+  expect(helpers.claimCall).toHaveBeenCalledTimes(1)
+  expect(helpers.readReceipt).toHaveBeenCalledWith(receipt)
+  expect(helpers.readNote).not.toHaveBeenCalled()
+})
+
+test('a picture that is too large or not a picture uses no call', async () => {
+  for (const picture of ['A'.repeat(LONGEST_PICTURE + 4), 'https://sample.test', '']) {
+    const helpers = createHelpers()
+    expect((await handleNote(post({ ...receipt, picture }), helpers)).status).toBe(400)
+    expect(helpers.claimCall).not.toHaveBeenCalled()
+  }
+})
+
 test('a model that fails is reported without its details', async () => {
   const helpers = createHelpers({
-    askModel: async () => {
+    readNote: async () => {
       throw new Error('sample detail')
     },
   })
@@ -78,7 +104,7 @@ test('a model that fails is reported without its details', async () => {
 
 test('a request that the model refuses says which code it gave', async () => {
   const helpers = createHelpers({
-    askModel: async () => {
+    readNote: async () => {
       throw new ModelRefusedError(401)
     },
   })

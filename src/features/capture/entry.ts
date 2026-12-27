@@ -1,6 +1,6 @@
 export type MoneyNote = {
   kind: 'money'
-  direction: 'in' | 'out'
+  direction: 'in' | 'out' | 'transfer'
   amount: number
   label: string
   accountName: string | null

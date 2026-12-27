@@ -1,9 +1,17 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { supabase } from '@/lib/supabase'
-import { type NoteAnswer, type NoteRequest, noteAnswer } from './note-answer'
+import {
+  type NoteAnswer,
+  type NoteRequest,
+  noteAnswer,
+  type ReceiptAnswer,
+  type ReceiptRequest,
+  receiptAnswer,
+} from './note-answer'
 
-const LONGEST_WAIT_MS = 25_000
+const LONGEST_NOTE_WAIT_MS = 25_000
+const LONGEST_RECEIPT_WAIT_MS = 70_000
 
 const failure = z.union([
   z.object({ problem: z.literal('refused'), code: z.number() }),
@@ -20,11 +28,22 @@ async function readFailure(error: unknown): Promise<AiFailure> {
   return failure.safeParse(body).data ?? { problem: 'unavailable' }
 }
 
-export async function askAi(request: NoteRequest): Promise<NoteAnswer | AiFailure> {
-  const { data, error } = await supabase.functions.invoke('file-note', {
-    body: request,
-    timeout: LONGEST_WAIT_MS,
-  })
+async function ask<Answer>(
+  body: NoteRequest | ReceiptRequest,
+  schema: z.ZodType<Answer>,
+  timeout: number,
+): Promise<Answer | AiFailure> {
+  const { data, error } = await supabase.functions.invoke('file-note', { body, timeout })
   if (error) return readFailure(error)
-  return noteAnswer.safeParse(data).data ?? { problem: 'unavailable' }
+  return schema.safeParse(data).data ?? { problem: 'unavailable' }
+}
+
+export function askAi(request: NoteRequest): Promise<NoteAnswer | AiFailure> {
+  return ask(request, noteAnswer, LONGEST_NOTE_WAIT_MS)
+}
+
+export function askAboutReceipt(
+  request: ReceiptRequest,
+): Promise<ReceiptAnswer | AiFailure> {
+  return ask(request, receiptAnswer, LONGEST_RECEIPT_WAIT_MS)
 }

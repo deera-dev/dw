@@ -5,6 +5,7 @@ import type { NoteItem } from '@/features/capture/note-answer'
 import { addDays, toDateKey } from '@/shared/local-date'
 import {
   fakeSupabase,
+  recordedCalls,
   recordedWrites,
   setSignedIn,
   setTables,
@@ -21,6 +22,7 @@ beforeEach(() => {
   setTables({
     profiles,
     accounts: [{ id: 'bank', name: 'BCA', type: 'bank', initial_balance: 0 }],
+    record_money_entry: { entry_id: 'entry', status: 'recorded' },
   })
   setSignedIn(true)
 })
@@ -72,8 +74,11 @@ test('an account that DW does not know has to be picked', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Pilih akun.')
   await user.click(screen.getByRole('radio', { name: 'BCA' }))
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
-  await waitFor(() => expect(recordedWrites).toHaveLength(1))
-  expect(recordedWrites[0]?.value).toMatchObject({ account_id: 'bank', amount: 150_000 })
+  expect(await screen.findByText(/^Tersimpan/)).toBeVisible()
+  expect(recordedCalls.at(-1)).toMatchObject({
+    name: 'record_money_entry',
+    args: { p_entry: { account_id: 'bank', amount: 150_000 } },
+  })
 })
 
 test('what was not placed becomes a plain note', async () => {

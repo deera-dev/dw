@@ -5,19 +5,14 @@ import type { NoteEntry } from '@/features/capture/entry'
 import type { NoteLine } from '@/features/capture/note-line'
 import { readNote } from '@/features/capture/read-note'
 import { toDateKey } from '@/shared/local-date'
-import { messages } from '@/shared/messages'
 import { usePeople } from '@/shared/use-people'
+import { describeFailure } from './describe-failure'
 import { useNoteLines } from './use-note-lines'
 
 type Reading = { entries: NoteEntry[]; reason: string | null }
 
 function toClock(date: Date): string {
   return date.toTimeString().slice(0, 5)
-}
-
-function describeFailure(failure: AiFailure): string {
-  if (failure.problem === 'refused') return messages.capture.aiRefused(failure.code)
-  return failure.problem === 'full' ? messages.capture.aiFull : messages.capture.aiAway
 }
 
 export function useReading(takeIds: (count: number) => string[]) {

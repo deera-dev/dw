@@ -9,7 +9,10 @@ export const recordedCalls: { name: string; args: unknown }[] = []
 
 export const recordedLogins: { email: string; password: string }[] = []
 
+type Refusal = { code: string; message: string }
+
 let tables: Rows = {}
+let refusedCall: string | null = null
 let currentSession: Session | null = null
 let loginError: { code: string } | null = null
 let announce: (event: string, session: Session | null) => void = () => undefined
@@ -28,11 +31,17 @@ export function setTables(next: Rows) {
   tables = next
   recordedWrites.length = 0
   recordedCalls.length = 0
+  refusedCall = null
 }
 
-function createQuery(name: string) {
+export function refuseNextCall(name: string) {
+  refusedCall = name
+}
+
+function createQuery(name: string, error: Refusal | null = null) {
   let single = false
   const result = () => {
+    if (error) return { data: null, error }
     const rows = name in tables ? tables[name] : []
     if (!Array.isArray(rows)) return { data: rows, error: null }
     return { data: single ? (rows[0] ?? null) : rows, error: null, count: rows.length }
@@ -51,6 +60,7 @@ function createQuery(name: string) {
     'in',
     'neq',
     'is',
+    'like',
     'or',
     'range',
   ]) {
@@ -74,8 +84,12 @@ function createQuery(name: string) {
 const channel = { on: () => channel, subscribe: () => channel }
 
 export const fakeSupabase = {
-  from: createQuery,
+  from: (name: string) => createQuery(name),
   rpc: (name: string, args?: unknown) => {
+    if (name === refusedCall) {
+      refusedCall = null
+      return createQuery(name, { code: 'offline', message: 'offline' })
+    }
     recordedCalls.push({ name, args })
     return createQuery(name)
   },

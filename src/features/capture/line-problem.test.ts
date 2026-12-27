@@ -23,14 +23,27 @@ const checkup: ReminderNote = {
   otherTime: null,
 }
 
-function check(entry: MoneyNote | ReminderNote, accountId: string | null = 'bank') {
-  return findLineProblem({ id: 'line', entry, accountId, category: '' }, now)
+function check(
+  entry: MoneyNote | ReminderNote,
+  accountId: string | null = 'bank',
+  toAccountId: string | null = null,
+) {
+  const line = { id: 'line', category: '', receipt: null, record: null }
+  return findLineProblem({ ...line, entry, accountId, toAccountId }, now)
 }
 
 test('money needs an amount and an account', () => {
   expect(check(fuel)).toBeNull()
   expect(check({ ...fuel, amount: 0 })).toBe('Isi jumlahnya.')
   expect(check(fuel, null)).toBe('Pilih akun.')
+})
+
+test('moving money needs two different accounts', () => {
+  const topUp: MoneyNote = { ...fuel, direction: 'transfer' }
+  expect(check(topUp, 'bank', 'wallet')).toBeNull()
+  for (const toAccountId of [null, 'bank']) {
+    expect(check(topUp, 'bank', toAccountId)).toBe('Pilih dua akun yang berbeda.')
+  }
 })
 
 test('a reminder needs a title and a time that is still ahead', () => {
