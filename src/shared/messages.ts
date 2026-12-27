@@ -30,6 +30,16 @@ export const messages = {
     noMealsLabel: 'Makan',
     noReminders: 'Tidak ada',
     noRemindersLabel: 'Pengingat',
+    otherReminders: (more: number, passed: number) =>
+      [more > 0 && `${more} lagi`, passed > 0 && `${passed} sudah lewat`]
+        .filter(Boolean)
+        .join(', '),
+    tomorrow: 'Besok',
+    leadMeals: { sarapan: 'Sarapan', siang: 'Makan siang', malam: 'Makan malam' },
+    fillMenu: 'Isi menunya sekarang',
+    spentToday: 'Keluar hari ini',
+    nothingSpent: 'Belum ada catatan',
+    anythingMissed: 'Ada yang kelewat? Tulis di kotak bawah.',
     drink: 'Minum',
     ofGlasses: (target: number) => `dari ${target} gelas`,
     glassesMissing: (missing: number) => `kurang ${missing} gelas`,
@@ -603,6 +613,7 @@ export const messages = {
         'Catat transaksi',
         'uang keluar masuk pengeluaran belanja jajan bayar',
       ],
+      askPurchase: ['Boleh beli?', 'mau beli belanja cukup asisten'],
       addReminder: ['Tambah pengingat', 'ingatkan alarm jadwal'],
       addDate: ['Tambah tanggal penting', 'ulang tahun hari jadi anniversary'],
       addWeight: ['Catat berat', 'timbang badan'],

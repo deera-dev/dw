@@ -11,15 +11,15 @@ export function RoomBar({ advice }: { advice: JudgedAdvice }) {
   const whole = Math.max(price, room)
   const text = messages.assistant
   return (
-    <div>
-      <div aria-hidden className="flex h-18 bg-line">
+    <div className="px-gutter">
+      <div aria-hidden className="flex h-18 overflow-hidden rounded-control bg-raised">
         <span
           className="bg-ink"
           style={{ width: percent(Math.min(price, room), whole) }}
         />
         <span className="bg-danger" style={{ width: percent(missing, whole) }} />
       </div>
-      <p className="flex flex-wrap justify-between gap-x-4 px-gutter pt-2 text-muted text-sm">
+      <p className="flex flex-wrap justify-between gap-x-4 px-1 pt-2 text-muted text-sm">
         <span>
           {missing > 0
             ? text.has(formatNumber(room))

@@ -67,7 +67,7 @@ export function TodoList({ most }: TodoListProps) {
       {hidden > 0 ? (
         <Link
           to="/money/plan"
-          className="press flex min-h-11 items-center px-gutter font-medium text-muted"
+          className="press mx-gutter mt-1 inline-flex min-h-11 items-center px-4 font-medium text-muted"
         >
           {text.todo.more(hidden)}
         </Link>
