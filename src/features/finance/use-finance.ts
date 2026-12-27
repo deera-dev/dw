@@ -8,7 +8,6 @@ import {
   fetchCurrentBalance,
   fetchCurrentMonthExpense,
   fetchMonthlySummary,
-  fetchTransactions,
   fetchTransfers,
   insertAccount,
   insertTransaction,
@@ -17,13 +16,6 @@ import {
   updateAccount,
   updateTransaction,
 } from './api'
-
-export function useTransactions() {
-  return useQuery({
-    queryKey: queryKeys.transactions,
-    queryFn: () => fetchTransactions(),
-  })
-}
 
 export function useAllTransactions() {
   return useQuery({ queryKey: queryKeys.allTransactions, queryFn: fetchAllTransactions })

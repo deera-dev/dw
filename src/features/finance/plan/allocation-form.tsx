@@ -56,7 +56,7 @@ export function AllocationForm({
       onSave={() => saveAllocations.mutateAsync({ month: plan.month, amounts })}
       onClose={onClose}
     >
-      <div className="sticky -top-5 bg-surface py-1">
+      <div className="sticky -top-4 z-10 -mx-gutter bg-card px-gutter py-2">
         <DetailList
           details={[
             {

@@ -18,7 +18,7 @@ import { ASSIGN, DIVIDE, NEW_POCKET, PlanSheets, START } from './plan-sheets'
 import { PocketRow } from './pocket-row'
 import { useMoneyPlan } from './use-plan'
 
-const HEADING = 'px-gutter pt-5 pb-1 font-bold text-muted'
+const HEADING = 'px-gutter pt-6 pb-2 font-bold text-muted'
 
 function PlanSummary({ plan }: { plan: MoneyPlan }) {
   return (
@@ -121,19 +121,19 @@ export function PlanPage() {
           )}
           <div className="flex flex-wrap gap-2 px-gutter pt-6 pb-4">
             {canAsk ? (
-              <Button quiet className="bg-raised" onClick={() => open(DIVIDE)}>
+              <button type="button" className="pill" onClick={() => open(DIVIDE)}>
                 {messages.actions.divideMoney}
-              </Button>
+              </button>
             ) : null}
             {isNow ? (
-              <Button quiet className="bg-raised" onClick={() => open(START)}>
+              <button type="button" className="pill" onClick={() => open(START)}>
                 {messages.plan.setup}
-              </Button>
+              </button>
             ) : null}
             {hasPockets ? (
-              <Button quiet className="bg-raised" onClick={() => open(NEW_POCKET)}>
+              <button type="button" className="pill" onClick={() => open(NEW_POCKET)}>
                 {messages.actions.addPocket}
-              </Button>
+              </button>
             ) : null}
           </div>
           <PageAction>

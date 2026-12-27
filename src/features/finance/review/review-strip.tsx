@@ -8,7 +8,7 @@ export function ReviewStrip() {
   return (
     <Link
       to="/money/review"
-      className="flex min-h-13 items-center justify-between gap-3 bg-raised px-gutter font-bold -outline-offset-3"
+      className="press mx-gutter mt-2 flex min-h-14 items-center justify-between gap-3 rounded-full bg-raised px-5 py-2 font-bold"
     >
       <span>{messages.review.waiting(entries.length)}</span>{' '}
       <span>{messages.review.look}</span>

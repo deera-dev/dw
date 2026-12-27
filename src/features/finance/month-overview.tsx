@@ -17,7 +17,7 @@ export function MonthOverview() {
           value={amount(expenseThisMonth) || null}
         />
       </div>
-      <div className="mt-3 px-gutter">
+      <div className="panel mt-4 py-2">
         <DetailList
           details={[
             {
