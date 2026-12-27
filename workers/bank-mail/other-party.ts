@@ -1,0 +1,60 @@
+import { fieldOf } from './mail-text'
+import { readMoment, readRupiah } from './values'
+
+export type Direction = 'in' | 'out'
+
+const PRODUCT = ['Nama Perusahaan/Produk', 'Company/Product Name']
+const PRODUCT_CUSTOMER = ['Nama', 'Name']
+const PAYEE = [
+  'Merchant / ATM',
+  'Nama Merchant',
+  'Merchant Name',
+  'Merchant',
+  'Pembayaran Ke',
+  'Payment To',
+  'Nama Penerima',
+  'Beneficiary Name',
+  'Penerima',
+  'Nama Perusahaan',
+]
+const PAYER = ['Nama Pengirim', 'Sender Name', 'Pengirim', 'Dari', 'From']
+const DESTINATION = 'tujuan'
+const LINES_OF_BOTH_SIDES = 4
+
+const hasLetters = (line: string) => /\p{L}/u.test(line)
+const isNote = (line: string) => /^[“"]/.test(line)
+
+function productOf(lines: string[]): string | null {
+  const product = fieldOf(lines, PRODUCT)?.split(' / ').at(-1)
+  const customer = fieldOf(lines, PRODUCT_CUSTOMER)
+  return product && customer ? `${product}, ${customer}` : (product ?? null)
+}
+
+function destinationOf(lines: string[]): string | null {
+  const start = lines.findIndex((line) => line.toLowerCase() === DESTINATION) + 1
+  if (!start) return null
+  const end = lines.findIndex((line, index) => index >= start && !hasLetters(line))
+  return end > start ? lines.slice(start, end).slice(0, 2).join(', ') : null
+}
+
+function sideOf(lines: string[], direction: Direction): string | null {
+  const start = lines.findIndex((line) => readRupiah(line)) + 1
+  const end = lines.findIndex((line, index) => index >= start && readMoment(line))
+  if (!start || end < start) return null
+  const sides = lines
+    .slice(start, end - 1)
+    .filter((line) => hasLetters(line) && !isNote(line))
+    .slice(0, LINES_OF_BOTH_SIDES)
+  if (sides.length < LINES_OF_BOTH_SIDES) return null
+  return sides[direction === 'in' ? 0 : 2] ?? null
+}
+
+export function otherPartyOf(lines: string[], direction: Direction): string | null {
+  if (direction === 'in') return fieldOf(lines, PAYER) ?? sideOf(lines, direction)
+  return (
+    productOf(lines) ??
+    fieldOf(lines, PAYEE) ??
+    destinationOf(lines) ??
+    sideOf(lines, direction)
+  )
+}
