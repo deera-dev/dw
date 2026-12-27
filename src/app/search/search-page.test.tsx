@@ -8,6 +8,7 @@ import { features } from './features'
 beforeEach(() => {
   setTables({
     profiles,
+    money_plan: null,
     recipes: Array.from({ length: 7 }, (_, index) => ({
       id: `soto-${index}`,
       name: `Soto ${index}`,

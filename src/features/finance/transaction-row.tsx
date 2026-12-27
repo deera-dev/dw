@@ -5,15 +5,17 @@ import type { Transaction } from './account-balance'
 type TransactionRowProps = {
   transaction: Transaction
   accountName: string | undefined
+  day?: string | null
   onOpen: () => void
 }
 
 export function TransactionRow({
   transaction,
   accountName,
+  day,
   onOpen,
 }: TransactionRowProps) {
-  const details = [accountName, transaction.description].filter(Boolean)
+  const details = [day, accountName, transaction.description].filter(Boolean)
 
   const sign = transaction.type === 'pemasukan' ? '+' : ''
 

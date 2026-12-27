@@ -29,7 +29,7 @@ export function CategoryPicker({ known, picked, onChange }: CategoryPickerProps)
             type="button"
             aria-pressed={picked.includes(category)}
             onClick={() => toggle(category)}
-            className="press min-h-11 rounded-control bg-raised px-4 font-medium aria-pressed:bg-action aria-pressed:font-bold aria-pressed:text-on-action"
+            className="press min-h-11 rounded-full bg-raised px-4 font-medium aria-pressed:bg-action aria-pressed:font-bold aria-pressed:text-on-action"
           >
             {category}
           </button>
