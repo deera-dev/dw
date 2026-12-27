@@ -8,7 +8,7 @@ import {
   type Tier,
   tiers,
 } from './moves'
-import type { PictureId } from './pictures'
+import type { PictureIds } from './pictures'
 
 export type ProgramUnit = 'kali' | 'detik' | 'langkah' | 'anak tangga'
 
@@ -18,7 +18,7 @@ export type ProgramItem = {
   count: number
   unit: ProgramUnit
   isHeld?: boolean
-  pictures: readonly PictureId[]
+  pictures: PictureIds
 }
 
 export type Phase = { name: string; weeks: string; multiplier: number }
@@ -51,7 +51,7 @@ const COOL_DOWN: ProgramItem = {
 
 const WITHOUT_WEIGHT: ProgramItem = {
   activity: 'Jalan santai di rumah',
-  pictures: [],
+  pictures: ['walk'],
   sets: 3,
   count: 40,
   unit: 'langkah',
