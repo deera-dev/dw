@@ -62,6 +62,11 @@ Schibsted Grotesk (lisensi OFL), ikut dibundel. Tanpa `tabular-nums`, karena tit
 - Hapus: tulisan `danger`, bertanya dulu.
 - Semua yang ditekan minimal 44 px dan memakai kelas `press`: mengecil lalu membal. Mati kalau HP mengurangi gerakan.
 
+## Daftar
+- Mulai 8 isi, daftar punya kotak cari serta **Saring dan urutkan** lewat `useListSearch`. Di bawah itu tidak, supaya daftar pendek tetap bersih.
+- Saringan yang aktif tampil sebagai label yang bisa dilepas. Pilihannya diingat selama DW terbuka.
+- Selama menunggu data, `LoadingRows` menahan tempatnya. Muncul setelah 300 milidetik.
+
 ## Isian
 - Nama isian ada di dalam kotaknya, di atas isinya.
 - 2 atau 3 pilihan berdampingan dalam satu kotak, lebih dari itu berupa pilihan yang turun ke baris berikutnya. Dua-duanya lewat `Choices`.
@@ -72,6 +77,7 @@ Schibsted Grotesk (lisensi OFL), ikut dibundel. Tanpa `tabular-nums`, karena tit
 - Lima tab melayang: Beranda, Uang, Makan, Kalender, Lainnya. Ikon selalu ditemani tulisan.
 - Halaman di dalam satu tab lewat `SectionNav`, satu deret membulat yang muat tanpa digeser.
 - Lainnya menampilkan tautan langsung ke halaman di dalam Sehat dan Jalan-jalan.
+- Cari ada di kanan atas setiap halaman (`PageTitle` dan `BackTitle`), menemukan semua catatan dan fitur.
 - Yang menempel di atas tab memakai `above-tabs`. Jangan menulis jaraknya sendiri.
 
 ## Beranda

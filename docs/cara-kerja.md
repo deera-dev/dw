@@ -21,6 +21,12 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Nama lembar adalah id barisnya, atau `...-new` untuk yang baru. Isian selalu mulai dari baris itu, tidak terbawa dari lembar sebelumnya.
 - Pindah antar bagian Uang tidak menambah riwayat, supaya kembali tidak perlu ditekan berkali-kali.
 
+## Cari
+- Halaman `/search` mencari di data yang sudah diambil layar lain, jadi tidak ada permintaan khusus ke database. Transaksi yang dicari adalah yang tampil di halaman Transaksi.
+- Semua kata harus cocok. Kalau tidak ada yang cocok, dicari yang beda satu huruf dan ditulis bahwa itu tebakan. Angka tidak pernah ditebak.
+- Halaman atau formulir baru didaftarkan di `src/app/search/features.ts` dan kata lainnya di `messages.search.features`. Data baru di `use-records.ts`.
+- Yang dicari ikut di alamatnya, jadi tombol kembali membuka hasil yang tadi.
+
 ## Warna orang
 - Biru dan merah muda ditentukan dari akun yang masuk (`shared/people.ts`), bukan dari nama di profil, jadi tetap benar kalau namanya diganti.
 
