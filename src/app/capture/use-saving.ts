@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { saveLine, undoLine } from '@/features/capture/api'
 import { type NoteLine, TABLE_OF_KIND } from '@/features/capture/note-line'
 import { markPlaced } from '@/features/capture/notes'
-import { rememberPrices } from '@/features/meals/shopping/prices-api'
+import { putBackBought, rememberPrices } from '@/features/meals/shopping/prices-api'
 import { describeError } from '@/shared/describe-error'
 import { messages } from '@/shared/messages'
 import { queryKeys } from '@/shared/query-keys'
@@ -75,6 +75,9 @@ export function useSaving() {
 
   async function undoOne(line: NoteLine): Promise<NoteLine> {
     await undoLine(line)
+    if (line.record && line.receipt?.items.length) {
+      await putBackBought(line.record.entryId).catch(() => null)
+    }
     return line
   }
 

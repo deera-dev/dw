@@ -1,6 +1,11 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { recordedCalls, refuseNextCall, setTables } from '@/test/fake-supabase'
+import {
+  recordedCalls,
+  recordedWrites,
+  refuseNextCall,
+  setTables,
+} from '@/test/fake-supabase'
 import { renderApp } from '@/test/render-app'
 import { reloadReceipts } from './receipt-store'
 import {
@@ -120,4 +125,24 @@ test('the money stays saved when the prices are not', async () => {
     ),
   ).toBeVisible()
   expect(recordedMoney()).toHaveLength(1)
+})
+
+test('taking a receipt back puts what it bought back on the list', async () => {
+  const eggs = { name: 'Telur Ayam', listName: 'Telur', quantity: 1 }
+  answerWith({ ...lunch, items: [{ ...eggs, unit: 'piece', total: 48_500 }] })
+  setTables({
+    ...tables,
+    item_prices: [{ title: 'Telur', created_at: `${today}T12:45:00+07:00` }],
+  })
+  const user = await send('lunch')
+  await user.click(await screen.findByRole('button', { name: 'Simpan' }))
+  await user.click(await screen.findByRole('button', { name: 'Batalkan' }))
+  expect(await screen.findByText('Dibatalkan')).toBeVisible()
+  expect(recordedWrites).toEqual([
+    {
+      table: 'shopping_items',
+      action: 'update',
+      value: { is_done: false, cleared_at: null },
+    },
+  ])
 })
