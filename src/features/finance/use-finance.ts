@@ -57,6 +57,7 @@ function invalidateFinance(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: queryKeys.monthlySummary })
   queryClient.invalidateQueries({ queryKey: queryKeys.balance })
   queryClient.invalidateQueries({ queryKey: queryKeys.currentMonthExpense })
+  queryClient.invalidateQueries({ queryKey: queryKeys.moneyPlan })
 }
 
 export function useAddTransaction() {

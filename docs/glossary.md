@@ -12,6 +12,13 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Sisa uang | `balance` | `v_current_balance` | semua uang masuk dikurangi semua uang keluar, tanpa saldo awal akun |
 | Sisa bulan ini | `cashFlow` | | uang masuk dikurangi uang keluar bulan ini |
 | Semua akun | `totalBalance` | | jumlah saldo semua akun, termasuk saldo awal |
+| Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |
+| Pos | `pocket` | `pockets` | jatah uang untuk satu keperluan. Jenisnya `spending`, `bill`, `goal` |
+| Kategori di pos | `pocketCategory` | `pocket_categories` | kategori transaksi yang mengurangi pos itu |
+| Jatah | `allocated` | `pocket_allocations` | uang yang dibagi ke satu pos untuk satu bulan |
+| Belum dibagi | `unassigned` | | uang yang belum punya pos |
+| Belum masuk pos | `unsorted` | | uang keluar yang kategorinya belum punya pos |
+| Sisa akhir bulan | `leftover` | `pockets.leftover` | `return` ke belum dibagi, `carry` ikut bulan depan |
 | Menu makan | `mealPlan` | `meal_plans` | |
 | Resep | `recipe` | `recipes` | |
 | Pengingat | `reminder` | `reminders` | kategori dan pengulangan memakai nilai lama berbahasa Indonesia |

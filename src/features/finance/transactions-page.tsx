@@ -8,7 +8,6 @@ import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
-import { usePeople } from '@/shared/use-people'
 import { NEW_ACCOUNT } from './accounts-page'
 import { MonthOverview } from './month-overview'
 import { TransactionForm } from './transaction-form'
@@ -21,7 +20,6 @@ const NEW_TRANSACTION = 'transaction-new'
 export function TransactionsPage() {
   const navigate = useNavigate()
   const { overlay, open, close } = useOverlay()
-  const people = usePeople()
   const { data: transactions, isError } = useTransactions()
   const { data: accounts = [] } = useAccounts()
   const today = toDateKey(new Date())
@@ -40,7 +38,6 @@ export function TransactionsPage() {
               <TransactionRow
                 key={transaction.id}
                 transaction={transaction}
-                person={people.find(({ id }) => id === transaction.recorded_by)}
                 accountName={
                   accounts.find(({ id }) => id === transaction.account_id)?.name
                 }

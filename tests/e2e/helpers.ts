@@ -34,6 +34,7 @@ function answerTable(route: Route) {
   const request = route.request()
   const name = new URL(request.url()).pathname.split('/').at(-1) ?? ''
   const rows = tables[name] ?? []
+  if (!Array.isArray(rows)) return route.fulfill({ headers: HEADERS, json: rows })
   const wantsOne = request.headers().accept?.includes('pgrst.object')
   return route.fulfill({
     status: 200,
@@ -69,6 +70,10 @@ export async function expectToFit(page: Page, testInfo: TestInfo, name: string) 
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
+  const sideways = await page
+    .locator('nav')
+    .evaluateAll((navs) => navs.filter((nav) => nav.scrollWidth > nav.clientWidth).length)
+  expect(sideways).toBe(0)
   await page.screenshot({
     path: testInfo.outputPath(`${name}.png`),
     animations: 'disabled',

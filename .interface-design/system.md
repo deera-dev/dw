@@ -33,8 +33,9 @@ Selalu gelap. Semua lewat token.
 ## Bentuk
 - **Bidang, bukan kartu.** Bagian dibedakan dengan bidang warna yang sampai ke tepi layar dan jarak. Tidak ada kotak abu membulat untuk setiap isi, dan tidak ada garis warna di kiri kotak.
 - **Denny di kiri, Wulan di kanan**, tetap, di setiap perbandingan berdua.
-- **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, berat badan. Kalau tidak mewakili angka, jangan digambar.
-- Baris daftar: garis warna pendek 8 px di kiri untuk orangnya, nama, lalu angka di kanan. Baris uang tanpa warna orang.
+- **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, berat badan, isi pos yang terpakai. Kalau tidak mewakili angka, jangan digambar.
+- Baris daftar: garis warna pendek 8 px di kiri kalau barisnya punya satu orang, nama, lalu angka di kanan.
+- Uang selalu netral, karena uangnya uang bersama. Tidak ada biru, merah muda, atau nama orang di layar uang.
 - Layar yang tidak soal berdua (uang, resep, rencana jalan-jalan) memakai `surface` dan tulisan besar. Warnanya tidak dipaksakan.
 - Tepi layar 20 px, jarak kelipatan 4. Sudut tombol dan isian 14 px, bidang tanpa sudut.
 

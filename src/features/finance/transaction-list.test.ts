@@ -1,12 +1,7 @@
 import { expect, test } from 'vitest'
 import { groupByDay } from '@/shared/group-by-day'
 import type { Transaction } from './account-balance'
-import {
-  dateOf,
-  frequentCategories,
-  spentThisMonthBy,
-  usualAccountId,
-} from './transaction-list'
+import { dateOf, frequentCategories, usualAccountId } from './transaction-list'
 
 function transaction(patch: Partial<Transaction>): Transaction {
   return {
@@ -42,12 +37,6 @@ test('puts transactions of one day together, newest day first', () => {
     ['2026-03-01', 1],
     ['2026-02-28', 1],
   ])
-})
-
-test('counts what one person spent this month', () => {
-  const now = new Date('2026-03-01T01:00:00+07:00')
-  expect(spentThisMonthBy(transactions, 'first', now)).toBe(35_000)
-  expect(spentThisMonthBy(transactions, 'second', now)).toBe(10_000)
 })
 
 test('offers the categories used most for that kind', () => {

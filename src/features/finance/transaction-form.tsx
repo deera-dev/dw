@@ -8,6 +8,7 @@ import { FormMessage } from '@/shared/ui/form-message'
 import { RemoveButton } from '@/shared/ui/remove-button'
 import type { Transaction } from './account-balance'
 import { CategoryField } from './category-field'
+import { useMoneyPlan } from './plan/use-plan'
 import { frequentCategories } from './transaction-list'
 import { type TransactionType, useTransactionForm } from './use-transaction-form'
 
@@ -15,6 +16,8 @@ const TYPES: { value: TransactionType; label: string }[] = [
   { value: 'pengeluaran', label: messages.money.expense },
   { value: 'pemasukan', label: messages.money.income },
 ]
+
+const MOST_SUGGESTIONS = 12
 
 type TransactionFormProps = {
   edited: Transaction | undefined
@@ -27,6 +30,15 @@ export function TransactionForm({ edited, onClose, onAddAccount }: TransactionFo
   const { values, change, accounts } = form
   const amountInput = useRef<HTMLInputElement>(null)
   const hasAccounts = accounts.length > 0
+
+  const { data: plan } = useMoneyPlan()
+  const planned =
+    values.type === 'pengeluaran'
+      ? (plan?.pockets.flatMap(({ categories }) => categories) ?? [])
+      : []
+  const suggestions = [
+    ...new Set([...frequentCategories(form.transactions, values.type, 6), ...planned]),
+  ].slice(0, MOST_SUGGESTIONS)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -56,7 +68,7 @@ export function TransactionForm({ edited, onClose, onAddAccount }: TransactionFo
       />
       <CategoryField
         value={values.category}
-        suggestions={frequentCategories(form.transactions, values.type, 6)}
+        suggestions={suggestions}
         onChange={(category) => change({ category })}
       />
       {hasAccounts ? (

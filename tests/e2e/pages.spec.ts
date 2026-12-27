@@ -16,6 +16,8 @@ test('the login page fits the screen', async ({ page }, testInfo) => {
 const pages = [
   { name: 'home', path: '/', content: 'Bayar internet' },
   { name: 'money', path: '/money', content: 'Pasar dan sabun cuci' },
+  { name: 'plan', path: '/money/plan', content: 'Sewa rumah' },
+  { name: 'pocket', path: '/money/plan/food', content: 'Pasar dan sabun cuci' },
   { name: 'summary', path: '/money/summary', content: 'Paling banyak' },
   { name: 'accounts', path: '/money/accounts', content: 'Dompet' },
   { name: 'meals', path: '/meals', content: 'Belum ada menu' },
@@ -48,6 +50,10 @@ for (const { name, path, content } of pages) {
 
 const sheets = [
   { name: 'account-form', path: '/money/accounts', button: 'Tambah akun' },
+  { name: 'divide-form', path: '/money/plan', button: 'Bagi uang' },
+  { name: 'pocket-form', path: '/money/plan/food', button: 'Ubah pos' },
+  { name: 'cover-form', path: '/money/plan/treats', button: 'Tutup kelebihan' },
+  { name: 'assign-form', path: '/money/plan', button: /Listrik/ },
   { name: 'meal-form', path: '/meals', button: /Soto ayam Siang/ },
   { name: 'reminder-form', path: '/calendar/reminders', button: /Vitamin/ },
   { name: 'date-form', path: '/calendar/dates', button: 'Tambah tanggal' },

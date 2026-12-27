@@ -9,7 +9,7 @@ export function SectionNav({ label, sections }: SectionNavProps) {
   return (
     <nav
       aria-label={label}
-      className="flex gap-6 overflow-x-auto border-line border-b px-gutter"
+      className="flex gap-4 overflow-x-auto border-line border-b px-gutter"
     >
       {sections.map(({ to, label: name }) => (
         <Link

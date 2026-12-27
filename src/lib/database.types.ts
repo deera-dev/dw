@@ -125,6 +125,30 @@ export type Database = {
           },
         ]
       }
+      budget_settings: {
+        Row: {
+          first_month: string
+          id: boolean
+          month_start_day: number
+          opening_amount: number
+          updated_at: string
+        }
+        Insert: {
+          first_month: string
+          id?: boolean
+          month_start_day?: number
+          opening_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          first_month?: string
+          id?: boolean
+          month_start_day?: number
+          opening_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       exercise_logs: {
         Row: {
           activity: string
@@ -268,6 +292,125 @@ export type Database = {
             columns: ['reminder_id']
             isOneToOne: false
             referencedRelation: 'reminders'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      pocket_allocations: {
+        Row: {
+          amount: number
+          month: string
+          pocket_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          month: string
+          pocket_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          month?: string
+          pocket_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'pocket_allocations_pocket_id_fkey'
+            columns: ['pocket_id']
+            isOneToOne: false
+            referencedRelation: 'pockets'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      pocket_categories: {
+        Row: {
+          category: string
+          category_key: string
+          id: string
+          person_id: string | null
+          pocket_id: string
+        }
+        Insert: {
+          category: string
+          category_key?: never
+          id?: string
+          person_id?: string | null
+          pocket_id: string
+        }
+        Update: {
+          category?: string
+          category_key?: never
+          id?: string
+          person_id?: string | null
+          pocket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'pocket_categories_person_id_fkey'
+            columns: ['person_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'pocket_categories_pocket_id_fkey'
+            columns: ['pocket_id']
+            isOneToOne: false
+            referencedRelation: 'pockets'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      pockets: {
+        Row: {
+          created_at: string
+          created_by: string
+          due_day: number | null
+          id: string
+          kind: string
+          leftover: string
+          name: string
+          owner_id: string | null
+          target_amount: number | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          due_day?: number | null
+          id?: string
+          kind: string
+          leftover?: string
+          name: string
+          owner_id?: string | null
+          target_amount?: number | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          due_day?: number | null
+          id?: string
+          kind?: string
+          leftover?: string
+          name?: string
+          owner_id?: string | null
+          target_amount?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'pockets_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'pockets_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
             referencedColumns: ['id']
           },
         ]
@@ -916,6 +1059,10 @@ export type Database = {
       }
     }
     Functions: {
+      assign_category: {
+        Args: { p_category: string; p_pocket_id: string }
+        Returns: undefined
+      }
       f_today_reminders: {
         Args: never
         Returns: {
@@ -939,6 +1086,40 @@ export type Database = {
           reminder_id: string
           title: string
         }[]
+      }
+      money_plan: {
+        Args: { p_month?: string; p_today?: string }
+        Returns: Json
+      }
+      move_between_pockets: {
+        Args: {
+          p_amount: number
+          p_from: string | null
+          p_month: string
+          p_to: string | null
+        }
+        Returns: undefined
+      }
+      save_allocations: {
+        Args: { p_amounts: Json; p_month: string }
+        Returns: undefined
+      }
+      save_budget_settings: {
+        Args: { p_money_now: number; p_month_start_day: number; p_today?: string }
+        Returns: undefined
+      }
+      save_pocket: {
+        Args: {
+          p_categories: string[]
+          p_due_day: number | null
+          p_id: string | null
+          p_kind: string
+          p_leftover: string
+          p_name: string
+          p_owner_id: string | null
+          p_target_amount: number | null
+        }
+        Returns: string
       }
       seed_default_health_reminder: {
         Args: { p_created_by: string }
