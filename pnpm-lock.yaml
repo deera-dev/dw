@@ -216,6 +216,9 @@ importers:
       '@biomejs/biome':
         specifier: ^2.6.12
         version: 2.6.12
+      '@electric-sql/pglite':
+        specifier: ^0.6.4
+        version: 0.6.4
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -344,6 +347,9 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
+
+  '@electric-sql/pglite@0.6.4':
+    resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
 
   '@exodus/bytes@1.16.0':
     resolution: {integrity: sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==}
@@ -2213,6 +2219,8 @@ snapshots:
 
   '@biomejs/cli-win32-x64@2.6.12':
     optional: true
+
+  '@electric-sql/pglite@0.6.4': {}
 
   '@exodus/bytes@1.16.0': {}
 

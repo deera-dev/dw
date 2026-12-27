@@ -37,6 +37,18 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
 - Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
 
+## Rencana uang
+- Semua angka rencana dihitung fungsi database `money_plan`. HP hanya menghitung sisa sementara waktu jatah sedang diketik.
+- Sisa pos = bawaan bulan lalu + jatah - terpakai. Bawaan hanya ada kalau sisa pos itu ikut bulan depan, dan tidak pernah minus.
+- Pos yang kelebihan dan tidak ditutup mengurangi "Belum dibagi" bulan depan.
+- Yang selalu benar: belum dibagi + sisa semua pos = uang awal + uang masuk - uang keluar. Tesnya di `supabase/tests`.
+- Transaksi masuk pos lewat kategorinya, jadi transaksi lama tidak diubah. Pos milik satu orang hanya mengambil pengeluaran orang itu, dan didahulukan dari pos bersama.
+- Memindahkan kategori ke pos lain juga mengubah hitungan bulan yang lewat, karena hitungannya selalu dari transaksi.
+- Menghapus pos mengembalikan uangnya ke "Belum dibagi". Transaksinya tetap ada.
+- Bulan yang mulai tanggal 15 ke atas memakai nama bulan sesudahnya. Mulai tanggal 25 berarti "Januari" adalah 25 Desember sampai 24 Januari.
+- Mengatur awal bulan menanyakan uang yang ada sekarang. Uang awalnya dihitung mundur dari situ, supaya transaksi yang sudah tercatat bulan ini tidak terhitung dua kali.
+- Tagihan dianggap lunas begitu ada pengeluaran di posnya bulan itu.
+
 ## Makan
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.

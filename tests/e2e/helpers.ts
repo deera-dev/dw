@@ -34,6 +34,7 @@ function answerTable(route: Route) {
   const request = route.request()
   const name = new URL(request.url()).pathname.split('/').at(-1) ?? ''
   const rows = tables[name] ?? []
+  if (!Array.isArray(rows)) return route.fulfill({ headers: HEADERS, json: rows })
   const wantsOne = request.headers().accept?.includes('pgrst.object')
   return route.fulfill({
     status: 200,

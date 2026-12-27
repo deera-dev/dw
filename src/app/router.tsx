@@ -6,6 +6,9 @@ import {
 } from '@tanstack/react-router'
 import { AccountsPage } from '@/features/finance/accounts-page'
 import { MoneyLayout } from '@/features/finance/money-layout'
+import { readMonthSearch } from '@/features/finance/plan/month-search'
+import { PlanPage as MoneyPlanPage } from '@/features/finance/plan/plan-page'
+import { PocketPage } from '@/features/finance/plan/pocket-page'
 import { SummaryPage } from '@/features/finance/summary-page'
 import { TransactionsPage } from '@/features/finance/transactions-page'
 import { BodyPage } from '@/features/health/body/body-page'
@@ -61,6 +64,12 @@ const routeTree = rootRoute.addChildren([
     }),
     createRoute({
       getParentRoute: () => moneyRoute,
+      path: '/plan',
+      validateSearch: readMonthSearch,
+      component: MoneyPlanPage,
+    }),
+    createRoute({
+      getParentRoute: () => moneyRoute,
       path: '/summary',
       component: SummaryPage,
     }),
@@ -70,6 +79,12 @@ const routeTree = rootRoute.addChildren([
       component: AccountsPage,
     }),
   ]),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/money/plan/$pocketId',
+    validateSearch: readMonthSearch,
+    component: PocketPage,
+  }),
   mealsRoute.addChildren([
     createRoute({
       getParentRoute: () => mealsRoute,
