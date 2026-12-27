@@ -52,3 +52,4 @@ Isian yang tertutup tidak sengaja masih ada waktu dibuka lagi, dengan tombol Mul
 
 ## Angka
 - Jangan memakai `tabular-nums`. Di Schibsted Grotesk, titik dan koma ikut selebar angka, jadinya "Rp7 . 303 . 000".
+- Uang milik bersama: tidak ada nama atau warna Denny dan Wulan di angka, catatan, atau riwayat uang.
