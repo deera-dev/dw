@@ -9,7 +9,7 @@ export function NotFoundPage() {
       <PageTitle title={messages.errors.pageMissing} />
       <Link
         to="/"
-        className="mx-gutter flex min-h-13 items-center justify-center rounded-control bg-action font-bold text-on-action"
+        className="press mx-gutter flex min-h-15 items-center justify-center rounded-full bg-action font-bold text-lg text-on-action"
       >
         {messages.actions.backHome}
       </Link>

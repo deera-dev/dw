@@ -37,7 +37,7 @@ export function MonthGrid({ month, selected, today, countOn, onSelect }: MonthGr
             {Number(date.slice(8))}
             <span
               aria-hidden
-              className="h-1.5 bg-current"
+              className="h-1.5 rounded-full bg-current"
               style={{ width: `${Math.min(count, MOST_MARKS) * MARK_REM}rem` }}
             />
           </button>

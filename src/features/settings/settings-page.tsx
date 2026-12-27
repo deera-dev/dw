@@ -76,16 +76,16 @@ function EditableSection({
   children: ReactNode
 }) {
   return (
-    <section className="px-gutter">
-      <SectionTitle title={title} />
-      {children}
-      <button
-        type="button"
-        onClick={onEdit}
-        className="press min-h-11 rounded-control font-bold underline underline-offset-4"
-      >
-        {editLabel}
-      </button>
+    <section>
+      <div className="px-gutter">
+        <SectionTitle title={title} />
+      </div>
+      <div className="panel">
+        {children}
+        <button type="button" onClick={onEdit} className="pill mt-3 w-full">
+          {editLabel}
+        </button>
+      </div>
     </section>
   )
 }

@@ -3,6 +3,7 @@ import { LoginPage } from '@/features/login/login-page'
 import { useLocationSender } from '@/features/map/use-location-sender'
 import { useSessionStore } from '@/shared/session/session-store'
 import { Loading } from '@/shared/ui/loading'
+import { SavedNotice } from '@/shared/ui/saved-notice'
 import { TabBar } from './tab-bar'
 import { useOpenedNotification } from './use-opened-notification'
 import { useRealtimeSync } from './use-realtime-sync'
@@ -21,6 +22,7 @@ export function Shell() {
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
+      <SavedNotice />
       <TabBar />
     </div>
   )

@@ -16,7 +16,7 @@ export function CycleSummary({
 }) {
   const cycle = computeCycle(lastPeriod, length, toDateKey(new Date()))
   return (
-    <div className="px-gutter pt-5">
+    <div className="panel mt-4">
       <Figure label={text.nextPeriod} value={text.daysLeft(cycle.daysUntilNextPeriod)} />
       <DetailList
         details={[
@@ -39,17 +39,17 @@ export function PregnancySummary({ lastPeriod }: { lastPeriod: string }) {
   const pregnancy = computePregnancy(lastPeriod, toDateKey(new Date()))
   const dueYear = formatMonth(pregnancy.dueDate).split(' ')[1]
   return (
-    <div className="pt-5">
-      <div className="px-gutter">
+    <div className="panel mt-4">
+      <div>
         <Figure label={text.age} value={text.weeks(pregnancy.weeks, pregnancy.days)} />
       </div>
-      <div aria-hidden className="mt-2 h-10 bg-wulan-deep">
+      <div aria-hidden className="mt-2 h-10 overflow-hidden rounded-full bg-wulan-deep">
         <div
           className="h-full bg-wulan"
           style={{ width: `${pregnancy.progress * 100}%` }}
         />
       </div>
-      <div className="px-gutter pt-3">
+      <div className="pt-3">
         <DetailList
           details={[
             {

@@ -18,13 +18,13 @@ function PersonWeights({
   const latest = logs.at(-1)?.weight_kg
 
   return (
-    <div className="flex-1">
+    <div className="min-w-0 flex-1 rounded-panel bg-card p-4">
       <h3 className="text-muted">{person.name}</h3>
       {latest === undefined ? (
         <p className="text-muted">{messages.home.noWeight}</p>
       ) : (
         <>
-          <p className="font-extrabold text-title">
+          <p className="font-extrabold text-value">
             {messages.home.kilograms(formatDecimal(latest))}
           </p>
           <PersonBars
@@ -42,9 +42,9 @@ export function WeightTrend({ people }: { people: Person[] }) {
   if (!logs) return null
 
   return (
-    <section>
+    <section className="px-gutter">
       <SectionTitle title={messages.home.weight} />
-      <div className="flex gap-6">
+      <div className="flex gap-3">
         {people.map((person) => (
           <PersonWeights
             key={person.id}

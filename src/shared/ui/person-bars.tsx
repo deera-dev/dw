@@ -15,7 +15,7 @@ export function PersonBars({ person, bars }: { person: Person; bars: Bar[] }) {
       {bars.map(({ id, value }) => (
         <span
           key={id}
-          className={`flex-1 ${personFill[person.key]}`}
+          className={`flex-1 rounded-md ${personFill[person.key]}`}
           style={{ height: `${LOWEST_BAR + ((value - lowest) / range) * BAR_RANGE}%` }}
         />
       ))}

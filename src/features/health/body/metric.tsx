@@ -9,7 +9,7 @@ type MetricProps = {
   onShowLogs: () => void
 }
 
-const ACTION = 'press min-h-13 flex-1 rounded-control px-3 font-bold disabled:opacity-60'
+const ACTION = 'press min-h-13 flex-1 rounded-full px-3 font-bold disabled:opacity-60'
 
 export function Metric({ title, children, add, onShowLogs }: MetricProps) {
   return (

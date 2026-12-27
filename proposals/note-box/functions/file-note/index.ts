@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { createClaude } from './ask-claude.ts'
+import { askAboutNote, askAboutReceipt } from './ask-claude.ts'
 import { type Helpers, handleNote } from './handle.ts'
 
 declare const Deno: {
@@ -7,7 +7,8 @@ declare const Deno: {
   serve: (handler: (request: Request) => Promise<Response>) => void
 }
 
-const DEFAULT_MODEL = 'claude-haiku-5-5'
+const NOTE_MODEL = 'claude-haiku-5-5'
+const RECEIPT_MODEL = 'claude-sonnet-5-6'
 
 function readSecret(name: string): string {
   const value = Deno.env.get(name)
@@ -32,10 +33,17 @@ const claimCall: Helpers['claimCall'] = async (authorization) => {
   return data === true ? 'allowed' : 'full'
 }
 
-const askModel: Helpers['askModel'] = (request) =>
-  createClaude({
+function chooseModel(setting: string, usual: string) {
+  return {
     apiKey: readSecret('ANTHROPIC_API_KEY'),
-    model: Deno.env.get('NOTE_AI_MODEL') || DEFAULT_MODEL,
-  })(request)
+    model: Deno.env.get(setting) || usual,
+  }
+}
 
-Deno.serve((request) => handleNote(request, { claimCall, askModel }))
+const readNote: Helpers['readNote'] = (request) =>
+  askAboutNote(chooseModel('NOTE_AI_MODEL', NOTE_MODEL), request)
+
+const readReceipt: Helpers['readReceipt'] = (request) =>
+  askAboutReceipt(chooseModel('RECEIPT_AI_MODEL', RECEIPT_MODEL), request)
+
+Deno.serve((request) => handleNote(request, { claimCall, readNote, readReceipt }))

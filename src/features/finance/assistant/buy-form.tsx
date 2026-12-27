@@ -67,7 +67,7 @@ export function BuyForm({ wish, advice, purchaseId, onBought, onClose }: BuyForm
   }
 
   return (
-    <EntryForm onSave={save} onClose={onClose}>
+    <EntryForm saysSaved={false} onSave={save} onClose={onClose}>
       {advice ? (
         <p className="break-words">
           {wish.name}, {formatRupiah(wish.price)}

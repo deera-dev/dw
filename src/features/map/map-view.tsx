@@ -108,7 +108,7 @@ export function MapView({
     <section
       ref={container}
       aria-label={messages.menu.map}
-      className="h-[45dvh] min-h-72 bg-raised"
+      className="mx-gutter h-[45dvh] min-h-72 overflow-hidden rounded-panel bg-raised"
     />
   )
 }

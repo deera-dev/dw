@@ -25,6 +25,7 @@ import { MenuPage } from './menu-page'
 import { moneyRoutes } from './money-routes'
 import { ErrorPage, NotFoundPage } from './pages'
 import { rootRoute } from './root-route'
+import { SearchPage } from './search/search-page'
 
 const mealsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -132,6 +133,13 @@ const routeTree = rootRoute.addChildren([
     component: SettingsPage,
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/search',
+    validateSearch: ({ q }: Record<string, unknown>) =>
+      typeof q === 'string' && q ? { q } : {},
+    component: SearchPage,
+  }),
 ])
 
 export function createAppRouter(history?: RouterHistory) {

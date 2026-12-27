@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { LIST_ITEM } from './list-row'
 
 type CheckRowProps = {
   label: string
@@ -21,13 +22,13 @@ export function CheckLine({
 }: CheckRowProps) {
   return (
     <div className="flex items-center gap-2 pr-3">
-      <label className="flex min-h-15 min-w-0 flex-1 cursor-pointer items-start gap-3.5 py-3 pl-gutter has-disabled:cursor-default">
+      <label className="flex min-h-17 min-w-0 flex-1 cursor-pointer items-center gap-3.5 py-3 pl-4 has-disabled:cursor-default">
         <input
           type="checkbox"
           checked={checked}
           disabled={disabled}
           onChange={({ target }) => onChange(target.checked)}
-          className="mt-0.5 size-6 shrink-0 accent-action"
+          className="size-7 shrink-0 accent-action"
         />
         <span className="min-w-0 break-words">
           <span
@@ -47,7 +48,7 @@ export function CheckLine({
 
 export function CheckRow(props: CheckRowProps) {
   return (
-    <li>
+    <li className={LIST_ITEM}>
       <CheckLine {...props} />
     </li>
   )

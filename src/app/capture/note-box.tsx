@@ -22,9 +22,9 @@ export function NoteBox() {
   }
 
   return (
-    <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] mt-auto border-line border-t bg-surface">
+    <div className="above-tabs z-10 mt-auto rounded-t-panel bg-surface">
       {box.notice ? (
-        <div className="flex min-h-13 items-center justify-between gap-3 bg-raised pr-3 pl-gutter">
+        <div className="flex min-h-13 items-center justify-between gap-3 rounded-t-panel bg-card pr-3 pl-gutter">
           <p role="status" className="min-w-0 break-words">
             {box.notice}
           </p>
@@ -40,7 +40,7 @@ export function NoteBox() {
           ) : null}
         </div>
       ) : null}
-      <form onSubmit={submit} className="px-gutter py-3">
+      <form onSubmit={submit} className="px-gutter pt-3">
         {box.problem && !box.isReviewing ? (
           <div className="pb-3">
             <FormMessage problem={box.problem} />
@@ -58,7 +58,7 @@ export function NoteBox() {
             readOnly={box.busy}
             onChange={({ target }) => box.write(target.value)}
             onKeyDown={submitOnEnter}
-            className="field-sizing-content max-h-40 min-h-13 min-w-0 flex-1 resize-none rounded-control bg-raised px-4 py-3.5 text-ink placeholder:text-faint placeholder:opacity-100"
+            className="field-sizing-content max-h-40 min-h-15 min-w-0 flex-1 resize-none rounded-control bg-raised px-4 py-4 text-ink placeholder:text-faint placeholder:opacity-100"
           />
           <div className="shrink-0">
             <Button type="submit" busy={box.busy && !box.isReviewing}>
