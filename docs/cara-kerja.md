@@ -49,6 +49,21 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Mengatur awal bulan menanyakan uang yang ada sekarang. Uang awalnya dihitung mundur dari situ, supaya transaksi yang sudah tercatat bulan ini tidak terhitung dua kali.
 - Tagihan dianggap lunas begitu ada pengeluaran di posnya bulan itu.
 
+## Catatan uang yang masuk sendiri
+- Semua yang tidak diketik di formulir transaksi lewat satu fungsi, `record_money_entry`. Kotak catatan, email, dan notifikasi tidak menulis ke `transactions` sendiri.
+- `source_key` membuat kabar yang sama tidak tercatat dua kali, juga waktu dikirim ulang.
+- Kabar digabung dengan transaksi yang sudah ada kalau arah, jumlah, dan akunnya sama. Dua email dibandingkan jamnya, paling jauh satu jam. Dengan yang diketik cukup harinya.
+- Dua kabar dari sumber yang sama tidak pernah digabung, jadi dua kali parkir tetap dua.
+- Uang keluar dan masuk di dua akun sendiri dengan jumlah sama dalam 15 menit jadi satu pindah uang. Lebih jauh dari itu, atau beda sampai 10.000, ditanyakan dulu. Selisihnya dicatat sebagai "Biaya admin".
+- Tanpa kategori, uangnya tetap terhitung keluar dengan kategori "Belum dipilih". Kemungkinan dobel belum dihitung sampai dijawab.
+- Toko dikenali dari namanya tanpa angka. Kalau tidak ada nama toko, dari kata di catatannya.
+- Membatalkan hanya menghapus yang dibuat catatan itu. Transaksi yang diketik sendiri tidak ikut terhapus.
+- Jam dan tanggal memakai WIB.
+
+## Pindah uang
+- Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
+- Aplikasi Android lama tidak mengenalnya. Di sana saldo per akun bisa beda, tapi pengeluaran dan jumlah semuanya tetap benar.
+
 ## Makan
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.

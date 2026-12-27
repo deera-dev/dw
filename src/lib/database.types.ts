@@ -7,6 +7,61 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_transfers: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string | null
+          from_account_id: string
+          id: string
+          recorded_by: string
+          to_account_id: string
+          transfer_date: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description?: string | null
+          from_account_id: string
+          id?: string
+          recorded_by?: string
+          to_account_id: string
+          transfer_date: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string | null
+          from_account_id?: string
+          id?: string
+          recorded_by?: string
+          to_account_id?: string
+          transfer_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'account_transfers_from_account_id_fkey'
+            columns: ['from_account_id']
+            isOneToOne: false
+            referencedRelation: 'accounts'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'account_transfers_recorded_by_fkey'
+            columns: ['recorded_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'account_transfers_to_account_id_fkey'
+            columns: ['to_account_id']
+            isOneToOne: false
+            referencedRelation: 'accounts'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       accounts: {
         Row: {
           created_at: string
@@ -149,6 +204,33 @@ export type Database = {
         }
         Relationships: []
       }
+      category_rules: {
+        Row: {
+          category: string
+          direction: string
+          id: string
+          match_key: string
+          match_on: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          direction: string
+          id?: string
+          match_key: string
+          match_on: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          direction?: string
+          id?: string
+          match_key?: string
+          match_on?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       exercise_logs: {
         Row: {
           activity: string
@@ -260,6 +342,112 @@ export type Database = {
             columns: ['recipe_id']
             isOneToOne: false
             referencedRelation: 'recipes'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      money_entries: {
+        Row: {
+          account_id: string | null
+          amount: number
+          category: string | null
+          created_at: string
+          direction: string
+          id: string
+          matched_transaction_id: string | null
+          merchant: string | null
+          note: string | null
+          occurred_at: string
+          person_id: string
+          reason: string | null
+          source: string
+          source_key: string
+          status: string
+          to_account_id: string | null
+          transaction_id: string | null
+          transfer_id: string | null
+        }
+        Insert: {
+          account_id?: string | null
+          amount: number
+          category?: string | null
+          created_at?: string
+          direction: string
+          id?: string
+          matched_transaction_id?: string | null
+          merchant?: string | null
+          note?: string | null
+          occurred_at: string
+          person_id: string
+          reason?: string | null
+          source: string
+          source_key: string
+          status: string
+          to_account_id?: string | null
+          transaction_id?: string | null
+          transfer_id?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          amount?: number
+          category?: string | null
+          created_at?: string
+          direction?: string
+          id?: string
+          matched_transaction_id?: string | null
+          merchant?: string | null
+          note?: string | null
+          occurred_at?: string
+          person_id?: string
+          reason?: string | null
+          source?: string
+          source_key?: string
+          status?: string
+          to_account_id?: string | null
+          transaction_id?: string | null
+          transfer_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'money_entries_account_id_fkey'
+            columns: ['account_id']
+            isOneToOne: false
+            referencedRelation: 'accounts'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'money_entries_matched_transaction_id_fkey'
+            columns: ['matched_transaction_id']
+            isOneToOne: false
+            referencedRelation: 'transactions'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'money_entries_person_id_fkey'
+            columns: ['person_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'money_entries_to_account_id_fkey'
+            columns: ['to_account_id']
+            isOneToOne: false
+            referencedRelation: 'accounts'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'money_entries_transaction_id_fkey'
+            columns: ['transaction_id']
+            isOneToOne: false
+            referencedRelation: 'transactions'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'money_entries_transfer_id_fkey'
+            columns: ['transfer_id']
+            isOneToOne: false
+            referencedRelation: 'account_transfers'
             referencedColumns: ['id']
           },
         ]
@@ -1065,6 +1253,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      record_money_entry: {
+        Args: { p_entry: Json }
+        Returns: Json
+      }
+      review_money_entry: {
+        Args: {
+          p_account_id?: string
+          p_action: string
+          p_category?: string
+          p_entry_id: string
+          p_remember?: boolean
+        }
+        Returns: Json
+      }
       save_allocations: {
         Args: { p_amounts: Json; p_month: string }
         Returns: undefined
@@ -1088,6 +1290,10 @@ export type Database = {
       }
       seed_default_health_reminder: {
         Args: { p_created_by: string }
+        Returns: undefined
+      }
+      undo_money_entry: {
+        Args: { p_entry_id: string }
         Returns: undefined
       }
     }

@@ -8,37 +8,34 @@ import { FormMessage } from '@/shared/ui/form-message'
 import { RemoveButton } from '@/shared/ui/remove-button'
 import type { Transaction } from './account-balance'
 import { CategoryField } from './category-field'
-import { useMoneyPlan } from './plan/use-plan'
-import { frequentCategories } from './transaction-list'
+import { useCategorySuggestions } from './use-category-suggestions'
 import { type TransactionType, useTransactionForm } from './use-transaction-form'
 
-const TYPES: { value: TransactionType; label: string }[] = [
+const TYPES: { value: TransactionType | 'transfer'; label: string }[] = [
   { value: 'pengeluaran', label: messages.money.expense },
   { value: 'pemasukan', label: messages.money.income },
+  { value: 'transfer', label: messages.money.transfer },
 ]
-
-const MOST_SUGGESTIONS = 12
 
 type TransactionFormProps = {
   edited: Transaction | undefined
   onClose: () => void
   onAddAccount: () => void
+  onTransfer?: () => void
 }
 
-export function TransactionForm({ edited, onClose, onAddAccount }: TransactionFormProps) {
+export function TransactionForm({
+  edited,
+  onClose,
+  onAddAccount,
+  onTransfer,
+}: TransactionFormProps) {
   const form = useTransactionForm(edited, onClose)
   const { values, change, accounts } = form
   const amountInput = useRef<HTMLInputElement>(null)
   const hasAccounts = accounts.length > 0
 
-  const { data: plan } = useMoneyPlan()
-  const planned =
-    values.type === 'pengeluaran'
-      ? (plan?.pockets.flatMap(({ categories }) => categories) ?? [])
-      : []
-  const suggestions = [
-    ...new Set([...frequentCategories(form.transactions, values.type, 6), ...planned]),
-  ].slice(0, MOST_SUGGESTIONS)
+  const suggestions = useCategorySuggestions(values.type)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -54,9 +51,9 @@ export function TransactionForm({ edited, onClose, onAddAccount }: TransactionFo
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Choices
         label={messages.money.kind}
-        options={TYPES}
+        options={TYPES.filter(({ value }) => value !== 'transfer' || onTransfer)}
         value={values.type}
-        onChange={(type) => change({ type })}
+        onChange={(type) => (type === 'transfer' ? onTransfer?.() : change({ type }))}
       />
       <Field
         ref={amountInput}

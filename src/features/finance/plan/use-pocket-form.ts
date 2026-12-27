@@ -4,6 +4,7 @@ import { messages } from '@/shared/messages'
 import { isBetween, readDecimal } from '@/shared/read-number'
 import { toAmount } from '../amount-text'
 import { frequentCategories } from '../transaction-list'
+import { NOT_CHOSEN } from '../use-category-suggestions'
 import { useAllTransactions } from '../use-finance'
 import {
   freeCategories,
@@ -55,7 +56,11 @@ export function usePocketForm(plan: MoneyPlan, edited: Pocket | undefined) {
 
   const others = plan.pockets.filter(({ id }) => id !== edited?.id)
   const ownerId = values.owner === SHARED ? null : values.owner
-  const recorded = frequentCategories(transactions, 'pengeluaran', KNOWN_CATEGORIES)
+  const recorded = frequentCategories(
+    transactions,
+    'pengeluaran',
+    KNOWN_CATEGORIES,
+  ).filter((category) => category !== NOT_CHOSEN)
   const own = edited?.categories ?? []
   const knownCategories = [
     ...own,

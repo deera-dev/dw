@@ -12,6 +12,10 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Sisa uang | `balance` | `v_current_balance` | semua uang masuk dikurangi semua uang keluar, tanpa saldo awal akun |
 | Sisa bulan ini | `cashFlow` | | uang masuk dikurangi uang keluar bulan ini |
 | Semua akun | `totalBalance` | | jumlah saldo semua akun, termasuk saldo awal |
+| Pindah uang | `transfer` | `account_transfers` | antar akun sendiri. Bukan uang masuk atau keluar |
+| Catatan uang | `moneyEntry` | `money_entries` | satu kabar tentang uang, dari kotak catatan, email, atau notifikasi. Bisa jadi transaksi, pindah uang, atau digabung |
+| Perlu dicek | `needsReview` | `money_entries.status` | `reason`: `category`, `account`, `possible_double`, `possible_transfer` |
+| Aturan kategori | `categoryRule` | `category_rules` | toko atau kata yang selalu masuk satu kategori |
 | Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |
 | Pos | `pocket` | `pockets` | jatah uang untuk satu keperluan. Jenisnya `spending`, `bill`, `goal` |
 | Kategori di pos | `pocketCategory` | `pocket_categories` | kategori transaksi yang mengurangi pos itu |

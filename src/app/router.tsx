@@ -9,6 +9,7 @@ import { MoneyLayout } from '@/features/finance/money-layout'
 import { readMonthSearch } from '@/features/finance/plan/month-search'
 import { PlanPage as MoneyPlanPage } from '@/features/finance/plan/plan-page'
 import { PocketPage } from '@/features/finance/plan/pocket-page'
+import { ReviewPage } from '@/features/finance/review/review-page'
 import { SummaryPage } from '@/features/finance/summary-page'
 import { TransactionsPage } from '@/features/finance/transactions-page'
 import { BodyPage } from '@/features/health/body/body-page'
@@ -79,6 +80,11 @@ const routeTree = rootRoute.addChildren([
       component: AccountsPage,
     }),
   ]),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/money/review',
+    component: ReviewPage,
+  }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: '/money/plan/$pocketId',

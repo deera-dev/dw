@@ -1,4 +1,5 @@
 import { healthTables } from './sample-health'
+import { accountTransfers, moneyEntries } from './sample-money-entries'
 import { moneyPlan } from './sample-money-plan'
 import { dateKey, daysAgo, month, now } from './sample-time'
 
@@ -149,5 +150,7 @@ export const tables: Record<string, unknown> = {
     { reminder_id: 'r1', title: 'Bayar internet', occurs_at: now.toISOString() },
   ],
   money_plan: moneyPlan,
+  money_entries: moneyEntries,
+  account_transfers: accountTransfers,
   ...healthTables,
 }

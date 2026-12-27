@@ -6,6 +6,8 @@ export const queryKeys = {
   allTransactions: ['allTransactions'] as const,
   accounts: ['accounts'] as const,
   moneyPlan: ['moneyPlan'] as const,
+  openMoneyEntries: ['openMoneyEntries'] as const,
+  accountTransfers: ['accountTransfers'] as const,
   todayMeals: ['todayMeals'] as const,
   mealPlans: ['mealPlans'] as const,
   recipes: ['recipes'] as const,

@@ -10,42 +10,60 @@ import { useOverlay } from '@/shared/use-overlay'
 import { usePeople } from '@/shared/use-people'
 import { NEW_ACCOUNT } from './accounts-page'
 import { MonthOverview } from './month-overview'
+import { ReviewStrip } from './review/review-strip'
 import { TransactionForm } from './transaction-form'
-import { groupByDay } from './transaction-list'
+import { groupRecords } from './transaction-list'
 import { TransactionRow } from './transaction-row'
-import { useAccounts, useTransactions } from './use-finance'
+import { TransferForm } from './transfer-form'
+import { TransferRow } from './transfer-row'
+import { useAccounts, useTransactions, useTransfers } from './use-finance'
 
 const NEW_TRANSACTION = 'transaction-new'
+const NEW_TRANSFER = 'transfer-new'
 
 export function TransactionsPage() {
   const navigate = useNavigate()
-  const { overlay, open, close } = useOverlay()
+  const { overlay, open, swap, close } = useOverlay()
   const people = usePeople()
   const { data: transactions, isError } = useTransactions()
+  const { data: transfers = [] } = useTransfers()
   const { data: accounts = [] } = useAccounts()
   const today = toDateKey(new Date())
   const edited = transactions?.find(({ id }) => id === overlay)
+  const editedTransfer = transfers.find(({ id }) => id === overlay)
+  const personOf = (personId: string) => people.find(({ id }) => id === personId)
+  const accountName = (accountId: string | null) =>
+    accounts.find(({ id }) => id === accountId)?.name
 
   return (
     <>
       <MonthOverview />
-      {groupByDay(transactions ?? []).map(({ date, data }) => (
+      <ReviewStrip />
+      {groupRecords(transactions ?? [], transfers).map(({ date, records }) => (
         <section key={date}>
           <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">
             {formatDay(date, today)}
           </h2>
           <ul>
-            {data.map((transaction) => (
-              <TransactionRow
-                key={transaction.id}
-                transaction={transaction}
-                person={people.find(({ id }) => id === transaction.recorded_by)}
-                accountName={
-                  accounts.find(({ id }) => id === transaction.account_id)?.name
-                }
-                onOpen={() => open(transaction.id)}
-              />
-            ))}
+            {records.map((record) =>
+              'transfer_date' in record ? (
+                <TransferRow
+                  key={record.id}
+                  transfer={record}
+                  person={personOf(record.recorded_by)}
+                  accountName={accountName}
+                  onOpen={() => open(record.id)}
+                />
+              ) : (
+                <TransactionRow
+                  key={record.id}
+                  transaction={record}
+                  person={personOf(record.recorded_by)}
+                  accountName={accountName(record.account_id)}
+                  onOpen={() => open(record.id)}
+                />
+              ),
+            )}
           </ul>
         </section>
       ))}
@@ -68,6 +86,7 @@ export function TransactionsPage() {
         <TransactionForm
           edited={edited}
           onClose={close}
+          {...(!edited && { onTransfer: () => swap(NEW_TRANSFER) })}
           onAddAccount={() =>
             navigate({
               to: '/money/accounts',
@@ -76,6 +95,13 @@ export function TransactionsPage() {
             })
           }
         />
+      </Sheet>
+      <Sheet
+        title={editedTransfer ? messages.money.editTransfer : messages.money.transfer}
+        open={overlay === NEW_TRANSFER || Boolean(editedTransfer)}
+        onClose={close}
+      >
+        <TransferForm edited={editedTransfer} accounts={accounts} onClose={close} />
       </Sheet>
     </>
   )

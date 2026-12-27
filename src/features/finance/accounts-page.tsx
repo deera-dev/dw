@@ -13,7 +13,7 @@ import {
   computeTotalWealth,
 } from './account-balance'
 import { AccountForm } from './account-form'
-import { useAccounts, useAllTransactions } from './use-finance'
+import { useAccounts, useAllTransactions, useTransfers } from './use-finance'
 
 export const NEW_ACCOUNT = 'account-new'
 
@@ -21,6 +21,7 @@ export function AccountsPage() {
   const { overlay, open, close } = useOverlay()
   const { data: accounts, isError } = useAccounts()
   const { data: transactions } = useAllTransactions()
+  const { data: transfers } = useTransfers()
   const edited = accounts?.find(({ id }) => id === overlay)
 
   return (
@@ -39,7 +40,9 @@ export function AccountsPage() {
                 key={account.id}
                 title={account.name}
                 detail={messages.money.accountTypes[account.type as AccountType]}
-                value={formatRupiah(computeAccountBalance(account, transactions))}
+                value={formatRupiah(
+                  computeAccountBalance(account, transactions, transfers),
+                )}
                 onOpen={() => open(account.id)}
               />
             ))}

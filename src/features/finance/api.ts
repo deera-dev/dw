@@ -52,13 +52,30 @@ export async function removeAccount(id: string) {
   if (error) throw error
 }
 
-export async function countTransactionsForAccount(accountId: string) {
-  const { count, error } = await supabase
-    .from('transactions')
-    .select('id', { count: 'exact', head: true })
-    .eq('account_id', accountId)
+export async function countRecordsForAccount(accountId: string) {
+  const [transactions, transfers] = await Promise.all([
+    supabase
+      .from('transactions')
+      .select('id', { count: 'exact', head: true })
+      .eq('account_id', accountId),
+    supabase
+      .from('account_transfers')
+      .select('id', { count: 'exact', head: true })
+      .or(`from_account_id.eq.${accountId},to_account_id.eq.${accountId}`),
+  ])
+  if (transactions.error) throw transactions.error
+  if (transfers.error) throw transfers.error
+  return (transactions.count ?? 0) + (transfers.count ?? 0)
+}
+
+export async function fetchTransfers() {
+  const { data, error } = await supabase
+    .from('account_transfers')
+    .select('*')
+    .order('transfer_date', { ascending: false })
+    .order('created_at', { ascending: false })
   if (error) throw error
-  return count ?? 0
+  return data
 }
 
 export async function fetchMonthlySummary() {
