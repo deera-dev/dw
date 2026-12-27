@@ -25,7 +25,7 @@ Menurut Denny (27 Des 2026) tidak ada alamat `@deera.id` yang dipakai.
 | `SUPABASE_KEY` | teks | kunci publik yang diawali `sb_publishable_` |
 | `MAIL_KEY` | rahasia | hasil langkah 1 |
 | `CONFIRM_TO` | teks | Gmail Denny |
-| `BANKS` | teks | alamat pengirim email transaksi dan nama banknya, huruf kecil semua, contoh `{"transaksi@bank.example":"Bank Contoh"}` |
+| `BANKS` | teks | alamat pengirim email transaksi dan nama banknya, huruf kecil semua, contoh `{"transaksi@bank.example":"Bank Contoh"}`. Struk toko yang banknya tidak mengabarkan: `"struk@toko.example":{"paidWith":"Bank Contoh"}` |
 
 ## 3. Alamat email
 1. Buka **Compute**, **Email Service**, **Email Routing**, lalu **Destination Addresses**. Tambahkan Gmail Denny dan setujui lewat email yang masuk.

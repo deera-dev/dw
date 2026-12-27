@@ -7,7 +7,8 @@ const env = {
   SUPABASE_KEY: 'public-key',
   MAIL_KEY: 'mail-key',
   CONFIRM_TO: 'orang@example.com',
-  BANKS: '{"bank.example":"Bank Contoh"}',
+  BANKS:
+    '{"contoh@bank.example":"Bank Contoh","toko@bank.example":{"paidWith":"Bank Contoh"}}',
 }
 
 const purchase = table({ Status: 'Berhasil', Merchant: 'TOKO CONTOH', Total: 'Rp10.000' })
@@ -75,6 +76,35 @@ test.each([
   await deliver(parts)
   expect(request).not.toHaveBeenCalled()
   expect(forward).not.toHaveBeenCalled()
+})
+
+const receipt = (method: string, extra = '') =>
+  ['Pesanan ID', 'A-CONTOH', 'Pesanan Dari:', 'Warung Contoh']
+    .concat(['Detail Pembayaran:', method, 'Anda membayar', 'Rp 25.000,00', extra])
+    .map((line) => `<p>${line}</p>`)
+    .join('')
+
+test('keeps a shop receipt under the bank that paid, once for each order', async () => {
+  const from = 'Toko Contoh <toko@bank.example>'
+  await deliver({ from, id: '<satu@bank.example>', html: receipt('Bank Contoh') })
+  await deliver({ from, id: '<dua@bank.example>', html: receipt('bank contoh', 'Lagi') })
+  const [first, second] = request.mock.calls.map(
+    ([, options]) => JSON.parse(String(options?.body)).p_mail,
+  )
+  expect(first).toMatchObject({
+    bank: 'Bank Contoh',
+    direction: 'out',
+    amount: 25_000,
+    merchant: 'Warung Contoh',
+  })
+  expect(second.message).toBe(first.message)
+})
+
+test('leaves out a shop receipt paid in another way', async () => {
+  const from = 'Toko Contoh <toko@bank.example>'
+  await deliver({ from, html: receipt('Dompet Lain') })
+  await deliver({ from, html: '<p>Diskon sampai Rp50.000!</p>' })
+  expect(request).not.toHaveBeenCalled()
 })
 
 test('passes the confirmation of Gmail on to the owner', async () => {
