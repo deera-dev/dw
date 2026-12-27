@@ -3,13 +3,15 @@ import { vi } from 'vitest'
 import type { ReceiptTransaction } from '@/features/capture/receipt-answer'
 import { shrinkPicture } from '@/features/capture/shrink-picture'
 import { toDateKey } from '@/shared/local-date'
-import { fakeSupabase, recordedCalls, setSignedIn, setTables } from '@/test/fake-supabase'
+import { recordedCalls, setSignedIn, setTables } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
+import { invoke, startStandIn, toReply } from '@/test/stand-in-claude'
 import { reloadReceipts } from '../receipt-store'
 
 export const today = toDateKey(new Date())
-export const invoke = vi.fn()
+
+export { invoke }
 
 const accounts = [
   { id: 'bank', name: 'BCA', type: 'bank', initial_balance: 0 },
@@ -54,8 +56,7 @@ export function startReceipts() {
   localStorage.clear()
   reloadReceipts()
   URL.revokeObjectURL = vi.fn()
-  invoke.mockReset()
-  Object.assign(fakeSupabase, { functions: { invoke } })
+  startStandIn()
   vi.mocked(shrinkPicture).mockImplementation(async (file) => {
     const id = (file as File).name
     if (id === 'broken') throw new Error('Not a picture')
@@ -66,7 +67,7 @@ export function startReceipts() {
 }
 
 export const answerWith = (...transactions: ReceiptTransaction[]) =>
-  invoke.mockResolvedValue({ data: { transactions }, error: null })
+  invoke.mockResolvedValue(toReply({ transactions }))
 
 export async function send(...names: string[]) {
   const { user } = renderApp()

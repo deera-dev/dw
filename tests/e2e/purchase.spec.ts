@@ -6,8 +6,8 @@ test('a wish in the note box is answered and can still be bought', async ({
 }, testInfo) => {
   await useSampleServer(page)
   await signIn(page)
-  await page.getByLabel('Catat apa aja').fill('mau beli bensin 480 ribu')
-  await page.getByLabel('Catat apa aja').press('Enter')
+  await page.getByLabel('Tanya atau catat').fill('mau beli bensin 480 ribu')
+  await page.getByLabel('Tanya atau catat').press('Enter')
   await expect(page.getByText(/^Tunggu 1\s/)).toBeVisible()
   await page.getByText('Hitungannya').click()
   await expect(page.getByText('Yang bisa dipakai')).toBeVisible()

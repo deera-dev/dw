@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { checkReceipt, readPrinted, tidyLabel } from './check-receipt'
-import type { ReceiptTransaction } from './note-answer'
+import type { ReceiptTransaction } from './receipt-answer'
 import { fitPicture } from './shrink-picture'
 
 const now = new Date('2026-12-27T10:00:00+07:00')

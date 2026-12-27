@@ -47,7 +47,7 @@ beforeEach(() => {
 async function write(note: string) {
   const { user } = renderApp()
   await screen.findByRole('region', { name: 'Denny' })
-  await user.type(screen.getByLabelText('Catat apa aja'), `${note}{Enter}`)
+  await user.type(screen.getByLabelText('Tanya atau catat'), `${note}{Enter}`)
   return user
 }
 

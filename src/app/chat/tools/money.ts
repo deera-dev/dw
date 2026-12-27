@@ -15,12 +15,10 @@ import { toDateKey } from '@/shared/local-date'
 import { resemblesText } from '@/shared/match-text'
 import { queryKeys } from '@/shared/query-keys'
 import { compareSpending } from './spending'
-import { createTool, describeDay, type ToolContext } from './tool'
+import { createTool, dayInput, describeDay, type ToolContext } from './tool'
 
 const FRESH_MS = 30_000
 const MOST_FOUND = 15
-
-const day = z.iso.date()
 
 function loadTransactions({ queryClient }: ToolContext) {
   return queryClient.fetchQuery({
@@ -76,7 +74,7 @@ export const moneyTools = [
     name: 'spending',
     description:
       'What was spent from one day to another, by category, beside what is usual for such a period. Use it for where the money went and whether it is more than usual. A week starts on Monday.',
-    input: z.object({ from: day, to: day }),
+    input: z.object({ from: dayInput, to: dayInput }),
     run: async (period, context) =>
       compareSpending(await loadTransactions(context), period, toDateKey(context.now)),
   }),
@@ -84,7 +82,11 @@ export const moneyTools = [
     name: 'find_transactions',
     description:
       'Finds recorded money by words in the category or the description, such as a shop or a thing, newest first, with the total of all that match. "from" and "to" limit the days, or are null.',
-    input: z.object({ words: z.string(), from: day.nullable(), to: day.nullable() }),
+    input: z.object({
+      words: z.string(),
+      from: dayInput.nullable(),
+      to: dayInput.nullable(),
+    }),
     run: async ({ words, from, to }, context) => {
       const found = (await loadTransactions(context)).filter((transaction) => {
         const date = dateOf(transaction)

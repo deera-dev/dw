@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { checkAnswer } from './check-answer'
-import type { NoteItem } from './note-answer'
+import { checkItems } from './check-items'
+import type { NoteItem } from './note-item'
 
 const now = new Date('2026-12-30T14:00:00')
 
@@ -25,36 +25,24 @@ const reminder = {
   otherTime: null,
 } as const satisfies NoteItem
 
-const check = (note: string, ...items: NoteItem[]) => checkAnswer(note, { items }, now)
+const check = (note: string, ...items: NoteItem[]) => checkItems(note, items, now)
 
 test('several items in one sentence are all kept', () => {
-  const note = `${money.quote}, terus ${reminder.quote}.`
-  const { entries, leftOver } = check(note, money, reminder)
+  const entries = check(`${money.quote}, terus ${reminder.quote}.`, money, reminder)
   expect(entries.map(({ kind }) => kind)).toEqual(['money', 'reminder'])
   expect(entries[0]).toMatchObject({ amount: 150_000, accountName: null })
-  expect(leftOver).toBe('')
 })
 
-test('a part that was skipped or not placed is left over', () => {
-  const note = 'makan sama Wulan 150 ribu, tadi ketemu teman lama, hapus menu besok'
-  const unplaced = { kind: 'unplaced', quote: 'hapus menu besok' } as const
-  const { entries, leftOver } = check(note, money, unplaced)
-  expect(entries).toHaveLength(1)
-  expect(leftOver).toContain('hapus menu besok')
-  expect(leftOver).toContain('tadi ketemu teman lama')
-})
-
-test('an answer about words that are not in the note is refused whole', () => {
+test('words that are not in the note turn the whole into a plain note', () => {
   const other = { ...money, quote: 'transfer 150 ribu' }
-  expect(check('makan sama Wulan 150 ribu', money, other)).toEqual({
-    entries: [],
-    leftOver: 'makan sama Wulan 150 ribu',
-  })
+  expect(check('makan sama Wulan 150 ribu', money, other)).toEqual([
+    { kind: 'note', body: 'makan sama Wulan 150 ribu' },
+  ])
 })
 
 describe('the amount has to be in the sentence', () => {
   const pay = (quote: string, amount: number) =>
-    check(quote, { ...money, quote, amount }).entries.length === 1
+    check(quote, { ...money, quote, amount })[0]?.kind === 'money'
 
   test.each([
     ['2 kopi 50 ribu', 50_000],
@@ -106,6 +94,6 @@ const refused: [string, NoteItem][] = [
   ],
 ]
 
-test.each(refused)('%s is left over', (_name, item) => {
-  expect(check(item.quote, item)).toEqual({ entries: [], leftOver: item.quote })
+test.each(refused)('%s stays a plain note', (_name, item) => {
+  expect(check(item.quote, item)).toEqual([{ kind: 'note', body: item.quote }])
 })

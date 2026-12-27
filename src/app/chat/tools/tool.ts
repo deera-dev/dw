@@ -1,8 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { z } from 'zod'
+import { z } from 'zod'
 import { type Tool, toSchema } from '@/lib/ask-claude'
 import { formatDay } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
+
+export const dayInput = z
+  .string()
+  .describe('YYYY-MM-DD')
+  .refine((written) => z.iso.date().safeParse(written).success)
 
 export type ToolContext = { now: Date; personId: string; queryClient: QueryClient }
 

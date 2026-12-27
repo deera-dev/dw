@@ -43,7 +43,7 @@ test('a note goes back through the box and leaves the list once it is saved', as
   await user.click(
     await screen.findByRole('button', { name: 'Taruh lewat kotak catatan' }),
   )
-  const box = await screen.findByLabelText('Catat apa aja')
+  const box = await screen.findByLabelText('Tanya atau catat')
   expect(box).toHaveValue('minum 2 gelas')
   await user.type(box, '{Enter}')
   await waitFor(() => expect(recordedWrites).toHaveLength(2))

@@ -14,7 +14,6 @@ import {
   today,
 } from './test-support/receipts'
 
-vi.mock('@/features/capture/ai-switch', () => ({ isAiInstalled: true }))
 vi.mock('@/features/capture/shrink-picture', () => ({ shrinkPicture: vi.fn() }))
 
 beforeEach(startReceipts)
@@ -59,7 +58,7 @@ test('an answer that never comes says so and records nothing', async () => {
   invoke.mockResolvedValue({ data: null, error: new Error('timeout') })
   await send('lunch')
   expect(
-    await screen.findByText(/^1 foto belum terbaca\. Pilih lagi fotonya\. AI-nya/),
+    await screen.findByText(/^1 foto belum terbaca\. Pilih lagi fotonya\. Claude lagi/),
   ).toBeVisible()
   expect(recordedMoney()).toEqual([])
 })

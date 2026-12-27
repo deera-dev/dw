@@ -5,19 +5,17 @@ import { fetchOccurrences } from '@/features/reminders/api'
 import { fetchPlans } from '@/features/travel/api'
 import { formatTime } from '@/shared/format'
 import { addDays, daysBetween, toDateKey, toIso } from '@/shared/local-date'
-import { createTool, describeDay } from './tool'
+import { createTool, dayInput, describeDay } from './tool'
 
 const MOST_DAYS = 31
 const PLANNED = 'rencana'
-
-const day = z.iso.date()
 
 export const dayTools = [
   createTool({
     name: 'schedule',
     description:
       'Reminders, important dates, planned meals and planned trips from one day to another, at most 31 days. Use it for what is on, what to eat and when something is.',
-    input: z.object({ from: day, to: day }),
+    input: z.object({ from: dayInput, to: dayInput }),
     run: async ({ from, to }, { now }) => {
       const last = daysBetween(from, to) > MOST_DAYS ? addDays(from, MOST_DAYS) : to
       const [reminders, meals, trips] = await Promise.all([

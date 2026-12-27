@@ -61,7 +61,12 @@ export function ChatPage() {
       </ul>
       {turns.length > 0 && !isWaiting ? (
         <div className="flex flex-col px-gutter pb-4">
-          <RemoveButton question={text.clearQuestion} busy={false} onRemove={clear} />
+          <RemoveButton
+            label={text.clear}
+            question={text.clearQuestion}
+            busy={false}
+            onRemove={clear}
+          />
         </div>
       ) : null}
       <ChatBox

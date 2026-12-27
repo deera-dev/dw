@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { type BodyLogKind, fetchOwnLogs } from '@/features/health/own-logs'
 import { formatDecimal, formatTime } from '@/shared/format'
 import { addDays, toDateKey, toIso } from '@/shared/local-date'
-import { createTool, describeDay } from './tool'
+import { createTool, dayInput, describeDay } from './tool'
 
 const MOST_LOGS = 40
 const KINDS = [
@@ -19,7 +19,7 @@ export const bodyTools = [
     name: 'body_logs',
     description:
       "The writer's own records of body weight, blood pressure, water, smoking or exercise from one day to another, newest first. There are no records of the partner here.",
-    input: z.object({ kind: z.enum(KINDS), from: z.iso.date(), to: z.iso.date() }),
+    input: z.object({ kind: z.enum(KINDS), from: dayInput, to: dayInput }),
     run: async ({ kind, from, to }, { personId, now }) => {
       const logs = await fetchOwnLogs(kind, {
         personId,

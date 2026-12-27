@@ -17,14 +17,16 @@ import { useReceiptBox } from './use-receipt-box'
 function ChatStrip() {
   const navigate = useNavigate()
   const personId = useUserId()
-  const asked = useChatStore(({ turns }) => turns.filter(({ from }) => from === 'me'))
+  const count = useChatStore(
+    ({ turns }) => turns.filter(({ from }) => from === 'me').length,
+  )
   useEffect(() => openChat(personId), [personId])
-  if (asked.length === 0) return null
+  if (count === 0) return null
   return (
     <NoticeStrip
       action={{ label: messages.chat.open, run: () => navigate({ to: '/chat' }) }}
     >
-      {messages.chat.today(asked.length)}
+      {messages.chat.today(count)}
     </NoticeStrip>
   )
 }

@@ -23,7 +23,7 @@ const PRICE_MISSING = 'The price is not in the newest message. Ask for it.'
 const wishInput = z.object({ name: z.string().min(1), price: z.number() })
 
 const TOOLS = [...moneyTools, ...dayTools, ...bodyTools, ...noteTools]
-const DEFINITIONS = [
+export const DEFINITIONS = [
   ...TOOLS.map(({ definition }) => definition),
   {
     name: PURCHASE,

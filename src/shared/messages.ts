@@ -787,7 +787,6 @@ export const messages = {
     notUndone: 'Belum dibatalkan',
     aiFull: 'Jatah tanya dan foto hari ini sudah habis.',
     aiAway: 'Claude lagi tidak bisa dihubungi.',
-    savedAsNote: 'Disimpan di Catatan.',
     note: 'Catatan',
     shopping: 'Daftar belanja',
     aiRefused: (code: number) => `Claude menolak, kodenya ${code}.`,

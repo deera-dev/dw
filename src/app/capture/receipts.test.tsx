@@ -10,7 +10,6 @@ import {
   today,
 } from './test-support/receipts'
 
-vi.mock('@/features/capture/ai-switch', () => ({ isAiInstalled: true }))
 vi.mock('@/features/capture/shrink-picture', () => ({ shrinkPicture: vi.fn() }))
 
 beforeEach(startReceipts)
@@ -45,15 +44,23 @@ test('only the picture, the day and the names to choose from are sent', async ()
   answerWith(lunch)
   await send('lunch')
   await screen.findByRole('dialog')
-  expect(invoke.mock.calls[0]?.[1].body).toEqual({
-    picture: 'c2FtcGxl',
-    today,
-    accounts: [
-      { name: 'BCA', isCash: false },
-      { name: 'OVO', isCash: false },
-    ],
-    categories: { out: ['Makan'], in: [] },
-  })
+  const [[, { body }] = []] = invoke.mock.calls
+  const { task, messages, tools } = body
+  expect({ task, tools }).toEqual({ task: 'receipt', tools: [] })
+  expect(messages).toHaveLength(1)
+  const [picture, words] = messages[0].content
+  expect(picture.source.data).toBe('c2FtcGxl')
+  expect(words.text).toBe(`<today>${today}</today>
+<accounts>
+- BCA
+- OVO
+</accounts>
+<categories direction="out">
+- Makan
+</categories>
+<categories direction="in">
+
+</categories>`)
 })
 
 test('an amount that is not clear is asked with its field open', async () => {

@@ -18,6 +18,14 @@ function explain(error: unknown): never {
   throw isRefused ? new ModelRefusedError(status) : error
 }
 
+function toStrictTool({ input_schema, ...tool }: ModelRequest['tools'][number]) {
+  return {
+    ...tool,
+    input_schema: transformJSONSchema(input_schema) as Anthropic.Tool.InputSchema,
+    strict: true,
+  }
+}
+
 export async function askClaude(
   { model, ...options }: Setup,
   { task, system, messages, tools, answer }: ModelRequest,
@@ -30,13 +38,7 @@ export async function askClaude(
       max_tokens: tokens,
       system,
       messages: messages as Anthropic.MessageParam[],
-      tools: tools.map((tool) => ({
-        ...tool,
-        input_schema: transformJSONSchema(
-          tool.input_schema,
-        ) as Anthropic.Tool.InputSchema,
-        strict: true,
-      })),
+      ...(tools.length > 0 && { tools: tools.map(toStrictTool) }),
       output_config: {
         effort: 'medium',
         format: { type: 'json_schema', schema: transformJSONSchema(answer) },
