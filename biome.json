@@ -88,6 +88,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/test/fakeSupabase.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noThenProperty": "off"
+          }
+        }
+      }
     }
   ]
 }

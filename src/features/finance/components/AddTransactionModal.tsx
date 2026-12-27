@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import { useAccounts, useAddTransaction, useUpdateTransaction } from '../hooks/useFinance'
 import { ACCOUNT_TYPE_LABEL, type AccountType } from '../lib/accountBalance'
 import { useTransactionFormStore } from '../store/transactionFormStore'
@@ -17,7 +18,6 @@ export default function AddTransactionModal() {
   const updateTransaction = useUpdateTransaction()
   const { data: accounts = [] } = useAccounts()
   const [saving, setSaving] = useState(false)
-  const { themeVars } = useThemeVars()
   const isEditing = Boolean(form.editingId)
 
   async function handleSave() {
@@ -51,21 +51,21 @@ export default function AddTransactionModal() {
 
   return (
     <BottomSheetModal visible={form.modalVisible} onClose={form.closeModal}>
-      <View style={themeVars} className="rounded-t-3xl bg-card p-5">
-        <Text className="mb-4 font-title text-lg font-bold text-ink">
+      <View className="rounded-t-3xl bg-raised p-5">
+        <Text className="mb-4 text-lg font-bold text-ink">
           {isEditing ? 'Edit Transaksi' : 'Transaksi Baru'}
         </Text>
 
         <View className="mb-3 flex-row gap-2">
           <Pressable
             className={`flex-1 items-center rounded-xl border p-3 ${
-              form.type === 'pengeluaran' ? 'border-primary bg-primary' : 'border-border'
+              form.type === 'pengeluaran' ? 'border-action bg-action' : 'border-line'
             }`}
             onPress={() => form.setType('pengeluaran')}
           >
             <Text
               className={
-                form.type === 'pengeluaran' ? 'font-semibold text-white' : 'text-ink'
+                form.type === 'pengeluaran' ? 'font-semibold text-on-action' : 'text-ink'
               }
             >
               Pengeluaran
@@ -73,13 +73,13 @@ export default function AddTransactionModal() {
           </Pressable>
           <Pressable
             className={`flex-1 items-center rounded-xl border p-3 ${
-              form.type === 'pemasukan' ? 'border-primary bg-primary' : 'border-border'
+              form.type === 'pemasukan' ? 'border-action bg-action' : 'border-line'
             }`}
             onPress={() => form.setType('pemasukan')}
           >
             <Text
               className={
-                form.type === 'pemasukan' ? 'font-semibold text-white' : 'text-ink'
+                form.type === 'pemasukan' ? 'font-semibold text-on-action' : 'text-ink'
               }
             >
               Pemasukan
@@ -102,15 +102,13 @@ export default function AddTransactionModal() {
                 <Pressable
                   key={acc.id}
                   className={`shrink-0 rounded-full border px-3 py-2 ${
-                    form.accountId === acc.id
-                      ? 'border-primary bg-primary'
-                      : 'border-border'
+                    form.accountId === acc.id ? 'border-action bg-action' : 'border-line'
                   }`}
                   onPress={() => form.setAccountId(acc.id)}
                 >
                   <Text
                     numberOfLines={1}
-                    className={`text-xs ${form.accountId === acc.id ? 'text-white' : 'text-ink'}`}
+                    className={`text-xs ${form.accountId === acc.id ? 'text-on-action' : 'text-ink'}`}
                   >
                     {acc.name} · {ACCOUNT_TYPE_LABEL[acc.type as AccountType]}
                   </Text>
@@ -121,26 +119,26 @@ export default function AddTransactionModal() {
         )}
 
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Jumlah (Rp)"
           keyboardType="numeric"
           value={form.amount}
           onChangeText={form.setAmount}
         />
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Kategori (misal: Makan, Transport)"
           value={form.category}
           onChangeText={form.setCategory}
         />
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Catatan (opsional)"
           value={form.description}
           onChangeText={form.setDescription}
@@ -151,11 +149,11 @@ export default function AddTransactionModal() {
             <Text className="font-semibold text-ink">Batal</Text>
           </Pressable>
           <Pressable
-            className="rounded-xl bg-primary px-5 py-3"
+            className="rounded-xl bg-action px-5 py-3"
             onPress={handleSave}
             disabled={saving || accounts.length === 0}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : isEditing ? 'Update' : 'Simpan'}
             </Text>
           </Pressable>

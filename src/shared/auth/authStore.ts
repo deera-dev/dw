@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { Session } from '@supabase/supabase-js'
 import { create } from 'zustand'
-import { describeLoginError } from '../../../shared/lib/describeError'
-import { clearPushToken, registerPushToken } from '../../../shared/lib/notifications'
-import { removeStoredPassword } from '../../../shared/lib/rememberedName'
-import { supabase } from '../../../shared/lib/supabase'
-import { messages } from '../../../shared/messages'
+import { describeLoginError } from '../lib/describeError'
+import { clearPushToken, registerPushToken } from '../lib/notifications'
+import { removeStoredPassword } from '../lib/rememberedName'
+import { supabase } from '../lib/supabase'
+import { messages } from '../messages'
 
 type AuthState = {
   session: Session | null

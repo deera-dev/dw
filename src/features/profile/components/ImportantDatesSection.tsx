@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { messages } from '../../../shared/messages'
+import { colors } from '../../../shared/theme/colors'
 import DatePickerField from '../../../shared/ui/DatePickerField'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import {
   useAddReminder,
   useAllReminders,
@@ -75,18 +77,18 @@ export default function ImportantDatesSection() {
   }
 
   return (
-    <View className="mb-4 rounded-2xl bg-card p-4">
+    <View className="mb-4 rounded-2xl bg-raised p-4">
       <View className="mb-2 flex-row items-center justify-between">
         <Text className="text-base font-bold text-ink">Tanggal Penting</Text>
         <Pressable onPress={() => setShowForm((v) => !v)}>
-          <Text className="text-xs font-semibold text-primary">
+          <Text className="text-xs font-semibold text-ink">
             {showForm ? 'Batal' : '+ Tambah'}
           </Text>
         </Pressable>
       </View>
 
       {importantDates.length === 0 && !showForm && (
-        <Text className="text-xs italic text-subtle">
+        <Text className="text-xs italic text-faint">
           Belum ada — mis. ulang tahun atau tanggal pernikahan, diingatkan otomatis tiap
           tahun.
         </Text>
@@ -95,7 +97,7 @@ export default function ImportantDatesSection() {
       {importantDates.map((item) => (
         <View
           key={item.id}
-          className="flex-row items-center justify-between border-b border-border py-2.5"
+          className="flex-row items-center justify-between border-b border-line py-2.5"
         >
           <View>
             <Text className="text-sm font-medium text-ink">{item.title}</Text>
@@ -108,17 +110,17 @@ export default function ImportantDatesSection() {
             className="p-1"
             onPress={() => handleDelete(item.id, item.title)}
           >
-            <Ionicons name="trash-outline" size={16} color="#E5766D" />
+            <Ionicons name="trash-outline" size={16} color={colors.danger} />
           </Pressable>
         </View>
       ))}
 
       {showForm && (
-        <View className="mt-3 border-t border-border pt-3">
+        <View className="mt-3 border-t border-line pt-3">
           <TextInput
-            style={{ color: '#EDEDED' }}
-            placeholderTextColor="#8A8D94"
-            className="mb-2.5 rounded-xl border border-border p-3 text-sm text-ink"
+            style={{ color: colors.ink }}
+            placeholderTextColor={colors.faint}
+            className="mb-2.5 rounded-xl border border-line p-3 text-sm text-ink"
             placeholder="Judul (mis. Ulang Tahun Denny)"
             value={title}
             onChangeText={setTitle}
@@ -131,11 +133,11 @@ export default function ImportantDatesSection() {
             />
           </View>
           <Pressable
-            className="items-center rounded-xl bg-primary p-3"
+            className="items-center rounded-xl bg-action p-3"
             onPress={handleAdd}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : 'Simpan'}
             </Text>
           </Pressable>

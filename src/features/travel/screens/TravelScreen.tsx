@@ -1,18 +1,18 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { TRAVEL_CHECKLIST_TEMPLATE } from '../../../shared/lib/checklistTemplates'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
 import Card from '../../../shared/ui/Card'
 import DatePickerField from '../../../shared/ui/DatePickerField'
 import EmptyState from '../../../shared/ui/EmptyState'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import { useAddTransaction, useDeleteTransaction } from '../../finance/hooks/useFinance'
 import {
   useAddTravelChecklistItem,
@@ -58,17 +58,16 @@ const STATUS_LABEL: Record<string, string> = {
   batal: 'Batal',
 }
 const STATUS_BADGE: Record<string, string> = {
-  rencana: 'bg-primary-soft text-primary-dark',
+  rencana: 'bg-line text-ink',
   selesai: 'bg-success/10 text-success',
   batal: 'bg-danger/10 text-danger',
 }
 
 function QualityTimeBanner({ plans }: { plans: TravelPlan[] }) {
-  const { primary } = useThemeVars()
   if (plans.length === 0) {
     return (
       <Card className="mb-4 flex-row items-center gap-3">
-        <Ionicons name="heart-outline" size={20} color={primary} />
+        <Ionicons name="heart-outline" size={20} color={colors.ink} />
         <Text className="flex-1 text-sm text-ink">
           Belum ada rencana jalan-jalan/date tercatat. Yuk rencanakan waktu berdua!
         </Text>
@@ -85,7 +84,7 @@ function QualityTimeBanner({ plans }: { plans: TravelPlan[] }) {
 
   return (
     <Card className="mb-4 flex-row items-center gap-3">
-      <Ionicons name="heart-outline" size={20} color={primary} />
+      <Ionicons name="heart-outline" size={20} color={colors.ink} />
       <Text className="flex-1 text-sm text-ink">
         Sudah {daysSince} hari sejak agenda berdua terakhir dicatat — waktunya quality
         time lagi?
@@ -128,29 +127,29 @@ function TravelChecklistSection({ plan, userId }: { plan: TravelPlan; userId: st
   }
 
   return (
-    <View className="mt-3 border-t border-border pt-3">
+    <View className="mt-3 border-t border-line pt-3">
       <View className="mb-2 flex-row items-center justify-between">
         <Text className="text-xs font-semibold text-muted">Checklist Persiapan</Text>
         <Pressable onPress={handleAddTemplate}>
-          <Text className="text-xs font-semibold text-primary">+ Dari template</Text>
+          <Text className="text-xs font-semibold text-ink">+ Dari template</Text>
         </Pressable>
       </View>
       {items.length === 0 && (
-        <Text className="mb-2 text-xs italic text-subtle">Belum ada item.</Text>
+        <Text className="mb-2 text-xs italic text-faint">Belum ada item.</Text>
       )}
       {items.map((item) =>
         editingId === item.id ? (
           <View key={item.id} className="flex-row items-center gap-2 py-1.5">
             <TextInput
-              style={{ color: '#EDEDED' }}
-              placeholderTextColor="#8A8D94"
-              className="flex-1 rounded-lg border border-border px-2 py-1 text-sm text-ink"
+              style={{ color: colors.ink }}
+              placeholderTextColor={colors.faint}
+              className="flex-1 rounded-lg border border-line px-2 py-1 text-sm text-ink"
               value={editingTitle}
               onChangeText={setEditingTitle}
               autoFocus
             />
             <Pressable onPress={handleSaveEdit}>
-              <Text className="text-xs font-semibold text-primary">Simpan</Text>
+              <Text className="text-xs font-semibold text-ink">Simpan</Text>
             </Pressable>
             <Pressable onPress={() => setEditingId(null)}>
               <Text className="text-xs text-muted">Batal</Text>
@@ -166,10 +165,10 @@ function TravelChecklistSection({ plan, userId }: { plan: TravelPlan; userId: st
               <Ionicons
                 name={item.is_done ? 'checkbox' : 'square-outline'}
                 size={16}
-                color={item.is_done ? '#6FCB74' : '#8A8D94'}
+                color={item.is_done ? colors.success : colors.faint}
               />
               <Text
-                className={`flex-1 text-sm ${item.is_done ? 'text-subtle line-through' : 'text-ink'}`}
+                className={`flex-1 text-sm ${item.is_done ? 'text-faint line-through' : 'text-ink'}`}
               >
                 {item.title}
               </Text>
@@ -182,14 +181,14 @@ function TravelChecklistSection({ plan, userId }: { plan: TravelPlan; userId: st
                   setEditingTitle(item.title)
                 }}
               >
-                <Ionicons name="pencil-outline" size={13} color="#8A8D94" />
+                <Ionicons name="pencil-outline" size={13} color={colors.faint} />
               </Pressable>
               <Pressable
                 hitSlop={10}
                 className="p-1"
                 onPress={() => deleteItem.mutate(item.id)}
               >
-                <Ionicons name="trash-outline" size={13} color="#E5766D" />
+                <Ionicons name="trash-outline" size={13} color={colors.danger} />
               </Pressable>
             </View>
           </Pressable>
@@ -197,18 +196,18 @@ function TravelChecklistSection({ plan, userId }: { plan: TravelPlan; userId: st
       )}
       <View className="mt-2 flex-row gap-2">
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="flex-1 rounded-xl border border-border p-2.5 text-sm text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="flex-1 rounded-xl border border-line p-2.5 text-sm text-ink"
           placeholder="Tambah item persiapan"
           value={title}
           onChangeText={setTitle}
         />
         <Pressable
-          className="items-center justify-center rounded-xl bg-primary px-3"
+          className="items-center justify-center rounded-xl bg-action px-3"
           onPress={handleAdd}
         >
-          <Ionicons name="add" size={18} color="#ffffff" />
+          <Ionicons name="add" size={18} color={colors['on-action']} />
         </Pressable>
       </View>
     </View>
@@ -228,7 +227,6 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
   const deletePlan = useDeleteTravelPlan()
   const addTransaction = useAddTransaction()
   const deleteTransaction = useDeleteTransaction()
-  const { primary } = useThemeVars()
 
   function handleDelete() {
     confirmAction({
@@ -314,7 +312,7 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
                 Anggaran: {formatRupiah(plan.budget)}
               </Text>
             )}
-            <Text className="mt-0.5 text-[10px] text-subtle">
+            <Text className="mt-0.5 text-[10px] text-faint">
               dicatat {profiles[plan.created_by] ?? '—'} · ketuk untuk detail
             </Text>
           </View>
@@ -327,7 +325,7 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
               </Text>
             </Pressable>
             <Pressable hitSlop={10} className="p-1" onPress={handleDelete}>
-              <Ionicons name="trash-outline" size={16} color="#E5766D" />
+              <Ionicons name="trash-outline" size={16} color={colors.danger} />
             </Pressable>
           </View>
         </View>
@@ -336,11 +334,11 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
       {expanded && (
         <>
           {editing ? (
-            <View className="mt-3 border-t border-border pt-3">
+            <View className="mt-3 border-t border-line pt-3">
               <TextInput
-                style={{ color: '#EDEDED' }}
-                placeholderTextColor="#8A8D94"
-                className="mb-2.5 rounded-xl border border-border p-3 text-sm text-ink"
+                style={{ color: colors.ink }}
+                placeholderTextColor={colors.faint}
+                className="mb-2.5 rounded-xl border border-line p-3 text-sm text-ink"
                 placeholder="Destinasi"
                 value={editDestination}
                 onChangeText={setEditDestination}
@@ -353,9 +351,9 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
                 />
               </View>
               <TextInput
-                style={{ color: '#EDEDED' }}
-                placeholderTextColor="#8A8D94"
-                className="mb-3 rounded-xl border border-border p-3 text-sm text-ink"
+                style={{ color: colors.ink }}
+                placeholderTextColor={colors.faint}
+                className="mb-3 rounded-xl border border-line p-3 text-sm text-ink"
                 placeholder="Anggaran (Rp, opsional)"
                 keyboardType="numeric"
                 value={editBudget}
@@ -363,13 +361,13 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
               />
               <View className="flex-row gap-2">
                 <Pressable
-                  className="flex-1 items-center rounded-xl bg-primary p-2.5"
+                  className="flex-1 items-center rounded-xl bg-action p-2.5"
                   onPress={handleSaveEdit}
                 >
-                  <Text className="font-semibold text-white">Simpan</Text>
+                  <Text className="font-semibold text-on-action">Simpan</Text>
                 </Pressable>
                 <Pressable
-                  className="flex-1 items-center rounded-xl border border-border p-2.5"
+                  className="flex-1 items-center rounded-xl border border-line p-2.5"
                   onPress={() => setEditing(false)}
                 >
                   <Text className="font-semibold text-ink">Batal</Text>
@@ -378,17 +376,21 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
             </View>
           ) : (
             <Pressable
-              className="mt-3 flex-row items-center justify-center gap-1.5 rounded-xl border border-border p-2.5"
+              className="mt-3 flex-row items-center justify-center gap-1.5 rounded-xl border border-line p-2.5"
               onPress={startEdit}
             >
-              <Ionicons name="pencil-outline" size={14} color="#9AA0A8" />
+              <Ionicons name="pencil-outline" size={14} color={colors.muted} />
               <Text className="text-xs font-semibold text-ink">Edit Rencana</Text>
             </Pressable>
           )}
 
           {plan.expense_transaction_id && (
             <View className="mt-2 flex-row items-center justify-center gap-1.5 rounded-xl bg-success/10 p-2.5">
-              <Ionicons name="checkmark-circle-outline" size={14} color="#6FCB74" />
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={14}
+                color={colors.success}
+              />
               <Text className="text-xs font-semibold text-success">
                 Sudah tercatat otomatis di Keuangan ({formatRupiah(plan.budget ?? 0)})
               </Text>
@@ -397,9 +399,9 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
           {plan.budget != null &&
             plan.status !== 'selesai' &&
             !plan.expense_transaction_id && (
-              <View className="mt-2 flex-row items-center justify-center gap-1.5 rounded-xl border border-primary p-2.5">
-                <Ionicons name="wallet-outline" size={14} color={primary} />
-                <Text className="text-xs font-semibold text-primary">
+              <View className="mt-2 flex-row items-center justify-center gap-1.5 rounded-xl border border-action p-2.5">
+                <Ionicons name="wallet-outline" size={14} color={colors.ink} />
+                <Text className="text-xs font-semibold text-ink">
                   Akan otomatis tercatat di Keuangan saat status "Selesai"
                 </Text>
               </View>
@@ -450,16 +452,16 @@ function AddTravelPlanForm({ userId }: { userId: string }) {
         onPress={() => setShowForm((v) => !v)}
       >
         <Text className="text-sm font-bold text-ink">Rencana Baru</Text>
-        <Text className="text-xs font-semibold text-primary">
+        <Text className="text-xs font-semibold text-ink">
           {showForm ? 'Batal' : '+ Tambah'}
         </Text>
       </Pressable>
       {showForm && (
         <View className="mt-3">
           <TextInput
-            style={{ color: '#EDEDED' }}
-            placeholderTextColor="#8A8D94"
-            className="mb-2.5 rounded-xl border border-border p-3 text-sm text-ink"
+            style={{ color: colors.ink }}
+            placeholderTextColor={colors.faint}
+            className="mb-2.5 rounded-xl border border-line p-3 text-sm text-ink"
             placeholder="Destinasi (mis. Bandung)"
             value={destination}
             onChangeText={setDestination}
@@ -472,20 +474,20 @@ function AddTravelPlanForm({ userId }: { userId: string }) {
             />
           </View>
           <TextInput
-            style={{ color: '#EDEDED' }}
-            placeholderTextColor="#8A8D94"
-            className="mb-3 rounded-xl border border-border p-3 text-sm text-ink"
+            style={{ color: colors.ink }}
+            placeholderTextColor={colors.faint}
+            className="mb-3 rounded-xl border border-line p-3 text-sm text-ink"
             placeholder="Anggaran (Rp, opsional)"
             keyboardType="numeric"
             value={budget}
             onChangeText={setBudget}
           />
           <Pressable
-            className="items-center rounded-xl bg-primary p-3"
+            className="items-center rounded-xl bg-action p-3"
             onPress={handleAdd}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : 'Simpan'}
             </Text>
           </Pressable>
@@ -531,27 +533,24 @@ function WishlistSection({ userId }: { userId: string }) {
     <Card className="mb-4">
       <Text className="mb-3 text-sm font-bold text-ink">Wishlist Tempat</Text>
       {places.length === 0 && (
-        <EmptyState
-          icon="star-outline"
-          text="Belum ada — tambahkan tempat yang ingin dikunjungi berdua."
-        />
+        <EmptyState text="Belum ada — tambahkan tempat yang ingin dikunjungi berdua." />
       )}
       {places.map((p) =>
         editingId === p.id ? (
           <View
             key={p.id}
-            className="flex-row items-center gap-2 border-b border-border py-2"
+            className="flex-row items-center gap-2 border-b border-line py-2"
           >
             <TextInput
-              style={{ color: '#EDEDED' }}
-              placeholderTextColor="#8A8D94"
-              className="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-sm text-ink"
+              style={{ color: colors.ink }}
+              placeholderTextColor={colors.faint}
+              className="flex-1 rounded-lg border border-line px-2.5 py-1.5 text-sm text-ink"
               value={editingName}
               onChangeText={setEditingName}
               autoFocus
             />
             <Pressable onPress={handleSaveEdit}>
-              <Text className="text-xs font-semibold text-primary">Simpan</Text>
+              <Text className="text-xs font-semibold text-ink">Simpan</Text>
             </Pressable>
             <Pressable onPress={() => setEditingId(null)}>
               <Text className="text-xs text-muted">Batal</Text>
@@ -564,17 +563,17 @@ function WishlistSection({ userId }: { userId: string }) {
               setEditingId(p.id)
               setEditingName(p.place_name)
             }}
-            className="flex-row items-center justify-between border-b border-border py-2"
+            className="flex-row items-center justify-between border-b border-line py-2"
           >
             <Text className="text-sm text-ink">{p.place_name}</Text>
             <View className="flex-row items-center gap-2">
-              <Text className="text-[10px] text-subtle">ketuk untuk edit</Text>
+              <Text className="text-[10px] text-faint">ketuk untuk edit</Text>
               <Pressable
                 hitSlop={10}
                 className="p-1"
                 onPress={() => handleDelete(p.id, p.place_name)}
               >
-                <Ionicons name="trash-outline" size={14} color="#E5766D" />
+                <Ionicons name="trash-outline" size={14} color={colors.danger} />
               </Pressable>
             </View>
           </Pressable>
@@ -582,18 +581,18 @@ function WishlistSection({ userId }: { userId: string }) {
       )}
       <View className="mt-3 flex-row gap-2">
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="flex-1 rounded-xl border border-border p-3 text-sm text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="flex-1 rounded-xl border border-line p-3 text-sm text-ink"
           placeholder="Tambah tempat (mis. Raja Ampat)"
           value={placeName}
           onChangeText={setPlaceName}
         />
         <Pressable
-          className="items-center justify-center rounded-xl bg-primary px-4"
+          className="items-center justify-center rounded-xl bg-action px-4"
           onPress={handleAdd}
         >
-          <Ionicons name="add" size={20} color="#ffffff" />
+          <Ionicons name="add" size={20} color={colors['on-action']} />
         </Pressable>
       </View>
     </Card>
@@ -607,13 +606,6 @@ export default function TravelScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="px-4 pt-4">
-        <ScreenHeader
-          icon="airplane"
-          title="Jalan-Jalan & Quality Time"
-          subtitle="Rencana & wishlist berdua"
-        />
-      </View>
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
@@ -623,7 +615,7 @@ export default function TravelScreen() {
 
         {plans.length === 0 ? (
           <Card className="mb-4">
-            <EmptyState icon="airplane-outline" text="Belum ada rencana jalan-jalan." />
+            <EmptyState text="Belum ada rencana jalan-jalan." />
           </Card>
         ) : (
           plans.map((plan) => (

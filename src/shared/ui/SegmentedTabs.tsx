@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { Text } from './Text'
 
 type Option = { value: string; label: string }
 
@@ -8,27 +9,25 @@ export default function SegmentedTabs({
   options,
 }: {
   value: string
-  onChange: (v: string) => void
+  onChange: (value: string) => void
   options: Option[]
 }) {
   return (
-    <View className="flex-row gap-2 px-4 pb-1 pt-3">
-      {options.map((opt) => {
-        const active = opt.value === value
+    <View accessibilityRole="tablist" className="flex-row flex-wrap gap-x-6 px-5">
+      {options.map((option) => {
+        const active = option.value === value
         return (
           <Pressable
-            key={opt.value}
-            className={`flex-1 items-center rounded-xl border p-2.5 ${
-              active ? 'border-primary bg-primary' : 'border-border bg-card'
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            className={`min-h-[44px] justify-center border-b-[3px] ${
+              active ? 'border-ink' : 'border-surface'
             }`}
-            style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
-            onPress={() => onChange(opt.value)}
+            onPress={() => onChange(option.value)}
           >
-            <Text
-              numberOfLines={1}
-              className={`text-sm font-semibold ${active ? 'text-white' : 'text-ink'}`}
-            >
-              {opt.label}
+            <Text className={active ? 'font-bold text-ink' : 'font-medium text-faint'}>
+              {option.label}
             </Text>
           </Pressable>
         )

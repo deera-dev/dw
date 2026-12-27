@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { queryKeys } from '../../../app/queryClient'
+import { queryKeys } from '../../../shared/lib/queryKeys'
 import type { TablesInsert, TablesUpdate } from '../../../shared/types/database'
 import {
   deactivateReminder,

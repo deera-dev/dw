@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
+import { messages } from '../../../shared/messages'
 import FadeIn from '../../../shared/ui/FadeIn'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import ScreenTitle from '../../../shared/ui/ScreenTitle'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
 import ImportantDatesSection from '../../profile/components/ImportantDatesSection'
 import RemindersCalendar from '../components/RemindersCalendar'
@@ -14,13 +15,7 @@ export default function ReminderCalendarScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="px-4 pt-4">
-        <ScreenHeader
-          icon="calendar"
-          title="Kalender"
-          subtitle="Kalender, pengingat & tanggal penting"
-        />
-      </View>
+      <ScreenTitle title={messages.tabs.calendar} />
 
       <SegmentedTabs
         value={section}
@@ -38,7 +33,7 @@ export default function ReminderCalendarScreen() {
             <RemindersCalendar />
           </ScrollView>
         )}
-        {section === 'pengingat' && <RemindersScreen showHeader={false} />}
+        {section === 'pengingat' && <RemindersScreen />}
         {section === 'tanggal_penting' && (
           <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
             <ImportantDatesSection />

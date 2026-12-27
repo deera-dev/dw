@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import { type BmiCategory, calculateBmi, categorizeBmi } from '../../../shared/lib/bmi'
 import { showAlert } from '../../../shared/lib/confirm'
@@ -22,8 +23,9 @@ import {
 } from '../../../shared/lib/exerciseProgram'
 import { computeStreakDays } from '../../../shared/lib/streak'
 import { messages } from '../../../shared/messages'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text } from '../../../shared/ui/Text'
 import {
   useAddExerciseLog,
   useDeleteExerciseLog,
@@ -115,7 +117,7 @@ function ProfileExerciseProgress({
       <View className="flex-row flex-wrap items-center gap-1.5">
         <Text className="text-sm font-semibold capitalize text-ink">{profile.name}</Text>
         {streakDays >= 2 && (
-          <Text className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary-dark">
+          <Text className="rounded-full bg-line px-2 py-0.5 text-[10px] font-semibold text-ink">
             🔥 {streakDays} hari beruntun
           </Text>
         )}
@@ -126,25 +128,25 @@ function ProfileExerciseProgress({
         )}
       </View>
 
-      <Text className="mt-1 text-[11px] font-semibold text-primary">
+      <Text className="mt-1 text-[11px] font-semibold text-ink">
         Tujuan: {getProgramGoalLabel(bmiCategory)}
       </Text>
 
       {weightGoal && (
-        <View className="mt-1.5 rounded-lg bg-primary-soft/60 p-2">
+        <View className="mt-1.5 rounded-lg bg-line p-2">
           <Text className="text-[10px] font-semibold text-muted">Target Program</Text>
           <Text className="mt-0.5 text-[11px] text-ink">{weightGoal.message}</Text>
         </View>
       )}
 
       {gender === null && (
-        <Text className="mt-1.5 text-[10px] italic text-subtle">
+        <Text className="mt-1.5 text-[10px] italic text-faint">
           Isi jenis kelamin di Pengaturan biar program checklist ini lebih pas buat kamu.
         </Text>
       )}
 
-      <View className="mt-1.5 rounded-lg bg-primary-soft/60 p-2">
-        <Text className="text-[10px] font-semibold text-primary">
+      <View className="mt-1.5 rounded-lg bg-line p-2">
+        <Text className="text-[10px] font-semibold text-ink">
           Fase: {phase.phaseName} ({phase.weekRangeLabel})
         </Text>
         <Text className="mt-0.5 text-[10px] text-muted">
@@ -167,17 +169,17 @@ function ProfileExerciseProgress({
               key={item.activity}
               onPress={() => toggleItem(item)}
               disabled={!isSelf}
-              className="flex-row items-start gap-2 rounded-lg bg-primary-soft p-2"
+              className="flex-row items-start gap-2 rounded-lg bg-line p-2"
             >
               <Ionicons
                 name={done ? 'checkbox' : 'square-outline'}
                 size={16}
-                color={done ? '#6FCB74' : '#9AA0A8'}
+                color={done ? colors.success : colors.muted}
                 style={{ marginTop: 1 }}
               />
               <View className="flex-1">
                 <Text
-                  className={`text-xs font-semibold ${done ? 'text-subtle line-through' : 'text-primary-dark'}`}
+                  className={`text-xs font-semibold ${done ? 'text-faint line-through' : 'text-ink'}`}
                 >
                   {item.activity} · {formatPrescription(item)}
                 </Text>
@@ -189,7 +191,7 @@ function ProfileExerciseProgress({
       </View>
 
       <Pressable onPress={() => setShowWeek((v) => !v)} className="mt-1.5">
-        <Text className="text-[11px] font-semibold text-primary">
+        <Text className="text-[11px] font-semibold text-ink">
           {showWeek
             ? 'Sembunyikan program seminggu'
             : 'Lihat program seminggu & roadmap progresi'}
@@ -197,11 +199,11 @@ function ProfileExerciseProgress({
       </Pressable>
 
       {showWeek && (
-        <View className="mt-1.5 gap-1.5 border-t border-border pt-2">
+        <View className="mt-1.5 gap-1.5 border-t border-line pt-2">
           {getWeeklyProgram(bmiCategory, gender, weeksSinceStart).map((items, dayIdx) => (
             <View key={getDayLabel(dayIdx)} className="flex-row justify-between">
               <Text
-                className={`text-[11px] ${dayIdx === getTodayDayIndex() ? 'font-bold text-primary' : 'text-muted'}`}
+                className={`text-[11px] ${dayIdx === getTodayDayIndex() ? 'font-bold text-ink' : 'text-muted'}`}
               >
                 {getDayLabel(dayIdx)}
               </Text>
@@ -213,7 +215,7 @@ function ProfileExerciseProgress({
             </View>
           ))}
 
-          <View className="mt-1.5 border-t border-border pt-1.5">
+          <View className="mt-1.5 border-t border-line pt-1.5">
             <Text className="text-[10px] font-semibold text-muted">
               Roadmap progresi (naik bertahap tiap ~2 minggu, lalu menetap di fase
               terakhir)
@@ -222,9 +224,7 @@ function ProfileExerciseProgress({
               <Text
                 key={p.phaseIndex}
                 className={`mt-0.5 text-[10px] ${
-                  p.phaseIndex === phase.phaseIndex
-                    ? 'font-bold text-primary'
-                    : 'text-muted'
+                  p.phaseIndex === phase.phaseIndex ? 'font-bold text-ink' : 'text-muted'
                 }`}
               >
                 {p.phaseName} ({p.weekRangeLabel})
@@ -235,11 +235,11 @@ function ProfileExerciseProgress({
         </View>
       )}
 
-      <Text className="mt-1.5 text-[10px] text-subtle">
+      <Text className="mt-1.5 text-[10px] text-faint">
         {totalMinutes}/{target} menit minggu ini
       </Text>
-      <View className="mt-1 h-1 w-full overflow-hidden rounded-full bg-border">
-        <View className="h-1 rounded-full bg-primary" style={{ width: `${pct}%` }} />
+      <View className="mt-1 h-1 w-full overflow-hidden rounded-full bg-line">
+        <View className="h-1 rounded-full bg-action" style={{ width: `${pct}%` }} />
       </View>
     </View>
   )
@@ -273,15 +273,15 @@ export default function ExerciseSection() {
   }
 
   return (
-    <View className="mb-4 rounded-2xl bg-card p-4">
+    <View className="mb-4 rounded-2xl bg-raised p-4">
       <View className="mb-3 flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
-          <Ionicons name="barbell-outline" size={16} color="#9AA0A8" />
+          <Ionicons name="barbell-outline" size={16} color={colors.muted} />
           <Text className="text-base font-bold text-ink">Olahraga</Text>
         </View>
       </View>
 
-      <Text className="mb-2.5 text-[10px] italic text-subtle">
+      <Text className="mb-2.5 text-[10px] italic text-faint">
         Program checklist harian di bawah semuanya bisa dilakukan di rumah, tanpa alat
         khusus atau harus keluar rumah. Centang kalau sudah dikerjakan — itu satu-satunya
         cara olahraga tercatat.

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Animated, Pressable, View } from 'react-native'
-import { useThemeVars } from '../theme/useThemeVars'
+import { colors } from '../theme/colors'
 
 export default function ToggleSwitch({
   value,
@@ -11,7 +11,6 @@ export default function ToggleSwitch({
   onValueChange: (v: boolean) => void
   disabled?: boolean
 }) {
-  const { primary } = useThemeVars()
   const translateX = useRef(new Animated.Value(value ? 20 : 0)).current
 
   useEffect(() => {
@@ -33,14 +32,17 @@ export default function ToggleSwitch({
     >
       <View
         className="h-6 w-11 justify-center rounded-full px-0.5"
-        style={{ backgroundColor: value ? primary : '#3A3D44', position: 'absolute' }}
+        style={{
+          backgroundColor: value ? colors.action : colors.line,
+          position: 'absolute',
+        }}
       />
       <Animated.View
         style={{
           height: 20,
           width: 20,
           borderRadius: 10,
-          backgroundColor: '#FFFFFF',
+          backgroundColor: value ? colors['on-action'] : colors.ink,
           transform: [{ translateX }],
           shadowColor: '#000',
           shadowOpacity: 0.15,

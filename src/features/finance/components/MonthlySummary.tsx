@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { Pressable, ScrollView, View } from 'react-native'
+import { colors } from '../../../shared/theme/colors'
+import { Text } from '../../../shared/ui/Text'
 import {
   useCurrentBalance,
   useCurrentMonthExpense,
@@ -29,7 +30,6 @@ export default function MonthlySummary() {
   const { data: balanceData } = useCurrentBalance()
   const { data: expenseData } = useCurrentMonthExpense()
   const [showInsight, setShowInsight] = useState(false)
-  const { primary } = useThemeVars()
 
   const byMonth = new Map<string, typeof data>()
   data.forEach((row) => {
@@ -48,18 +48,18 @@ export default function MonthlySummary() {
   return (
     <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
       <Pressable
-        className="mb-4 flex-row items-center justify-center gap-1.5 rounded-xl border border-primary p-3"
+        className="mb-4 flex-row items-center justify-center gap-1.5 rounded-xl border border-action p-3"
         onPress={() => setShowInsight((v) => !v)}
       >
-        <Ionicons name="sparkles-outline" size={15} color={primary} />
-        <Text className="text-sm font-semibold text-primary">
+        <Ionicons name="sparkles-outline" size={15} color={colors.ink} />
+        <Text className="text-sm font-semibold text-ink">
           {showInsight ? 'Sembunyikan Ringkasan' : 'Ringkas Bulan Ini'}
         </Text>
       </Pressable>
 
       {showInsight && <FinanceInsightCard insight={insight} />}
 
-      {isLoading && <Text className="text-center text-subtle">Memuat...</Text>}
+      {isLoading && <Text className="text-center text-faint">Memuat...</Text>}
 
       {months.map(([month, rows]) => {
         const income = rows.filter((r) => r.type === 'pemasukan')
@@ -68,7 +68,7 @@ export default function MonthlySummary() {
         const totalExpense = expense.reduce((s, r) => s + (r.total ?? 0), 0)
 
         return (
-          <View key={month} className="mb-4 rounded-2xl bg-card p-4">
+          <View key={month} className="mb-4 rounded-2xl bg-raised p-4">
             <Text className="mb-3 text-base font-bold capitalize text-ink">
               {formatMonthLabel(month)}
             </Text>
@@ -89,7 +89,7 @@ export default function MonthlySummary() {
             </View>
 
             {expense.length > 0 && (
-              <View className="mt-1 border-t border-border pt-2">
+              <View className="mt-1 border-t border-line pt-2">
                 <Text className="mb-1.5 text-xs font-semibold text-muted">
                   Pengeluaran per kategori
                 </Text>
@@ -113,7 +113,7 @@ export default function MonthlySummary() {
       })}
 
       {!isLoading && months.length === 0 && (
-        <Text className="mt-10 text-center text-subtle">Belum ada data transaksi.</Text>
+        <Text className="mt-10 text-center text-faint">Belum ada data transaksi.</Text>
       )}
     </ScrollView>
   )

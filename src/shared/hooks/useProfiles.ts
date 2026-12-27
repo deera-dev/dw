@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '../../app/queryClient'
+import { queryKeys } from '../lib/queryKeys'
 import { supabase } from '../lib/supabase'
 import type { TablesUpdate } from '../types/database'
 

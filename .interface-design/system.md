@@ -18,7 +18,11 @@ Selalu gelap. Semua lewat token.
 | `denny-deep` | `#1B2F5C` | dasar bidang Denny |
 | `wulan` | `#B8366A` | bidang Wulan, tulisan putih |
 | `wulan-deep` | `#54203A` | dasar bidang Wulan |
-| `action` | `#F4F3F6`, tulisan `#101218` | tombol utama |
+| `action` | `#F4F3F6`, tulisan `on-action` `#101218` | tombol utama |
+| `raised` | `#1B1E27` | isian, lembar, dan bagian layar yang belum diubah |
+| `line` | `#343844` | garis antar baris |
+| `danger` | `#FF9384` | tulisan salah dan hapus |
+| `success` | `#7FD48A` | hanya di layar yang belum diubah, lalu dihapus |
 
 - Tulisan putih di atas `denny` 6,0 banding 1, di atas `wulan` 5,6 banding 1.
 - Tombol utama putih, bukan biru atau merah muda, karena dua warna itu berarti orang.
@@ -41,6 +45,7 @@ Schibsted Grotesk (lisensi OFL), disimpan di aplikasi, menggantikan RealisticNat
 | Angka utama layar | 42, tebal 800 |
 | Angka di bidang | 52, tebal 800 |
 | Judul layar | 28, tebal 800 |
+| Judul lembar dan judul layar di dalam Menu | 20, tebal 800 |
 | Isi dan isian | 16 |
 | Keterangan dan tab | 14, paling kecil |
 

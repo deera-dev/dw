@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons'
 import * as Location from 'expo-location'
 import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import { PLACE_CATEGORIES, type PlaceCategory } from '../constants'
 import { useAddSavedPlace } from '../hooks/useMap'
 
@@ -19,7 +20,6 @@ export default function AddPlaceModal({
   onClose: () => void
   userId: string
 }) {
-  const { themeVars } = useThemeVars()
   const addPlace = useAddSavedPlace()
   const [name, setName] = useState('')
   const [category, setCategory] = useState<PlaceCategory>('resto_cafe')
@@ -67,15 +67,13 @@ export default function AddPlaceModal({
 
   return (
     <BottomSheetModal visible={visible} onClose={onClose}>
-      <View style={themeVars} className="rounded-t-3xl bg-card p-5">
-        <Text className="mb-4 font-title text-lg font-bold text-ink">
-          Simpan Tempat Baru
-        </Text>
+      <View className="rounded-t-3xl bg-raised p-5">
+        <Text className="mb-4 text-lg font-bold text-ink">Simpan Tempat Baru</Text>
 
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Nama tempat (mis. Kopi Kenangan)"
           value={name}
           onChangeText={setName}
@@ -87,18 +85,18 @@ export default function AddPlaceModal({
             <Pressable
               key={c.value}
               className={`shrink-0 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${
-                category === c.value ? 'border-primary bg-primary' : 'border-border'
+                category === c.value ? 'border-action bg-action' : 'border-line'
               }`}
               onPress={() => setCategory(c.value)}
             >
               <Ionicons
                 name={c.icon}
                 size={13}
-                color={category === c.value ? '#fff' : '#8A8D94'}
+                color={category === c.value ? colors['on-action'] : colors.faint}
               />
               <Text
                 numberOfLines={1}
-                className={`text-xs ${category === c.value ? 'text-white' : 'text-ink'}`}
+                className={`text-xs ${category === c.value ? 'text-on-action' : 'text-ink'}`}
               >
                 {c.label}
               </Text>
@@ -107,16 +105,16 @@ export default function AddPlaceModal({
         </View>
 
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Catatan (opsional, mis. menu favorit)"
           value={notes}
           onChangeText={setNotes}
           multiline
         />
 
-        <Text className="mb-3 text-[10px] text-subtle">
+        <Text className="mb-3 text-[10px] text-faint">
           Titik lokasi diambil dari posisi HP saat ini — pastikan kamu sedang di/dekat
           tempat ini saat menyimpan.
         </Text>
@@ -126,11 +124,11 @@ export default function AddPlaceModal({
             <Text className="font-semibold text-ink">Batal</Text>
           </Pressable>
           <Pressable
-            className="items-center rounded-xl bg-primary px-5 py-3"
+            className="items-center rounded-xl bg-action px-5 py-3"
             onPress={handleSave}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : 'Simpan'}
             </Text>
           </Pressable>

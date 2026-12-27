@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Text, View } from 'react-native'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { View } from 'react-native'
+import { colors } from '../../../shared/theme/colors'
+import { Text } from '../../../shared/ui/Text'
 import type { FinanceInsight } from '../lib/insights'
 
 function formatRupiah(n: number) {
@@ -19,13 +20,12 @@ export default function FinanceInsightCard({ insight }: { insight: FinanceInsigh
     projectedEndBalance,
     daysLeftInMonth,
   } = insight
-  const { primaryDark } = useThemeVars()
 
   return (
-    <View className="mb-4 rounded-2xl bg-primary-soft p-4">
+    <View className="mb-4 rounded-2xl bg-line p-4">
       <View className="mb-2 flex-row items-center gap-1.5">
-        <Ionicons name="sparkles-outline" size={16} color={primaryDark} />
-        <Text className="text-sm font-bold text-primary-dark">Ringkasan Bulan Ini</Text>
+        <Ionicons name="sparkles-outline" size={16} color={colors.ink} />
+        <Text className="text-sm font-bold text-ink">Ringkasan Bulan Ini</Text>
       </View>
 
       {pctChangeExpense != null ? (
@@ -73,7 +73,7 @@ export default function FinanceInsightCard({ insight }: { insight: FinanceInsigh
         </Text>
       )}
 
-      <Text className="mt-2 text-[10px] italic text-subtle">
+      <Text className="mt-2 text-[10px] italic text-faint">
         Dihitung otomatis dari data yang kalian catat sendiri — bukan pengganti nasihat
         perencana keuangan profesional.
       </Text>

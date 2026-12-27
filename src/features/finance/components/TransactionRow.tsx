@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { confirmAction } from '../../../shared/lib/confirm'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
+import { Text } from '../../../shared/ui/Text'
 import { useAccounts, useDeleteTransaction } from '../hooks/useFinance'
 import { useTransactionFormStore } from '../store/transactionFormStore'
 
@@ -34,14 +36,14 @@ export default function TransactionRow({ item }: { item: Tables<'transactions'> 
   return (
     <Pressable
       onPress={() => openEditModal(item)}
-      className="mb-2.5 flex-row items-center justify-between rounded-xl bg-card p-3.5"
+      className="mb-2.5 flex-row items-center justify-between rounded-xl bg-raised p-3.5"
     >
       <View className="flex-1">
         <Text className="text-[15px] font-semibold text-ink">{item.category}</Text>
         {item.description ? (
           <Text className="mt-0.5 text-xs text-muted">{item.description}</Text>
         ) : null}
-        <Text className="mt-1 text-[11px] text-subtle">
+        <Text className="mt-1 text-[11px] text-faint">
           {item.transaction_date} · dicatat {recordedByName}
           {accountName ? ` · ${accountName}` : ''}
         </Text>
@@ -53,10 +55,10 @@ export default function TransactionRow({ item }: { item: Tables<'transactions'> 
           {isIncome ? '+' : '-'}
           {formatRupiah(item.amount)}
         </Text>
-        <Text className="mt-1 text-[10px] text-subtle">ketuk untuk edit</Text>
+        <Text className="mt-1 text-[10px] text-faint">ketuk untuk edit</Text>
       </View>
       <Pressable hitSlop={10} onPress={handleDelete} className="ml-3 p-1.5">
-        <Ionicons name="trash-outline" size={16} color="#E5766D" />
+        <Ionicons name="trash-outline" size={16} color={colors.danger} />
       </Pressable>
     </Pressable>
   )

@@ -1,0 +1,16 @@
+{
+  "surface": "#101218",
+  "raised": "#1B1E27",
+  "line": "#343844",
+  "ink": "#F4F3F6",
+  "muted": "#B9BCC8",
+  "faint": "#A4A8B5",
+  "action": "#F4F3F6",
+  "on-action": "#101218",
+  "denny": "#2F5FBD",
+  "denny-deep": "#1B2F5C",
+  "wulan": "#B8366A",
+  "wulan-deep": "#54203A",
+  "danger": "#FF9384",
+  "success": "#7FD48A"
+}

@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import TimePickerField from '../../../shared/ui/TimePickerField'
-import { useAuthStore } from '../../auth/store/authStore'
 import { REMINDER_CATEGORY_LABEL, REMINDER_RECURRENCE_LABEL } from '../categoryLabels'
 import { useAddReminder, useUpdateReminder } from '../hooks/useReminders'
 import { useReminderFormStore } from '../store/reminderFormStore'
@@ -38,7 +39,6 @@ export default function AddReminderModal() {
   const updateReminder = useUpdateReminder()
   const [saving, setSaving] = useState(false)
   const [newTime, setNewTime] = useState('')
-  const { themeVars } = useThemeVars()
   const isEditing = Boolean(form.editingId)
   const isDaily = form.recurrence === 'harian'
 
@@ -84,15 +84,15 @@ export default function AddReminderModal() {
 
   return (
     <BottomSheetModal visible={form.modalVisible} onClose={form.closeModal}>
-      <View style={themeVars} className="rounded-t-3xl bg-card p-5">
-        <Text className="mb-4 font-title text-lg font-bold text-ink">
+      <View className="rounded-t-3xl bg-raised p-5">
+        <Text className="mb-4 text-lg font-bold text-ink">
           {isEditing ? 'Edit Pengingat' : 'Pengingat Baru'}
         </Text>
 
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Judul pengingat"
           value={form.title}
           onChangeText={form.setTitle}
@@ -104,13 +104,13 @@ export default function AddReminderModal() {
             <Pressable
               key={c}
               className={`shrink-0 rounded-full border px-3 py-2 ${
-                form.category === c ? 'border-primary bg-primary' : 'border-border'
+                form.category === c ? 'border-action bg-action' : 'border-line'
               }`}
               onPress={() => form.setCategory(c)}
             >
               <Text
                 numberOfLines={1}
-                className={`text-xs ${form.category === c ? 'text-white' : 'text-ink'}`}
+                className={`text-xs ${form.category === c ? 'text-on-action' : 'text-ink'}`}
               >
                 {REMINDER_CATEGORY_LABEL[c]}
               </Text>
@@ -124,13 +124,13 @@ export default function AddReminderModal() {
             <Pressable
               key={r}
               className={`shrink-0 rounded-full border px-3 py-2 ${
-                form.recurrence === r ? 'border-primary bg-primary' : 'border-border'
+                form.recurrence === r ? 'border-action bg-action' : 'border-line'
               }`}
               onPress={() => form.setRecurrence(r)}
             >
               <Text
                 numberOfLines={1}
-                className={`text-xs ${form.recurrence === r ? 'text-white' : 'text-ink'}`}
+                className={`text-xs ${form.recurrence === r ? 'text-on-action' : 'text-ink'}`}
               >
                 {REMINDER_RECURRENCE_LABEL[r]}
               </Text>
@@ -143,7 +143,7 @@ export default function AddReminderModal() {
             <Text className="mb-1.5 mt-1 text-xs text-muted">
               Jam pengingat (opsional — kosongkan buat 1x sehari seperti biasa)
             </Text>
-            <Text className="mb-2 text-[10px] text-subtle">
+            <Text className="mb-2 text-[10px] text-faint">
               Buat pengingat yang perlu lebih dari 1x sehari (mis. minum obat
               pagi/siang/malam), tambahkan tiap jamnya di sini.
             </Text>
@@ -153,13 +153,13 @@ export default function AddReminderModal() {
                 {form.dailyTimes.map((t) => (
                   <View
                     key={t}
-                    className="shrink-0 flex-row items-center gap-1.5 rounded-full border border-primary bg-primary-soft px-3 py-1.5"
+                    className="shrink-0 flex-row items-center gap-1.5 rounded-full border border-action bg-line px-3 py-1.5"
                   >
                     <Text numberOfLines={1} className="text-xs font-semibold text-ink">
                       {t}
                     </Text>
                     <Pressable hitSlop={6} onPress={() => form.removeDailyTime(t)}>
-                      <Ionicons name="close-circle" size={14} color="#8A8D94" />
+                      <Ionicons name="close-circle" size={14} color={colors.faint} />
                     </Pressable>
                   </View>
                 ))}
@@ -174,11 +174,11 @@ export default function AddReminderModal() {
                 className="flex-1"
               />
               <Pressable
-                className="rounded-xl border border-primary px-3 py-3"
+                className="rounded-xl border border-action px-3 py-3"
                 onPress={handleAddTime}
                 disabled={!newTime}
               >
-                <Ionicons name="add" size={18} color="#4C7EF3" />
+                <Ionicons name="add" size={18} color={colors.action} />
               </Pressable>
             </View>
           </View>
@@ -189,11 +189,11 @@ export default function AddReminderModal() {
             <Text className="font-semibold text-ink">Batal</Text>
           </Pressable>
           <Pressable
-            className="rounded-xl bg-primary px-5 py-3"
+            className="rounded-xl bg-action px-5 py-3"
             onPress={handleSave}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : isEditing ? 'Update' : 'Simpan'}
             </Text>
           </Pressable>

@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { FlatList, Pressable, Text, View } from 'react-native'
+import { FlatList, Pressable, View } from 'react-native'
 import { confirmAction } from '../../../shared/lib/confirm'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { messages } from '../../../shared/messages'
+import { colors } from '../../../shared/theme/colors'
+import Button from '../../../shared/ui/Button'
 import EmptyState from '../../../shared/ui/EmptyState'
-import Fab from '../../../shared/ui/Fab'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
+import { Text } from '../../../shared/ui/Text'
 import { REMINDER_CATEGORY_LABEL, REMINDER_RECURRENCE_LABEL } from '../categoryLabels'
 import AddReminderModal from '../components/AddReminderModal'
 import {
@@ -37,18 +38,13 @@ function formatOccursAt(iso: string) {
   })
 }
 
-export default function RemindersScreen({
-  showHeader = true,
-}: {
-  showHeader?: boolean
-} = {}) {
+export default function RemindersScreen() {
   const [tab, setTab] = useState<Tab>('aktif')
   const { data: reminders = [] } = useAllReminders()
   const { data: upcoming = [], isLoading: upcomingLoading } = useUpcomingReminders(7)
   const openModal = useReminderFormStore((s) => s.openModal)
   const openEditModal = useReminderFormStore((s) => s.openEditModal)
   const deactivateReminder = useDeactivateReminder()
-  const { primary } = useThemeVars()
 
   function handleDeactivate(id: string, title: string) {
     confirmAction({
@@ -61,16 +57,6 @@ export default function RemindersScreen({
 
   return (
     <View className="flex-1 bg-surface">
-      {showHeader && (
-        <View className="px-4 pt-4">
-          <ScreenHeader
-            icon="notifications"
-            title="Pengingat"
-            subtitle="Obat, tagihan, tanggal penting"
-          />
-        </View>
-      )}
-
       <SegmentedTabs
         value={tab}
         onChange={(v) => setTab(v as Tab)}
@@ -88,13 +74,13 @@ export default function RemindersScreen({
           renderItem={({ item }) => (
             <Pressable
               onPress={() => openEditModal(item)}
-              className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-card p-3.5"
+              className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-raised p-3.5"
             >
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-soft">
+              <View className="h-9 w-9 items-center justify-center rounded-full bg-line">
                 <Ionicons
                   name={CATEGORY_ICONS[item.category] ?? 'notifications-outline'}
                   size={16}
-                  color={primary}
+                  color={colors.ink}
                 />
               </View>
               <View className="flex-1">
@@ -112,13 +98,11 @@ export default function RemindersScreen({
                 onPress={() => handleDeactivate(item.id, item.title)}
                 className="p-1.5"
               >
-                <Ionicons name="close-circle-outline" size={18} color="#9AA0A8" />
+                <Ionicons name="close-circle-outline" size={18} color={colors.muted} />
               </Pressable>
             </Pressable>
           )}
-          ListEmptyComponent={
-            <EmptyState icon="notifications-outline" text="Belum ada pengingat." />
-          }
+          ListEmptyComponent={<EmptyState text="Belum ada pengingat." />}
         />
       ) : (
         <FlatList
@@ -126,7 +110,7 @@ export default function RemindersScreen({
           keyExtractor={(item, idx) => `${item.reminder_id}-${item.occurs_at}-${idx}`}
           contentContainerStyle={{ padding: 16 }}
           renderItem={({ item }) => (
-            <View className="mb-2.5 rounded-xl bg-card p-3.5">
+            <View className="mb-2.5 rounded-xl bg-raised p-3.5">
               <View className="flex-row items-center justify-between">
                 <Text className="text-[15px] font-semibold text-ink">{item.title}</Text>
                 {item.is_urgent && (
@@ -138,14 +122,13 @@ export default function RemindersScreen({
               <Text className="mt-1 text-xs text-muted">
                 {formatOccursAt(item.occurs_at)}
               </Text>
-              <Text className="mt-0.5 text-xs text-subtle">
+              <Text className="mt-0.5 text-xs text-faint">
                 {REMINDER_CATEGORY_LABEL[item.category]}
               </Text>
             </View>
           )}
           ListEmptyComponent={
             <EmptyState
-              icon="calendar-outline"
               text={
                 upcomingLoading
                   ? 'Memuat...'
@@ -156,7 +139,11 @@ export default function RemindersScreen({
         />
       )}
 
-      <Fab onPress={openModal} />
+      <Button
+        className="mx-5 my-3"
+        label={messages.actions.addReminder}
+        onPress={openModal}
+      />
 
       <AddReminderModal />
     </View>

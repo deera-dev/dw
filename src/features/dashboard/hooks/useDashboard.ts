@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { queryKeys } from '../../../app/queryClient'
+import { queryKeys } from '../../../shared/lib/queryKeys'
 import {
   fetchCurrentBalance,
   fetchCurrentMonthExpense,

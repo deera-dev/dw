@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import { confirmAction } from '../../../shared/lib/confirm'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text } from '../../../shared/ui/Text'
 import {
   useAddSmokingLog,
   useDeleteSmokingLog,
@@ -66,22 +68,22 @@ function ProfileSmokingRow({ profile, isSelf }: { profile: Profile; isSelf: bool
                 : ''}
             </Text>
           </Pressable>
-          <Text className="mt-0.5 text-[11px] text-subtle">
+          <Text className="mt-0.5 text-[11px] text-faint">
             Estimasi biaya hari ini: {formatRupiah(estimatedCostToday)}
           </Text>
         </View>
         {isSelf && (
           <Pressable
             onPress={() => addSmoking.mutate(1)}
-            className="items-center justify-center rounded-full bg-primary-soft px-3 py-2"
+            className="items-center justify-center rounded-full bg-line px-3 py-2"
           >
-            <Text className="text-xs font-semibold text-primary">+1 batang</Text>
+            <Text className="text-xs font-semibold text-ink">+1 batang</Text>
           </Pressable>
         )}
       </View>
 
       {showHistory && myLogs.length > 0 && (
-        <View className="mt-2.5 border-t border-border pt-2">
+        <View className="mt-2.5 border-t border-line pt-2">
           {myLogs.map((log) => (
             <View key={log.id} className="flex-row items-center justify-between py-1">
               <Text className="text-xs text-muted">
@@ -94,7 +96,7 @@ function ProfileSmokingRow({ profile, isSelf }: { profile: Profile; isSelf: bool
                   className="p-1"
                   onPress={() => handleDelete(log.id, formatTime(log.recorded_at))}
                 >
-                  <Ionicons name="trash-outline" size={14} color="#E5766D" />
+                  <Ionicons name="trash-outline" size={14} color={colors.danger} />
                 </Pressable>
               )}
             </View>
@@ -115,19 +117,19 @@ export default function SmokingSection() {
   if (!anySmoker) return null
 
   return (
-    <View className="mb-4 rounded-2xl bg-card p-4">
+    <View className="mb-4 rounded-2xl bg-raised p-4">
       <View className="mb-3 flex-row items-center gap-1.5">
-        <Ionicons name="flame-outline" size={16} color="#9AA0A8" />
+        <Ionicons name="flame-outline" size={16} color={colors.muted} />
         <Text className="text-base font-bold text-ink">Rokok Hari Ini</Text>
       </View>
       {myProfile?.is_smoker && <ProfileSmokingRow profile={myProfile} isSelf />}
       {partnerProfile?.is_smoker && (
         <ProfileSmokingRow profile={partnerProfile} isSelf={false} />
       )}
-      <Text className="mt-1 text-[10px] italic text-subtle">
+      <Text className="mt-1 text-[10px] italic text-faint">
         Ketuk jumlah batang untuk lihat & hapus catatan satu per satu kalau salah tekan.
       </Text>
-      <Text className="mt-1 text-[10px] italic text-subtle">
+      <Text className="mt-1 text-[10px] italic text-faint">
         Rokok meningkatkan risiko penyakit jantung & paru-paru — info ini untuk kesadaran,
         bukan pengganti saran medis.
       </Text>

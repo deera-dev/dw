@@ -8,15 +8,16 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - `KeyboardAvoidingView` cukup satu di `App.tsx`. Kalau dipasang lagi di dalam lembar, hitungannya bentrok dan isian paling bawah tertutup.
 
 ## Warna dan huruf
-- Warna tetap ditulis sebagai nilai di `tailwind.config.js`, bukan variabel CSS. Di beberapa HP Android, variabel CSS dari NativeWind gagal terbaca dan tulisan jadi hitam di latar gelap.
-- `globalFonts.ts` menitipkan huruf dan warna lewat `Text.render`. Di React Native 0.81 `Text` tidak punya `render`, jadi titipan ini hanya bekerja di browser. Di HP hurufnya masih huruf bawaan. Penggantinya komponen teks sendiri di PR gaya Dua sisi.
+- Nilai warna ada di `shared/theme/colors.json`, dibaca oleh `tailwind.config.js` dan `shared/theme/colors.ts`. Jangan memakai variabel CSS: di beberapa HP Android variabel dari NativeWind gagal terbaca dan tulisan jadi hitam.
+- Pakai `Text` dan `TextInput` dari `shared/ui/Text`, bukan dari `react-native`. Yang dari `react-native` tidak punya huruf dan warna bawaan aplikasi.
+- Tebal huruf lewat `font-medium`, `font-bold`, dan `font-heavy`. Masing-masing memilih berkas huruf sendiri, karena Android tidak menebalkan huruf tambahan lewat `fontWeight`.
+- Biru dan merah muda ditentukan dari akun yang masuk (`shared/lib/people.ts`), bukan dari nama di profil, jadi tetap benar kalau namanya diganti.
 - `className` di `Animated.View` tidak selalu terbaca NativeWind, jadi isi yang bergerak memakai `style`.
-- Isi `Modal` tidak ikut variabel warna dari layar, jadi `useThemeVars` dipasang lagi di dalamnya.
 
 ## Di browser
 - `Alert.alert` tidak melakukan apa-apa di browser, jadi pesan dan konfirmasi lewat `shared/lib/confirm.ts`.
 - `Switch` dan pemilih tanggal bawaan juga tidak jalan di browser. `ToggleSwitch`, `DatePickerField`, dan `TimePickerField` punya penggantinya.
-- Peta hanya untuk HP. `mapbox.web.ts` dan `MapScreen.web.tsx` menjaga supaya paket peta tidak ikut dibundel ke browser.
+- Peta hanya untuk HP. `mapbox.web.ts`, `MapScreen.web.tsx`, dan `LocationSharing.web.tsx` menjaga supaya paket peta tidak ikut dibundel ke browser.
 - `rnmapbox-maps.d.ts` mengganti tipe paket peta yang pernah tidak ikut terpasang di komputer lokal.
 
 ## Masuk
@@ -29,7 +30,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 
 ## Data bersama
 - `useRealtimeSync` mendengar perubahan tabel dan memuat ulang data yang terkait, supaya perubahan dari satu HP muncul di HP lain. Baru menyala setelah masuk.
-- Riwayat diisi trigger di database. Aplikasi hanya membaca. Layarnya (`features/activity`) sudah ada, tapi belum punya jalan masuk sampai tab Menu dibuat.
+- Riwayat diisi trigger di database. Aplikasi hanya membaca.
 - Rentang tanggal di `useReminders` dibulatkan ke hari dan disimpan dengan `useMemo`. Kalau dihitung ulang setiap gambar layar, datanya dimuat terus tanpa henti.
 
 ## Tanggal
@@ -55,6 +56,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Hitungan siklus memakai ovulasi 14 hari sebelum siklus berikutnya. Usia kehamilan dihitung dari hari pertama haid terakhir, perkiraan lahir 280 hari kemudian.
 
 ## Peta
+- Pengiriman posisi berjalan di `app/LocationSharing.tsx`, bukan di layar Peta, jadi tetap jalan waktu layar lain dibuka.
 - Tabel `locations` hanya menyimpan posisi terakhir, satu baris per orang. Tidak ada jejak perjalanan.
 - Posisi dikirim setiap pindah sekitar 50 meter atau 90 detik, supaya hemat baterai.
 - `arrived_at` tetap selama masih di tempat yang sama, dan diisi ulang waktu pindah.

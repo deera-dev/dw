@@ -62,6 +62,12 @@
     "testMatch": [
       "<rootDir>/src/**/*.test.ts?(x)"
     ],
-    "globalSetup": "<rootDir>/jest.global-setup.js"
+    "globalSetup": "<rootDir>/jest.global-setup.js",
+    "moduleNameMapper": {
+      "^@expo/vector-icons$": "<rootDir>/src/test/iconMock.tsx"
+    },
+    "setupFilesAfterEnv": [
+      "<rootDir>/src/test/setup.ts"
+    ]
   }
 }

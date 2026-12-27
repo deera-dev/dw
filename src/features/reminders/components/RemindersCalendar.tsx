@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useMemo, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { toDateKey } from '../../../shared/lib/localDate'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import EmptyState from '../../../shared/ui/EmptyState'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
+import { Text } from '../../../shared/ui/Text'
 import { useRemindersInRange } from '../hooks/useReminders'
 
 const WEEKDAYS = [
@@ -39,14 +40,13 @@ function ReminderList({
   reminders: { reminder_id: string; title: string; occurs_at: string }[]
   emptyText: string
 }) {
-  if (reminders.length === 0)
-    return <EmptyState icon="calendar-outline" text={emptyText} />
+  if (reminders.length === 0) return <EmptyState text={emptyText} />
   return (
     <>
       {reminders.map((r) => (
         <View
           key={`${r.reminder_id}-${r.occurs_at}`}
-          className="flex-row justify-between border-b border-border py-2"
+          className="flex-row justify-between border-b border-line py-2"
         >
           <Text className="text-sm font-medium text-ink">{r.title}</Text>
           <Text className="text-xs text-muted">{formatOccursAt(r.occurs_at)}</Text>
@@ -65,7 +65,6 @@ export default function RemindersCalendar() {
   const [selectedKey, setSelectedKey] = useState(() => toDateKey(new Date()))
   const [viewDay, setViewDay] = useState(() => new Date())
   const [viewWeekStart, setViewWeekStart] = useState(() => startOfWeek(new Date()))
-  const { primary } = useThemeVars()
 
   const { fromISO, toISO } = useMemo(() => {
     const from = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1)
@@ -198,21 +197,21 @@ export default function RemindersCalendar() {
 
       {mode === 'bulanan' && (
         <>
-          <View className="mt-3 rounded-2xl bg-card p-4">
+          <View className="mt-3 rounded-2xl bg-raised p-4">
             <View className="mb-3 flex-row items-center justify-between">
               <Pressable onPress={() => changeMonth(-1)} className="p-1">
-                <Ionicons name="chevron-back" size={18} color={primary} />
+                <Ionicons name="chevron-back" size={18} color={colors.ink} />
               </Pressable>
               <Text className="text-sm font-bold capitalize text-ink">{monthLabel}</Text>
               <Pressable onPress={() => changeMonth(1)} className="p-1">
-                <Ionicons name="chevron-forward" size={18} color={primary} />
+                <Ionicons name="chevron-forward" size={18} color={colors.ink} />
               </Pressable>
             </View>
 
             <View className="flex-row">
               {WEEKDAYS.map((weekday) => (
                 <View key={weekday.key} className="flex-1 items-center">
-                  <Text className="text-[10px] font-semibold text-subtle">
+                  <Text className="text-[10px] font-semibold text-faint">
                     {weekday.label}
                   </Text>
                 </View>
@@ -243,15 +242,15 @@ export default function RemindersCalendar() {
                   >
                     <View
                       className={`h-8 w-8 items-center justify-center rounded-full ${
-                        isSelected ? 'bg-primary' : isToday ? 'bg-primary-soft' : ''
+                        isSelected ? 'bg-action' : isToday ? 'bg-line' : ''
                       }`}
                     >
                       <Text
                         className={`text-xs ${
                           isSelected
-                            ? 'font-bold text-white'
+                            ? 'font-bold text-on-action'
                             : isToday
-                              ? 'font-bold text-primary'
+                              ? 'font-bold text-ink'
                               : 'text-ink'
                         }`}
                       >
@@ -261,7 +260,9 @@ export default function RemindersCalendar() {
                     {hasReminders && (
                       <View
                         className="mt-0.5 h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: isSelected ? primary : '#8A8D94' }}
+                        style={{
+                          backgroundColor: isSelected ? colors.action : colors.faint,
+                        }}
                       />
                     )}
                   </Pressable>
@@ -270,7 +271,7 @@ export default function RemindersCalendar() {
             </View>
           </View>
 
-          <View className="mt-3 rounded-2xl bg-card p-4">
+          <View className="mt-3 rounded-2xl bg-raised p-4">
             <Text className="mb-2 text-xs font-semibold text-muted">
               {new Date(selectedKey).toLocaleDateString('id-ID', {
                 weekday: 'long',
@@ -287,10 +288,10 @@ export default function RemindersCalendar() {
       )}
 
       {mode === 'harian' && (
-        <View className="mt-3 rounded-2xl bg-card p-4">
+        <View className="mt-3 rounded-2xl bg-raised p-4">
           <View className="mb-3 flex-row items-center justify-between">
             <Pressable onPress={() => changeDay(-1)} className="p-1">
-              <Ionicons name="chevron-back" size={18} color={primary} />
+              <Ionicons name="chevron-back" size={18} color={colors.ink} />
             </Pressable>
             <Text className="text-sm font-bold capitalize text-ink">
               {viewDay.toLocaleDateString('id-ID', {
@@ -300,7 +301,7 @@ export default function RemindersCalendar() {
               })}
             </Text>
             <Pressable onPress={() => changeDay(1)} className="p-1">
-              <Ionicons name="chevron-forward" size={18} color={primary} />
+              <Ionicons name="chevron-forward" size={18} color={colors.ink} />
             </Pressable>
           </View>
           <ReminderList
@@ -311,14 +312,14 @@ export default function RemindersCalendar() {
       )}
 
       {mode === 'mingguan' && (
-        <View className="mt-3 rounded-2xl bg-card p-4">
+        <View className="mt-3 rounded-2xl bg-raised p-4">
           <View className="mb-3 flex-row items-center justify-between">
             <Pressable onPress={() => changeWeek(-1)} className="p-1">
-              <Ionicons name="chevron-back" size={18} color={primary} />
+              <Ionicons name="chevron-back" size={18} color={colors.ink} />
             </Pressable>
             <Text className="text-sm font-bold text-ink">{weekRangeLabel}</Text>
             <Pressable onPress={() => changeWeek(1)} className="p-1">
-              <Ionicons name="chevron-forward" size={18} color={primary} />
+              <Ionicons name="chevron-forward" size={18} color={colors.ink} />
             </Pressable>
           </View>
 
@@ -327,12 +328,9 @@ export default function RemindersCalendar() {
             const items = weekRemindersByDate.get(key) ?? []
             const isToday = key === todayKey
             return (
-              <View
-                key={key}
-                className="mb-2 border-b border-border pb-2 last:border-b-0"
-              >
+              <View key={key} className="mb-2 border-b border-line pb-2 last:border-b-0">
                 <Text
-                  className={`mb-1 text-xs font-semibold ${isToday ? 'text-primary' : 'text-muted'}`}
+                  className={`mb-1 text-xs font-semibold ${isToday ? 'text-ink' : 'text-muted'}`}
                 >
                   {d.toLocaleDateString('id-ID', {
                     weekday: 'long',
@@ -341,7 +339,7 @@ export default function RemindersCalendar() {
                   })}
                 </Text>
                 {items.length === 0 ? (
-                  <Text className="text-[11px] italic text-subtle">
+                  <Text className="text-[11px] italic text-faint">
                     Tidak ada pengingat.
                   </Text>
                 ) : (

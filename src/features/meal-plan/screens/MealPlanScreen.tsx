@@ -1,24 +1,17 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useEffect, useState } from 'react'
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native'
+import { FlatList, Modal, Pressable, ScrollView, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { addDays, startOfWeek, toDateKey } from '../../../shared/lib/localDate'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import EmptyState from '../../../shared/ui/EmptyState'
 import FadeIn from '../../../shared/ui/FadeIn'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import ScreenTitle from '../../../shared/ui/ScreenTitle'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import { useRecipes } from '../../recipes/hooks/useRecipes'
 import RecipesScreen from '../../recipes/screens/RecipesScreen'
 import {
@@ -36,6 +29,10 @@ const MEAL_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   siang: 'partly-sunny-outline',
   malam: 'moon-outline',
 }
+
+type MealPlans = NonNullable<ReturnType<typeof useMealPlansForDate>['data']>
+
+const NO_MEAL_PLANS: MealPlans = []
 
 type Tab = 'menu' | 'resep'
 
@@ -75,7 +72,7 @@ function WeeklyOverview({
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
 
   return (
-    <View className="mb-4 rounded-2xl bg-card p-3">
+    <View className="mb-4 rounded-2xl bg-raised p-3">
       <Text className="mb-2 text-xs font-semibold text-muted">Minggu Ini</Text>
       <View className="flex-row justify-between">
         {days.map((d, i) => {
@@ -85,22 +82,22 @@ function WeeklyOverview({
           return (
             <Pressable key={d} onPress={() => onSelectDate(d)} className="items-center">
               <Text
-                className={`mb-1 text-[10px] ${isToday ? 'font-bold text-primary' : 'text-muted'}`}
+                className={`mb-1 text-[10px] ${isToday ? 'font-bold text-ink' : 'text-muted'}`}
               >
                 {DAY_LABELS[i]}
               </Text>
               <View
                 className={`h-9 w-9 items-center justify-center rounded-full ${
-                  isSelected ? 'bg-primary' : 'bg-surface'
+                  isSelected ? 'bg-action' : 'bg-surface'
                 }`}
               >
                 <Text
-                  className={`text-xs font-semibold ${isSelected ? 'text-white' : 'text-ink'}`}
+                  className={`text-xs font-semibold ${isSelected ? 'text-on-action' : 'text-ink'}`}
                 >
                   {new Date(`${d}T00:00:00`).getDate()}
                 </Text>
               </View>
-              <Text className="mt-1 text-[10px] text-subtle">
+              <Text className="mt-1 text-[10px] text-faint">
                 {filled > 0 ? `${filled}/3` : '—'}
               </Text>
             </Pressable>
@@ -114,7 +111,8 @@ function WeeklyOverview({
 function DailyPlanner() {
   const [date, setDate] = useState(toDateKey(new Date()))
   const session = useAuthStore((s) => s.session)
-  const { data: mealPlans = [] } = useMealPlansForDate(date)
+  const { data } = useMealPlansForDate(date)
+  const mealPlans = data ?? NO_MEAL_PLANS
   const { data: recipes = [] } = useRecipes()
   const { data: recentPlans = [] } = useMealPlansForRange(
     addDays(date, -7),
@@ -127,7 +125,6 @@ function DailyPlanner() {
   const [idMap, setIdMap] = useState<Record<string, string>>({})
   const [savingType, setSavingType] = useState<string | null>(null)
   const [pickerFor, setPickerFor] = useState<string | null>(null)
-  const { themeVars } = useThemeVars()
 
   useEffect(() => {
     const map: Record<string, string> = {}
@@ -205,15 +202,15 @@ function DailyPlanner() {
     <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
       <WeeklyOverview date={date} onSelectDate={setDate} />
 
-      <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-card p-3">
+      <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-raised p-3">
         <Pressable
           className="h-9 w-9 items-center justify-center rounded-full bg-surface"
           onPress={() => setDate((d) => addDays(d, -1))}
         >
-          <Ionicons name="chevron-back" size={18} color="#EDEDED" />
+          <Ionicons name="chevron-back" size={18} color={colors.ink} />
         </Pressable>
         <Pressable onPress={() => setDate(toDateKey(new Date()))}>
-          <Text className="font-title text-base font-bold capitalize text-ink">
+          <Text className="text-base font-bold capitalize text-ink">
             {formatDateLabel(date)}
           </Text>
         </Pressable>
@@ -221,15 +218,15 @@ function DailyPlanner() {
           className="h-9 w-9 items-center justify-center rounded-full bg-surface"
           onPress={() => setDate((d) => addDays(d, 1))}
         >
-          <Ionicons name="chevron-forward" size={18} color="#EDEDED" />
+          <Ionicons name="chevron-forward" size={18} color={colors.ink} />
         </Pressable>
       </View>
 
       {MEAL_TYPES.map((mealType) => (
-        <View key={mealType} className="mb-3 rounded-2xl bg-card p-4">
+        <View key={mealType} className="mb-3 rounded-2xl bg-raised p-4">
           <View className="mb-2 flex-row items-center justify-between">
             <View className="flex-row items-center gap-1.5">
-              <Ionicons name={MEAL_ICONS[mealType]} size={15} color="#9AA0A8" />
+              <Ionicons name={MEAL_ICONS[mealType]} size={15} color={colors.muted} />
               <Text className="font-semibold capitalize text-ink">{mealType}</Text>
             </View>
             <View className="flex-row items-center gap-3">
@@ -237,20 +234,18 @@ function DailyPlanner() {
                 onPress={() => handleRecommend(mealType)}
                 className="flex-row items-center gap-1"
               >
-                <Ionicons name="sparkles-outline" size={12} color="#9AA0A8" />
+                <Ionicons name="sparkles-outline" size={12} color={colors.muted} />
                 <Text className="text-xs font-semibold text-muted">Rekomendasi</Text>
               </Pressable>
               <Pressable onPress={() => setPickerFor(mealType)}>
-                <Text className="text-xs font-semibold text-primary">
-                  Pilih dari resep
-                </Text>
+                <Text className="text-xs font-semibold text-ink">Pilih dari resep</Text>
               </Pressable>
             </View>
           </View>
           <TextInput
-            style={{ color: '#EDEDED' }}
-            placeholderTextColor="#8A8D94"
-            className="mb-2.5 rounded-xl border border-border p-3 text-ink"
+            style={{ color: colors.ink }}
+            placeholderTextColor={colors.faint}
+            className="mb-2.5 rounded-xl border border-line p-3 text-ink"
             placeholder={`Menu ${mealType}...`}
             value={draft[mealType] ?? ''}
             onChangeText={(t) => {
@@ -260,11 +255,11 @@ function DailyPlanner() {
           />
           <View className="flex-row gap-2">
             <Pressable
-              className="flex-1 items-center rounded-xl bg-primary p-2.5"
+              className="flex-1 items-center rounded-xl bg-action p-2.5"
               onPress={() => handleSave(mealType)}
               disabled={savingType === mealType || draft[mealType] === savedMap[mealType]}
             >
-              <Text className="font-semibold text-white">
+              <Text className="font-semibold text-on-action">
                 {savingType === mealType
                   ? 'Menyimpan...'
                   : idMap[mealType]
@@ -277,7 +272,7 @@ function DailyPlanner() {
                 className="items-center justify-center rounded-xl border border-danger px-4"
                 onPress={() => handleDelete(mealType)}
               >
-                <Ionicons name="trash-outline" size={16} color="#E5766D" />
+                <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </Pressable>
             )}
           </View>
@@ -286,27 +281,22 @@ function DailyPlanner() {
 
       <Modal visible={pickerFor !== null} animationType="slide" transparent>
         <View className="flex-1 justify-end bg-black/40">
-          <View style={themeVars} className="max-h-[70%] rounded-t-3xl bg-card p-5">
-            <Text className="mb-3 font-title text-lg font-bold text-ink">
-              Pilih Resep
-            </Text>
+          <View className="max-h-[70%] rounded-t-3xl bg-raised p-5">
+            <Text className="mb-3 text-lg font-bold text-ink">Pilih Resep</Text>
             <FlatList
               data={recipes}
               keyExtractor={(item) => item.id}
               renderItem={({ item }) => (
                 <Pressable
-                  className="flex-row items-center justify-between border-b border-border py-3"
+                  className="flex-row items-center justify-between border-b border-line py-3"
                   onPress={() => pickerFor && pickRecipe(pickerFor, item)}
                 >
                   <Text className="text-[15px] text-ink">{item.name}</Text>
-                  {item.is_favorite && <Text className="text-primary">★</Text>}
+                  {item.is_favorite && <Text className="text-ink">★</Text>}
                 </Pressable>
               )}
               ListEmptyComponent={
-                <EmptyState
-                  icon="restaurant-outline"
-                  text="Belum ada resep. Tambahkan dulu di tab Resep."
-                />
+                <EmptyState text="Belum ada resep. Tambahkan dulu di tab Resep." />
               }
             />
             <Pressable
@@ -327,13 +317,7 @@ export default function MealPlanScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="px-4 pt-4">
-        <ScreenHeader
-          icon="restaurant"
-          title="Rencana Makan"
-          subtitle="Menu harian & resep favorit"
-        />
-      </View>
+      <ScreenTitle title={messages.tabs.meals} />
 
       <SegmentedTabs
         value={tab}

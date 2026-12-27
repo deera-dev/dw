@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { RefreshControl, ScrollView, Text, View } from 'react-native'
-import { queryKeys } from '../../../app/queryClient'
+import { RefreshControl, ScrollView, View } from 'react-native'
+import { queryKeys } from '../../../shared/lib/queryKeys'
+import { messages } from '../../../shared/messages'
+import { colors } from '../../../shared/theme/colors'
 import Card from '../../../shared/ui/Card'
 import EmptyState from '../../../shared/ui/EmptyState'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import ScreenTitle from '../../../shared/ui/ScreenTitle'
+import { Text } from '../../../shared/ui/Text'
 import DashboardTrends from '../components/DashboardTrends'
 import {
   useCurrentBalance,
@@ -50,18 +53,12 @@ export default function DashboardScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="px-4 pt-4">
-        <ScreenHeader
-          icon="home"
-          title="Dasbor Keluarga"
-          subtitle="Ringkasan hari ini, Denny & Wulan"
-        />
-      </View>
+      <ScreenTitle title={messages.tabs.home} />
       <ScrollView
         className="flex-1 px-4"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       >
-        <Card accent>
+        <Card>
           <Text className="text-xs text-muted">Saldo Saat Ini</Text>
           <Text className="mt-1 text-3xl font-bold text-ink">
             {balanceQuery.data ? formatRupiah(balanceQuery.data.balance ?? 0) : '—'}
@@ -75,13 +72,11 @@ export default function DashboardScreen() {
         </Card>
 
         <View className="mb-2 mt-5 flex-row items-center gap-1.5">
-          <Ionicons name="restaurant-outline" size={14} color="#9AA0A8" />
+          <Ionicons name="restaurant-outline" size={14} color={colors.muted} />
           <Text className="text-sm font-semibold text-ink">Menu Hari Ini</Text>
         </View>
         <Card>
-          {meals.length === 0 && (
-            <EmptyState icon="restaurant-outline" text="Belum ada menu diisi hari ini." />
-          )}
+          {meals.length === 0 && <EmptyState text="Belum ada menu diisi hari ini." />}
           {meals.map((m: NonNullable<typeof meals>[number]) => (
             <View key={m.id} className="flex-row justify-between py-2">
               <Text className="capitalize text-muted">{m.meal_type}</Text>
@@ -93,16 +88,11 @@ export default function DashboardScreen() {
         </Card>
 
         <View className="mb-2 mt-5 flex-row items-center gap-1.5">
-          <Ionicons name="notifications-outline" size={14} color="#9AA0A8" />
+          <Ionicons name="notifications-outline" size={14} color={colors.muted} />
           <Text className="text-sm font-semibold text-ink">Pengingat Hari Ini</Text>
         </View>
         <Card className="mb-4">
-          {reminders.length === 0 && (
-            <EmptyState
-              icon="notifications-outline"
-              text="Tidak ada pengingat hari ini."
-            />
-          )}
+          {reminders.length === 0 && <EmptyState text="Tidak ada pengingat hari ini." />}
           {reminders.map((r: NonNullable<typeof reminders>[number]) => (
             <View
               key={`${r.reminder_id}-${r.occurs_at}`}

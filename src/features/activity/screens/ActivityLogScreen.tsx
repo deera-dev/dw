@@ -1,9 +1,9 @@
-import { FlatList, Text, View } from 'react-native'
+import { FlatList, View } from 'react-native'
 import { useProfilesMap } from '../../../shared/hooks/useProfiles'
 import type { Tables } from '../../../shared/types/database'
 import Card from '../../../shared/ui/Card'
 import EmptyState from '../../../shared/ui/EmptyState'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import { Text } from '../../../shared/ui/Text'
 import { useActivityLog } from '../hooks/useActivityLog'
 import { describeActivity } from '../labels'
 
@@ -33,7 +33,7 @@ function ActivityRowItem({ row, actorName }: { row: ActivityRow; actorName: stri
       <Text className="text-lg">{icon}</Text>
       <View className="flex-1">
         <Text className="text-sm text-ink">{text}</Text>
-        <Text className="mt-0.5 text-[10px] text-subtle">
+        <Text className="mt-0.5 text-[10px] text-faint">
           {formatWhen(row.created_at)}
         </Text>
       </View>
@@ -41,26 +41,12 @@ function ActivityRowItem({ row, actorName }: { row: ActivityRow; actorName: stri
   )
 }
 
-export default function ActivityLogScreen({
-  showHeader = true,
-}: {
-  showHeader?: boolean
-} = {}) {
+export default function ActivityLogScreen() {
   const { data: entries = [], isLoading } = useActivityLog()
   const profilesMap = useProfilesMap()
 
   return (
     <View className="flex-1 bg-surface">
-      {showHeader && (
-        <View className="px-4 pt-4">
-          <ScreenHeader
-            icon="time"
-            title="Riwayat Aktivitas"
-            subtitle="Siapa nambah, ubah, atau hapus apa"
-          />
-        </View>
-      )}
-
       <FlatList
         data={entries}
         keyExtractor={(item) => item.id}
@@ -75,10 +61,7 @@ export default function ActivityLogScreen({
         )}
         ListEmptyComponent={
           !isLoading ? (
-            <EmptyState
-              icon="time-outline"
-              text="Belum ada riwayat — setiap tambah, ubah, atau hapus data di app ini bakal muncul di sini."
-            />
+            <EmptyState text="Belum ada riwayat — setiap tambah, ubah, atau hapus data di app ini bakal muncul di sini." />
           ) : null
         }
       />

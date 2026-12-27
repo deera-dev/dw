@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
+import { Text } from '../../../shared/ui/Text'
 import { useFinanceOverview } from '../hooks/useFinance'
 
 function formatRupiah(n: number) {
@@ -13,9 +14,9 @@ export default function BudgetSummaryCard() {
   const { isLoading, sisaGajiBulanIni, totalWealth } = useFinanceOverview()
 
   return (
-    <View className="mb-3 rounded-2xl bg-card p-4">
+    <View className="mb-3 rounded-2xl bg-raised p-4">
       {isLoading ? (
-        <Text className="text-center text-subtle">Memuat...</Text>
+        <Text className="text-center text-faint">Memuat...</Text>
       ) : (
         <>
           <View className="flex-row justify-between">
@@ -34,7 +35,7 @@ export default function BudgetSummaryCard() {
               </Text>
             </View>
           </View>
-          <Text className="mt-3 text-[11px] text-subtle">
+          <Text className="mt-3 text-[11px] text-faint">
             Sisa gaji = uang masuk dikurangi keluar bulan ini. Total kekayaan = semua
             saldo akun digabung.
           </Text>

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { queryKeys } from '../../app/queryClient'
+import { queryKeys } from '../lib/queryKeys'
 import { supabase } from '../lib/supabase'
 
 export function useRealtimeSync(enabled: boolean) {

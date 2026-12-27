@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import { useAddRecipe, useUpdateRecipe } from '../hooks/useRecipes'
 import { useRecipeFormStore } from '../store/recipeFormStore'
 
@@ -15,7 +16,6 @@ export default function AddRecipeModal() {
   const addRecipe = useAddRecipe()
   const updateRecipe = useUpdateRecipe()
   const [saving, setSaving] = useState(false)
-  const { themeVars } = useThemeVars()
   const isEditing = Boolean(form.editingId)
 
   async function handleSave() {
@@ -43,23 +43,23 @@ export default function AddRecipeModal() {
 
   return (
     <BottomSheetModal visible={form.modalVisible} onClose={form.closeModal}>
-      <View style={themeVars} className="rounded-t-3xl bg-card p-5">
-        <Text className="mb-4 font-title text-lg font-bold text-ink">
+      <View className="rounded-t-3xl bg-raised p-5">
+        <Text className="mb-4 text-lg font-bold text-ink">
           {isEditing ? 'Edit Resep' : 'Resep Baru'}
         </Text>
 
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Nama resep"
           value={form.name}
           onChangeText={form.setName}
         />
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Bahan-bahan (opsional)"
           multiline
           numberOfLines={3}
@@ -67,9 +67,9 @@ export default function AddRecipeModal() {
           onChangeText={form.setIngredients}
         />
         <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
+          style={{ color: colors.ink }}
+          placeholderTextColor={colors.faint}
+          className="mb-3 rounded-xl border border-line p-4 text-base text-ink"
           placeholder="Cara membuat (opsional)"
           multiline
           numberOfLines={3}
@@ -82,11 +82,11 @@ export default function AddRecipeModal() {
             <Text className="font-semibold text-ink">Batal</Text>
           </Pressable>
           <Pressable
-            className="rounded-xl bg-primary px-5 py-3"
+            className="rounded-xl bg-action px-5 py-3"
             onPress={handleSave}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : isEditing ? 'Update' : 'Simpan'}
             </Text>
           </Pressable>

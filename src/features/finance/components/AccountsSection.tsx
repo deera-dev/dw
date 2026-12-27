@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons'
-import { FlatList, Pressable, Text, View } from 'react-native'
+import { FlatList, Pressable, View } from 'react-native'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
+import { messages } from '../../../shared/messages'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
+import Button from '../../../shared/ui/Button'
 import EmptyState from '../../../shared/ui/EmptyState'
-import Fab from '../../../shared/ui/Fab'
+import { Text } from '../../../shared/ui/Text'
 import { countTransactionsForAccount } from '../api'
 import { useAccounts, useAllTransactions, useDeleteAccount } from '../hooks/useFinance'
 import {
@@ -49,21 +52,21 @@ function AccountRow({ account, balance }: { account: Account; balance: number })
   return (
     <Pressable
       onPress={() => openEditModal(account)}
-      className="mb-2.5 flex-row items-center justify-between rounded-xl bg-card p-3.5"
+      className="mb-2.5 flex-row items-center justify-between rounded-xl bg-raised p-3.5"
     >
-      <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+      <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-line">
         <Ionicons name={ACCOUNT_TYPE_ICON[type]} size={18} />
       </View>
       <View className="flex-1">
         <Text className="text-[15px] font-semibold text-ink">{account.name}</Text>
         <Text className="mt-0.5 text-xs text-muted">{ACCOUNT_TYPE_LABEL[type]}</Text>
-        <Text className="mt-1 text-[10px] text-subtle">ketuk untuk edit</Text>
+        <Text className="mt-1 text-[10px] text-faint">ketuk untuk edit</Text>
       </View>
       <View className="items-end">
         <Text className="text-[15px] font-bold text-ink">{formatRupiah(balance)}</Text>
       </View>
       <Pressable hitSlop={10} onPress={handleDelete} className="ml-3 p-1.5">
-        <Ionicons name="trash-outline" size={16} color="#E5766D" />
+        <Ionicons name="trash-outline" size={16} color={colors.danger} />
       </Pressable>
     </Pressable>
   )
@@ -87,7 +90,7 @@ export default function AccountsSection() {
         contentContainerStyle={{ padding: 16 }}
         ListHeaderComponent={
           accounts.length > 0 ? (
-            <View className="mb-3 rounded-2xl bg-card p-4">
+            <View className="mb-3 rounded-2xl bg-raised p-4">
               <Text className="text-xs text-muted">Total saldo semua akun</Text>
               <Text className="mt-1 text-xl font-bold text-ink">
                 {formatRupiah(totalBalance)}
@@ -103,15 +106,16 @@ export default function AccountsSection() {
         )}
         ListEmptyComponent={
           !isLoading ? (
-            <EmptyState
-              icon="wallet-outline"
-              text="Belum ada akun. Tambah akun (misal BCA, Tabungan, Cash) dulu supaya transaksi bisa dicatat per akun."
-            />
+            <EmptyState text="Belum ada akun. Tambah akun (misal BCA, Tabungan, Cash) dulu supaya transaksi bisa dicatat per akun." />
           ) : null
         }
       />
 
-      <Fab onPress={openModal} />
+      <Button
+        className="mx-5 my-3"
+        label={messages.actions.addAccount}
+        onPress={openModal}
+      />
 
       <AddAccountModal />
     </View>

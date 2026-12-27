@@ -1,24 +1,23 @@
+const colors = require('./src/shared/theme/colors.json')
+
 module.exports = {
   content: ['./App.tsx', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
+    fontFamily: {
+      sans: ['SchibstedGrotesk_400Regular'],
+      medium: ['SchibstedGrotesk_500Medium'],
+      semibold: ['SchibstedGrotesk_700Bold'],
+      bold: ['SchibstedGrotesk_700Bold'],
+      heavy: ['SchibstedGrotesk_800ExtraBold'],
+    },
+    fontWeight: {},
     extend: {
-      colors: {
-        ink: '#EDEDED',
-        surface: '#0F1115',
-        card: '#1B1E24',
-        border: '#3C4048',
-        subtle: '#8A8D94',
-        danger: '#E5766D',
-        success: '#6FCB74',
-        muted: '#9AA0A8',
-        primary: 'var(--color-primary)',
-        'primary-dark': 'var(--color-primary-dark)',
-        'primary-soft': 'var(--color-primary-soft)',
-      },
-      fontFamily: {
-        title: ['RealisticNature'],
-        body: ['Sleggie'],
+      colors,
+      fontSize: {
+        title: ['28px', '34px'],
+        figure: ['42px', '48px'],
+        panel: ['52px', '56px'],
       },
     },
   },

@@ -1,14 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useEffect, useState } from 'react'
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-} from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { usernameToEmail } from '../../../shared/lib/auth'
 import {
   clearRememberedName,
@@ -17,8 +10,10 @@ import {
   saveRememberedName,
 } from '../../../shared/lib/rememberedName'
 import { messages } from '../../../shared/messages'
-import { BRAND_ACCENT } from '../../../shared/theme/theme'
-import { useAuthStore } from '../store/authStore'
+import { colors } from '../../../shared/theme/colors'
+import Button from '../../../shared/ui/Button'
+import Field from '../../../shared/ui/Field'
+import { Text } from '../../../shared/ui/Text'
 
 export default function LoginScreen() {
   const { signIn, error } = useAuthStore()
@@ -41,86 +36,69 @@ export default function LoginScreen() {
     setSubmitting(true)
     try {
       await signIn(usernameToEmail(username), password)
-      const latestError = useAuthStore.getState().error
-      if (!latestError) {
-        if (rememberMe) {
-          await saveRememberedName(username.trim())
-        } else {
-          await clearRememberedName()
-        }
-      }
+      if (useAuthStore.getState().error) return
+      if (rememberMe) await saveRememberedName(username.trim())
+      else await clearRememberedName()
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    <ScrollView
+      className="bg-surface"
+      contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
     >
-      <ScrollView
-        className="bg-card"
-        contentContainerStyle={{
-          flexGrow: 1,
-          justifyContent: 'center',
-          paddingHorizontal: 24,
-        }}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text className="font-title text-center text-3xl font-bold text-ink">DW</Text>
-        <Text className="mb-8 text-center text-sm text-muted">Denny & Wulan</Text>
+      <View className="h-[200px] flex-row">
+        <View className="flex-1 justify-end bg-denny p-5">
+          <Text className="font-heavy text-title text-ink">{messages.people.denny}</Text>
+        </View>
+        <View className="flex-1 justify-end bg-wulan p-5">
+          <Text className="font-heavy text-title text-ink">{messages.people.wulan}</Text>
+        </View>
+      </View>
 
-        <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
-          placeholder={messages.login.name}
+      <View className="px-5 py-6">
+        <Field
+          label={messages.login.name}
           autoCapitalize="none"
           autoCorrect={false}
+          autoComplete="username"
           value={username}
           onChangeText={setUsername}
         />
-        <TextInput
-          style={{ color: '#EDEDED' }}
-          placeholderTextColor="#8A8D94"
-          className="mb-3 rounded-xl border border-border p-4 text-base text-ink"
-          placeholder={messages.login.password}
+        <Field
+          label={messages.login.password}
           secureTextEntry
+          autoComplete="current-password"
           value={password}
           onChangeText={setPassword}
+          onSubmitEditing={handleLogin}
         />
 
         <Pressable
-          className="mb-3 flex-row items-center gap-2"
-          onPress={() => setRememberMe((v) => !v)}
-          hitSlop={8}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: rememberMe }}
+          className="mb-4 min-h-[44px] flex-row items-center gap-3"
+          onPress={() => setRememberMe((value) => !value)}
         >
           <Ionicons
             name={rememberMe ? 'checkbox' : 'square-outline'}
-            size={18}
-            color={rememberMe ? BRAND_ACCENT : '#8A8D94'}
+            size={22}
+            color={rememberMe ? colors.ink : colors.faint}
           />
-          <Text className="text-sm text-ink">{messages.login.rememberMe}</Text>
+          <Text>{messages.login.rememberMe}</Text>
         </Pressable>
 
-        {error && <Text className="mb-3 text-center text-danger">{error}</Text>}
+        {error ? (
+          <Text accessibilityRole="alert" className="mb-4 text-danger">
+            {error}
+          </Text>
+        ) : null}
 
-        <Pressable
-          className="mt-2 items-center rounded-xl p-4"
-          style={{ backgroundColor: BRAND_ACCENT, opacity: submitting ? 0.85 : 1 }}
-          onPress={handleLogin}
-          disabled={submitting}
-        >
-          {submitting ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text className="text-base font-semibold text-white">
-              {messages.login.submit}
-            </Text>
-          )}
-        </Pressable>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <Button label={messages.login.submit} onPress={handleLogin} busy={submitting} />
+      </View>
+    </ScrollView>
   )
 }

@@ -1,6 +1,8 @@
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { useState } from 'react'
-import { Platform, Pressable, Text, TextInput, View } from 'react-native'
+import { Platform, Pressable, View } from 'react-native'
+import { colors } from '../theme/colors'
+import { Text, TextInput } from './Text'
 
 type TimePickerFieldProps = {
   value: string
@@ -32,9 +34,9 @@ export default function TimePickerField({
   if (Platform.OS === 'web') {
     return (
       <TextInput
-        style={{ color: '#EDEDED' }}
-        placeholderTextColor="#8A8D94"
-        className={`rounded-xl border border-border p-3 text-sm ${className}`}
+        style={{ color: colors.ink }}
+        placeholderTextColor={colors.faint}
+        className={`rounded-xl border border-line p-3 text-sm ${className}`}
         placeholder={`${placeholder} (HH:MM)`}
         value={value}
         onChangeText={onChange}
@@ -45,10 +47,10 @@ export default function TimePickerField({
   return (
     <View>
       <Pressable
-        className={`flex-row items-center justify-between rounded-xl border border-border p-3 ${className}`}
+        className={`flex-row items-center justify-between rounded-xl border border-line p-3 ${className}`}
         onPress={() => setShow(true)}
       >
-        <Text className={`text-sm ${value ? 'text-ink' : 'text-subtle'}`}>
+        <Text className={`text-sm ${value ? 'text-ink' : 'text-faint'}`}>
           {value || placeholder}
         </Text>
       </Pressable>

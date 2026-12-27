@@ -1,18 +1,18 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesList, useUpdateProfile } from '../../../shared/hooks/useProfiles'
 import { showAlert } from '../../../shared/lib/confirm'
 import { exportAllDataAsJson } from '../../../shared/lib/dataExport'
 import { describeError } from '../../../shared/lib/describeError'
 import { formatMl, glassesToMl, WATER_GLASS_ML } from '../../../shared/lib/hydration'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import Card from '../../../shared/ui/Card'
 import DatePickerField from '../../../shared/ui/DatePickerField'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import ToggleSwitch from '../../../shared/ui/ToggleSwitch'
-import { useAuthStore } from '../../auth/store/authStore'
 
 function formatDateID(iso: string | null) {
   if (!iso) return 'Belum diisi'
@@ -27,7 +27,6 @@ function ProfileEditor() {
   const session = useAuthStore((s) => s.session)
   const profiles = useProfilesList()
   const updateProfile = useUpdateProfile()
-  const { primary } = useThemeVars()
 
   const myProfile = profiles.find((p) => p.id === session?.user.id)
 
@@ -77,7 +76,7 @@ function ProfileEditor() {
       <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-sm font-bold text-ink">Profil</Text>
         <Pressable onPress={() => (editing ? setEditing(false) : startEditing())}>
-          <Text className="text-xs font-semibold text-primary">
+          <Text className="text-xs font-semibold text-ink">
             {editing ? 'Batal' : 'Ubah'}
           </Text>
         </Pressable>
@@ -87,9 +86,9 @@ function ProfileEditor() {
         <View>
           <Text className="mb-1 text-xs text-muted">Nama</Text>
           <TextInput
-            style={{ color: '#EDEDED' }}
-            placeholderTextColor="#8A8D94"
-            className="mb-3 rounded-xl border border-border p-3 text-sm text-ink"
+            style={{ color: colors.ink }}
+            placeholderTextColor={colors.faint}
+            className="mb-3 rounded-xl border border-line p-3 text-sm text-ink"
             value={name}
             onChangeText={setName}
           />
@@ -117,12 +116,12 @@ function ProfileEditor() {
               <Pressable
                 key={g}
                 className={`flex-1 items-center rounded-xl border p-2.5 ${
-                  gender === g ? 'border-primary bg-primary' : 'border-border'
+                  gender === g ? 'border-action bg-action' : 'border-line'
                 }`}
                 onPress={() => setGender(g)}
               >
                 <Text
-                  className={`text-sm font-semibold ${gender === g ? 'text-white' : 'text-ink'}`}
+                  className={`text-sm font-semibold ${gender === g ? 'text-on-action' : 'text-ink'}`}
                 >
                   {g === 'pria' ? 'Pria' : 'Wanita'}
                 </Text>
@@ -130,11 +129,11 @@ function ProfileEditor() {
             ))}
           </View>
           <Pressable
-            className="items-center rounded-xl bg-primary p-3"
+            className="items-center rounded-xl bg-action p-3"
             onPress={handleSave}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : 'Simpan'}
             </Text>
           </Pressable>
@@ -142,17 +141,17 @@ function ProfileEditor() {
       ) : (
         <View className="gap-2.5">
           <View className="flex-row items-center gap-2">
-            <Ionicons name="person-outline" size={15} color={primary} />
+            <Ionicons name="person-outline" size={15} color={colors.ink} />
             <Text className="text-sm capitalize text-ink">{myProfile.name}</Text>
           </View>
           <View className="flex-row items-center gap-2">
-            <Ionicons name="calendar-outline" size={15} color={primary} />
+            <Ionicons name="calendar-outline" size={15} color={colors.ink} />
             <Text className="text-sm text-ink">
               Lahir: {formatDateID(myProfile.birth_date)}
             </Text>
           </View>
           <View className="flex-row items-center gap-2">
-            <Ionicons name="heart-outline" size={15} color={primary} />
+            <Ionicons name="heart-outline" size={15} color={colors.ink} />
             <Text className="text-sm text-ink">
               Menikah: {formatDateID(myProfile.marriage_date)}
             </Text>
@@ -258,7 +257,7 @@ function HealthTargetsEditor() {
       <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-sm font-bold text-ink">Target Kesehatan</Text>
         <Pressable onPress={() => (editing ? setEditing(false) : startEditing())}>
-          <Text className="text-xs font-semibold text-primary">
+          <Text className="text-xs font-semibold text-ink">
             {editing ? 'Batal' : 'Ubah'}
           </Text>
         </Pressable>
@@ -275,9 +274,9 @@ function HealthTargetsEditor() {
             Target minum harian (gelas, 1 gelas = {WATER_GLASS_ML} ml)
           </Text>
           <TextInput
-            style={{ color: '#EDEDED' }}
-            placeholderTextColor="#8A8D94"
-            className="mb-3 rounded-xl border border-border p-3 text-sm text-ink"
+            style={{ color: colors.ink }}
+            placeholderTextColor={colors.faint}
+            className="mb-3 rounded-xl border border-line p-3 text-sm text-ink"
             keyboardType="number-pad"
             value={waterGlasses}
             onChangeText={setWaterGlasses}
@@ -286,19 +285,19 @@ function HealthTargetsEditor() {
             Target olahraga mingguan (menit)
           </Text>
           <TextInput
-            style={{ color: '#EDEDED' }}
-            placeholderTextColor="#8A8D94"
-            className="mb-3 rounded-xl border border-border p-3 text-sm text-ink"
+            style={{ color: colors.ink }}
+            placeholderTextColor={colors.faint}
+            className="mb-3 rounded-xl border border-line p-3 text-sm text-ink"
             keyboardType="number-pad"
             value={exerciseMinutes}
             onChangeText={setExerciseMinutes}
           />
           <Pressable
-            className="items-center rounded-xl bg-primary p-3"
+            className="items-center rounded-xl bg-action p-3"
             onPress={handleSave}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : 'Simpan'}
             </Text>
           </Pressable>
@@ -306,14 +305,14 @@ function HealthTargetsEditor() {
       ) : (
         <View className="gap-2.5">
           <View className="flex-row items-center gap-2">
-            <Ionicons name="water-outline" size={15} color="#9AA0A8" />
+            <Ionicons name="water-outline" size={15} color={colors.muted} />
             <Text className="text-sm text-ink">
               Minum: {myProfile.daily_water_target_glasses} gelas/hari (
               {formatMl(glassesToMl(myProfile.daily_water_target_glasses))})
             </Text>
           </View>
           <View className="flex-row items-center gap-2">
-            <Ionicons name="barbell-outline" size={15} color="#9AA0A8" />
+            <Ionicons name="barbell-outline" size={15} color={colors.muted} />
             <Text className="text-sm text-ink">
               Olahraga: {myProfile.weekly_exercise_target_minutes} menit/minggu
             </Text>
@@ -394,33 +393,33 @@ function SmokingSettingsEditor() {
       </View>
 
       {myProfile.is_smoker && (
-        <View className="border-t border-border pt-3">
+        <View className="border-t border-line pt-3">
           {editing ? (
             <View>
               <Text className="mb-1 text-xs text-muted">Harga per bungkus (Rp)</Text>
               <TextInput
-                style={{ color: '#EDEDED' }}
-                placeholderTextColor="#8A8D94"
-                className="mb-3 rounded-xl border border-border p-3 text-sm text-ink"
+                style={{ color: colors.ink }}
+                placeholderTextColor={colors.faint}
+                className="mb-3 rounded-xl border border-line p-3 text-sm text-ink"
                 keyboardType="number-pad"
                 value={packPrice}
                 onChangeText={setPackPrice}
               />
               <Text className="mb-1 text-xs text-muted">Jumlah batang per bungkus</Text>
               <TextInput
-                style={{ color: '#EDEDED' }}
-                placeholderTextColor="#8A8D94"
-                className="mb-3 rounded-xl border border-border p-3 text-sm text-ink"
+                style={{ color: colors.ink }}
+                placeholderTextColor={colors.faint}
+                className="mb-3 rounded-xl border border-line p-3 text-sm text-ink"
                 keyboardType="number-pad"
                 value={perPack}
                 onChangeText={setPerPack}
               />
               <Pressable
-                className="items-center rounded-xl bg-primary p-3"
+                className="items-center rounded-xl bg-action p-3"
                 onPress={handleSave}
                 disabled={saving}
               >
-                <Text className="font-semibold text-white">
+                <Text className="font-semibold text-on-action">
                   {saving ? 'Menyimpan...' : 'Simpan'}
                 </Text>
               </Pressable>
@@ -435,7 +434,7 @@ function SmokingSettingsEditor() {
                   : 'Harga bungkus belum diisi'}
               </Text>
               <Pressable onPress={startEditing}>
-                <Text className="text-xs font-semibold text-primary">Ubah</Text>
+                <Text className="text-xs font-semibold text-ink">Ubah</Text>
               </Pressable>
             </View>
           )}
@@ -447,7 +446,6 @@ function SmokingSettingsEditor() {
 
 function DataExportButton() {
   const [exporting, setExporting] = useState(false)
-  const { primary } = useThemeVars()
 
   async function handleExport() {
     setExporting(true)
@@ -462,42 +460,28 @@ function DataExportButton() {
 
   return (
     <Pressable
-      className="mb-4 flex-row items-center justify-center gap-2 rounded-xl border border-primary p-3.5"
+      className="mb-4 flex-row items-center justify-center gap-2 rounded-xl border border-action p-3.5"
       onPress={handleExport}
       disabled={exporting}
     >
-      <Ionicons name="download-outline" size={16} color={primary} />
-      <Text className="text-sm font-semibold text-primary">
+      <Ionicons name="download-outline" size={16} color={colors.ink} />
+      <Text className="text-sm font-semibold text-ink">
         {exporting ? 'Menyiapkan...' : 'Ekspor Semua Data (JSON)'}
       </Text>
     </Pressable>
   )
 }
 
-export default function ProfileScreen({
-  showHeader = true,
-}: {
-  showHeader?: boolean
-} = {}) {
-  const session = useAuthStore((s) => s.session)
+export default function ProfileScreen() {
   const signOut = useAuthStore((s) => s.signOut)
 
   return (
     <View className="flex-1 bg-surface">
-      {showHeader && (
-        <View className="px-4 pt-4">
-          <ScreenHeader
-            icon="person"
-            title="Pengaturan & Profil"
-            subtitle={session?.user.email ?? ''}
-          />
-        </View>
-      )}
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
           paddingHorizontal: 16,
-          paddingTop: showHeader ? 0 : 16,
+          paddingTop: 16,
           paddingBottom: 16,
         }}
       >
@@ -508,7 +492,7 @@ export default function ProfileScreen({
         <DataExportButton />
 
         <Pressable className="items-center rounded-xl bg-danger p-3.5" onPress={signOut}>
-          <Text className="font-semibold text-white">Keluar</Text>
+          <Text className="font-semibold text-on-action">Keluar</Text>
         </Pressable>
       </ScrollView>
     </View>

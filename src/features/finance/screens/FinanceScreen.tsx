@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { FlatList, View } from 'react-native'
+import { messages } from '../../../shared/messages'
+import Button from '../../../shared/ui/Button'
 import EmptyState from '../../../shared/ui/EmptyState'
-import Fab from '../../../shared/ui/Fab'
 import FadeIn from '../../../shared/ui/FadeIn'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import ScreenTitle from '../../../shared/ui/ScreenTitle'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
 import AccountsSection from '../components/AccountsSection'
 import AddTransactionModal from '../components/AddTransactionModal'
@@ -22,13 +23,7 @@ export default function FinanceScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="px-4 pt-4">
-        <ScreenHeader
-          icon="wallet"
-          title="Keuangan"
-          subtitle="Pemasukan & pengeluaran berdua"
-        />
-      </View>
+      <ScreenTitle title={messages.tabs.money} />
 
       <SegmentedTabs
         value={tab}
@@ -48,9 +43,7 @@ export default function FinanceScreen() {
             contentContainerStyle={{ padding: 16 }}
             ListHeaderComponent={<BudgetSummaryCard />}
             renderItem={({ item }) => <TransactionRow item={item} />}
-            ListEmptyComponent={
-              <EmptyState icon="receipt-outline" text="Belum ada transaksi." />
-            }
+            ListEmptyComponent={<EmptyState text="Belum ada transaksi." />}
           />
         ) : tab === 'ringkasan' ? (
           <MonthlySummary />
@@ -59,7 +52,13 @@ export default function FinanceScreen() {
         )}
       </FadeIn>
 
-      {tab !== 'akun' && <Fab onPress={openModal} />}
+      {tab !== 'akun' && (
+        <Button
+          className="mx-5 my-3"
+          label={messages.actions.addExpense}
+          onPress={openModal}
+        />
+      )}
 
       <AddTransactionModal />
     </View>

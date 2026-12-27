@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import {
   BMI_CATEGORY_LABEL,
@@ -9,10 +10,9 @@ import {
   idealWeightRangeKg,
 } from '../../../shared/lib/bmi'
 import { confirmAction } from '../../../shared/lib/confirm'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text } from '../../../shared/ui/Text'
 import AddWeightModal from '../components/AddWeightModal'
 import BloodPressureSection from '../components/BloodPressureSection'
 import HealthInsightCard from '../components/HealthInsightCard'
@@ -42,11 +42,8 @@ function WeightTrend({ logs }: { logs: WeightLog[] }) {
         const heightPct = 16 + ((log.weight_kg - min) / range) * 34
         return (
           <View key={log.id} className="flex-1 items-center">
-            <View
-              className="w-full rounded-md bg-primary-soft"
-              style={{ height: heightPct }}
-            />
-            <Text className="mt-1 text-[9px] text-subtle">
+            <View className="w-full rounded-md bg-line" style={{ height: heightPct }} />
+            <Text className="mt-1 text-[9px] text-faint">
               {formatDate(log.recorded_at)}
             </Text>
           </View>
@@ -89,15 +86,15 @@ function ProfileHealthCard({
   }
 
   return (
-    <View className="mb-4 rounded-2xl border-l-4 border-primary bg-card p-4">
+    <View className="mb-4 rounded-2xl border-l-4 border-action bg-raised p-4">
       <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-base font-bold capitalize text-ink">{profile.name}</Text>
         {isSelf && (
           <Pressable
             onPress={() => openWeightModal(profile.height_cm)}
-            className="rounded-full bg-primary px-3 py-1.5"
+            className="rounded-full bg-action px-3 py-1.5"
           >
-            <Text className="text-xs font-semibold text-white">
+            <Text className="text-xs font-semibold text-on-action">
               + Catat berat & tinggi
             </Text>
           </Pressable>
@@ -115,12 +112,12 @@ function ProfileHealthCard({
             </Pressable>
             {isSelf && latest && (
               <Pressable hitSlop={10} className="p-1" onPress={handleDeleteLatest}>
-                <Ionicons name="trash-outline" size={14} color="#E5766D" />
+                <Ionicons name="trash-outline" size={14} color={colors.danger} />
               </Pressable>
             )}
           </View>
           {latest && (
-            <Text className="text-[10px] text-subtle">
+            <Text className="text-[10px] text-faint">
               {formatDate(latest.recorded_at)}
               {isSelf ? ' · ketuk untuk edit' : ''}
             </Text>
@@ -135,8 +132,8 @@ function ProfileHealthCard({
       </View>
 
       {bmi && category && (
-        <View className="mt-3 rounded-xl bg-primary-soft p-3">
-          <Text className="text-xs font-semibold text-primary-dark">
+        <View className="mt-3 rounded-xl bg-line p-3">
+          <Text className="text-xs font-semibold text-ink">
             BMI {bmi.toFixed(1)} — {BMI_CATEGORY_LABEL[category]}
           </Text>
           {ideal && (
@@ -149,23 +146,18 @@ function ProfileHealthCard({
 
       <WeightTrend logs={logs} />
 
-      <Text className="mt-3 text-[10px] italic text-subtle">
+      <Text className="mt-3 text-[10px] italic text-faint">
         Info umum berdasarkan rumus BMI standar, bukan pengganti pemeriksaan medis.
       </Text>
     </View>
   )
 }
 
-export default function HealthScreen({
-  showHeader = true,
-}: {
-  showHeader?: boolean
-} = {}) {
+export default function HealthScreen() {
   const session = useAuthStore((s) => s.session)
   const profiles = useProfilesList()
   const { data: allLogs = [] } = useRecentWeightLogsAllProfiles()
   const [showInsight, setShowInsight] = useState(false)
-  const { primary } = useThemeVars()
 
   const myProfile = profiles.find((p) => p.id === session?.user.id)
   const partnerProfile = profiles.find((p) => p.id !== session?.user.id)
@@ -174,29 +166,20 @@ export default function HealthScreen({
 
   return (
     <View className="flex-1 bg-surface">
-      {showHeader && (
-        <View className="px-4 pt-4">
-          <ScreenHeader
-            icon="heart"
-            title="Kesehatan"
-            subtitle="Berat, tinggi & BMI Denny & Wulan"
-          />
-        </View>
-      )}
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
           paddingHorizontal: 16,
-          paddingTop: showHeader ? 0 : 16,
+          paddingTop: 16,
           paddingBottom: 16,
         }}
       >
         <Pressable
-          className="mb-4 flex-row items-center justify-center gap-1.5 rounded-xl border border-primary p-3"
+          className="mb-4 flex-row items-center justify-center gap-1.5 rounded-xl border border-action p-3"
           onPress={() => setShowInsight((v) => !v)}
         >
-          <Ionicons name="sparkles-outline" size={15} color={primary} />
-          <Text className="text-sm font-semibold text-primary">
+          <Ionicons name="sparkles-outline" size={15} color={colors.ink} />
+          <Text className="text-sm font-semibold text-ink">
             {showInsight ? 'Sembunyikan Tren' : 'Lihat Tren'}
           </Text>
         </Pressable>

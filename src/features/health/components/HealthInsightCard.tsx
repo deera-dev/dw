@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
+import { Text } from '../../../shared/ui/Text'
 import {
   useRecentBloodPressureAllProfiles,
   useRecentSmokingAllProfiles,
@@ -14,7 +15,6 @@ export default function HealthInsightCard() {
   const { data: weightLogs = [] } = useRecentWeightLogsAllProfiles()
   const { data: bpLogs = [] } = useRecentBloodPressureAllProfiles()
   const { data: smokingLogs = [] } = useRecentSmokingAllProfiles()
-  const { primaryDark } = useThemeVars()
 
   const insights = profiles.map((p) =>
     computeHealthInsightForPerson(
@@ -26,18 +26,16 @@ export default function HealthInsightCard() {
   )
 
   return (
-    <View className="mb-4 rounded-2xl bg-primary-soft p-4">
+    <View className="mb-4 rounded-2xl bg-line p-4">
       <View className="mb-2 flex-row items-center gap-1.5">
-        <Ionicons name="sparkles-outline" size={16} color={primaryDark} />
-        <Text className="text-sm font-bold text-primary-dark">
-          Ringkasan Tren Kesehatan
-        </Text>
+        <Ionicons name="sparkles-outline" size={16} color={colors.ink} />
+        <Text className="text-sm font-bold text-ink">Ringkasan Tren Kesehatan</Text>
       </View>
 
       {insights.map((insight, idx) => (
         <View
           key={insight.name}
-          className={`mb-2 pb-2 ${idx < insights.length - 1 ? 'border-b border-primary/10' : ''}`}
+          className={`mb-2 pb-2 ${idx < insights.length - 1 ? 'border-b border-line' : ''}`}
         >
           <Text className="mb-1 text-xs font-semibold capitalize text-ink">
             {insight.name}
@@ -66,7 +64,7 @@ export default function HealthInsightCard() {
         </View>
       ))}
 
-      <Text className="mt-2 text-[10px] italic text-subtle">
+      <Text className="mt-2 text-[10px] italic text-faint">
         Dihitung otomatis dari data yang kalian catat sendiri, dibandingkan standar umum
         (BMI, tensi) — bukan pengganti nasihat dokter.
       </Text>

@@ -1,7 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { useState } from 'react'
-import { Platform, Pressable, Text, TextInput, View } from 'react-native'
+import { Platform, Pressable, View } from 'react-native'
 import { toDateKey } from '../lib/localDate'
+import { colors } from '../theme/colors'
+import { Text, TextInput } from './Text'
 
 type DatePickerFieldProps = {
   value: string
@@ -28,9 +30,9 @@ export default function DatePickerField({
   if (Platform.OS === 'web') {
     return (
       <TextInput
-        style={{ color: '#EDEDED' }}
-        placeholderTextColor="#8A8D94"
-        className={`rounded-xl border border-border p-3 text-sm ${className}`}
+        style={{ color: colors.ink }}
+        placeholderTextColor={colors.faint}
+        className={`rounded-xl border border-line p-3 text-sm ${className}`}
         placeholder={`${placeholder} (YYYY-MM-DD)`}
         value={value}
         onChangeText={onChange}
@@ -41,10 +43,10 @@ export default function DatePickerField({
   return (
     <View>
       <Pressable
-        className={`flex-row items-center justify-between rounded-xl border border-border p-3 ${className}`}
+        className={`flex-row items-center justify-between rounded-xl border border-line p-3 ${className}`}
         onPress={() => setShow(true)}
       >
-        <Text className={`text-sm ${value ? 'text-ink' : 'text-subtle'}`}>
+        <Text className={`text-sm ${value ? 'text-ink' : 'text-faint'}`}>
           {value ? formatDateID(value) : placeholder}
         </Text>
       </Pressable>

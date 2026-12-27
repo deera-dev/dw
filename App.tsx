@@ -8,29 +8,26 @@ import { KeyboardAvoidingView, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { queryClient } from './src/app/queryClient'
 import RootNavigator from './src/app/RootNavigator'
-import { useAuthStore } from './src/features/auth/store/authStore'
+import { useAuthStore } from './src/shared/auth/authStore'
 import { useKeyboardBehavior } from './src/shared/hooks/useKeyboardBehavior'
-import { applyGlobalFonts } from './src/shared/theme/globalFonts'
-import { darkPalette } from './src/shared/theme/theme'
+import { colors } from './src/shared/theme/colors'
 
 export default function App() {
   const init = useAuthStore((s) => s.init)
   const keyboardBehavior = useKeyboardBehavior()
   const [fontsLoaded] = useFonts({
-    RealisticNature: require('./assets/fonts/RealisticNature.otf'),
-    Sleggie: require('./assets/fonts/Sleggie.ttf'),
+    SchibstedGrotesk_400Regular: require('./assets/fonts/SchibstedGrotesk_400Regular.ttf'),
+    SchibstedGrotesk_500Medium: require('./assets/fonts/SchibstedGrotesk_500Medium.ttf'),
+    SchibstedGrotesk_700Bold: require('./assets/fonts/SchibstedGrotesk_700Bold.ttf'),
+    SchibstedGrotesk_800ExtraBold: require('./assets/fonts/SchibstedGrotesk_800ExtraBold.ttf'),
   })
 
   useEffect(() => {
     init()
   }, [init])
 
-  useEffect(() => {
-    if (fontsLoaded) applyGlobalFonts()
-  }, [fontsLoaded])
-
   if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: darkPalette.surface }} />
+    return <View style={{ flex: 1, backgroundColor: colors.surface }} />
   }
 
   return (

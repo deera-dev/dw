@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useState } from 'react'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import {
   BP_CATEGORY_LABEL,
@@ -9,8 +10,9 @@ import {
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { messages } from '../../../shared/messages'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
-import { useAuthStore } from '../../auth/store/authStore'
+import { Text, TextInput } from '../../../shared/ui/Text'
 import {
   useAddBloodPressureLog,
   useBloodPressureHistory,
@@ -54,7 +56,7 @@ function ProfileBpCard({ profile, logs }: { profile: Profile; logs: BpLog[] }) {
     return (
       <View className="mb-2.5 rounded-xl bg-surface p-3">
         <Text className="text-sm font-semibold capitalize text-ink">{profile.name}</Text>
-        <Text className="mt-0.5 text-xs text-subtle">Belum ada catatan.</Text>
+        <Text className="mt-0.5 text-xs text-faint">Belum ada catatan.</Text>
       </View>
     )
   }
@@ -86,7 +88,7 @@ function ProfileBpCard({ profile, logs }: { profile: Profile; logs: BpLog[] }) {
                   ) : null}
                 </Text>
                 <View className="flex-row items-center gap-1.5">
-                  <Text className="text-[10px] text-subtle">
+                  <Text className="text-[10px] text-faint">
                     {formatTime(log.recorded_at)}
                   </Text>
                   <Text
@@ -101,7 +103,7 @@ function ProfileBpCard({ profile, logs }: { profile: Profile; logs: BpLog[] }) {
         </View>
       ) : (
         <View className="mt-1.5 flex-row items-center justify-between">
-          <Text className="text-base font-bold text-subtle">
+          <Text className="text-base font-bold text-faint">
             {latest.systolic}/{latest.diastolic}
           </Text>
           <Text
@@ -197,20 +199,20 @@ export default function BloodPressureSection() {
   }
 
   return (
-    <View className="mb-4 rounded-2xl bg-card p-4">
+    <View className="mb-4 rounded-2xl bg-raised p-4">
       <View className="mb-3 flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
-          <Ionicons name="pulse-outline" size={16} color="#9AA0A8" />
+          <Ionicons name="pulse-outline" size={16} color={colors.muted} />
           <Text className="text-base font-bold text-ink">Tensi Darah</Text>
         </View>
         <Pressable onPress={openAddForm}>
-          <Text className="text-xs font-semibold text-primary">
+          <Text className="text-xs font-semibold text-ink">
             {showForm ? 'Batal' : '+ Catat'}
           </Text>
         </Pressable>
       </View>
 
-      <Text className="mb-3 text-[11px] text-subtle">
+      <Text className="mb-3 text-[11px] text-faint">
         Bisa dicatat berkali-kali sehari (mis. pagi & malam) — semua catatan hari ini
         ditampilkan.
       </Text>
@@ -221,30 +223,30 @@ export default function BloodPressureSection() {
       )}
 
       {showForm && (
-        <View className="mt-1 border-t border-border pt-3">
+        <View className="mt-1 border-t border-line pt-3">
           <View className="mb-3 flex-row gap-2">
             <TextInput
-              style={{ color: '#EDEDED' }}
-              placeholderTextColor="#8A8D94"
-              className="flex-1 rounded-xl border border-border p-3 text-sm text-ink"
+              style={{ color: colors.ink }}
+              placeholderTextColor={colors.faint}
+              className="flex-1 rounded-xl border border-line p-3 text-sm text-ink"
               placeholder="Sistol"
               keyboardType="number-pad"
               value={systolic}
               onChangeText={setSystolic}
             />
             <TextInput
-              style={{ color: '#EDEDED' }}
-              placeholderTextColor="#8A8D94"
-              className="flex-1 rounded-xl border border-border p-3 text-sm text-ink"
+              style={{ color: colors.ink }}
+              placeholderTextColor={colors.faint}
+              className="flex-1 rounded-xl border border-line p-3 text-sm text-ink"
               placeholder="Diastol"
               keyboardType="number-pad"
               value={diastolic}
               onChangeText={setDiastolic}
             />
             <TextInput
-              style={{ color: '#EDEDED' }}
-              placeholderTextColor="#8A8D94"
-              className="flex-1 rounded-xl border border-border p-3 text-sm text-ink"
+              style={{ color: colors.ink }}
+              placeholderTextColor={colors.faint}
+              className="flex-1 rounded-xl border border-line p-3 text-sm text-ink"
               placeholder="Nadi (opsional)"
               keyboardType="number-pad"
               value={pulse}
@@ -252,11 +254,11 @@ export default function BloodPressureSection() {
             />
           </View>
           <Pressable
-            className="items-center rounded-xl bg-primary p-3"
+            className="items-center rounded-xl bg-action p-3"
             onPress={handleSave}
             disabled={saving}
           >
-            <Text className="font-semibold text-white">
+            <Text className="font-semibold text-on-action">
               {saving ? 'Menyimpan...' : editingId ? 'Update' : 'Simpan'}
             </Text>
           </Pressable>
@@ -264,7 +266,7 @@ export default function BloodPressureSection() {
       )}
 
       {myHistory.length > 0 && (
-        <View className="mt-3 border-t border-border pt-2">
+        <View className="mt-3 border-t border-line pt-2">
           <Text className="mb-1.5 text-xs font-semibold text-muted">Riwayat kamu</Text>
           {myHistory.slice(0, 6).map((log) => (
             <Pressable
@@ -290,7 +292,7 @@ export default function BloodPressureSection() {
                   }
                   className="p-1"
                 >
-                  <Ionicons name="trash-outline" size={14} color="#E5766D" />
+                  <Ionicons name="trash-outline" size={14} color={colors.danger} />
                 </Pressable>
               </View>
             </Pressable>
@@ -298,7 +300,7 @@ export default function BloodPressureSection() {
         </View>
       )}
 
-      <Text className="mt-3 text-[10px] italic text-subtle">
+      <Text className="mt-3 text-[10px] italic text-faint">
         Kategori berdasarkan acuan umum AHA/Kemenkes, bukan diagnosis — kalau angka
         mencurigakan, tetap konsultasi ke dokter.
       </Text>

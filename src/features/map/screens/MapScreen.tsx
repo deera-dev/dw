@@ -7,22 +7,22 @@ import Mapbox, {
   PointAnnotation,
 } from '@rnmapbox/maps'
 import { useEffect, useMemo, useState } from 'react'
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native'
+import { Linking, Pressable, ScrollView, View } from 'react-native'
+import { useAuthStore } from '../../../shared/auth/authStore'
 import { useProfilesList, useProfilesMap } from '../../../shared/hooks/useProfiles'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
 import { describeError } from '../../../shared/lib/describeError'
 import { distanceMeters, formatDurationShort } from '../../../shared/lib/geo'
 import { messages } from '../../../shared/messages'
-import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
+import Button from '../../../shared/ui/Button'
 import Card from '../../../shared/ui/Card'
 import EmptyState from '../../../shared/ui/EmptyState'
-import Fab from '../../../shared/ui/Fab'
 import FadeIn from '../../../shared/ui/FadeIn'
-import ScreenHeader from '../../../shared/ui/ScreenHeader'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
+import { Text } from '../../../shared/ui/Text'
 import ToggleSwitch from '../../../shared/ui/ToggleSwitch'
-import { useAuthStore } from '../../auth/store/authStore'
 import AddPlaceModal from '../components/AddPlaceModal'
 import {
   categoryIcon,
@@ -30,7 +30,6 @@ import {
   PLACE_CATEGORIES,
   type PlaceCategory,
 } from '../constants'
-import { useLocationWatcher } from '../hooks/useLocationWatcher'
 import {
   useAllLocations,
   useDeleteSavedPlace,
@@ -95,9 +94,9 @@ function PersonMarker({
             height: 34,
             width: 34,
             borderRadius: 17,
-            backgroundColor: driving ? '#2C2F36' : color,
+            backgroundColor: driving ? colors.line : color,
             borderWidth: 3,
-            borderColor: driving ? color : '#fff',
+            borderColor: driving ? color : colors.ink,
             alignItems: 'center',
             justifyContent: 'center',
             shadowColor: '#000',
@@ -118,7 +117,7 @@ function PersonMarker({
             paddingVertical: 2,
           }}
         >
-          <Text style={{ fontSize: 10, fontWeight: '700', color: '#EDEDED' }}>
+          <Text className="font-bold text-[12px]">
             {label}
             {driving ? ' 🚗' : stay?.icon && stay.icon !== '📍' ? ` ${stay.icon}` : ''}
           </Text>
@@ -158,8 +157,8 @@ function TogetherStatusCard({
     return (
       <Card className="mx-4 mb-2">
         <View className="flex-row items-center gap-2">
-          <Ionicons name="location-outline" size={16} color="#8A8D94" />
-          <Text className="flex-1 text-xs text-subtle">
+          <Ionicons name="location-outline" size={16} color={colors.faint} />
+          <Text className="flex-1 text-xs text-faint">
             Belum ada yang membagikan lokasi — nyalakan toggle di atas biar pasangan bisa
             lihat posisimu.
           </Text>
@@ -174,7 +173,7 @@ function TogetherStatusCard({
       new Date(partnerLocation.arrived_at).getTime(),
     )
     return (
-      <Card className="mx-4 mb-2 border-l-4 border-primary">
+      <Card className="mx-4 mb-2 border-l-4 border-action">
         <View className="flex-row items-center gap-2">
           <Text className="text-lg">💑</Text>
           <Text className="flex-1 text-sm font-bold text-ink">Kalian lagi bareng!</Text>
@@ -183,13 +182,13 @@ function TogetherStatusCard({
           Sudah bareng sekitar {formatDurationShort(nowTick - togetherSinceMs)} di sekitar
           sini.
         </Text>
-        <Text className="mt-0.5 text-[10px] text-subtle">
+        <Text className="mt-0.5 text-[10px] text-faint">
           Jarak antara kalian ~{formatDistance(distance)} · update terakhir{' '}
           {formatLastSeen(myLocation.updated_at)} &{' '}
           {formatLastSeen(partnerLocation.updated_at)}
         </Text>
         {(isDriving(myLocation) || isDriving(partnerLocation)) && (
-          <Text className="mt-0.5 text-[10px] text-subtle">
+          <Text className="mt-0.5 text-[10px] text-faint">
             🚗{' '}
             {[isDriving(myLocation) && myName, isDriving(partnerLocation) && partnerName]
               .filter(Boolean)
@@ -213,7 +212,7 @@ function TogetherStatusCard({
           <View key={name} className="flex-row items-center justify-between py-1">
             <Text className="text-sm text-ink">{name}</Text>
             {loc?.is_sharing ? (
-              <Text className="text-right text-[10px] text-subtle">
+              <Text className="text-right text-[10px] text-faint">
                 {driving
                   ? '🚗 Sedang di jalan'
                   : `${stay?.icon ?? '📍'} ${stay?.text ?? 'Di sini'} sejak ${formatDurationShort(
@@ -222,7 +221,7 @@ function TogetherStatusCard({
                 · update {formatLastSeen(loc.updated_at)}
               </Text>
             ) : (
-              <Text className="text-[10px] text-subtle">
+              <Text className="text-[10px] text-faint">
                 {loc
                   ? `Sharing nonaktif · terakhir ${formatLastSeen(loc.updated_at)}`
                   : 'Belum pernah share lokasi'}
@@ -232,7 +231,7 @@ function TogetherStatusCard({
         )
       })}
       {distance !== null && (
-        <Text className="mt-1.5 text-[10px] text-subtle">
+        <Text className="mt-1.5 text-[10px] text-faint">
           Terpisah sekitar {formatDistance(distance)} satu sama lain.
         </Text>
       )}
@@ -253,7 +252,11 @@ function PlaceListItem({
       <View className="flex-row items-start justify-between">
         <View className="flex-1 pr-3">
           <View className="flex-row items-center gap-1.5">
-            <Ionicons name={categoryIcon(place.category)} size={14} color="#8A8D94" />
+            <Ionicons
+              name={categoryIcon(place.category)}
+              size={14}
+              color={colors.faint}
+            />
             <Text className="text-xs font-semibold text-muted">
               {categoryLabel(place.category)}
             </Text>
@@ -262,7 +265,7 @@ function PlaceListItem({
           {place.notes && (
             <Text className="mt-0.5 text-xs text-muted">{place.notes}</Text>
           )}
-          <Text className="mt-1 text-[10px] text-subtle">
+          <Text className="mt-1 text-[10px] text-faint">
             disimpan {profiles[place.created_by] ?? '—'}
           </Text>
         </View>
@@ -271,14 +274,14 @@ function PlaceListItem({
           className="p-1"
           onPress={() => onDelete(place.id, place.name)}
         >
-          <Ionicons name="trash-outline" size={16} color="#E5766D" />
+          <Ionicons name="trash-outline" size={16} color={colors.danger} />
         </Pressable>
       </View>
       <Pressable
-        className="mt-3 flex-row items-center justify-center gap-1.5 rounded-xl border border-border p-2.5"
+        className="mt-3 flex-row items-center justify-center gap-1.5 rounded-xl border border-line p-2.5"
         onPress={() => openInMaps(place.latitude, place.longitude, place.name)}
       >
-        <Ionicons name="navigate-outline" size={14} color="#9AA0A8" />
+        <Ionicons name="navigate-outline" size={14} color={colors.muted} />
         <Text className="text-xs font-semibold text-ink">Buka di Peta</Text>
       </Pressable>
     </Card>
@@ -290,7 +293,6 @@ export default function MapScreen() {
   const userId = session?.user.id ?? ''
   const profiles = useProfilesList()
   const profilesMap = useProfilesMap()
-  const { primary } = useThemeVars()
 
   const { data: locations = [] } = useAllLocations()
   const { data: places = [] } = useSavedPlaces()
@@ -311,8 +313,6 @@ export default function MapScreen() {
   const partnerLocationRow = locations.find((l) => l.profile_id !== userId)
   const partnerLocation = partnerLocationRow?.is_sharing ? partnerLocationRow : undefined
   const isSharing = myLocation?.is_sharing ?? false
-
-  useLocationWatcher(userId, isSharing)
 
   const filteredPlaces = useMemo(
     () =>
@@ -346,14 +346,6 @@ export default function MapScreen() {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="px-4 pt-4">
-        <ScreenHeader
-          icon="map"
-          title="Peta Berdua"
-          subtitle="Lokasi realtime & tempat favorit"
-        />
-      </View>
-
       <Card className="mx-4 mb-2 flex-row items-center justify-between">
         <View className="flex-1 pr-3">
           <Text className="text-sm font-semibold text-ink">Bagikan lokasi saya</Text>
@@ -396,13 +388,13 @@ export default function MapScreen() {
       >
         <Pressable
           className={`shrink-0 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${
-            categoryFilter === 'semua' ? 'border-primary bg-primary' : 'border-border'
+            categoryFilter === 'semua' ? 'border-action bg-action' : 'border-line'
           }`}
           onPress={() => setCategoryFilter('semua')}
         >
           <Text
             numberOfLines={1}
-            className={`text-xs font-semibold ${categoryFilter === 'semua' ? 'text-white' : 'text-ink'}`}
+            className={`text-xs font-semibold ${categoryFilter === 'semua' ? 'text-on-action' : 'text-ink'}`}
           >
             Semua
           </Text>
@@ -411,18 +403,18 @@ export default function MapScreen() {
           <Pressable
             key={c.value}
             className={`shrink-0 flex-row items-center gap-1.5 rounded-full border px-3 py-2 ${
-              categoryFilter === c.value ? 'border-primary bg-primary' : 'border-border'
+              categoryFilter === c.value ? 'border-action bg-action' : 'border-line'
             }`}
             onPress={() => setCategoryFilter(c.value)}
           >
             <Ionicons
               name={c.icon}
               size={13}
-              color={categoryFilter === c.value ? '#fff' : '#8A8D94'}
+              color={categoryFilter === c.value ? colors['on-action'] : colors.faint}
             />
             <Text
               numberOfLines={1}
-              className={`text-xs font-semibold ${categoryFilter === c.value ? 'text-white' : 'text-ink'}`}
+              className={`text-xs font-semibold ${categoryFilter === c.value ? 'text-on-action' : 'text-ink'}`}
             >
               {c.label}
             </Text>
@@ -444,7 +436,7 @@ export default function MapScreen() {
                 {myLocation?.is_sharing && (
                   <PersonMarker
                     coordinate={[myLocation.longitude, myLocation.latitude]}
-                    color={primary}
+                    color={colors.ink}
                     label={`${profilesMap[userId] ?? 'Saya'} (kamu)`}
                     driving={isDriving(myLocation)}
                     stay={describeStay(myLocation, places, nowTick)}
@@ -466,7 +458,7 @@ export default function MapScreen() {
                 {partnerLocation && (
                   <PersonMarker
                     coordinate={[partnerLocation.longitude, partnerLocation.latitude]}
-                    color="#E5766D"
+                    color={colors.danger}
                     label={profilesMap[partnerLocation.profile_id] ?? 'Pasangan'}
                     driving={isDriving(partnerLocation)}
                     stay={describeStay(partnerLocation, places, nowTick)}
@@ -499,9 +491,9 @@ export default function MapScreen() {
                         height: 24,
                         width: 24,
                         borderRadius: 12,
-                        backgroundColor: '#1B1E24',
+                        backgroundColor: colors.raised,
                         borderWidth: 2,
-                        borderColor: primary,
+                        borderColor: colors.ink,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
@@ -509,7 +501,7 @@ export default function MapScreen() {
                       <Ionicons
                         name={categoryIcon(place.category)}
                         size={12}
-                        color={primary}
+                        color={colors.ink}
                       />
                     </View>
                     <Callout title={place.name} />
@@ -517,7 +509,7 @@ export default function MapScreen() {
                 ))}
               </MapView>
             </View>
-            <Text className="mt-2 text-center text-[10px] text-subtle">
+            <Text className="mt-2 text-center text-[10px] text-faint">
               Ketuk pin tempat untuk membuka arah di Google Maps.
             </Text>
           </View>
@@ -532,7 +524,7 @@ export default function MapScreen() {
                   Posisi Terkini
                 </Text>
                 {locations.length === 0 && (
-                  <Text className="text-xs italic text-subtle">
+                  <Text className="text-xs italic text-faint">
                     Belum ada yang membagikan lokasi.
                   </Text>
                 )}
@@ -544,7 +536,7 @@ export default function MapScreen() {
                     <Text className="text-sm text-ink">
                       {profilesMap[loc.profile_id] ?? '—'}
                     </Text>
-                    <Text className="text-xs text-subtle">
+                    <Text className="text-xs text-faint">
                       {loc.is_sharing
                         ? `Aktif · ${formatLastSeen(loc.updated_at)}`
                         : 'Sharing nonaktif'}
@@ -556,10 +548,7 @@ export default function MapScreen() {
 
             {filteredPlaces.length === 0 ? (
               <Card className="mb-3">
-                <EmptyState
-                  icon="location-outline"
-                  text="Belum ada tempat tersimpan di kategori ini."
-                />
+                <EmptyState text="Belum ada tempat tersimpan di kategori ini." />
               </Card>
             ) : (
               filteredPlaces.map((place) => (
@@ -574,7 +563,11 @@ export default function MapScreen() {
         )}
       </FadeIn>
 
-      <Fab onPress={() => setAddModalVisible(true)} />
+      <Button
+        className="mx-5 my-3"
+        label={messages.actions.addPlace}
+        onPress={() => setAddModalVisible(true)}
+      />
 
       <AddPlaceModal
         visible={addModalVisible}

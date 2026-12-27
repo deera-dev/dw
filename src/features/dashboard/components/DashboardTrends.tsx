@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import Card from '../../../shared/ui/Card'
+import { Text } from '../../../shared/ui/Text'
 import { useMonthlySummary } from '../../finance/hooks/useFinance'
 import { useRecentWeightLogsAllProfiles } from '../../health/hooks/useHealth'
 
@@ -31,7 +32,7 @@ function ExpenseTrendChart() {
 
   if (months.length === 0) {
     return (
-      <Text className="py-4 text-center text-xs text-subtle">
+      <Text className="py-4 text-center text-xs text-faint">
         Belum ada data pengeluaran.
       </Text>
     )
@@ -47,11 +48,8 @@ function ExpenseTrendChart() {
         return (
           <View key={month} className="flex-1 items-center">
             <Text className="mb-1 text-[9px] text-muted">{formatRupiahShort(total)}</Text>
-            <View
-              className="w-full rounded-md bg-primary-soft"
-              style={{ height: heightPct }}
-            />
-            <Text className="mt-1 text-[9px] capitalize text-subtle">
+            <View className="w-full rounded-md bg-line" style={{ height: heightPct }} />
+            <Text className="mt-1 text-[9px] capitalize text-faint">
               {formatMonthShort(month)}
             </Text>
           </View>
@@ -72,7 +70,7 @@ function WeightTrendMini({
     return (
       <View className="flex-1">
         <Text className="mb-1 text-xs font-semibold capitalize text-ink">{name}</Text>
-        <Text className="text-[10px] text-subtle">Belum ada catatan.</Text>
+        <Text className="text-[10px] text-faint">Belum ada catatan.</Text>
       </View>
     )
   }
@@ -90,7 +88,7 @@ function WeightTrendMini({
           return (
             <View
               key={w.id}
-              className="flex-1 rounded-sm bg-primary-dark"
+              className="flex-1 rounded-sm bg-muted"
               style={{ height: heightPct }}
             />
           )
