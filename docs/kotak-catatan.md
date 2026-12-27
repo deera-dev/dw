@@ -50,7 +50,7 @@ Memakai tombol mikrofon di papan ketik HP, bukan tombol sendiri. Dicek 27 Desemb
 ## AI
 - Dipanggil dari Edge Function, hanya untuk akun Denny dan Wulan. Kuncinya rahasia di Supabase, tidak pernah sampai ke HP.
 - Yang dikirim: kalimatnya, tanggal dan jam, dan dua nama. Tidak ada saldo, akun, riwayat, atau data lain.
-- Menunggu paling lama 8 detik. Lewat itu, putus, atau saldo habis: kalimatnya disimpan sebagai catatan dan bisa ditaruh nanti. Catatan sederhana tetap jalan.
+- Menunggu paling lama 20 detik. Lewat itu, putus, atau saldo habis: kalimatnya disimpan sebagai catatan dan bisa ditaruh nanti. Catatan sederhana tetap jalan.
 - Paling banyak 500 huruf per catatan dan 100 panggilan per hari berdua.
 - Penyedia dan modelnya diatur di server, jadi bisa diganti tanpa mengubah aplikasi.
 

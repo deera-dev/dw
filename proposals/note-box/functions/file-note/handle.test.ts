@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import type { NoteAnswer } from './answer.ts'
 import { type Helpers, handleNote } from './handle.ts'
+import { ModelRefusedError } from './model-refused.ts'
 
 const answer: NoteAnswer = { items: [{ kind: 'unplaced', quote: 'ketemu teman' }] }
 
@@ -73,4 +74,15 @@ test('a model that fails is reported without its details', async () => {
   const response = await handleNote(post(sample), helpers)
   expect(response.status).toBe(503)
   expect(await response.json()).toEqual({ problem: 'unavailable' })
+})
+
+test('a request that the model refuses says which code it gave', async () => {
+  const helpers = createHelpers({
+    askModel: async () => {
+      throw new ModelRefusedError(401)
+    },
+  })
+  const response = await handleNote(post(sample), helpers)
+  expect(response.status).toBe(502)
+  expect(await response.json()).toEqual({ problem: 'refused', code: 401 })
 })
