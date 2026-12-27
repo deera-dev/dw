@@ -4,6 +4,7 @@ import { AmountField } from '@/shared/ui/amount-field'
 import { Button } from '@/shared/ui/button'
 import { Field } from '@/shared/ui/field'
 import { FormMessage } from '@/shared/ui/form-message'
+import { goToNextField } from '@/shared/ui/next-field'
 import { CategoryField } from '../category-field'
 import { useCategorySuggestions } from '../use-category-suggestions'
 import { useAllTransactions } from '../use-finance'
@@ -31,7 +32,12 @@ export function AskForm({ start, onAsk }: AskFormProps) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4 px-gutter pb-8">
+    <form
+      onSubmit={submit}
+      onKeyDown={goToNextField}
+      noValidate
+      className="flex flex-col gap-4 px-gutter pb-8"
+    >
       <Field
         label={messages.assistant.what}
         autoComplete="off"

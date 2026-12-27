@@ -82,7 +82,16 @@ Schibsted Grotesk (lisensi OFL), ikut dibundel. Tanpa `tabular-nums`, karena tit
 - Yang menempel di atas tab memakai `above-tabs`. Jangan menulis jaraknya sendiri.
 
 ## Beranda
-Urut dari yang perlu diketahui: hari ini (pengingat, lalu makan), minum, uang, catat cepat, berat badan, lalu kotak catatan yang menempel di bawah. Judulnya hari dan tanggal, tanpa sapaan.
+Judulnya hari dan tanggal, tanpa sapaan. Bagian atasnya ikut jam (`src/app/home/day-ahead.tsx`), bagian bawahnya tetap: minum, uang, catat cepat, berat badan, lalu kotak catatan yang menempel di bawah.
+
+| Jam | Urutan bagian atas |
+|---|---|
+| sampai 11.00 | yang perlu diurus, lalu pengingat dan makan hari ini |
+| 11.00 sampai 15.00 | makan siang, yang masih akan datang, yang perlu diurus |
+| 15.00 sampai 19.00 | makan malam atau ajakan mengisi menunya, yang masih akan datang, yang perlu diurus |
+| mulai 19.00 | uang keluar hari ini, pengingat malam ini, besok, yang perlu diurus |
+
+Paling banyak tiga hal yang perlu diurus dan tiga pengingat. Sisanya satu baris yang membuka halamannya. Pengingat yang lewat setengah jam diringkas jadi jumlahnya.
 
 ## HP dan layar lebar
 - Dirancang untuk HP. Menu bawah ada di atas area aman iPhone.
