@@ -10,7 +10,6 @@ import { findRecords } from './find-records'
 import { type Group, useRecords } from './use-records'
 
 const SHOWN_AT_FIRST = 5
-const SUGGESTED = 6
 const text = messages.search
 
 function ResultGroup({
@@ -58,7 +57,7 @@ export function SearchPage() {
   const { groups, isGuess } = findRecords(records, query)
   const isEmpty = !query.trim()
   const shown: Group[] = isEmpty
-    ? [{ kind: 'features', results: features.slice(0, SUGGESTED) }]
+    ? [{ kind: 'features', results: features.slice(0, SHOWN_AT_FIRST) }]
     : groups
 
   function open({ href, overlay }: Result) {
