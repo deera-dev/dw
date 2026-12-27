@@ -23,9 +23,10 @@ export function useItemPrices() {
 export function useMealsAhead() {
   const now = useNow()
   const today = toDateKey(now)
-  const { data: meals = [] } = useMealPlans(today, addDays(today, DAYS_AHEAD))
-  const { data: recipes = [] } = useRecipes()
-  return { meals, recipes, now }
+  const { data: meals } = useMealPlans(today, addDays(today, DAYS_AHEAD))
+  const { data: recipes } = useRecipes()
+  const isReady = Boolean(meals && recipes)
+  return { meals: meals ?? [], recipes: recipes ?? [], now, isReady }
 }
 
 export function useShopping() {

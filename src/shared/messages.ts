@@ -98,6 +98,14 @@ export const messages = {
       putBack: 'Balikin',
       putBackItem: (title: string) => `Balikin ${title}`,
     },
+    help: {
+      fill: 'Isi bahannya',
+      filling: 'Sebentar',
+      fillFor: (menu: string) => `Isi bahan ${menu}`,
+      check: 'Diisi Claude buat dua orang. Cek dulu sebelum disimpan.',
+      missing: 'Menu ini belum ada bahannya',
+      unknown: 'Claude belum kenal masakan ini. Tulis bahannya sendiri ya.',
+    },
     draft: {
       title: 'Saran menu',
       source: 'Dari resep dan menu yang pernah kalian makan.',

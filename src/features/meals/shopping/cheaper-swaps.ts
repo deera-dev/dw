@@ -1,4 +1,5 @@
 import type { Tables } from '@/lib/database.types'
+import { recipeOf } from '../recipe-of'
 import { priceOf } from './estimate'
 import { splitIngredients } from './ingredients'
 import type { ItemPrice } from './prices-api'
@@ -44,14 +45,13 @@ function costOf(titles: string[], prices: ItemPrice[]): number {
 }
 
 function swapsFor(meal: Meal, { meals, recipes, items, prices }: Kitchen) {
-  const recipeOf = ({ recipe_id: id }: Meal) => recipes.find((recipe) => recipe.id === id)
-  const planned = new Set(meals.map(({ recipe_id: id }) => id))
+  const planned = new Set(meals.map((other) => recipeOf(other, recipes)?.id))
   const known = new Set(items.map(({ title }) => thingOf(title)))
-  const current = keysOf(recipeOf(meal))
+  const current = keysOf(recipeOf(meal, recipes))
   const neededElsewhere = new Set(
     meals
       .filter(({ id }) => id !== meal.id)
-      .flatMap((other) => [...keysOf(recipeOf(other))]),
+      .flatMap((other) => [...keysOf(recipeOf(other, recipes))]),
   )
   const onlyForThis = items.filter(
     ({ title, is_done, cleared_at }) =>

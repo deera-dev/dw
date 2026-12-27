@@ -7,10 +7,10 @@ import { shrinkPicture } from '@/features/capture/shrink-picture'
 import { fetchTransfers } from '@/features/finance/api'
 import { fetchShoppingItems } from '@/features/meals/shopping/api'
 import type { AiFailure } from '@/lib/ask-claude'
+import { describeAiFailure } from '@/shared/describe-ai-failure'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { queryKeys } from '@/shared/query-keys'
-import { describeFailure } from './describe-failure'
 import { findSame } from './match-record'
 import { type ReceiptBooks, toReceiptLines } from './receipt-lines'
 import { addReceiptLines, useReceiptStore } from './receipt-store'
@@ -56,7 +56,7 @@ function describeOutcomes(outcomes: Outcome[], tooMany: boolean): string | null 
     [failed.length, text.notRead],
   ]
   const said = counts.flatMap(([count, say]) => (count > 0 ? say(count) : []))
-  if (failed[0]) said.push(describeFailure(failed[0]))
+  if (failed[0]) said.push(describeAiFailure(failed[0]))
   if (tooMany) said.push(text.tooMany(MOST_PICTURES))
   return said.join(' ') || null
 }

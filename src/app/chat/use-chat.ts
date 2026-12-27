@@ -6,10 +6,10 @@ import { readNote } from '@/features/capture/read-note'
 import { readWish } from '@/features/capture/read-wish'
 import { fetchPlan } from '@/features/finance/plan/api'
 import type { AiFailure } from '@/lib/ask-claude'
+import { describeAiFailure } from '@/shared/describe-ai-failure'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
 import { usePeople } from '@/shared/use-people'
-import { describeFailure } from '../capture/describe-failure'
 import { useNoteLines } from '../capture/use-note-lines'
 import { useSaving } from '../capture/use-saving'
 import { answerKnown } from './answer-known'
@@ -98,7 +98,7 @@ export function useChat() {
     return {
       from: 'jejen',
       mood: 'thinking',
-      say: [describeFailure(failure)],
+      say: [describeAiFailure(failure)],
       hasFailed: true,
     }
   }
