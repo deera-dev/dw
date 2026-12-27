@@ -21,11 +21,18 @@ export type ChecklistActions = {
 type ChecklistProps = {
   title: string
   items: ChecklistItem[] | undefined
-  commonItems: readonly string[]
+  commonItems?: readonly string[]
+  newItemLabel?: string
   actions: ChecklistActions
 }
 
-export function Checklist({ title, items, commonItems, actions }: ChecklistProps) {
+export function Checklist({
+  title,
+  items,
+  commonItems = [],
+  newItemLabel = messages.checklist.newItem,
+  actions,
+}: ChecklistProps) {
   const { overlay, open, close } = useOverlay()
   const [newTitle, setNewTitle] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
@@ -82,7 +89,7 @@ export function Checklist({ title, items, commonItems, actions }: ChecklistProps
         <div className="flex items-center gap-2">
           <Field
             className="flex-1"
-            label={messages.checklist.newItem}
+            label={newItemLabel}
             autoComplete="off"
             value={newTitle}
             onChange={({ target }) => setNewTitle(target.value)}
@@ -91,7 +98,7 @@ export function Checklist({ title, items, commonItems, actions }: ChecklistProps
             {messages.checklist.add}
           </button>
         </div>
-        {items?.length === 0 ? (
+        {items?.length === 0 && commonItems.length > 0 ? (
           <Button
             quiet
             disabled={busy}

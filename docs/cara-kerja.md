@@ -22,7 +22,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Pindah antar bagian Uang tidak menambah riwayat, supaya kembali tidak perlu ditekan berkali-kali.
 
 ## Cari
-- Halaman `/search` mencari di data yang sudah diambil layar lain, jadi tidak ada permintaan khusus ke database. Transaksi yang dicari adalah yang tampil di halaman Transaksi.
+- Halaman `/search` mencari di data yang sudah diambil layar lain, jadi tidak ada permintaan khusus ke database. Transaksi yang dicari adalah semua transaksi, sama dengan halaman Transaksi.
 - Semua kata harus cocok. Kalau tidak ada yang cocok, dicari yang beda satu huruf dan ditulis bahwa itu tebakan. Angka tidak pernah ditebak.
 - Halaman atau formulir baru didaftarkan di `src/app/search/features.ts` dan kata lainnya di `messages.search.features`. Data baru di `use-records.ts`.
 - Yang dicari ikut di alamatnya, jadi tombol kembali membuka hasil yang tadi.
@@ -42,6 +42,8 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Saldo akun = saldo awal + uang masuk - uang keluar. Tidak disimpan sebagai angka, supaya selalu cocok dengan daftar transaksi.
 - Sisa uang, sisa bulan ini, dan semua akun adalah tiga angka berbeda. Artinya di `glossary.md`.
 - Tanggal transaksi baru dikirim dari HP. Kalau diserahkan ke database, transaksi sebelum jam 07.00 bisa masuk ke hari kemarin.
+- Halaman Transaksi memuat semua transaksi, tapi yang digambar 60 dulu supaya tetap ringan. Cari, saring, dan urutkan berlaku untuk semuanya, aturannya di `record-search.ts`.
+- Kalau diurutkan dari jumlahnya, daftar tidak dibagi per hari. Harinya ditulis di tiap baris.
 - Akun yang terisi sendiri di formulir adalah akun yang terakhir dipakai orang itu.
 - Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
 - Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
@@ -57,6 +59,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Bulan yang mulai tanggal 15 ke atas memakai nama bulan sesudahnya. Mulai tanggal 25 berarti "Januari" adalah 25 Desember sampai 24 Januari.
 - Mengatur awal bulan menanyakan uang yang ada sekarang. Uang awalnya dihitung mundur dari situ, supaya transaksi yang sudah tercatat bulan ini tidak terhitung dua kali.
 - Tagihan dianggap lunas begitu ada pengeluaran di posnya bulan itu.
+- Tambah pos sebelum rencananya ada membuka "Atur awal bulan" dulu, karena pos butuh uang awal.
 
 ## Catatan uang yang masuk sendiri
 - Semua yang tidak diketik di formulir transaksi lewat satu fungsi, `record_money_entry`. Kotak catatan, email, dan notifikasi tidak menulis ke `transactions` sendiri.
@@ -76,14 +79,28 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Membeli lewat asisten memakai `record_money_entry` juga, jadi email bank yang datang sesudahnya digabung, bukan tercatat dua kali.
 - Batas setuju berdua dijaga `record_purchase` di database. Mencatat belanja biasa tidak melewatinya, karena uangnya sudah keluar.
 - Yang menyetujui harus orang yang satunya, bukan yang bertanya.
+- Uang jalan-jalan diambil dari pos yang memuat kategori "Jalan-Jalan", kategori yang juga dipakai waktu rencananya selesai. Semua rencana memakai pos yang sama. Yang disarankan tiap bulan = kurangnya dibagi berapa kali lagi uang dibagi sebelum berangkat.
+- Tanggal penting tampil di Beranda sejak 30 hari sebelumnya, jalan-jalan dan kontrol dokter sejak 14 hari. Paling banyak tiga. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
 
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
 - Aplikasi Android lama tidak mengenalnya. Di sana saldo per akun bisa beda, tapi pengeluaran dan jumlah semuanya tetap benar.
 
+## Email bank
+- Worker-nya di `workers/bank-mail`, cara memasangnya di `docs/pasang-email-bank.md`.
+- Worker membaca email, membuang isinya, lalu mengirim jumlah, toko, dan jamnya ke `record_bank_mail`. Setelah itu lewat jalur yang sama dengan catatan lain.
+- Jawaban pertama di "Perlu dicek" mengisi akun semua email dari bank dan kotak surat yang sama.
+- Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".
+
 ## Makan
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
+
+## Daftar belanja
+- Bahan diambil dari resep yang ada di menu hari ini sampai lusa. Satu baris satu bahan. Kalau resepnya cuma satu baris, dipisah di koma.
+- Yang sudah ada di daftar, atau baru dibeli tiga hari terakhir, tidak ditawarkan lagi.
+- "Belanja selesai" mencatat satu pengeluaran lewat `record_purchase`, lalu yang dicentang hilang dari daftar. Yang belum dibeli tetap ada.
+- Isinya tidak dihapus, cuma diberi `cleared_at`.
 
 ## Pengingat
 - Jam pengingat harian boleh lebih dari satu. Kalau cuma satu, `daily_times` dikosongkan dan jamnya diambil dari `start_at`.
@@ -103,7 +120,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Perkiraan waktu ke berat ideal memakai 0,5 kg per minggu dan bukan jaminan.
 - Program olahraga disusun per hari, kategori berat, dan jenis kelamin. Kategori yang lebih berat memakai gerakan yang ringan untuk lutut. Tahapnya dihitung dari catatan olahraga pertama dan naik tiap dua minggu.
 - Tiap gerakan ditunjukkan dengan gambar bergerak, karena Denny dan Wulan bingung kalau cuma teks. Teksnya cuma nama dan jumlah. Gambarnya di `public/moves`, daftarnya di `exercise/pictures.ts`, lisensinya CC BY-SA 4.0 dan sumbernya wajib tetap ditulis di halaman Olahraga.
-- Gerakan yang belum punya gambar yang pas dibiarkan tanpa gambar, karena gambar yang salah bisa bikin cedera: jalan cepat, jalan santai, dan naik-turun tangga. Bicycle crunch cuma satu gambar diam, karena gambar lainnya tidak jelas memperlihatkan ganti kaki.
+- Tiap gerakan wajib punya gambar yang pas, karena gambar yang salah bisa bikin cedera. Gambar jalan dirangkai dari dua gambar di kumpulan yang sama, dan naik-turun tangga memakai gambar naik satu pijakan. Bicycle crunch cuma satu gambar diam, karena gambar lainnya tidak jelas memperlihatkan ganti kaki.
 - Kalau HP disetel mengurangi gerakan, yang tampil posisi awal dan akhir berdampingan.
 - Nama gerakan di `moves.ts` jangan diganti. Nama itu yang tersimpan di database dan dipakai untuk mengenali gerakan yang sudah dicentang, juga di aplikasi Android.
 - `duration_minutes` hanya perkiraan: 3 detik per repetisi dan 0,6 detik per langkah.

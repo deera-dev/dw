@@ -3,5 +3,6 @@ The pictures in this folder are adapted from Workout Guide by Bryl Lim
 Everkinetic (https://github.com/everkinetic/data).
 
 License: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
-Changes: cropped, lined up between frames, renamed and recolored.
+Changes: cropped, lined up between frames, renamed and recolored. The walking
+pictures join the legs of one drawing to the upper body of another.
 The changed pictures are shared under the same license.

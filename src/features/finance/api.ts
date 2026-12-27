@@ -2,17 +2,6 @@ import type { TablesInsert, TablesUpdate } from '@/lib/database.types'
 import { unwrapAll } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 
-export async function fetchTransactions(limit = 50) {
-  const { data, error } = await supabase
-    .from('transactions')
-    .select('*')
-    .order('transaction_date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(limit)
-  if (error) throw error
-  return data
-}
-
 export function fetchAllTransactions() {
   return unwrapAll((from, to) =>
     supabase

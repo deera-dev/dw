@@ -1,15 +1,20 @@
 import type { FormEvent, KeyboardEvent } from 'react'
+import { isAiInstalled } from '@/features/capture/ai-switch'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { FormMessage } from '@/shared/ui/form-message'
 import { Sheet } from '@/shared/ui/sheet'
+import { LONGEST_NOTE } from './draft'
+import { NoticeStrip } from './notice-strip'
+import { PictureButton } from './picture-button'
+import { ReceiptStrips } from './receipt-strips'
 import { ReviewForm } from './review-form'
 import { useNoteBox } from './use-note-box'
-
-const LONGEST_NOTE = 500
+import { useReceiptBox } from './use-receipt-box'
 
 export function NoteBox() {
   const box = useNoteBox()
+  const receipts = useReceiptBox()
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -24,22 +29,19 @@ export function NoteBox() {
 
   return (
     <div className="above-tabs z-10 mt-auto rounded-t-panel bg-surface">
+      <ReceiptStrips box={receipts} />
       {box.notice ? (
-        <div className="flex min-h-13 items-center justify-between gap-3 rounded-t-panel bg-card pr-3 pl-gutter">
-          <p role="status" className="min-w-0 break-words">
-            {box.notice}
-          </p>
-          {box.undo ? (
-            <button
-              type="button"
-              disabled={box.busy}
-              onClick={box.undo}
-              className="press min-h-11 shrink-0 px-2 font-bold underline underline-offset-4"
-            >
-              {messages.capture.undo}
-            </button>
-          ) : null}
-        </div>
+        <NoticeStrip
+          action={
+            box.undo && {
+              label: messages.capture.undo,
+              run: box.undo,
+              disabled: box.busy,
+            }
+          }
+        >
+          {box.notice}
+        </NoticeStrip>
       ) : null}
       <form onSubmit={submit} className="px-gutter pt-3">
         {box.problem && !box.isReviewing ? (
@@ -62,9 +64,16 @@ export function NoteBox() {
             className="field-sizing-content max-h-40 min-h-15 min-w-0 flex-1 resize-none rounded-control bg-raised px-4 py-4 text-ink placeholder:text-faint placeholder:opacity-100"
           />
           <div className="shrink-0">
-            <Button type="submit" busy={box.busy && !box.isReviewing}>
-              {messages.capture.submit}
-            </Button>
+            {box.text || box.busy || !isAiInstalled ? (
+              <Button type="submit" busy={box.busy && !box.isReviewing}>
+                {messages.capture.submit}
+              </Button>
+            ) : (
+              <PictureButton
+                busy={receipts.progress !== null}
+                onChoose={receipts.submit}
+              />
+            )}
           </div>
         </div>
       </form>
@@ -73,7 +82,14 @@ export function NoteBox() {
         open={box.isReviewing}
         onClose={box.closeReview}
       >
-        <ReviewForm box={box} />
+        <ReviewForm box={box} intro={box.text} />
+      </Sheet>
+      <Sheet
+        title={messages.capture.review}
+        open={receipts.isReviewing}
+        onClose={receipts.closeReview}
+      >
+        <ReviewForm box={receipts} intro={receipts.report} pictures={receipts.pictures} />
       </Sheet>
     </div>
   )

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { messages } from '@/shared/messages'
 import { BackTitle } from '@/shared/ui/back-title'
 import { LoadError } from '@/shared/ui/load-error'
+import { LoadingRows } from '@/shared/ui/loading-rows'
 import { useAllTransactions } from '../use-finance'
 import { usualCategory } from '../usual-category'
 import type { Wish } from './advice'
@@ -50,11 +51,7 @@ export function AskPage() {
           <LoadError />
         </div>
       ) : null}
-      {advice || isError ? null : (
-        <p role="status" className="px-gutter text-muted">
-          {messages.loading}
-        </p>
-      )}
+      {advice || isError ? null : <LoadingRows />}
       {wish && advice ? (
         <Answer
           key={`${wish.name}-${wish.price}-${wish.category}`}

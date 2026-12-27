@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { formatDate } from '@/shared/format'
 import { daysBetween, nextYearly, toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
@@ -13,6 +14,7 @@ import { IMPORTANT_DATE } from './reminder-values'
 import { useReminders } from './use-reminders'
 
 const NEW_DATE = 'date-new'
+const GIFTS = 'Kado'
 
 export function DatesPage() {
   const { overlay, open, close } = useOverlay()
@@ -52,6 +54,16 @@ export function DatesPage() {
         open={overlay === NEW_DATE || Boolean(edited)}
         onClose={close}
       >
+        {edited ? (
+          <Link
+            to="/money/ask"
+            search={{ name: messages.calendar.giftFor(edited.title), category: GIFTS }}
+            replace
+            className="pill mb-4 w-full"
+          >
+            {messages.calendar.planGift}
+          </Link>
+        ) : null}
         <DateForm edited={edited} onClose={close} />
       </Sheet>
     </>

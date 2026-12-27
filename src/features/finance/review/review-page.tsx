@@ -10,14 +10,18 @@ export function ReviewPage() {
   return (
     <>
       <BackTitle title={messages.review.title} to="/money" />
-      <div className="px-gutter pb-8">
-        {isError ? <LoadError /> : null}
-        {entries?.length === 0 ? (
-          <p className="py-3 text-muted">{messages.review.nothing}</p>
+      <div className="pb-8">
+        {isError ? (
+          <div className="px-gutter">
+            <LoadError />
+          </div>
         ) : null}
-        <ul className="divide-y divide-line">
+        {entries?.length === 0 ? (
+          <p className="px-gutter py-3 text-muted">{messages.review.nothing}</p>
+        ) : null}
+        <ul className="flex flex-col gap-3">
           {entries?.map((entry) => (
-            <li key={entry.id} className="py-5 first:pt-2">
+            <li key={entry.id} className="panel py-5">
               {entry.reason === 'category' || entry.reason === 'account' ? (
                 <MissingDetails key={entry.reason} entry={entry} />
               ) : (

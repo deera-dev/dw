@@ -40,7 +40,7 @@ export function LimitsForm({ above, exempt, onClose }: LimitsFormProps) {
     >
       <AmountField label={text.limit} digits={limit} onChange={setLimit} />
       <fieldset>
-        <legend className="mb-1.5 font-medium text-muted">{text.exempt}</legend>
+        <legend className="mb-1.5 px-1 font-medium text-muted">{text.exempt}</legend>
         <div className="flex flex-wrap gap-2">
           {[...suggestions, ...unlisted].map((category) => (
             <button
@@ -48,7 +48,7 @@ export function LimitsForm({ above, exempt, onClose }: LimitsFormProps) {
               type="button"
               aria-pressed={isPicked(category)}
               onClick={() => toggle(category)}
-              className="press min-h-11 rounded-control bg-raised px-4 font-medium aria-pressed:bg-action aria-pressed:font-bold aria-pressed:text-on-action"
+              className="press min-h-11 rounded-full bg-raised px-4 font-medium aria-pressed:bg-action aria-pressed:font-bold aria-pressed:text-on-action"
             >
               {category}
             </button>

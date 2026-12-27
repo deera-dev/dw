@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { formatDay, formatNumber } from '@/shared/format'
 import { messages } from '@/shared/messages'
+import { LIST_ITEM } from '@/shared/ui/list-row'
 import { isPaid, type MoneyPlan, type Pocket } from './plan'
 import { PocketBar } from './pocket-bar'
 
@@ -32,15 +33,17 @@ function describeDetail(pocket: Pocket, today: string): string {
 export function PocketRow({ pocket, plan, today }: PocketRowProps) {
   const detail = describeDetail(pocket, today)
   return (
-    <li>
+    <li className={LIST_ITEM}>
       <Link
         to="/money/plan/$pocketId"
         params={{ pocketId: pocket.id }}
         search={{ month: plan.month }}
-        className="block min-h-15 px-gutter py-2.5 -outline-offset-3 active:bg-raised"
+        className="block min-h-17 px-4 py-3 -outline-offset-3 active:bg-raised"
       >
         <span className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 break-words font-bold">{pocket.name}</span>{' '}
+          <span className="min-w-0 break-words font-bold text-lg leading-snug">
+            {pocket.name}
+          </span>{' '}
           <span
             className={`shrink-0 font-bold ${pocket.available < 0 ? 'text-danger' : ''}`}
           >

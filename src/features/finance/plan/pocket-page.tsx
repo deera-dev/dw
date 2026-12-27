@@ -69,7 +69,7 @@ function PocketSummary({ pocket, plan }: { pocket: Pocket; plan: MoneyPlan }) {
           <p>{messages.plan.perDay(formatRupiah(daily), formatDate(plan.endsOn))}</p>
         ) : null}
       </div>
-      <div className="px-gutter pt-2">
+      <div className="panel py-2">
         <DetailList details={detailsOf(pocket)} />
       </div>
     </>

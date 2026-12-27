@@ -322,6 +322,47 @@ export type Database = {
           },
         ]
       }
+      mail_origins: {
+        Row: {
+          account_id: string | null
+          bank: string
+          created_at: string
+          id: string
+          last_mail_at: string
+          mailbox: string
+          person_id: string
+          unread_count: number
+        }
+        Insert: {
+          account_id?: string | null
+          bank: string
+          created_at?: string
+          id?: string
+          last_mail_at?: string
+          mailbox: string
+          person_id: string
+          unread_count?: number
+        }
+        Update: {
+          account_id?: string | null
+          bank?: string
+          created_at?: string
+          id?: string
+          last_mail_at?: string
+          mailbox?: string
+          person_id?: string
+          unread_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'mail_origins_account_id_fkey'
+            columns: ['account_id']
+            isOneToOne: false
+            referencedRelation: 'accounts'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       meal_plans: {
         Row: {
           created_at: string
@@ -379,6 +420,7 @@ export type Database = {
           merchant: string | null
           note: string | null
           occurred_at: string
+          origin_id: string | null
           person_id: string
           reason: string | null
           source: string
@@ -399,6 +441,7 @@ export type Database = {
           merchant?: string | null
           note?: string | null
           occurred_at: string
+          origin_id?: string | null
           person_id: string
           reason?: string | null
           source: string
@@ -419,6 +462,7 @@ export type Database = {
           merchant?: string | null
           note?: string | null
           occurred_at?: string
+          origin_id?: string | null
           person_id?: string
           reason?: string | null
           source?: string
@@ -504,6 +548,30 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      notes: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          placed_at: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          placed_at?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          placed_at?: string | null
+        }
+        Relationships: []
       }
       pocket_allocations: {
         Row: {
@@ -1053,6 +1121,33 @@ export type Database = {
           },
         ]
       }
+      shopping_items: {
+        Row: {
+          cleared_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+          is_done: boolean
+          title: string
+        }
+        Insert: {
+          cleared_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_done?: boolean
+          title: string
+        }
+        Update: {
+          cleared_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_done?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
       smoking_logs: {
         Row: {
           cigarette_count: number
@@ -1129,6 +1224,38 @@ export type Database = {
             columns: ['recorded_by']
             isOneToOne: false
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      transfer_rules: {
+        Row: {
+          account_id: string
+          direction: string
+          id: string
+          match_key: string
+          updated_at: string
+        }
+        Insert: {
+          account_id: string
+          direction: string
+          id?: string
+          match_key: string
+          updated_at?: string
+        }
+        Update: {
+          account_id?: string
+          direction?: string
+          id?: string
+          match_key?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'transfer_rules_account_id_fkey'
+            columns: ['account_id']
+            isOneToOne: false
+            referencedRelation: 'accounts'
             referencedColumns: ['id']
           },
         ]
@@ -1428,6 +1555,15 @@ export type Database = {
       }
       record_purchase: {
         Args: { p_purchase: Json; p_today?: string }
+        Returns: Json
+      }
+      review_as_transfer: {
+        Args: {
+          p_account_id: string | null
+          p_entry_id: string
+          p_other_account_id: string
+          p_remember?: boolean
+        }
         Returns: Json
       }
       review_money_entry: {

@@ -1,36 +1,12 @@
 import { useState } from 'react'
-import { z } from 'zod'
-
-const draftSchema = z.object({ text: z.string(), ids: z.array(z.uuid()) })
-
-type Draft = z.infer<typeof draftSchema>
-
-const EMPTY: Draft = { text: '', ids: [] }
-
-function read(key: string): Draft {
-  try {
-    return draftSchema.parse(JSON.parse(localStorage.getItem(key) ?? ''))
-  } catch {
-    return EMPTY
-  }
-}
-
-function keep(key: string, draft: Draft) {
-  try {
-    if (draft.text) localStorage.setItem(key, JSON.stringify(draft))
-    else localStorage.removeItem(key)
-  } catch {
-    return
-  }
-}
+import { type Draft, EMPTY_DRAFT, keepDraft, readDraft } from './draft'
 
 export function useDraft(personId: string) {
-  const key = `dw-note-draft-${personId}`
-  const [draft, setDraft] = useState(() => read(key))
+  const [draft, setDraft] = useState(() => readDraft(personId))
 
   function change(next: Draft) {
     setDraft(next)
-    keep(key, next)
+    keepDraft(personId, next)
   }
 
   function takeIds(count: number): string[] {
@@ -45,8 +21,9 @@ export function useDraft(personId: string) {
 
   return {
     text: draft.text,
-    write: (text: string) => change({ text, ids: [] }),
-    clear: () => change(EMPTY),
+    noteIds: draft.noteIds,
+    write: (text: string) =>
+      change(text ? { text, ids: [], noteIds: draft.noteIds } : EMPTY_DRAFT),
     takeIds,
   }
 }
