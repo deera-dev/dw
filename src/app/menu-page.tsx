@@ -6,6 +6,7 @@ import { PageTitle } from '@/shared/ui/page-title'
 const ITEMS = [
   { to: '/health', label: messages.menu.health },
   { to: '/travel', label: messages.menu.travel },
+  { to: '/map', label: messages.menu.map },
   { to: '/history', label: messages.menu.history },
   { to: '/settings', label: messages.menu.settings },
 ] as const

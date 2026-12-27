@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { arrangePeople } from './people'
 import { queryKeys } from './query-keys'
@@ -12,9 +13,12 @@ async function fetchProfiles() {
 
 export function usePeople() {
   const user = useSessionStore((state) => state.session?.user)
-  const { data: profiles = [] } = useQuery({
+  const { data: profiles } = useQuery({
     queryKey: queryKeys.profiles,
     queryFn: fetchProfiles,
   })
-  return arrangePeople(profiles, user?.id, user?.email)
+  return useMemo(
+    () => arrangePeople(profiles ?? [], user?.id, user?.email),
+    [profiles, user?.id, user?.email],
+  )
 }
