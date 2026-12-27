@@ -2,7 +2,7 @@
 
 **Dasarnya permintaan Denny:** "minimalkan catat atau ketik manual, saya mau serba otomatis aja".
 
-**Mengirim foto angka kesehatan ke Claude menunggu persetujuan Denny.** Bagian ini baru digabung setelah Denny setuju.
+**Denny setuju foto tensimeter dan timbangan dikirim ke Claude** (27 Desember 2026), dengan perkiraan tambahan biaya di bawah $1 sebulan bersama resep.
 
 **Angka yang tidak tajam ditanya, tidak ditebak.** Satu digit yang salah di tensi bisa membuat orang tenang atau panik tanpa alasan. Layar tujuh segmen gampang salah baca, misalnya 8 jadi 6 kalau satu garisnya silau. Karena itu angka yang jauh dari catatan terakhir juga ditanyakan, walaupun terbaca jelas.
 
