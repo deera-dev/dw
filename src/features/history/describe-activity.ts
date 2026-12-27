@@ -11,6 +11,8 @@ const TITLE_KEYS = [
   'category',
 ]
 
+const SHARED_MONEY_TABLES = ['transactions', 'accounts']
+
 const text = messages.history
 
 function findTitle(payload: Json): string | null {
@@ -22,14 +24,15 @@ function findTitle(payload: Json): string | null {
   return null
 }
 
-export type Activity = { title: string; detail: string }
+export type Activity = { title: string; detail: string; isShared: boolean }
 
 export function describeActivity(entry: Tables<'activity_log'>): Activity {
   const thing =
     text.things[entry.table_name as keyof typeof text.things] ?? text.something
   const verb = text.actions[entry.action as keyof typeof text.actions] ?? text.changed
   const title = findTitle(entry.payload)
+  const isShared = SHARED_MONEY_TABLES.includes(entry.table_name)
   return title
-    ? { title, detail: `${verb} ${thing}` }
-    : { title: `${verb} ${thing}`, detail: '' }
+    ? { title, detail: `${verb} ${thing}`, isShared }
+    : { title: `${verb} ${thing}`, detail: '', isShared }
 }
