@@ -32,7 +32,7 @@ export function Answer({ wish, advice, purchaseId, onEdit, onAskAnother }: Answe
         <p className="py-3">{text.noPlan}</p>
         <Link
           to="/money/plan"
-          className="press flex min-h-13 items-center justify-center rounded-control bg-action font-bold text-on-action"
+          className="press flex min-h-15 items-center justify-center rounded-full bg-action font-bold text-lg text-on-action"
         >
           {text.openPlan}
         </Link>
@@ -54,7 +54,7 @@ export function Answer({ wish, advice, purchaseId, onEdit, onAskAnother }: Answe
           <p key={reason}>{reason}</p>
         ))}
         {advice.needsAgreement && !steps.done ? <p>{text.limitNote}</p> : null}
-        <details className="mt-2 border-line border-y">
+        <details className="mt-2 rounded-panel bg-card px-4">
           <summary className="flex min-h-12 cursor-pointer items-center font-bold">
             {text.math}
           </summary>

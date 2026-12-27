@@ -5,6 +5,7 @@ import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { ListRow } from '@/shared/ui/list-row'
 import { RemoveButton } from '@/shared/ui/remove-button'
+import { SectionTitle } from '@/shared/ui/section-title'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
 import { useDropPurchase, useOpenPurchases } from './use-assistant'
@@ -31,7 +32,9 @@ export function OpenPurchases() {
   if (purchases.length === 0) return null
   return (
     <section>
-      <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">{text.openTitle}</h2>
+      <div className="px-gutter">
+        <SectionTitle title={text.openTitle} />
+      </div>
       <ul>
         {purchases.map((purchase) => (
           <ListRow

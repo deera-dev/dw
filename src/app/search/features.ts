@@ -18,6 +18,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   addPlace: { href: '/map', overlay: 'saved-place-new' },
   addAccount: { href: '/money/accounts', overlay: 'account-new' },
   addTransfer: { href: '/money', overlay: 'transfer-new' },
+  askPurchase: { href: '/money/ask' },
   money: { href: '/money' },
   plan: { href: '/money/plan' },
   summary: { href: '/money/summary' },
