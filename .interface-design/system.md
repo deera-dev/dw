@@ -91,7 +91,7 @@ Judulnya hari dan tanggal, tanpa sapaan. Bagian atasnya ikut jam (`src/app/home/
 | 15.00 sampai 19.00 | makan malam atau ajakan mengisi menunya, yang masih akan datang, yang perlu diurus |
 | mulai 19.00 | uang keluar hari ini, pengingat malam ini, besok, yang perlu diurus |
 
-Paling banyak tiga hal yang perlu diurus dan tiga pengingat. Sisanya satu baris yang membuka halamannya. Pengingat yang lewat setengah jam diringkas jadi jumlahnya.
+Paling banyak tiga hal yang perlu diurus dan tiga pengingat. Sisanya satu baris yang membuka halamannya. Pengingat yang lewat setengah jam diringkas jadi jumlahnya. Olahraga muncul di jam yang biasanya, sore kalau belum ada catatannya, dan hilang kalau sudah selesai. Di bawahnya paling banyak tiga yang sebentar lagi: tanggal penting (30 hari), kontrol dokter dan jalan-jalan (14 hari).
 
 ## HP dan layar lebar
 - Dirancang untuk HP. Menu bawah ada di atas area aman iPhone.

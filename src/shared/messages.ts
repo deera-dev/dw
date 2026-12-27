@@ -36,6 +36,7 @@ export const messages = {
         .filter(Boolean)
         .join(', '),
     tomorrow: 'Besok',
+    movesLeft: (count: number) => `${count} gerakan lagi`,
     leadMeals: { sarapan: 'Sarapan', siang: 'Makan siang', malam: 'Makan malam' },
     fillMenu: 'Isi menunya sekarang',
     spentToday: 'Keluar hari ini',

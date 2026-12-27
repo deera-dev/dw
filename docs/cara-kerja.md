@@ -80,7 +80,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Batas setuju berdua dijaga `record_purchase` di database. Mencatat belanja biasa tidak melewatinya, karena uangnya sudah keluar.
 - Yang menyetujui harus orang yang satunya, bukan yang bertanya.
 - Uang jalan-jalan diambil dari pos yang memuat kategori "Jalan-Jalan", kategori yang juga dipakai waktu rencananya selesai. Semua rencana memakai pos yang sama. Yang disarankan tiap bulan = kurangnya dibagi berapa kali lagi uang dibagi sebelum berangkat.
-- Tanggal penting dan jalan-jalan dalam 14 hari tampil di Beranda, paling banyak dua. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
+- Tanggal penting tampil di Beranda sejak 30 hari sebelumnya, jalan-jalan dan kontrol dokter sejak 14 hari. Paling banyak tiga. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
 
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
@@ -114,7 +114,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Perkiraan waktu ke berat ideal memakai 0,5 kg per minggu dan bukan jaminan.
 - Program olahraga disusun per hari, kategori berat, dan jenis kelamin. Kategori yang lebih berat memakai gerakan yang ringan untuk lutut. Tahapnya dihitung dari catatan olahraga pertama dan naik tiap dua minggu.
 - Tiap gerakan ditunjukkan dengan gambar bergerak, karena Denny dan Wulan bingung kalau cuma teks. Teksnya cuma nama dan jumlah. Gambarnya di `public/moves`, daftarnya di `exercise/pictures.ts`, lisensinya CC BY-SA 4.0 dan sumbernya wajib tetap ditulis di halaman Olahraga.
-- Gerakan yang belum punya gambar yang pas dibiarkan tanpa gambar, karena gambar yang salah bisa bikin cedera: jalan cepat, jalan santai, dan naik-turun tangga. Bicycle crunch cuma satu gambar diam, karena gambar lainnya tidak jelas memperlihatkan ganti kaki.
+- Tiap gerakan wajib punya gambar yang pas, karena gambar yang salah bisa bikin cedera. Gambar jalan dirangkai dari dua gambar di kumpulan yang sama, dan naik-turun tangga memakai gambar naik satu pijakan. Bicycle crunch cuma satu gambar diam, karena gambar lainnya tidak jelas memperlihatkan ganti kaki.
 - Kalau HP disetel mengurangi gerakan, yang tampil posisi awal dan akhir berdampingan.
 - Nama gerakan di `moves.ts` jangan diganti. Nama itu yang tersimpan di database dan dipakai untuk mengenali gerakan yang sudah dicentang, juga di aplikasi Android.
 - `duration_minutes` hanya perkiraan: 3 detik per repetisi dan 0,6 detik per langkah.
