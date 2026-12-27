@@ -70,6 +70,10 @@ export async function expectToFit(page: Page, testInfo: TestInfo, name: string) 
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
+  const sideways = await page
+    .locator('nav')
+    .evaluateAll((navs) => navs.filter((nav) => nav.scrollWidth > nav.clientWidth).length)
+  expect(sideways).toBe(0)
   await page.screenshot({
     path: testInfo.outputPath(`${name}.png`),
     animations: 'disabled',
