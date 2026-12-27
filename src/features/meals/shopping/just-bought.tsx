@@ -4,9 +4,8 @@ import { useRestoreShopping, useShopping } from './use-shopping'
 const text = messages.meals.shopping
 
 export function JustBought() {
-  const { all } = useShopping()
+  const { justBought: bought = [] } = useShopping()
   const restore = useRestoreShopping()
-  const bought = all?.filter((item) => item.cleared_at) ?? []
   if (bought.length === 0) return null
   return (
     <details className="panel mt-4 py-0">

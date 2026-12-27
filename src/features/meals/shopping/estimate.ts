@@ -1,22 +1,10 @@
 import type { ItemPrice } from './prices-api'
-
-const NOT_THE_THING = new Set(
-  `satu dua tiga empat lima setengah seperempat
-   kg kilo gram gr g ons liter l ml
-   papan butir bungkus bks pack pak botol kaleng ikat buah biji ekor lembar siung sachet
-   kotak dus karung sendok sdm sdt secukupnya`.split(/\s+/),
-)
+import { wordsOf } from './thing'
 
 const WEIGHT = /(setengah|\d+(?:[.,]\d+)?)\s*(kg|kilo|gram|gr|g)\b/
 const GRAMS_IN_KILO = 1000
 
 const keyOf = (title: string) => title.trim().toLowerCase()
-
-function wordsOf(title: string): string[] {
-  return keyOf(title)
-    .split(/[^\p{L}]+/u)
-    .filter((word) => word && !NOT_THE_THING.has(word))
-}
 
 function isWithin(small: string[], large: string[]): boolean {
   return small.length > 0 && small.every((word) => large.includes(word))
