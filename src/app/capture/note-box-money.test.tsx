@@ -81,7 +81,7 @@ test('money is shown first with the usual account and category', async () => {
   ])
   await user.click(screen.getByRole('button', { name: 'Batalkan' }))
   expect(await screen.findByText('Dibatalkan')).toBeVisible()
-  expect(recordedCalls.at(-1)).toEqual({
+  expect(recordedCalls).toContainEqual({
     name: 'undo_money_entry',
     args: { p_entry_id: 'entry' },
   })

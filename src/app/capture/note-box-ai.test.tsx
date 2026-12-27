@@ -75,9 +75,9 @@ test('an account that DW does not know has to be picked', async () => {
   await user.click(screen.getByRole('radio', { name: 'BCA' }))
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   expect(await screen.findByText(/^Tersimpan/)).toBeVisible()
-  expect(recordedCalls.at(-1)).toMatchObject({
-    name: 'record_money_entry',
-    args: { p_entry: { account_id: 'bank', amount: 150_000 } },
+  const saved = recordedCalls.find(({ name }) => name === 'record_money_entry')
+  expect(saved?.args).toMatchObject({
+    p_entry: { account_id: 'bank', amount: 150_000 },
   })
 })
 

@@ -21,7 +21,7 @@ import { queryKeys } from '@/shared/query-keys'
 import { describeFailure } from './describe-failure'
 import { type ReceiptBooks, toReceiptLines } from './receipt-lines'
 import { addReceiptLines, useReceiptStore } from './receipt-store'
-import { useNoteLines } from './use-note-lines'
+import { orElse, useNoteLines } from './use-note-lines'
 
 const MOST_PICTURES = 10
 const AT_ONCE = 3
@@ -87,9 +87,13 @@ export function useReceiptReading() {
   const earning = useCategorySuggestions('pemasukan')
 
   async function loadReceiptBooks(): Promise<ReceiptBooks> {
-    const transfers = queryClient
-      .ensureQueryData({ queryKey: queryKeys.accountTransfers, queryFn: fetchTransfers })
-      .catch(() => [])
+    const transfers = orElse(
+      queryClient.ensureQueryData({
+        queryKey: queryKeys.accountTransfers,
+        queryFn: fetchTransfers,
+      }),
+      [],
+    )
     const books = await loadBooks()
     const categoriesOf = (type: string, suggested: string[]) => {
       const used = frequentCategories(books.transactions, type, MOST_CATEGORIES)

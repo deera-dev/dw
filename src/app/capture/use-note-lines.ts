@@ -14,6 +14,13 @@ export type Books = { accounts: Account[]; transactions: Transaction[] }
 
 const NO_BOOKS: Books = { accounts: [], transactions: [] }
 
+export function orElse<Value>(wanted: Promise<Value>, fallback: Value): Promise<Value> {
+  const giveUp = new Promise<Value>((resolve) =>
+    setTimeout(() => resolve(fallback), LONGEST_WAIT_MS),
+  )
+  return Promise.race([wanted.catch(() => fallback), giveUp])
+}
+
 function toLine(
   { accounts, transactions }: Books,
   entry: NoteEntry,
@@ -54,12 +61,7 @@ export function useNoteLines() {
     return { accounts, transactions }
   }
 
-  async function loadBooks(): Promise<Books> {
-    const giveUp = new Promise<Books>((resolve) =>
-      setTimeout(() => resolve(NO_BOOKS), LONGEST_WAIT_MS),
-    )
-    return Promise.race([fetchBooks().catch(() => NO_BOOKS), giveUp])
-  }
+  const loadBooks = () => orElse(fetchBooks(), NO_BOOKS)
 
   return { accounts, transactions, loadBooks, toLine }
 }
