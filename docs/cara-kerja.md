@@ -80,7 +80,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Batas setuju berdua dijaga `record_purchase` di database. Mencatat belanja biasa tidak melewatinya, karena uangnya sudah keluar.
 - Yang menyetujui harus orang yang satunya, bukan yang bertanya.
 - Uang jalan-jalan diambil dari pos yang memuat kategori "Jalan-Jalan", kategori yang juga dipakai waktu rencananya selesai. Semua rencana memakai pos yang sama. Yang disarankan tiap bulan = kurangnya dibagi berapa kali lagi uang dibagi sebelum berangkat.
-- Tanggal penting dan jalan-jalan dalam 14 hari tampil di Beranda, paling banyak dua. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
+- Tanggal penting tampil di Beranda sejak 30 hari sebelumnya, jalan-jalan dan kontrol dokter sejak 14 hari. Paling banyak tiga. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
 
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.

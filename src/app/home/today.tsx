@@ -1,14 +1,21 @@
 import { useShopping } from '@/features/meals/shopping/use-shopping'
 import { useTodayMeals } from '@/features/meals/use-meals'
-import { useReminders, useTodayReminders } from '@/features/reminders/use-reminders'
+import {
+  useOccurrences,
+  useReminders,
+  useTodayReminders,
+} from '@/features/reminders/use-reminders'
 import { usePlans } from '@/features/travel/use-travel'
-import { toDateKey } from '@/shared/local-date'
+import { addDays, toDateKey, toIso } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { LoadError } from '@/shared/ui/load-error'
 import { LoadingRows } from '@/shared/ui/loading-rows'
 import { comingUp } from './coming-up'
 import { dayPartOf, MEAL_ORDER, MEALS_AHEAD, splitByTime } from './day-part'
 import { type DayRowData, DayRows, mealRows, noMenuRow, reminderRows } from './day-row'
+import { useExerciseRow } from './use-exercise-row'
+
+const VISIT_DAYS = 14
 
 const NO_REMINDERS: DayRowData = {
   id: 'reminders',
@@ -37,7 +44,13 @@ export function Today({ now }: { now: Date }) {
   const { data: allReminders = [] } = useReminders()
   const { data: trips = [] } = usePlans()
   const { items: shopping = [] } = useShopping()
+  const today = toDateKey(now)
+  const { data: occurrences = [] } = useOccurrences(
+    toIso(addDays(today, 1)),
+    toIso(addDays(today, VISIT_DAYS + 1)),
+  )
   const part = dayPartOf(now)
+  const exercise = useExerciseRow(part)
   if (meals.isPending || reminders.isPending) return <LoadingRows />
 
   const { ahead, passed } = splitByTime(reminders.data ?? [], now)
@@ -48,7 +61,12 @@ export function Today({ now }: { now: Date }) {
     ...(part === 'morning' && reminders.data?.length === 0 ? [NO_REMINDERS] : []),
     ...(asksForMenu ? [noMenuRow()] : mealRows(meals.data ?? [], MEALS_AHEAD[part])),
     ...shoppingRow(shopping),
-    ...comingUp(allReminders, trips, toDateKey(now)),
+    ...exercise,
+    ...comingUp(
+      { reminders: allReminders, trips, occurrences },
+      today,
+      part === 'evening',
+    ),
   ]
   return (
     <>

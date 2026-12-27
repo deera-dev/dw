@@ -1,6 +1,5 @@
 import type { Tables } from '@/lib/database.types'
 import { describeError } from '@/shared/describe-error'
-import { toDateKey, weekdayColumn } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
 import { CheckLine } from '@/shared/ui/check-row'
@@ -10,20 +9,14 @@ import type { BmiCategory } from '../bmi'
 import { useRemoveLog } from '../use-health'
 import { MovePictures } from './move-pictures'
 import type { Gender } from './moves'
-import {
-  adviceFor,
-  describeAmount,
-  estimateMinutes,
-  type ProgramItem,
-  weeklyProgram,
-} from './program'
+import { adviceFor, describeAmount, estimateMinutes, type ProgramItem } from './program'
 import { useAddExercise } from './use-exercise'
 
 type ProgramListProps = {
   person: Person
   category: BmiCategory | null
   gender: Gender | null
-  phase: number
+  items: ProgramItem[]
   doneToday: Tables<'exercise_logs'>[]
 }
 
@@ -31,13 +24,11 @@ export function ProgramList({
   person,
   category,
   gender,
-  phase,
+  items,
   doneToday,
 }: ProgramListProps) {
   const addExercise = useAddExercise()
   const removeLog = useRemoveLog('exercise_logs')
-  const weekday = weekdayColumn(toDateKey(new Date())) - 1
-  const items = weeklyProgram(category, gender, phase)[weekday] ?? []
   const failure = addExercise.error ?? removeLog.error
   const isBusy = addExercise.isPending || removeLog.isPending
 
