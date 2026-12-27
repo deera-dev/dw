@@ -3,6 +3,8 @@ import { useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { queryKeys } from '@/shared/query-keys'
 
+const PLAN_KEYS = [queryKeys.moneyPlan, queryKeys.moneyTodo, queryKeys.purchaseAdvice]
+
 export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   transactions: [
     queryKeys.transactions,
@@ -10,15 +12,17 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
     queryKeys.monthlySummary,
     queryKeys.balance,
     queryKeys.currentMonthExpense,
-    queryKeys.moneyPlan,
+    ...PLAN_KEYS,
   ],
   accounts: [queryKeys.accounts, queryKeys.balance],
   account_transfers: [queryKeys.accountTransfers],
-  money_entries: [queryKeys.openMoneyEntries],
-  budget_settings: [queryKeys.moneyPlan],
-  pockets: [queryKeys.moneyPlan],
-  pocket_categories: [queryKeys.moneyPlan],
-  pocket_allocations: [queryKeys.moneyPlan],
+  money_entries: [queryKeys.openMoneyEntries, queryKeys.moneyTodo],
+  purchases: [queryKeys.purchases, queryKeys.moneyTodo],
+  assistant_settings: [queryKeys.assistantSettings, queryKeys.purchaseAdvice],
+  budget_settings: PLAN_KEYS,
+  pockets: PLAN_KEYS,
+  pocket_categories: PLAN_KEYS,
+  pocket_allocations: PLAN_KEYS,
   profiles: [queryKeys.profiles],
   meal_plans: [queryKeys.mealPlans, queryKeys.todayMeals],
   recipes: [queryKeys.recipes],

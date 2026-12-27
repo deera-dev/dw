@@ -1,9 +1,11 @@
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { describeLine } from '@/features/capture/describe-line'
 import { needsCheck } from '@/features/capture/entry'
 import { findLineProblem } from '@/features/capture/line-problem'
 import type { NoteLine } from '@/features/capture/note-line'
 import { readNote } from '@/features/capture/read-note'
+import { readWish } from '@/features/capture/read-wish'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
@@ -27,6 +29,7 @@ function describeSaved(lines: NoteLine[]): string {
 
 export function useNoteBox() {
   const { overlay, open, close } = useOverlay()
+  const navigate = useNavigate()
   const { accounts, transactions, loadBooks, toLine } = useNoteLines()
   const [isReading, setIsReading] = useState(false)
   const saving = useSaving()
@@ -53,6 +56,11 @@ export function useNoteBox() {
     if (!text.trim() || isReading || saving.busy) return
     const isPartlySaved = saved.length > 0 && lines.length > 0 && text === readText
     if (isPartlySaved) return open(REVIEW)
+    const wish = readWish(text)
+    if (wish) {
+      draft.clear()
+      return navigate({ to: '/money/ask', search: wish })
+    }
     setReadText(text)
     setSaved([])
     setNotice(null)

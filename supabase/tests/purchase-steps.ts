@@ -104,7 +104,7 @@ export function buy(patch: Record<string, unknown>) {
     occurred_at: `${TODAY}T10:00:00+07:00`,
     ...patch,
   }
-  return db.value<{ id: string; status: string }>('select buy($1, $2)', [
+  return db.value<{ id: string; status: string }>('select record_purchase($1, $2)', [
     JSON.stringify(purchase),
     TODAY,
   ])

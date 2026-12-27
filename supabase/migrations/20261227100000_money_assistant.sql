@@ -523,7 +523,7 @@ begin
 end;
 $$;
 
-create function public.buy(p_purchase jsonb, p_today date default current_date)
+create function public.record_purchase(p_purchase jsonb, p_today date default current_date)
 returns jsonb
 language plpgsql
 set search_path = ''
@@ -781,7 +781,7 @@ revoke execute on function
   public.wait_for_purchase(text, bigint, text, date, text),
   public.drop_purchase(uuid),
   public.answer_purchase(uuid, boolean),
-  public.buy(jsonb, date),
+  public.record_purchase(jsonb, date),
   public.undo_purchase(uuid),
   public.money_todo(date)
 from public, anon;
@@ -796,7 +796,7 @@ grant execute on function
   public.wait_for_purchase(text, bigint, text, date, text),
   public.drop_purchase(uuid),
   public.answer_purchase(uuid, boolean),
-  public.buy(jsonb, date),
+  public.record_purchase(jsonb, date),
   public.undo_purchase(uuid),
   public.money_todo(date)
 to authenticated;
