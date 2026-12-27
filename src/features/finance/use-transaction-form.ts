@@ -64,7 +64,6 @@ export function useTransactionForm(edited: Transaction | undefined, onDone: () =
 
   async function save({ addAnother }: { addAnother: boolean }) {
     const amount = Number(values.amount)
-    if (!userId) return
     if (!(amount > 0)) return setProblem(messages.money.amountMissing)
     if (!accountId) return setProblem(messages.money.accountMissing)
     const saved = {

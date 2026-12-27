@@ -1,8 +1,8 @@
-import type { Tables } from '@/lib/database.types'
 import { formatRupiah } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { Figure } from '@/shared/ui/figure'
+import { ListRow } from '@/shared/ui/list-row'
 import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
@@ -16,34 +16,6 @@ import { AccountForm } from './account-form'
 import { useAccounts, useAllTransactions } from './use-finance'
 
 export const NEW_ACCOUNT = 'account-new'
-
-function AccountRow({
-  account,
-  balance,
-  onOpen,
-}: {
-  account: Tables<'accounts'>
-  balance: number
-  onOpen: () => void
-}) {
-  return (
-    <li className="border-line border-b">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="flex min-h-15 w-full items-center gap-4 px-gutter py-2.5 text-left -outline-offset-3 active:bg-raised"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block break-words font-bold">{account.name}</span>{' '}
-          <span className="text-faint text-sm">
-            {messages.money.accountTypes[account.type as AccountType]}
-          </span>
-        </span>{' '}
-        <span className="shrink-0 font-bold">{formatRupiah(balance)}</span>
-      </button>
-    </li>
-  )
-}
 
 export function AccountsPage() {
   const { overlay, open, close } = useOverlay()
@@ -61,12 +33,13 @@ export function AccountsPage() {
               value={formatRupiah(computeTotalWealth(accounts, transactions))}
             />
           </div>
-          <ul>
+          <ul className="divide-y divide-line border-line border-b">
             {accounts.map((account) => (
-              <AccountRow
+              <ListRow
                 key={account.id}
-                account={account}
-                balance={computeAccountBalance(account, transactions)}
+                title={account.name}
+                detail={messages.money.accountTypes[account.type as AccountType]}
+                value={formatRupiah(computeAccountBalance(account, transactions))}
                 onOpen={() => open(account.id)}
               />
             ))}

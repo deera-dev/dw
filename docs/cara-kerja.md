@@ -37,6 +37,10 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
 - Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
 
+## Makan
+- Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
+- Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
+
 ## Minum
 - Setelah jam 18.00, target minum yang belum tercapai disorot supaya bisa saling mengingatkan.
 

@@ -1,4 +1,4 @@
-import { useTodayMeals } from '@/features/meals/use-today-meals'
+import { useTodayMeals } from '@/features/meals/use-meals'
 import { useTodayReminders } from '@/features/reminders/use-today-reminders'
 import { formatTime } from '@/shared/format'
 import { messages } from '@/shared/messages'

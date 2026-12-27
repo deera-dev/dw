@@ -4,6 +4,7 @@ import { messages } from '@/shared/messages'
 const TABS = [
   { to: '/', label: messages.tabs.home, exact: true },
   { to: '/money', label: messages.tabs.money, exact: false },
+  { to: '/meals', label: messages.tabs.meals, exact: false },
   { to: '/menu', label: messages.tabs.menu, exact: false },
 ] as const
 

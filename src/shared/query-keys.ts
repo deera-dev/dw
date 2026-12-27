@@ -6,8 +6,7 @@ export const queryKeys = {
   allTransactions: ['allTransactions'] as const,
   accounts: ['accounts'] as const,
   todayMeals: ['todayMeals'] as const,
-  mealPlansForDate: (date: string) => ['mealPlans', date] as const,
-  mealPlansForRange: (from: string, to: string) => ['mealPlansRange', from, to] as const,
+  mealPlans: ['mealPlans'] as const,
   recipes: ['recipes'] as const,
   todayReminders: ['todayReminders'] as const,
   upcomingReminders: (from?: string, to?: string) =>

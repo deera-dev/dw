@@ -39,6 +39,6 @@ export const useSessionStore = create<SessionState>((set) => ({
   },
 }))
 
-export function useUserId(): string | undefined {
-  return useSessionStore((state) => state.session?.user.id)
+export function useUserId(): string {
+  return useSessionStore((state) => state.session?.user.id ?? '')
 }
