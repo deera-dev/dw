@@ -10,7 +10,7 @@ export function CatSays({ who, mood, children }: CatSaysProps) {
     <li className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <Cat who={who} mood={mood} pose="head" alt="" className="size-14" />
-        <p className="font-bold text-faint text-sm">{messages.chat.names[who]}</p>
+        <p className="font-bold text-faint text-sm">{messages.cats.names[who]}</p>
       </div>
       {children}
     </li>

@@ -882,9 +882,39 @@ export const messages = {
       kontrol_dokter: 'Pengingat kontrol',
     },
   },
+  cats: {
+    names: { joji: 'Joji', jejen: 'Jejen' },
+    talkTo: (name: string) => `Ngobrol sama ${name}`,
+    notLoaded: 'Datanya belum kebuka.',
+    money: {
+      over: (pocket: string, amount: string) => `Hsss, ${pocket} lebih ${amount}.`,
+      left: (pocket: string, amount: string) => `${pocket} sisa ${amount}.`,
+      safe: 'Semua pos masih aman.',
+    },
+    day: {
+      left: (count: number) => `Hari ini masih ada ${count} pengingat.`,
+      free: 'Hari ini udah nggak ada pengingat.',
+    },
+    meals: {
+      dinner: (menu: string) => `Nanti malam ${menu}.`,
+      noDinner: 'Nanti malam mau makan apa?',
+      shopping: (count: number) => `Ada ${count} yang belum dibeli.`,
+      bought: 'Udah dibeli semua.',
+    },
+    exercise: { invite: 'Gerak bareng, yuk!', done: 'Olahraga hari ini beres!' },
+    travel: (place: string, days: number) =>
+      days === 0 ? `Hari ini ke ${place}!` : `${place}, ${days} hari lagi.`,
+    questions: {
+      pocket: (pocket: string) => `Sisa ${pocket} berapa?`,
+      day: ['Besok ada jadwal apa?', 'Apa aja yang harus dibeli?'],
+      money: ['Bulan ini boros di mana?', 'Saldo berapa?'],
+      meals: ['Apa aja yang harus dibeli?', 'Besok masak apa?'],
+      health: ['Minggu ini olahraga apa aja?', 'Tensi terakhir berapa?'],
+      travel: ['Bulan ini ada rencana jalan-jalan?', 'Besok ada jadwal apa?'],
+    },
+  },
   chat: {
     title: 'Joji dan Jejen',
-    names: { joji: 'Joji', jejen: 'Jejen' },
     hello:
       'Halo! Tanya aja, atau kirim yang mau dicatat. Joji ngurus uang, aku ngurus harian.',
     examples: [

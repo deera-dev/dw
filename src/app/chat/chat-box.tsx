@@ -10,16 +10,17 @@ import { useReceiptBox } from '../capture/use-receipt-box'
 const MOST_EXAMPLES = 2
 
 type ChatBoxProps = {
+  examples: string[]
   asked: string[]
   isWaiting: boolean
   onSend: (text: string) => boolean
 }
 
-export function ChatBox({ asked, isWaiting, onSend }: ChatBoxProps) {
+export function ChatBox({ examples: first, asked, isWaiting, onSend }: ChatBoxProps) {
   const personId = useUserId()
   const receipts = useReceiptBox()
   const [text, setText] = useState('')
-  const examples = messages.chat.examples
+  const examples = [...new Set([...first, ...messages.chat.examples])]
     .filter((example) => !asked.includes(example))
     .slice(0, MOST_EXAMPLES)
 

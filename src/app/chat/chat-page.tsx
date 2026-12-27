@@ -1,8 +1,10 @@
+import { useLocation } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { Cat } from '@/shared/cats/cat'
 import { messages } from '@/shared/messages'
 import { BackTitle } from '@/shared/ui/back-title'
 import { RemoveButton } from '@/shared/ui/remove-button'
+import { SUBJECTS } from '../cats/subjects'
 import { CatAnswer } from './cat-answer'
 import { ChatBox } from './chat-box'
 import { ChatHello } from './chat-hello'
@@ -12,6 +14,8 @@ const text = messages.chat
 
 export function ChatPage() {
   const { turns, isWaiting, send, ask, retry, keepAsNote, clear } = useChat()
+  const about = useLocation({ select: ({ state }) => state.about })
+  const { page, questions } = SUBJECTS[about?.subject ?? 'day']
   const newest = useRef<HTMLLIElement>(null)
   const lastTurn = turns.at(-1)
   const lastAsked = turns.findLast(({ from }) => from === 'me')?.id
@@ -23,7 +27,7 @@ export function ChatPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <BackTitle title={text.title} to="/" />
+      <BackTitle title={text.title} to={page} />
       <ul aria-live="polite" className="flex flex-col gap-5 px-gutter pb-6">
         {turns.length === 0 ? <ChatHello /> : null}
         {turns.map((turn) =>
@@ -71,6 +75,10 @@ export function ChatPage() {
         </div>
       ) : null}
       <ChatBox
+        examples={[
+          ...(about?.question ? [about.question] : []),
+          ...(about ? questions : []),
+        ]}
         asked={turns.flatMap((turn) => (turn.from === 'me' ? turn.text : []))}
         isWaiting={isWaiting}
         onSend={send}
