@@ -1,4 +1,3 @@
-import { toDateKey } from '@/shared/local-date'
 import type { Transaction, Transfer } from './account-balance'
 
 export function dateOf(transaction: Transaction): string {
@@ -23,22 +22,6 @@ export function mergeRecords(
     (a, b) =>
       dayOf(b).localeCompare(dayOf(a)) || b.created_at.localeCompare(a.created_at),
   )
-}
-
-export function spentThisMonthBy(
-  transactions: Transaction[],
-  personId: string,
-  now: Date,
-): number {
-  const month = toDateKey(now).slice(0, 7)
-  return transactions
-    .filter(
-      (transaction) =>
-        transaction.type === 'pengeluaran' &&
-        transaction.recorded_by === personId &&
-        dateOf(transaction).startsWith(month),
-    )
-    .reduce((sum, transaction) => sum + transaction.amount, 0)
 }
 
 export function frequentCategories(

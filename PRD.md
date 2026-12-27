@@ -60,7 +60,7 @@ Halaman utama, ringkasan semua modul aktif:
 - Riwayat Transaksi
 - Ringkasan Bulanan
 - Kategori pengeluaran & pemasukan
-- Ditandai siapa yang mencatat (Denny/Wulan)
+- Uang bersama, tidak dipisah siapa yang belanja (diputuskan Denny 27 Desember 2026)
 
 #### 4.3 Perencana Makanan
 - Catat Menu Harian (sarapan, siang, malam)

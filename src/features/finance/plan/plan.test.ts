@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'vitest'
-import { belongsTo, groupPockets, isPaid, perDay, readPlan, undivided } from './plan'
+import {
+  belongsTo,
+  freeCategories,
+  groupPockets,
+  isPaid,
+  perDay,
+  readPlan,
+  undivided,
+} from './plan'
 import { samplePlan, samplePocket } from './sample-plan'
 
-const spent = (category: string, person: string, type = 'pengeluaran') => ({
-  category,
-  recorded_by: person,
-  type,
-})
+const spent = (category: string, type = 'pengeluaran') => ({ category, type })
 
 test('reads what the database answers, or nothing before the setup', () => {
   expect(readPlan(null)).toBeNull()
@@ -52,13 +56,14 @@ test('shows what is left to divide while the amounts are typed', () => {
   expect(undivided(plan, {})).toBe(plan.unassigned + before)
 })
 
-test('a transaction belongs to the pocket of its person before the shared one', () => {
-  const own = samplePocket('Jajan Wulan', { ownerId: 'second', categories: ['Jajan'] })
-  const shared = samplePocket('Jajan', { categories: ['jajan'] })
-  const pockets = [own, shared]
-  expect(belongsTo(spent('Jajan ', 'second'), own, pockets)).toBe(true)
-  expect(belongsTo(spent('Jajan', 'second'), shared, pockets)).toBe(false)
-  expect(belongsTo(spent('Jajan', 'first'), own, pockets)).toBe(false)
-  expect(belongsTo(spent('Jajan', 'first'), shared, pockets)).toBe(true)
-  expect(belongsTo(spent('Jajan', 'first', 'pemasukan'), shared, pockets)).toBe(false)
+test('spending belongs to the pocket that holds its category', () => {
+  const food = samplePocket('Makan', { categories: ['Belanja'] })
+  expect(belongsTo(spent('belanja '), food)).toBe(true)
+  expect(belongsTo(spent('Bensin'), food)).toBe(false)
+  expect(belongsTo(spent('Belanja', 'pemasukan'), food)).toBe(false)
+})
+
+test('offers only the categories no other pocket holds', () => {
+  const food = samplePocket('Makan', { categories: ['Belanja'] })
+  expect(freeCategories(['belanja', 'Bensin'], [food])).toEqual(['Bensin'])
 })

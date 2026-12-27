@@ -1,7 +1,6 @@
 import { formatMoment, formatNumber } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
-import { usePeople } from '@/shared/use-people'
 import { useAccounts } from '../use-finance'
 import type { MoneyEntry } from './api'
 
@@ -10,10 +9,8 @@ export function nameOf({ merchant, note, direction }: MoneyEntry): string {
 }
 
 export function EntryHeading({ entry }: { entry: MoneyEntry }) {
-  const people = usePeople()
   const { data: accounts = [] } = useAccounts()
   const details = [
-    people.find(({ id }) => id === entry.person_id)?.name,
     accounts.find(({ id }) => id === entry.account_id)?.name,
     formatMoment(entry.occurred_at, toDateKey(new Date())),
   ].filter(Boolean)

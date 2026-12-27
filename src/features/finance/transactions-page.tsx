@@ -8,7 +8,6 @@ import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
-import { usePeople } from '@/shared/use-people'
 import { NEW_ACCOUNT } from './accounts-page'
 import { MonthOverview } from './month-overview'
 import { ReviewStrip } from './review/review-strip'
@@ -25,7 +24,6 @@ const NEW_TRANSFER = 'transfer-new'
 export function TransactionsPage() {
   const navigate = useNavigate()
   const { overlay, open, swap, close } = useOverlay()
-  const people = usePeople()
   const { data: transactions, isError } = useTransactions()
   const { data: transfers = [] } = useTransfers()
   const { data: accounts = [] } = useAccounts()
@@ -33,7 +31,6 @@ export function TransactionsPage() {
   const edited = transactions?.find(({ id }) => id === overlay)
   const editedTransfer = transfers.find(({ id }) => id === overlay)
   const records = mergeRecords(transactions ?? [], transfers)
-  const personOf = (personId: string) => people.find(({ id }) => id === personId)
   const accountName = (accountId: string | null) =>
     accounts.find(({ id }) => id === accountId)?.name
 
@@ -52,7 +49,6 @@ export function TransactionsPage() {
                 <TransferRow
                   key={record.id}
                   transfer={record}
-                  person={personOf(record.recorded_by)}
                   accountName={accountName}
                   onOpen={() => open(record.id)}
                 />
@@ -60,7 +56,6 @@ export function TransactionsPage() {
                 <TransactionRow
                   key={record.id}
                   transaction={record}
-                  person={personOf(record.recorded_by)}
                   accountName={accountName(record.account_id)}
                   onOpen={() => open(record.id)}
                 />

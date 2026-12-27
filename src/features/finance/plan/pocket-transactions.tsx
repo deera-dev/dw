@@ -5,7 +5,6 @@ import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
-import { usePeople } from '@/shared/use-people'
 import { NEW_ACCOUNT } from '../accounts-page'
 import { TransactionForm } from '../transaction-form'
 import { dateOf } from '../transaction-list'
@@ -22,14 +21,12 @@ type PocketTransactionsProps = {
 export function PocketTransactions({ pocket, plan, overlay }: PocketTransactionsProps) {
   const navigate = useNavigate()
   const { open, close } = useOverlay()
-  const people = usePeople()
   const { data: transactions = [] } = useAllTransactions()
   const { data: accounts = [] } = useAccounts()
   const today = toDateKey(new Date())
   const own = transactions.filter(
     (transaction) =>
-      includesDay(plan, dateOf(transaction)) &&
-      belongsTo(transaction, pocket, plan.pockets),
+      includesDay(plan, dateOf(transaction)) && belongsTo(transaction, pocket),
   )
   const edited = own.find(({ id }) => id === overlay)
 
@@ -45,7 +42,6 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
               <TransactionRow
                 key={transaction.id}
                 transaction={transaction}
-                person={people.find(({ id }) => id === transaction.recorded_by)}
                 accountName={
                   accounts.find(({ id }) => id === transaction.account_id)?.name
                 }
