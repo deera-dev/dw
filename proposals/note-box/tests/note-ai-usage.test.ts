@@ -5,7 +5,7 @@ import { beforeAll, expect, test } from 'vitest'
 
 const DENNY = '00000000-0000-4000-8000-000000000001'
 const STRANGER = '00000000-0000-4000-8000-000000000009'
-const MIGRATION = 'supabase/migrations/20261227150000_note_ai_usage.sql'
+const MIGRATION = 'proposals/note-box/migrations/20261227150000_note_ai_usage.sql'
 
 const EXISTING_SCHEMA = `
   create role anon;

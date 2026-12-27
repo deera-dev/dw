@@ -1,5 +1,2 @@
 [functions.send-web-push]
 verify_jwt = false
-
-[functions.file-note]
-verify_jwt = false
