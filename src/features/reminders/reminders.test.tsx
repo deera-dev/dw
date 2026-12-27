@@ -50,7 +50,7 @@ test('saves a reminder for the chosen date and time', async () => {
       action: 'insert',
       value: {
         title: 'Bayar listrik',
-        category: 'umum',
+        category: 'tagihan',
         recurrence: 'bulanan',
         start_at: toIso(tomorrow, '09:30'),
         daily_times: null,
@@ -58,6 +58,44 @@ test('saves a reminder for the chosen date and time', async () => {
         created_by: 'first',
       },
     },
+  ])
+})
+
+test('fills a whole reminder from one tap', async () => {
+  const { user } = renderApp('/calendar/reminders')
+  await user.click(await screen.findByRole('button', { name: 'Tambah pengingat' }))
+  await user.click(await screen.findByRole('button', { name: 'Bayar listrik' }))
+  expect(screen.queryByRole('button', { name: 'Bayar internet' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() => expect(recordedWrites).toHaveLength(1))
+  expect(recordedWrites).toMatchObject([
+    { value: { title: 'Bayar listrik', category: 'tagihan', recurrence: 'bulanan' } },
+  ])
+})
+
+test('saves the birthdays that DW already knows in one tap', async () => {
+  const [denny, wulan] = profiles
+  setTables({
+    profiles: [
+      { ...denny, birth_date: '1990-03-04', marriage_date: '2020-08-09' },
+      { ...wulan, birth_date: '1991-05-06', marriage_date: '2020-08-09' },
+    ],
+    reminders: [
+      {
+        ...vitamin,
+        id: 'birthday',
+        title: 'Ultah',
+        category: 'tanggal_penting',
+        start_at: toIso('2026-03-04', '08:00'),
+      },
+    ],
+  })
+  const { user } = renderApp('/calendar/dates')
+  await user.click(await screen.findByRole('button', { name: 'Ingatkan tiap tahun' }))
+  await waitFor(() => expect(recordedWrites).toHaveLength(1))
+  expect(recordedWrites[0]?.value).toMatchObject([
+    { title: 'Ulang tahun Wulan', recurrence: 'tahunan' },
+    { title: 'Ulang tahun pernikahan', category: 'tanggal_penting' },
   ])
 })
 

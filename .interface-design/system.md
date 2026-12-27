@@ -68,6 +68,16 @@ Schibsted Grotesk (lisensi OFL), ikut dibundel. Tanpa `tabular-nums`, karena tit
 - Saringan yang aktif tampil sebagai label yang bisa dilepas. Pilihannya diingat selama DW terbuka.
 - Selama menunggu data, `LoadingRows` menahan tempatnya. Muncul setelah 300 milidetik.
 
+## Serba otomatis
+Denny, 27 Desember 2026: "pokoknya diaplikasi ini minimalkan catat atau ketik manual, saya mau serba otomatis aja".
+
+- Jangan menanyakan yang DW sudah tahu atau bisa menebaknya. Urutannya: catat sendiri, usulkan buat dipencet, baru minta diketik.
+- Angka yang jarang jauh berubah memakai `StepField`: terisi angka terakhir, tinggal tekan kurang atau tambah. Menahan tombolnya mempercepat.
+- Tulisan yang sering dipakai jadi `QuickPicks`, hilang begitu isiannya terisi.
+- Yang bisa ditebak dari isian lain terisi sendiri, sampai mereka memilih yang lain.
+- **Angka kesehatan tidak pernah tercatat sendiri.** Berat dan tensi terakhir cuma diusulkan, dengan tanggalnya, dan baru tersimpan kalau mereka menekan Simpan. Olahraga tercatat sendiri cuma dari sesi yang mereka mulai.
+- Semua yang tercatat sendiri bisa dibatalkan dari tempat yang sama.
+
 ## Isian
 - Nama isian ada di dalam kotaknya, di atas isinya.
 - 2 atau 3 pilihan berdampingan dalam satu kotak, lebih dari itu berupa pilihan yang turun ke baris berikutnya. Dua-duanya lewat `Choices`.

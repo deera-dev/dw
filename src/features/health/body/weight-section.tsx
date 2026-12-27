@@ -120,7 +120,7 @@ export function WeightSection() {
         open={overlay === NEW || Boolean(edited)}
         onClose={close}
       >
-        {me ? <WeightForm me={me} edited={edited} onClose={close} /> : null}
+        {me ? <WeightForm me={me} edited={edited} last={own[0]} onClose={close} /> : null}
       </Sheet>
     </Metric>
   )

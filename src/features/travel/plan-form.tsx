@@ -4,10 +4,18 @@ import { useUserId } from '@/shared/session/session-store'
 import { AmountField } from '@/shared/ui/amount-field'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
+import { QuickPicks } from '@/shared/ui/quick-picks'
 import type { Plan } from './api'
-import { useAddPlan, useDeletePlan, useUpdatePlan } from './use-travel'
+import {
+  useAddPlan,
+  useDeletePlan,
+  usePlaces,
+  usePlans,
+  useUpdatePlan,
+} from './use-travel'
 
 const text = messages.travel
+const MOST_DREAMS = 8
 
 type PlanFormProps = {
   plan?: Plan
@@ -20,6 +28,11 @@ export function PlanForm({ plan, onClose, onRemoved }: PlanFormProps) {
   const [destination, setDestination] = useState(plan?.destination ?? '')
   const [date, setDate] = useState(plan?.planned_date ?? '')
   const [budget, setBudget] = useState(plan?.budget ? String(plan.budget) : '')
+  const { data: places = [] } = usePlaces()
+  const { data: plans = [] } = usePlans()
+  const dreams = places
+    .map(({ place_name: name }) => name)
+    .filter((name) => !plans.some((each) => each.destination === name))
   const addPlan = useAddPlan()
   const updatePlan = useUpdatePlan()
   const deletePlan = useDeletePlan()
@@ -52,6 +65,11 @@ export function PlanForm({ plan, onClose, onRemoved }: PlanFormProps) {
         autoComplete="off"
         value={destination}
         onChange={({ target }) => setDestination(target.value)}
+      />
+      <QuickPicks
+        label={text.dreamPlaces}
+        options={destination ? [] : [...new Set(dreams)].slice(0, MOST_DREAMS)}
+        onPick={setDestination}
       />
       <Field
         type="date"

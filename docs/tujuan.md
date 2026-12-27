@@ -5,6 +5,7 @@ Denny, 27 Desember 2026: "aplikasi ini adalah hidup kami berdua, saya ingin apli
 Setiap layar diukur dengan ini, sebelum diukur dari bagus tidaknya.
 
 ## Mencatat harus paling gampang
+- Paling baik tidak perlu mencatat sama sekali. Denny, 27 Desember 2026: "minimalkan catat atau ketik manual, saya mau serba otomatis aja". Aturannya di `.interface-design/system.md`, bagian Serba otomatis.
 - Yang sering dicatat selesai dalam satu ketukan, seperti minum dan rokok.
 - Sisanya: buka, isi yang memang cuma mereka yang tahu, simpan. Tanggal, jam, akun, dan orangnya sudah terisi.
 - Yang boleh kosong tidak memblokir simpan.

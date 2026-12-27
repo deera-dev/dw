@@ -20,8 +20,14 @@ export function fetchTodayReminders() {
   return unwrap(supabase.rpc('f_today_reminders'))
 }
 
-export function insertReminder(input: TablesInsert<'reminders'>) {
-  return unwrap(supabase.from('reminders').insert(input))
+type NewReminder = TablesInsert<'reminders'>
+
+export function insertReminder(input: NewReminder | NewReminder[]) {
+  return unwrap(
+    Array.isArray(input)
+      ? supabase.from('reminders').insert(input)
+      : supabase.from('reminders').insert(input),
+  )
 }
 
 export function updateReminder(id: string, patch: TablesUpdate<'reminders'>) {
