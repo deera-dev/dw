@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { Cat } from '@/shared/cats/cat'
 import { messages } from '@/shared/messages'
 import { BackTitle } from '@/shared/ui/back-title'
 import { RemoveButton } from '@/shared/ui/remove-button'
 import { CatAnswer } from './cat-answer'
-import { CatSays } from './cat-says'
 import { ChatBox } from './chat-box'
+import { ChatHello } from './chat-hello'
 import { useChat } from './use-chat'
 
 const text = messages.chat
@@ -24,11 +25,7 @@ export function ChatPage() {
     <div className="flex flex-1 flex-col">
       <BackTitle title={text.title} to="/" />
       <ul aria-live="polite" className="flex flex-col gap-5 px-gutter pb-6">
-        {turns.length === 0 ? (
-          <CatSays who="jejen">
-            <p>{text.hello}</p>
-          </CatSays>
-        ) : null}
+        {turns.length === 0 ? <ChatHello /> : null}
         {turns.map((turn) =>
           turn.from === 'me' ? (
             <li
@@ -48,7 +45,11 @@ export function ChatPage() {
           ),
         )}
         {isWaiting ? (
-          <li className="font-bold text-lg text-muted">{text.waiting}</li>
+          <li className="flex items-center gap-2 font-bold text-lg text-muted">
+            <Cat who="joji" mood="thinking" pose="head" alt="" className="size-14" />
+            <Cat who="jejen" mood="thinking" pose="head" alt="" className="size-14" />
+            {text.waiting}
+          </li>
         ) : null}
         {isUnanswered ? (
           <li className="flex flex-wrap items-center gap-3">
