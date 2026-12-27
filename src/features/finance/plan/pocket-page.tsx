@@ -67,7 +67,7 @@ function PocketSummary({ pocket, plan }: { pocket: Pocket; plan: MoneyPlan }) {
           <p>{messages.plan.perDay(formatRupiah(daily), formatDate(plan.endsOn))}</p>
         ) : null}
       </div>
-      {pocket.spent > 0 ? (
+      {pocket.spent > 0 && !pocket.ownerId ? (
         <TwoSides people={people}>
           {(person) => (
             <p className="break-words font-extrabold text-xl">
