@@ -14,15 +14,12 @@ import {
 } from './plan'
 import { useRemovePocket, useSavePocket } from './use-plan'
 
-export const SHARED = 'shared'
-
 const KNOWN_CATEGORIES = 20
 const LAST_DUE_DAY = 31
 
 type Values = {
   name: string
   kind: PocketKind
-  owner: string
   leftover: Leftover
   dueDay: string
   target: string
@@ -33,7 +30,6 @@ function valuesOf(pocket: Pocket | undefined): Values {
   return {
     name: pocket?.name ?? '',
     kind: pocket?.kind ?? 'spending',
-    owner: pocket?.ownerId ?? SHARED,
     leftover: pocket?.leftover ?? 'return',
     dueDay: pocket?.dueDay ? String(pocket.dueDay) : '',
     target: pocket?.targetAmount ? formatNumber(pocket.targetAmount) : '',
@@ -54,12 +50,11 @@ export function usePocketForm(plan: MoneyPlan, edited: Pocket | undefined) {
   const removePocket = useRemovePocket()
 
   const others = plan.pockets.filter(({ id }) => id !== edited?.id)
-  const ownerId = values.owner === SHARED ? null : values.owner
   const recorded = frequentCategories(transactions, 'pengeluaran', KNOWN_CATEGORIES)
   const own = edited?.categories ?? []
   const knownCategories = [
     ...own,
-    ...freeCategories(recorded, others, ownerId).filter((name) => !own.includes(name)),
+    ...freeCategories(recorded, others).filter((name) => !own.includes(name)),
   ]
 
   function change(patch: Partial<Values>) {
@@ -79,7 +74,6 @@ export function usePocketForm(plan: MoneyPlan, edited: Pocket | undefined) {
       id: edited?.id ?? null,
       name,
       kind: values.kind,
-      ownerId,
       leftover: values.kind === 'goal' ? 'carry' : values.leftover,
       dueDay: values.kind === 'bill' ? Number(values.dueDay) || null : null,
       targetAmount: values.kind === 'goal' ? toAmount(values.target) || null : null,

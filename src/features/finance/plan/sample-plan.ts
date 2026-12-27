@@ -5,7 +5,6 @@ export function samplePocket(name: string, patch: Partial<Pocket> = {}): Pocket 
     id: name,
     name,
     kind: 'spending',
-    ownerId: null,
     leftover: 'return',
     dueDay: null,
     dueOn: null,
@@ -16,7 +15,6 @@ export function samplePocket(name: string, patch: Partial<Pocket> = {}): Pocket 
     previousAllocated: 0,
     spent: 0,
     available: 0,
-    spentBy: {},
     ...patch,
   }
   return { ...pocket, available: pocket.carried + pocket.allocated - pocket.spent }
@@ -47,14 +45,10 @@ export function samplePlan(patch: Partial<MoneyPlan> = {}): MoneyPlan {
         allocated: 2_800_000,
         previousAllocated: 2_600_000,
         spent: 2_310_000,
-        spentBy: { first: 910_000, second: 1_400_000 },
       }),
-      samplePocket('Jajan Wulan', {
-        ownerId: 'second',
-        categories: ['Jajan'],
+      samplePocket('Jajan', {
         allocated: 500_000,
         spent: 560_000,
-        spentBy: { second: 560_000 },
       }),
       samplePocket('Dana darurat', {
         kind: 'goal',

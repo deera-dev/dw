@@ -9,9 +9,7 @@ import { Figure } from '@/shared/ui/figure'
 import { LoadError } from '@/shared/ui/load-error'
 import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
-import { TwoSides } from '@/shared/ui/two-sides'
 import { useOverlay } from '@/shared/use-overlay'
-import { usePeople } from '@/shared/use-people'
 import { CoverForm } from './cover-form'
 import { type MoneyPlan, type Pocket, perDay } from './plan'
 import { PocketForm } from './pocket-form'
@@ -35,6 +33,11 @@ function detailsOf(pocket: Pocket): Detail[] {
       label: plan.carried,
       value: formatRupiah(pocket.carried),
     },
+    pocket.kind !== 'goal' && {
+      id: 'spent',
+      label: plan.spent,
+      value: formatRupiah(pocket.spent),
+    },
     pocket.targetAmount && {
       id: 'target',
       label: plan.target,
@@ -51,7 +54,6 @@ function detailsOf(pocket: Pocket): Detail[] {
 }
 
 function PocketSummary({ pocket, plan }: { pocket: Pocket; plan: MoneyPlan }) {
-  const people = usePeople()
   const daily =
     pocket.kind === 'spending'
       ? perDay(pocket.available, toDateKey(new Date()), plan.endsOn)
@@ -67,15 +69,6 @@ function PocketSummary({ pocket, plan }: { pocket: Pocket; plan: MoneyPlan }) {
           <p>{messages.plan.perDay(formatRupiah(daily), formatDate(plan.endsOn))}</p>
         ) : null}
       </div>
-      {pocket.spent > 0 && !pocket.ownerId ? (
-        <TwoSides people={people}>
-          {(person) => (
-            <p className="break-words font-extrabold text-xl">
-              {formatRupiah(pocket.spentBy[person.id] ?? 0)}
-            </p>
-          )}
-        </TwoSides>
-      ) : null}
       <div className="px-gutter pt-2">
         <DetailList details={detailsOf(pocket)} />
       </div>

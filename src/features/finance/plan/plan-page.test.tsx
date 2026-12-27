@@ -41,7 +41,7 @@ test('shows what is left in every pocket', async () => {
   show(samplePlan())
   expect(await screen.findByText('Rp300.000')).toBeVisible()
   expect(screen.getByRole('link', { name: /^Makan Sisa 490.000/ })).toBeVisible()
-  expect(screen.getByRole('link', { name: /^Jajan Wulan Lebih 60.000/ })).toBeVisible()
+  expect(screen.getByRole('link', { name: /^Jajan Lebih 60.000/ })).toBeVisible()
   expect(
     screen.getByRole('link', {
       name: /^Dana darurat 9.000.000 dari 18.000.000, bulan ini 1.500.000/,
@@ -64,7 +64,7 @@ test('divides the money of the month and shows what is left while typing', async
     p_amounts: {
       Internet: 375_000,
       Makan: 2_900_000,
-      'Jajan Wulan': 500_000,
+      Jajan: 500_000,
       'Dana darurat': 1_500_000,
     },
   })
@@ -118,7 +118,7 @@ test('gives spending without a pocket a pocket', async () => {
 })
 
 test('covers a pocket only from places that have enough', async () => {
-  const { user } = show(samplePlan(), '/money/plan/Jajan%20Wulan')
+  const { user } = show(samplePlan(), '/money/plan/Jajan')
   await user.click(await screen.findByRole('button', { name: 'Tutup kelebihan' }))
   expect(await screen.findAllByRole('radio')).toHaveLength(4)
   await user.click(screen.getByRole('radio', { name: 'Belum dibagi, sisa 300.000' }))
@@ -127,14 +127,16 @@ test('covers a pocket only from places that have enough', async () => {
   expect(lastCall('move_between_pockets')).toEqual({
     p_month: '2026-12-01',
     p_from: null,
-    p_to: 'Jajan Wulan',
+    p_to: 'Jajan',
     p_amount: 60_000,
   })
 })
 
 test('a pocket lists only its own transactions of the month', async () => {
   show(samplePlan(), '/money/plan/Makan')
-  expect(await screen.findByRole('button', { name: /^Belanja Wulan/ })).toBeVisible()
+  expect(
+    await screen.findByRole('button', { name: 'Belanja Rekening 412.000' }),
+  ).toBeVisible()
   expect(screen.queryByRole('button', { name: /^Parkir/ })).toBeNull()
 })
 

@@ -10,7 +10,6 @@ export type PocketValues = {
   id: string | null
   name: string
   kind: PocketKind
-  ownerId: string | null
   leftover: Leftover
   dueDay: number | null
   targetAmount: number | null
@@ -43,7 +42,7 @@ export function savePocket(values: PocketValues) {
       p_id: values.id,
       p_name: values.name,
       p_kind: values.kind,
-      p_owner_id: values.ownerId,
+      p_owner_id: null,
       p_leftover: values.leftover,
       p_due_day: values.dueDay,
       p_target_amount: values.targetAmount,

@@ -8,7 +8,6 @@ const pocketSchema = z.object({
   id: z.string(),
   name: z.string(),
   kind: z.enum(POCKET_KINDS),
-  ownerId: z.string().nullable(),
   leftover: z.enum(LEFTOVERS),
   dueDay: z.number().nullable(),
   dueOn: z.string().nullable(),
@@ -19,7 +18,6 @@ const pocketSchema = z.object({
   previousAllocated: z.number(),
   spent: z.number(),
   available: z.number(),
-  spentBy: z.record(z.string(), z.number()),
 })
 
 const planSchema = z.object({
@@ -42,7 +40,7 @@ export type Leftover = Pocket['leftover']
 export type MoneyPlan = z.infer<typeof planSchema>
 export type PocketGroup = { kind: PocketKind; pockets: Pocket[] }
 
-type Spending = { type: string; category: string; recorded_by: string }
+type Spending = { type: string; category: string }
 
 export function readPlan(answer: unknown): MoneyPlan | null {
   return planSchema.nullable().parse(answer)
@@ -91,24 +89,10 @@ function takes(pocket: Pocket, category: string): boolean {
   return pocket.categories.some((own) => toKey(own) === toKey(category))
 }
 
-export function belongsTo(
-  { type, category, recorded_by: personId }: Spending,
-  pocket: Pocket,
-  pockets: Pocket[],
-): boolean {
-  if (type !== 'pengeluaran' || !takes(pocket, category)) return false
-  if (pocket.ownerId) return pocket.ownerId === personId
-  return !pockets.some(
-    ({ ownerId, ...other }) =>
-      ownerId === personId && takes({ ownerId, ...other }, category),
-  )
+export function belongsTo({ type, category }: Spending, pocket: Pocket): boolean {
+  return type === 'pengeluaran' && takes(pocket, category)
 }
 
-export function freeCategories(
-  known: string[],
-  pockets: Pocket[],
-  ownerId: string | null,
-): string[] {
-  const others = pockets.filter((pocket) => pocket.ownerId === ownerId)
+export function freeCategories(known: string[], others: Pocket[]): string[] {
   return known.filter((category) => !others.some((pocket) => takes(pocket, category)))
 }
