@@ -8,7 +8,10 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Uang masuk | `income` | | nilai lama `pemasukan` |
 | Uang keluar | `expense` | | nilai lama `pengeluaran` |
 | Akun | `account` | `accounts` | tempat uang: rekening, tabungan, tunai. Bukan akun untuk masuk. |
-| Saldo awal | `initialBalance` | `accounts.initial_balance` | |
+| Saldo awal | `initialBalance` | `accounts.initial_balance` | dihitung mundur dari saldo sekarang, tidak ditampilkan |
+| Saldo sekarang | `currentBalance` | | saldo awal ditambah semua yang tercatat di akun itu |
+| Saldo belum diisi | `isBalanceUnknown` | `accounts.is_balance_known` | akun yang dibuat DW dari email bank. Tidak ikut dijumlah sampai saldonya diisi |
+| Kategori tebakan | `isCategoryGuessed` | `money_entries.is_category_guessed` | kategori yang dipilih DW dari nama toko, belum dibetulkan siapa pun |
 | Sisa uang | `balance` | `v_current_balance` | semua uang masuk dikurangi semua uang keluar, tanpa saldo awal akun |
 | Sisa bulan ini | `cashFlow` | | uang masuk dikurangi uang keluar bulan ini |
 | Semua akun | `totalBalance` | | jumlah saldo semua akun, termasuk saldo awal |

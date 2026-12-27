@@ -32,11 +32,22 @@ export function computeAccountBalance(
   return balance
 }
 
+export const isBalanceUnknown = (account: Account) => account.is_balance_known === false
+
+export const listUnknownBalances = (accounts: Account[]) =>
+  accounts.filter(isBalanceUnknown).map(({ name }) => name)
+
 export function computeTotalWealth(
   accounts: Account[],
   transactions: Transaction[],
-): number {
-  return accounts.reduce((sum, acc) => sum + computeAccountBalance(acc, transactions), 0)
+  transfers: Transfer[] = [],
+): number | null {
+  const known = accounts.filter((account) => !isBalanceUnknown(account))
+  if (accounts.length > 0 && known.length === 0) return null
+  return known.reduce(
+    (sum, account) => sum + computeAccountBalance(account, transactions, transfers),
+    0,
+  )
 }
 
 function isSameMonth(dateStr: string, ref: Date) {

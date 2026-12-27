@@ -4,6 +4,7 @@ import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
+import { useAutomaticEntries } from '../automation/use-automatic-entries'
 import { TransactionForm } from '../transaction-form'
 import { dateOf } from '../transaction-list'
 import { TransactionRow } from '../transaction-row'
@@ -21,6 +22,7 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
   const { data: transactions = [] } = useAllTransactions()
   const { data: accounts = [] } = useAccounts()
   const today = toDateKey(new Date())
+  const automatic = useAutomaticEntries()
   const own = transactions.filter(
     (transaction) =>
       includesDay(plan, dateOf(transaction)) && belongsTo(transaction, pocket),
@@ -42,6 +44,7 @@ export function PocketTransactions({ pocket, plan, overlay }: PocketTransactions
                 accountName={
                   accounts.find(({ id }) => id === transaction.account_id)?.name
                 }
+                isAutomatic={automatic.has(transaction.id)}
                 onOpen={() => open(transaction.id)}
               />
             ))}

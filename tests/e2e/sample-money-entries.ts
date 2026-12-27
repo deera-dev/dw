@@ -1,5 +1,17 @@
 import { dateKey, now } from './sample-time'
 
+export const accounts = [
+  { id: 'bank', name: 'Rekening contoh', type: 'bank', initial_balance: 5_000_000 },
+  { id: 'cash', name: 'Dompet', type: 'cash', initial_balance: 300_000 },
+  {
+    id: 'mail',
+    name: 'Bank Lain',
+    type: 'bank',
+    initial_balance: 0,
+    is_balance_known: false,
+  },
+]
+
 const entry = (id: string, patch: Record<string, unknown>) => ({
   id,
   source: 'email',

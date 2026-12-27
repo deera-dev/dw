@@ -9,6 +9,7 @@ import { useSave } from '@/shared/use-save'
 import type { Transfer } from './account-balance'
 import { AccountPicker } from './account-picker'
 import { toAmount, toAmountText } from './amount-text'
+import { AutomaticNote } from './automation/automatic-note'
 import { insertTransfer, removeTransfer, updateTransfer } from './transfer-api'
 
 const CHANGED = [queryKeys.accountTransfers]
@@ -51,6 +52,7 @@ export function TransferForm({ edited, onClose }: TransferFormProps) {
         }
       }
     >
+      {edited ? <AutomaticNote recordId={edited.id} /> : null}
       <Field
         label={messages.money.amount}
         inputMode="numeric"

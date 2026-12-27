@@ -1,6 +1,6 @@
 # Memasang email bank
 
-Databasenya terpasang 27 Desember 2026. Sisanya sedang dipasang. Semua langkah oleh Denny, urut dari atas. Alasannya di `docs/keputusan/2026-12-27-email-bank.md`.
+Semuanya terpasang 27 Desember 2026. Semua langkah oleh Denny, urut dari atas. Alasannya di `docs/keputusan/2026-12-27-email-bank.md`.
 
 ## 0. Cek email di deera.id dulu
 Domain cuma bisa punya satu penerima email. Kalau `deera.id` sudah menerima email di tempat lain, Cloudflare menolak menyalakan Email Routing.
@@ -10,7 +10,7 @@ Domain cuma bisa punya satu penerima email. Kalau `deera.id` sudah menerima emai
 Menurut Denny (27 Des 2026) tidak ada alamat `@deera.id` yang dipakai.
 
 ## 1. Database
-1. Jalankan `supabase/migrations/20261227180000_bank_mail.sql` di Supabase, **SQL Editor**.
+1. Jalankan `supabase/migrations/20261227180000_bank_mail.sql`, lalu `supabase/migrations/20261227210000_automatic_bank_mail.sql`, di Supabase, **SQL Editor**.
 2. Jalankan `select renew_mail_key();`. Hasilnya cuma muncul sekali dan langsung ditempel di langkah 2. Jangan dikirim ke mana pun. Kalau hilang, jalankan lagi.
 
 ## 2. Worker

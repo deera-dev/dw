@@ -7,10 +7,17 @@ type TransferRowProps = {
   transfer: Transfer
   accountName: (id: string) => string | undefined
   day?: string | null
+  isAutomatic: boolean
   onOpen: () => void
 }
 
-export function TransferRow({ transfer, accountName, day, onOpen }: TransferRowProps) {
+export function TransferRow({
+  transfer,
+  accountName,
+  day,
+  isAutomatic,
+  onOpen,
+}: TransferRowProps) {
   const details = [
     day,
     messages.money.betweenAccounts(
@@ -18,6 +25,7 @@ export function TransferRow({ transfer, accountName, day, onOpen }: TransferRowP
       accountName(transfer.to_account_id) ?? '',
     ),
     transfer.description,
+    isAutomatic && messages.automation.byItself,
   ].filter(Boolean)
 
   return (

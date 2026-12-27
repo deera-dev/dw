@@ -8,35 +8,51 @@ import { Field } from '@/shared/ui/field'
 import { ACCOUNT_TYPE_OPTIONS, type Account, type AccountType } from './account-balance'
 import { toAmount, toAmountText } from './amount-text'
 import { countRecordsForAccount } from './api'
-import { useAddAccount, useDeleteAccount, useUpdateAccount } from './use-finance'
+import {
+  useAddAccount,
+  useDeleteAccount,
+  useSetAccountBalance,
+  useUpdateAccount,
+} from './use-finance'
 
 const TYPES = ACCOUNT_TYPE_OPTIONS.map((value) => ({
   value,
   label: messages.money.accountTypes[value],
 }))
 
-export function AccountForm({
-  edited,
-  onClose,
-}: {
+type AccountFormProps = {
   edited: Account | undefined
+  currentBalance: number | null
   onClose: () => void
-}) {
+}
+
+export function AccountForm({ edited, currentBalance, onClose }: AccountFormProps) {
   const userId = useUserId()
   const [name, setName] = useState(edited?.name ?? '')
   const [type, setType] = useState((edited?.type ?? 'bank') as AccountType)
-  const [balance, setBalance] = useState(
-    edited ? formatNumber(edited.initial_balance) : '',
-  )
+  const [balance, setBalance] = useState<string | null>(null)
   const addAccount = useAddAccount()
   const updateAccount = useUpdateAccount()
   const deleteAccount = useDeleteAccount()
+  const setAccountBalance = useSetAccountBalance()
+
+  async function change(id: string) {
+    await updateAccount.mutateAsync({ id, patch: { name: name.trim(), type } })
+    if (balance && /\d/.test(balance)) {
+      await setAccountBalance.mutateAsync({ id, balance: toAmount(balance) })
+    }
+  }
 
   function save() {
     if (!name.trim()) return messages.money.accountNameMissing
-    const values = { name: name.trim(), type, initial_balance: toAmount(balance) }
-    if (edited) return updateAccount.mutateAsync({ id: edited.id, patch: values })
-    return addAccount.mutateAsync({ created_by: userId, owner_id: null, ...values })
+    if (edited) return change(edited.id)
+    return addAccount.mutateAsync({
+      created_by: userId,
+      owner_id: null,
+      name: name.trim(),
+      type,
+      initial_balance: toAmount(balance ?? ''),
+    })
   }
 
   async function remove(id: string) {
@@ -69,12 +85,15 @@ export function AccountForm({
         onChange={setType}
       />
       <Field
-        label={messages.money.openingBalance}
+        label={messages.money.currentBalance}
         inputMode="numeric"
         autoComplete="off"
-        value={balance}
+        value={balance ?? (currentBalance === null ? '' : formatNumber(currentBalance))}
         onChange={({ target }) => setBalance(toAmountText(target.value))}
       />
+      {currentBalance === null ? (
+        <p className="text-muted">{messages.money.currentBalanceHint}</p>
+      ) : null}
     </EntryForm>
   )
 }

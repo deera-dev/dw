@@ -172,10 +172,12 @@ const answerers: Answerers = {
       ? balances.filter(({ name }) => isSameName(name, account))
       : balances
     if (asked.length === 0) return null
-    const total = asked.reduce((sum, { balance }) => sum + balance, 0)
+    const known = asked.flatMap(({ balance }) => balance ?? [])
+    if (known.length === 0) return joji([messages.money.balanceUnknown])
+    const total = known.reduce((sum, balance) => sum + balance, 0)
     const rows = asked.map(({ name, balance }) => ({
       label: name,
-      value: formatRupiah(balance),
+      value: balance === null ? messages.money.balanceUnknown : formatRupiah(balance),
     }))
     return joji([text.balance(formatRupiah(total))], account ? [] : rows)
   },

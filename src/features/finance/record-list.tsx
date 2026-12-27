@@ -4,6 +4,7 @@ import { groupByDay } from '@/shared/group-by-day'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
+import { useAutomaticEntries } from './automation/use-automatic-entries'
 import { dayOf, type MoneyRecord } from './transaction-list'
 import { TransactionRow } from './transaction-row'
 import { TransferRow } from './transfer-row'
@@ -20,6 +21,7 @@ type RecordListProps = {
 export function RecordList({ records, accountName, isGrouped, onOpen }: RecordListProps) {
   const [limit, setLimit] = useState(SHOWN_AT_ONCE)
   const today = toDateKey(new Date())
+  const automatic = useAutomaticEntries()
   const shown = records.slice(0, limit)
 
   function row(record: MoneyRecord) {
@@ -31,6 +33,7 @@ export function RecordList({ records, accountName, isGrouped, onOpen }: RecordLi
         transfer={record}
         accountName={accountName}
         day={day}
+        isAutomatic={automatic.has(record.id)}
         onOpen={open}
       />
     ) : (
@@ -39,6 +42,7 @@ export function RecordList({ records, accountName, isGrouped, onOpen }: RecordLi
         transaction={record}
         accountName={accountName(record.account_id)}
         day={day}
+        isAutomatic={automatic.has(record.id)}
         onOpen={open}
       />
     )

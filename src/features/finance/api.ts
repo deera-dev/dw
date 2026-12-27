@@ -1,5 +1,5 @@
 import type { TablesInsert, TablesUpdate } from '@/lib/database.types'
-import { unwrapAll } from '@/lib/request'
+import { unwrap, unwrapAll } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
 
 export function fetchAllTransactions() {
@@ -37,6 +37,12 @@ export async function updateAccount(id: string, patch: TablesUpdate<'accounts'>)
     .single()
   if (error) throw error
   return data
+}
+
+export function setAccountBalance({ id, balance }: { id: string; balance: number }) {
+  return unwrap(
+    supabase.rpc('set_account_balance', { p_account_id: id, p_balance: balance }),
+  )
 }
 
 export async function removeAccount(id: string) {

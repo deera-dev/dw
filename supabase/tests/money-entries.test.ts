@@ -40,27 +40,28 @@ test('an entry just after midnight in Jakarta falls on that day', async () => {
 })
 
 describe('without a category', () => {
+  const note = { source: 'note', merchant: null }
+
   test('it counts as spent and waits for one', async () => {
-    const answer = await send({ merchant: 'TOKO SINAR 0123' })
+    const answer = await send({ ...note, note: 'TOKO SINAR 0123' })
     expect(answer).toMatchObject({ status: 'needs_review', reason: 'category' })
     expect(await saved()).toMatchObject([{ category: 'Belum dipilih' }])
     const done = await review(answer, 'save', { category: 'Belanja', remember: true })
     expect(done).toMatchObject({ status: 'recorded', category: 'Belanja' })
-    expect(await send({ merchant: 'Toko Sinar 0999', amount: 7_000 })).toMatchObject({
-      status: 'recorded',
-      category: 'Belanja',
-    })
+    expect(await send({ ...note, note: 'Toko Sinar 0999', amount: 7_000 })).toMatchObject(
+      { status: 'recorded', category: 'Belanja' },
+    )
   })
 
   test('the answer is not learned unless it was asked to be', async () => {
-    await review(await send({ merchant: 'Toko Sinar' }), 'save', { category: 'Belanja' })
-    expect(await send({ merchant: 'Toko Sinar', amount: 7_000 })).toMatchObject({
+    const answer = await send({ ...note, note: 'Toko Sinar' })
+    await review(answer, 'save', { category: 'Belanja' })
+    expect(await send({ ...note, note: 'Toko Sinar', amount: 7_000 })).toMatchObject({
       reason: 'category',
     })
   })
 
   test('a word in the note is learned when no shop was named', async () => {
-    const note = { source: 'note', merchant: null }
     await send({ ...note, note: 'Parkir', category: 'Motor', remember: true })
     expect(
       await send({ ...note, note: 'parkir mal 2 jam', amount: 9_000 }),

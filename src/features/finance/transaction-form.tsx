@@ -6,6 +6,7 @@ import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
 import type { Transaction } from './account-balance'
 import { AccountPicker } from './account-picker'
+import { AutomaticNote } from './automation/automatic-note'
 import { CategoryField } from './category-field'
 import { useCategorySuggestions } from './use-category-suggestions'
 import { type TransactionType, useTransactionForm } from './use-transaction-form'
@@ -43,6 +44,7 @@ export function TransactionForm({ edited, onClose, onTransfer }: TransactionForm
         }
       }
     >
+      {edited ? <AutomaticNote recordId={edited.id} /> : null}
       <Choices
         label={messages.money.kind}
         options={TYPES.filter(({ value }) => value !== 'transfer' || onTransfer)}

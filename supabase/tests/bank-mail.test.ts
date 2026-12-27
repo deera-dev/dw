@@ -1,74 +1,10 @@
 import { beforeEach, describe, expect, test } from 'vitest'
-import { DENNY, STRANGER } from './database'
-import {
-  BANK,
-  openEntryDatabase,
-  review,
-  saved,
-  transfers,
-  WALLET,
-} from './money-entry-steps'
+import { arrive, knowTheAccounts, newest, openMailDatabase } from './bank-mail-steps'
+import { STRANGER } from './database'
+import { BANK, review, saved, transfers, WALLET } from './money-entry-steps'
 import { db } from './money-plan-steps'
 
-type Entry = {
-  id: string
-  status: string
-  reason: string | null
-  account_id: string | null
-}
-
-openEntryDatabase()
-
-let key = ''
-let mails = 0
-let last = ''
-
-const digest = (text: string) =>
-  db.value<string>("select encode(sha256(convert_to($1, 'UTF8')), 'hex')", [text])
-
-async function arrive(patch: Record<string, unknown> = {}, mailbox = 'first', own = key) {
-  mails += 1
-  const mail = {
-    bank: 'Bank Contoh',
-    mailbox: await digest(mailbox),
-    message: await digest(`mail-${mails}`),
-    direction: 'out',
-    amount: 50_000,
-    merchant: 'TOKO CONTOH 12',
-    is_cash: false,
-    occurred_at: new Date().toISOString(),
-    ...patch,
-  }
-  last = mail.message
-  await db.run('reset role')
-  await db.run('set local role anon')
-  await db.run('select record_bank_mail($1, $2)', [own, JSON.stringify(mail)])
-  await db.as(DENNY)
-  return mail
-}
-
-const newest = () =>
-  db.value<Entry>('select to_jsonb(e) from money_entries e where source_key = $1', [last])
-
-async function knowTheAccounts() {
-  await db.run('reset role')
-  for (const [mailbox, account] of [
-    ['first', BANK],
-    ['second', WALLET],
-  ] as const) {
-    await db.run(
-      "insert into mail_origins (bank, mailbox, account_id, person_id) values ('Bank Contoh', $1, $2, $3)",
-      [await digest(mailbox), account, DENNY],
-    )
-  }
-  await db.as(DENNY)
-}
-
-beforeEach(async () => {
-  await db.run('reset role')
-  key = await db.value<string>('select renew_mail_key()')
-  await db.as(DENNY)
-})
+openMailDatabase()
 
 describe('who may send', () => {
   test('nothing is saved without the key', async () => {
@@ -98,8 +34,8 @@ describe('who may send', () => {
 })
 
 describe('a mail from the bank', () => {
-  test('is counted at once and asks what it was', async () => {
-    await arrive()
+  test('is counted at once, also when it asks what it was', async () => {
+    await arrive({ merchant: 'ISI SALDO CONTOH' })
     expect(await saved()).toEqual([
       { type: 'pengeluaran', category: 'Belum dipilih', amount: 50_000 },
     ])
@@ -112,24 +48,17 @@ describe('a mail from the bank', () => {
     expect(await saved()).toHaveLength(1)
   })
 
-  test('the first answer teaches the account and the shop', async () => {
-    await arrive()
-    await arrive({ merchant: 'WARUNG LAIN' })
-    const first = await db.value<string>(
-      "select id from money_entries where merchant = 'TOKO CONTOH 12'",
-    )
-    await review({ entry_id: first } as never, 'save', {
+  test('one answer teaches what the other party is', async () => {
+    await arrive({ merchant: 'ISI SALDO CONTOH 12' })
+    await review({ entry_id: (await newest()).id } as never, 'save', {
       category: 'Belanja',
-      account: BANK,
       remember: true,
     })
-    expect(
-      await db.value('select count(*)::int from transactions where account_id = $1', [
-        BANK,
-      ]),
-    ).toBe(2)
-    await arrive({ merchant: 'TOKO CONTOH 99', amount: 70_000 })
-    expect(await newest()).toMatchObject({ status: 'recorded', account_id: BANK })
+    await arrive({ merchant: 'ISI SALDO CONTOH 99', amount: 70_000 })
+    expect(await newest()).toMatchObject({
+      status: 'recorded',
+      is_category_guessed: false,
+    })
     expect(await saved()).toContainEqual({
       type: 'pengeluaran',
       category: 'Belanja',
@@ -191,7 +120,7 @@ describe('money between our own accounts', () => {
   })
 
   test('refuses a transfer to the same account', async () => {
-    await arrive()
+    await arrive({ merchant: 'ISI SALDO CONTOH' })
     await expect(
       db.run('select review_as_transfer($1, null, $2)', [(await newest()).id, BANK]),
     ).rejects.toThrow('transfer_same_account')
