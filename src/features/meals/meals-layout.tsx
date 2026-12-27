@@ -11,6 +11,7 @@ export function MealsLayout() {
         label={messages.tabs.meals}
         sections={[
           { to: '/meals', label: messages.meals.tabs.plan },
+          { to: '/meals/shopping', label: messages.meals.tabs.shopping },
           { to: '/meals/recipes', label: messages.meals.tabs.recipes },
         ]}
       />

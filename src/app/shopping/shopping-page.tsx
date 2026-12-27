@@ -1,0 +1,86 @@
+import { useState } from 'react'
+import { BuyForm } from '@/features/finance/assistant/buy-form'
+import { RoomNote } from '@/features/finance/assistant/room-note'
+import { useAllTransactions } from '@/features/finance/use-finance'
+import { usualCategory } from '@/features/finance/usual-category'
+import { MenuIngredients } from '@/features/meals/shopping/menu-ingredients'
+import {
+  useClearShopping,
+  useShopping,
+  useShoppingActions,
+} from '@/features/meals/shopping/use-shopping'
+import { Checklist } from '@/shared/checklist/checklist'
+import { describeError } from '@/shared/describe-error'
+import { messages } from '@/shared/messages'
+import { Button } from '@/shared/ui/button'
+import { FormMessage } from '@/shared/ui/form-message'
+import { LoadError } from '@/shared/ui/load-error'
+import { Sheet } from '@/shared/ui/sheet'
+import { useOverlay } from '@/shared/use-overlay'
+
+const FINISH = 'shopping-finish'
+const text = messages.meals.shopping
+
+export function ShoppingPage() {
+  const { overlay, open, close } = useOverlay()
+  const { items, isError } = useShopping()
+  const { data: transactions = [] } = useAllTransactions()
+  const actions = useShoppingActions()
+  const clear = useClearShopping()
+  const [purchaseId, setPurchaseId] = useState(() => crypto.randomUUID())
+  const [saved, setSaved] = useState<string | null>(null)
+  const category = usualCategory(transactions, 'pengeluaran', text.name) ?? text.name
+  const bought = items?.filter((item) => item.is_done).map(({ id }) => id) ?? []
+
+  function finish(message: string) {
+    setSaved(message)
+    setPurchaseId(crypto.randomUUID())
+    clear.mutate(bought)
+  }
+
+  function startFinishing() {
+    setSaved(null)
+    open(FINISH)
+  }
+
+  return (
+    <>
+      <MenuIngredients />
+      {isError ? (
+        <div className="px-gutter pt-4">
+          <LoadError />
+        </div>
+      ) : (
+        <Checklist
+          title={text.title}
+          items={items}
+          newItemLabel={text.newItem}
+          actions={actions}
+        />
+      )}
+      <div className="flex flex-col gap-3 px-gutter pt-4 pb-8">
+        <RoomNote category={category} describe={text.room} />
+        <FormMessage
+          problem={
+            clear.isError
+              ? `${messages.errors.notSaved}. ${describeError(clear.error)}`
+              : null
+          }
+          success={saved}
+        />
+        {bought.length > 0 ? (
+          <Button onClick={startFinishing}>{text.finish}</Button>
+        ) : null}
+      </div>
+      <Sheet title={text.finish} open={overlay === FINISH} onClose={close}>
+        <BuyForm
+          key={purchaseId}
+          wish={{ name: text.name, price: 0, category }}
+          purchaseId={purchaseId}
+          onBought={finish}
+          onClose={close}
+        />
+      </Sheet>
+    </>
+  )
+}
