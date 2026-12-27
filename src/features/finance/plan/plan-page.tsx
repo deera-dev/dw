@@ -77,12 +77,19 @@ function PocketLists({
   )
 }
 
+function describeStart(readyOn: string | null, withoutBalance: string[]): string {
+  if (readyOn) return messages.plan.draft.waiting(formatDate(readyOn))
+  return withoutBalance.length > 0
+    ? messages.plan.draft.needsBalance(withoutBalance.join(', '))
+    : messages.plan.noPockets
+}
+
 export function PlanPage() {
   const navigate = useNavigate()
   const { month } = useSearch({ from: '/money/plan' })
   const { overlay, open, close } = useOverlay()
   const { data: plan, isError } = useMoneyPlan(month)
-  const { draft, readyOn } = useMoneyDraft(plan)
+  const { draft, readyOn, withoutBalance } = useMoneyDraft(plan)
   const hasPockets = Boolean(plan && plan.pockets.length > 0)
   const isNow = Boolean(plan && includesDay(plan, toDateKey(new Date())))
   const canAsk = Boolean(isNow && plan?.isAllocated && hasPockets)
@@ -168,9 +175,7 @@ export function PlanPage() {
       {plan === null && !draft ? (
         <>
           <p className="px-gutter py-6 text-muted">
-            {readyOn
-              ? messages.plan.draft.waiting(formatDate(readyOn))
-              : messages.plan.noPockets}
+            {describeStart(readyOn, withoutBalance)}
           </p>
           <PageAction>
             <Button onClick={() => open(START)}>{messages.actions.startPlan}</Button>

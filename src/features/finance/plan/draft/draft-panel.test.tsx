@@ -18,12 +18,18 @@ const row = (day: string, category: string, amount: number) => ({
   created_at: `${day}T08:00:00+07:00`,
 })
 
-function show(plan: MoneyPlan | null, transactions: unknown[]) {
+function show(plan: MoneyPlan | null, transactions: unknown[], patch = {}) {
   setTables({
     profiles,
     transactions,
     accounts: [
-      { id: 'bank', name: 'Rekening', type: 'bank', initial_balance: 3_000_000 },
+      {
+        id: 'bank',
+        name: 'Rekening',
+        type: 'bank',
+        initial_balance: 3_000_000,
+        ...patch,
+      },
     ],
     account_transfers: [],
     money_plan: plan,
@@ -72,6 +78,18 @@ test('the first draft shows the money it divides', async () => {
   ).toBeVisible()
   expect(screen.getByText('Sisa Rp1.200.000 belum dibagi.')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Bagi sendiri' })).toBeVisible()
+})
+
+test('asks for a balance that DW does not know before the first draft', async () => {
+  show(null, [row('2026-11-02', 'Belanja', 900_000)], { is_balance_known: false })
+  expect(await screen.findByText(/^Isi dulu saldo Rekening di Akun/)).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Pakai pembagian ini' })).toBeNull()
+})
+
+test('a later month is drafted even when a balance is unknown', async () => {
+  const plan = samplePlan({ isAllocated: false })
+  show(plan, [], { is_balance_known: false })
+  expect(await screen.findByRole('button', { name: 'Pakai pembagian ini' })).toBeVisible()
 })
 
 test('with too few records it says when the draft comes', async () => {

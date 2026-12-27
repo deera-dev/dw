@@ -58,6 +58,12 @@ test('a payment that changes a lot or comes twice is not a bill', () => {
   ])
 })
 
+test('what has no clear category is never called a bill', () => {
+  const transactions = monthly('Lainnya', '05', [90_000, 90_000, 90_000])
+  const draft = draftMoney({ ...situation, transactions })
+  expect(draft?.pockets).toMatchObject([{ name: 'Lainnya', kind: 'spending' }])
+})
+
 test('many small categories share one pocket', () => {
   const names = Array.from({ length: 12 }, (_, index) => `Kategori ${index}`)
   const transactions = names.flatMap((name, index) => [

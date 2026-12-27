@@ -330,6 +330,8 @@ export const messages = {
       use: 'Pakai pembagian ini',
       changeable: 'Habis ini tetap bisa diubah.',
       self: 'Bagi sendiri',
+      needsBalance: (names: string) =>
+        `Isi dulu saldo ${names} di Akun, biar DW bisa nyaranin pembagian uangnya.`,
       waiting: (day: string) =>
         `Mulai ${day} catatannya udah sebulan, DW bakal nyaranin pembagian uangnya di sini.`,
     },

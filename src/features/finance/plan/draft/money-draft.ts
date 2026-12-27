@@ -47,7 +47,10 @@ const BILL_STEP = 1_000
 
 const roundUp = (amount: number, step: number) => Math.ceil(amount / step) * step
 
-function toNewPocket({ category, amount, spentNow, dueDay }: Usual): DraftPocket {
+const isOther = (name: string) => toKey(name) === toKey(messages.plan.draft.other)
+
+function toNewPocket({ category, amount, spentNow, ...usual }: Usual): DraftPocket {
+  const dueDay = isOther(category) ? null : usual.dueDay
   const isBill = dueDay !== null
   return {
     pocketId: null,
@@ -68,14 +71,15 @@ function joinSmallest(pockets: DraftPocket[]): DraftPocket[] {
     .filter(({ kind }) => kind === 'bill')
     .toSorted((a, b) => (a.dueDay ?? 0) - (b.dueDay ?? 0))
   if (spending.length <= MOST_NEW_POCKETS) return [...bills, ...spending]
-  const other = messages.plan.draft.other
-  const isOther = ({ name }: DraftPocket) => toKey(name) === toKey(other)
-  const named = spending.filter((pocket) => !isOther(pocket))
+  const named = spending.filter(({ name }) => !isOther(name))
   const kept = named.slice(0, MOST_NEW_POCKETS - 1)
-  const rest = [...named.slice(MOST_NEW_POCKETS - 1), ...spending.filter(isOther)]
+  const rest = [
+    ...named.slice(MOST_NEW_POCKETS - 1),
+    ...spending.filter(({ name }) => isOther(name)),
+  ]
   const joined: DraftPocket = {
     pocketId: null,
-    name: other,
+    name: messages.plan.draft.other,
     kind: 'spending',
     categories: rest.flatMap(({ categories }) => categories),
     dueDay: null,
