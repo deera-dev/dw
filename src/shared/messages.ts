@@ -291,6 +291,22 @@ export const messages = {
     startDayWrong: 'Isi tanggal 1 sampai 28.',
     moneyNow: 'Uang yang mau dibagi sekarang',
     moneyNowHint: 'Tabungan yang tidak akan dipakai tidak usah dihitung.',
+    draft: {
+      title: 'Saran pembagian uang',
+      source: (months: number) => `Dari pengeluaran ${months} bulan terakhir.`,
+      sameAsBefore: 'Sama kayak bulan lalu.',
+      moneyNow: (amount: string) => `Uang sekarang ${amount}, dari saldo akun.`,
+      bill: (day: number) => `Tagihan, sekitar tanggal ${day}`,
+      usually: (amount: string) => `Biasanya habis ${amount}`,
+      other: 'Lainnya',
+      left: (amount: string) => `Sisa ${amount} belum dibagi.`,
+      tooMuch: (amount: string) => `Kurang ${amount} dari uang yang ada sekarang.`,
+      use: 'Pakai pembagian ini',
+      changeable: 'Habis ini tetap bisa diubah.',
+      self: 'Bagi sendiri',
+      waiting: (day: string) =>
+        `Mulai ${day} catatannya udah sebulan, DW bakal nyaranin pembagian uangnya di sini.`,
+    },
   },
   assistant: {
     title: 'Boleh beli?',
