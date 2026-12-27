@@ -75,7 +75,7 @@ test('the back button closes the form first, then the page', async ({
   page,
 }, testInfo) => {
   await signIn(page)
-  await page.getByRole('link', { name: 'Uang' }).click()
+  await page.getByRole('link', { name: 'Uang', exact: true }).click()
   await page.getByRole('button', { name: 'Catat transaksi' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByLabel('Jumlah').fill('25000')
