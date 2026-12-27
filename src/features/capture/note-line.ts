@@ -22,6 +22,7 @@ export type Receipt = {
 export type MoneyRecord = {
   entryId: string
   status: 'recorded' | 'merged' | 'transfer' | 'needs_review'
+  arePricesLost?: boolean
 }
 
 export type NoteLine = {

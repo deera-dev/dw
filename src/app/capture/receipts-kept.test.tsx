@@ -1,6 +1,6 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { setTables } from '@/test/fake-supabase'
+import { recordedCalls, refuseNextCall, setTables } from '@/test/fake-supabase'
 import { renderApp } from '@/test/render-app'
 import { reloadReceipts } from './receipt-store'
 import {
@@ -92,9 +92,32 @@ test('a price that was read wrong can be left out before saving', async () => {
     name: 'Harga barangnya ikut disimpan',
   })
   expect(prices).toHaveTextContent('Telur Ayam, Rp28.500')
-  expect(prices).toHaveTextContent('Buat Telur di daftar belanja')
+  expect(prices).toHaveTextContent('Cocok sama Telur di daftar belanja')
   expect(prices).toHaveTextContent('2 buah, Rp14.250 per buah')
   await user.click(screen.getByRole('button', { name: 'Buang Susu Contoh' }))
   expect(prices).not.toHaveTextContent('Susu Contoh')
-  expect(prices).toHaveTextContent('Telur Ayam')
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  expect(await screen.findByText('Tersimpan: Uang keluar, Rp48.500')).toBeVisible()
+  expect(recordedCalls.find(({ name }) => name === 'record_receipt_items')?.args).toEqual(
+    {
+      p_entry_id: 'entry',
+      p_items: [
+        { ...item, name: 'Telur Ayam', listName: 'Telur', quantity: 2, total: 28_500 },
+      ],
+    },
+  )
+})
+
+test('the money stays saved when the prices are not', async () => {
+  const eggs = { name: 'Telur', listName: null, quantity: 1, unit: 'piece' as const }
+  answerWith({ ...lunch, items: [{ ...eggs, total: 48_500 }] })
+  const user = await send('lunch')
+  refuseNextCall('record_receipt_items')
+  await user.click(await screen.findByRole('button', { name: 'Simpan' }))
+  expect(
+    await screen.findByText(
+      'Tersimpan: Uang keluar, Rp48.500. Harga barangnya belum tersimpan.',
+    ),
+  ).toBeVisible()
+  expect(recordedMoney()).toHaveLength(1)
 })
