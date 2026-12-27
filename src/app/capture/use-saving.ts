@@ -2,8 +2,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { saveLine, undoLine } from '@/features/capture/api'
 import { type NoteLine, TABLE_OF_KIND } from '@/features/capture/note-line'
+import { markPlaced } from '@/features/capture/notes'
 import { describeError } from '@/shared/describe-error'
 import { messages } from '@/shared/messages'
+import { queryKeys } from '@/shared/query-keys'
 import { useUserId } from '@/shared/session/session-store'
 import { KEYS_BY_TABLE } from '../use-realtime-sync'
 
@@ -55,8 +57,15 @@ export function useSaving() {
     return null
   }
 
+  async function markNotes(ids: string[], isPlaced: boolean) {
+    if (ids.length === 0) return
+    await markPlaced(ids, isPlaced ? new Date().toISOString() : null).catch(() => null)
+    queryClient.invalidateQueries({ queryKey: queryKeys.notes })
+  }
+
   return {
     busy,
+    markNotes,
     save: (lines: NoteLine[]) => run(lines, saveOne, messages.errors.notSaved),
     undo: (lines: NoteLine[]) => run(lines, undoOne, messages.capture.notUndone),
   }

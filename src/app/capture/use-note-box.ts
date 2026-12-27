@@ -13,9 +13,14 @@ import { useSaving } from './use-saving'
 
 const REVIEW = 'note-review'
 
-function describeSaved(lines: NoteLine[]): string {
+function describeSaved(lines: NoteLine[], reason: string | null = null): string {
+  return [describeLines(lines), reason].filter(Boolean).join(' ')
+}
+
+function describeLines(lines: NoteLine[]): string {
   const [only] = lines
   if (!only || lines.length > 1) return messages.capture.savedMany(lines.length)
+  if (only.entry.kind === 'note') return messages.capture.savedAsNote
   const { kind, title, value } = describeLine(only.entry, {
     today: toDateKey(new Date()),
     accountName: undefined,
@@ -29,22 +34,29 @@ export function useNoteBox() {
   const saving = useSaving()
   const draft = useDraft(useUserId())
   const reading = useReading(draft.takeIds)
-  const [leftOver, setLeftOver] = useState('')
   const [readText, setReadText] = useState('')
   const [lines, setLines] = useState<NoteLine[]>([])
   const [saved, setSaved] = useState<NoteLine[]>([])
+  const [placedNotes, setPlacedNotes] = useState<string[]>([])
   const [notice, setNotice] = useState<string | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
 
-  async function save(checked: NoteLine[], rest: string, before: NoteLine[] = []) {
+  async function save(
+    checked: NoteLine[],
+    reason: string | null = null,
+    before: NoteLine[] = [],
+  ) {
     const result = await saving.save(checked)
     const all = [...before, ...result.saved]
     setSaved(all)
     setLines(result.left)
-    setProblem(result.problem ?? (rest ? messages.capture.unclear : null))
-    setNotice(all.length > 0 ? describeSaved(all) : null)
-    if (!result.problem) draft.write(rest)
-    return result.problem === null
+    setProblem(result.problem)
+    setNotice(all.length > 0 ? describeSaved(all, reason) : null)
+    if (result.problem) return false
+    setPlacedNotes(draft.noteIds)
+    saving.markNotes(draft.noteIds, true)
+    draft.write('')
+    return true
   }
 
   async function submit() {
@@ -54,14 +66,13 @@ export function useNoteBox() {
     if (isPartlySaved) return open(REVIEW)
     setReadText(text)
     setSaved([])
+    setPlacedNotes([])
     setNotice(null)
     setProblem(null)
     const read = await reading.read(text)
-    if (read.problem) return setProblem(read.problem)
     setLines(read.lines)
-    setLeftOver(read.leftOver)
     const isWaiting = needsCheck(read.lines.map(({ entry }) => entry))
-    const isDone = !isWaiting && (await save(read.lines, read.leftOver))
+    const isDone = !isWaiting && (await save(read.lines, read.reason))
     if (!isDone) open(REVIEW)
   }
 
@@ -69,7 +80,7 @@ export function useNoteBox() {
     const now = new Date()
     const missing = lines.map((line) => findLineProblem(line, now)).find(Boolean)
     if (missing) return setProblem(missing)
-    if (await save(lines, leftOver, saved)) close()
+    if (await save(lines, null, saved)) close()
   }
 
   async function undo() {
@@ -77,6 +88,7 @@ export function useNoteBox() {
     setSaved(result.left)
     setProblem(result.problem)
     setNotice(result.problem ? null : messages.capture.undone)
+    if (!result.problem) saving.markNotes(placedNotes, false)
   }
 
   function drop(id: string) {
@@ -103,7 +115,6 @@ export function useNoteBox() {
     problem,
     undo: saved.length > 0 ? undo : null,
     busy: reading.busy || saving.busy,
-    leftOver,
     accounts: reading.accounts,
     transactions: reading.transactions,
   }

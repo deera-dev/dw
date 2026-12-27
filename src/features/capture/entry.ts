@@ -30,9 +30,11 @@ export type PlanNote =
   | { kind: 'trip'; destination: string; date: string | null }
   | { kind: 'wish'; place: string }
 
-export type NoteEntry = MoneyNote | ReminderNote | BodyNote | PlanNote
+export type FreeNote = { kind: 'note'; body: string }
 
-const SAVED_AT_ONCE: NoteEntry['kind'][] = ['water', 'smoking', 'meal']
+export type NoteEntry = MoneyNote | ReminderNote | BodyNote | PlanNote | FreeNote
+
+const SAVED_AT_ONCE: NoteEntry['kind'][] = ['water', 'smoking', 'meal', 'note']
 
 export function needsCheck(entries: NoteEntry[]): boolean {
   return entries.some(({ kind }) => !SAVED_AT_ONCE.includes(kind))

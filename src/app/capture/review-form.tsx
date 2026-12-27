@@ -54,11 +54,6 @@ export function ReviewForm({ box }: { box: Box }) {
           </LineRow>
         ))}
       </ul>
-      {box.leftOver ? (
-        <p className="break-words text-muted">
-          {messages.capture.leftOver} {box.leftOver}
-        </p>
-      ) : null}
       <FormMessage problem={box.problem} />
       <div className="flex flex-col gap-1">
         <Button type="submit" busy={box.busy}>

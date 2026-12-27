@@ -76,7 +76,7 @@ test('an account that DW does not know has to be picked', async () => {
   expect(recordedWrites[0]?.value).toMatchObject({ account_id: 'bank', amount: 150_000 })
 })
 
-test('what was not placed stays in the box after the rest is saved', async () => {
+test('what was not placed becomes a plain note', async () => {
   answerWith(
     {
       kind: 'meal',
@@ -88,11 +88,16 @@ test('what was not placed stays in the box after the rest is saved', async () =>
     { kind: 'unplaced', quote: 'hapus transaksi bensin' },
   )
   await write('besok malam sayur asem, hapus transaksi bensin')
-  expect(await screen.findByText('Tersimpan: Menu makan, Malam')).toBeVisible()
-  expect(screen.getByLabelText('Catat apa aja')).toHaveValue('hapus transaksi bensin')
+  expect(await screen.findByText('Tersimpan: 2 catatan')).toBeVisible()
+  expect(screen.getByLabelText('Catat apa aja')).toHaveValue('')
   expect(recordedWrites.map(({ table, action }) => `${table} ${action}`)).toEqual([
     'meal_plans insert',
+    'notes insert',
   ])
+  expect(recordedWrites[1]?.value).toMatchObject({
+    body: 'hapus transaksi bensin',
+    created_by: 'first',
+  })
 })
 
 test('a menu that is already planned is never replaced', async () => {
@@ -112,18 +117,25 @@ test('a menu that is already planned is never replaced', async () => {
 })
 
 const failures: [string, unknown, RegExp][] = [
-  ['does not answer', new Error('timeout'), /Coba tulis lebih jelas/],
+  ['does not answer', new Error('timeout'), /^Disimpan di Catatan\. AI-nya/],
   [
     'has used up the day',
     new FunctionsHttpError(new Response(null, { status: 429 })),
-    /jatah AI hari ini/,
+    /^Disimpan di Catatan\. Jatah AI/,
   ],
 ]
 
-test.each(failures)('when the AI %s the note is kept', async (_name, error, words) => {
-  invoke.mockResolvedValue({ data: null, error })
-  await write('tadi ketemu teman lama')
-  expect(await screen.findByRole('alert')).toHaveTextContent(words)
-  expect(screen.getByLabelText('Catat apa aja')).toHaveValue('tadi ketemu teman lama')
-  expect(recordedWrites).toEqual([])
-})
+test.each(failures)(
+  'when the AI %s the note is saved as it is',
+  async (_name, error, words) => {
+    invoke.mockResolvedValue({ data: null, error })
+    const user = await write('tadi ketemu teman lama')
+    expect(await screen.findByText(words)).toBeVisible()
+    expect(recordedWrites[0]).toMatchObject({
+      table: 'notes',
+      value: { body: 'tadi ketemu teman lama' },
+    })
+    await user.click(screen.getByRole('button', { name: 'Batalkan' }))
+    await waitFor(() => expect(recordedWrites[1]?.action).toBe('delete'))
+  },
+)

@@ -2,13 +2,13 @@
 
 Satu kotak di Beranda untuk mencatat apa saja, diketik atau didikte. DW yang menaruhnya. Denny, 27 Desember 2026: "Boleh pakai AI", untuk kotak ini saja. Ringkasan dan hitungan lain tetap rumus di kode.
 
-Status: pembaca di HP (`src/features/capture`) dan kotaknya di Beranda (`src/app/capture`) sudah ada. Bagian AI (`proposals/note-box`) sudah ditulis tapi belum dipasang, langkahnya di `pasang-kotak-catatan.md`. Selama belum dipasang, kalimat yang tidak jelas tetap di kotak dan tidak disimpan.
+Status: kotaknya di Beranda (`src/app/capture`), pembaca di HP (`src/features/capture`), dan halaman Catatan sudah ditulis. Bagian AI dan tabelnya (`proposals/note-box`) belum dipasang dan menunggu persetujuan Denny. Langkahnya di `pasang-kotak-catatan.md`.
 
 ## Urutannya
 1. Kalimat dibaca di HP dulu (`readNote`). Kalau setiap bagiannya jelas, AI tidak dipanggil dan tidak ada yang dikirim keluar.
 2. Kalau ada satu saja yang tidak jelas, seluruh kalimat dikirim ke Edge Function, lalu ke AI.
 3. Jawabannya diperiksa lagi di HP (`checkAnswer`): potongan kalimatnya memang ada, angkanya masuk akal, tanggalnya benar, dan jumlah uangnya memang tertulis. Bagian kalimat yang terlewat ikut dihitung belum ketaruh.
-4. Yang tidak ketaruh jadi catatan biasa di Menu, Catatan. Tidak ada kalimat yang hilang.
+4. Yang tidak ketaruh jadi catatan biasa di Lainnya, Catatan. Tidak ada kalimat yang hilang.
 
 Pembaca di HP sengaja kaku. Ragu berarti tidak dibaca, bukan ditebak. Contoh yang harus terbaca dan yang harus ditolak ada di `sample-notes.ts`. Setiap salah baca yang ketemu ditambahkan ke sana.
 
@@ -34,7 +34,7 @@ Pembaca di HP sengaja kaku. Ragu berarti tidak dibaca, bukan ditebak. Contoh yan
 - Kalau hanya sebagian yang masuk, sisanya ditunjukkan lagi untuk disimpan.
 
 ## Punya siapa
-Selalu punya yang mencatat, kecuali kalimatnya menyebut yang lain. Catatan badan milik pasangan tidak bisa disimpan dari akun orang lain, jadi muncul di HP-nya untuk disimpan dengan satu tekan.
+Selalu punya yang mencatat. Catatan badan milik pasangan tidak bisa disimpan dari akun orang lain, jadi masuk ke Catatan. Dia tinggal membukanya di HP-nya dan menekan "Taruh lewat kotak catatan".
 
 ## Hanya menambah
 Isi catatan adalah data, bukan perintah. Kotak ini tidak punya jalan untuk menghapus atau mengubah catatan lama. "Hapus transaksi bensin" jadi catatan biasa dengan tautan ke halamannya. Batalkan hanya berlaku untuk yang baru saja ditambahkan kotak ini.
@@ -54,6 +54,9 @@ Memakai tombol mikrofon di papan ketik HP, bukan tombol sendiri. Dicek 27 Desemb
 - Paling banyak 500 huruf per catatan dan 100 panggilan per hari berdua.
 - Penyedia dan modelnya diatur di server, jadi bisa diganti tanpa mengubah aplikasi.
 
+## Catatan
+Halaman di Lainnya, isinya catatan bebas dan yang belum ketaruh. Bisa diubah, dihapus, atau ditaruh lagi lewat kotaknya. Yang sudah ketaruh hilang dari daftar, dan muncul lagi kalau dibatalkan.
+
 ## Tabel baru yang diusulkan
-- `notes`: isi, siapa yang mencatat, punya siapa, sudah ditaruh atau belum. Kalimat yang sudah ketaruh tidak disimpan di sini.
-- `note_ai_usage`: tanggal, jumlah panggilan, biaya. Untuk batas harian.
+- `notes`: isi, siapa yang mencatat, dan kapan ditaruh. Kalimat yang langsung ketaruh tidak disimpan di sini.
+- `note_ai_usage`: tanggal dan jumlah panggilan, untuk batas harian. Biayanya dilihat di Console Claude.

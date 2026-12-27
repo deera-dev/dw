@@ -28,6 +28,7 @@ import { PlanPage as TravelPlanPage } from '@/features/travel/plan-page'
 import { PlansPage } from '@/features/travel/plans-page'
 import { TravelLayout } from '@/features/travel/travel-layout'
 import { readDateSearch } from '@/shared/date-search'
+import { NotesPage } from './capture/notes-page'
 import { HomePage } from './home/home-page'
 import { MenuPage } from './menu-page'
 import { ErrorPage, NotFoundPage } from './pages'
@@ -150,6 +151,7 @@ const routeTree = rootRoute.addChildren([
     path: '/travel/$planId',
     component: TravelPlanPage,
   }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/notes', component: NotesPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/map', component: MapPage }),
   createRoute({
     getParentRoute: () => rootRoute,

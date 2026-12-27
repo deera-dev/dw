@@ -81,6 +81,22 @@ export const tables: Record<string, unknown[]> = {
       jumlah_transaksi: 1,
     },
   ]),
+  notes: [
+    {
+      id: 'n1',
+      body: 'Titip salam dari Bu Contoh waktu ketemu di pasar',
+      created_by: 'second',
+      created_at: daysAgo(0).toISOString(),
+      placed_at: null,
+    },
+    {
+      id: 'n2',
+      body: 'Ide kado: buku resep',
+      created_by: 'first',
+      created_at: daysAgo(1).toISOString(),
+      placed_at: null,
+    },
+  ],
   recipes: [
     {
       id: 'r1',

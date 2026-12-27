@@ -36,14 +36,10 @@ test('several notes are shown before they are saved', async ({ page }, testInfo)
   await expect(page.getByLabel(NOTE)).toHaveValue(/belanja sayur/)
 })
 
-test('a note that is not clear is still there after a reload', async ({
-  page,
-}, testInfo) => {
+test('a note without a place is saved as it is', async ({ page }, testInfo) => {
   await write(page, 'tadi ketemu Bu Contoh di pasar, titip salam')
-  await expect(page.getByRole('alert')).toBeVisible()
-  await expectToFit(page, testInfo, 'note-unclear')
-  await page.reload()
-  await expect(page.getByLabel(NOTE)).toHaveValue(/titip salam/)
+  await expect(page.getByText('Disimpan di Catatan.')).toBeVisible()
+  await expectToFit(page, testInfo, 'note-as-note')
 })
 
 test('an answer of the AI is shown before it is saved', async ({ page }, testInfo) => {

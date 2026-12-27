@@ -3,10 +3,9 @@ import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { FormMessage } from '@/shared/ui/form-message'
 import { Sheet } from '@/shared/ui/sheet'
+import { LONGEST_NOTE } from './draft'
 import { ReviewForm } from './review-form'
 import { useNoteBox } from './use-note-box'
-
-const LONGEST_NOTE = 500
 
 export function NoteBox() {
   const box = useNoteBox()

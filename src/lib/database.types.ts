@@ -272,6 +272,30 @@ export type Database = {
           },
         ]
       }
+      notes: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          placed_at: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          placed_at?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          placed_at?: string | null
+        }
+        Relationships: []
+      }
       pregnancy_checklist_items: {
         Row: {
           created_at: string

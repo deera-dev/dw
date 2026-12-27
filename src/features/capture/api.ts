@@ -106,6 +106,8 @@ function insertLine(line: NoteLine, personId: string) {
         destination: entry.destination,
         planned_date: entry.date,
       })
+    case 'note':
+      return supabase.from('notes').insert({ ...own, body: entry.body })
     case 'wish':
       return supabase.from('travel_wishlist').insert({ ...own, place_name: entry.place })
   }

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { toDateKey } from '@/shared/local-date'
 import {
@@ -126,12 +126,12 @@ test('closing the sheet saves nothing and keeps the note', async () => {
   expect(recordedWrites).toEqual([])
 })
 
-test('a note that is not clear stays in the box, also after reopening', async () => {
-  await write('hapus transaksi bensin')
-  expect(await screen.findByRole('alert')).toHaveTextContent('Belum ketaruh')
-  expect(recordedWrites).toEqual([])
-  expect(screen.getByLabelText('Catat apa aja')).toHaveValue('hapus transaksi bensin')
-  expect(localStorage.getItem('dw-note-draft-first')).toContain('hapus transaksi bensin')
+test('a note that is not saved yet is kept on the phone', async () => {
+  const user = await write('bensin 100 ribu')
+  await user.click(await screen.findByRole('button', { name: 'Batal' }))
+  cleanup()
+  renderApp()
+  expect(await screen.findByLabelText('Catat apa aja')).toHaveValue('bensin 100 ribu')
 })
 
 test('a retry after a lost connection saves only what is left', async () => {
