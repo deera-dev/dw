@@ -11,7 +11,7 @@ type NoticeState = { notice: { again: Again | null } | null }
 
 const useNoticeStore = create<NoticeState>(() => ({ notice: null }))
 
-function dismiss() {
+export function dismissSaved() {
   useNoticeStore.setState({ notice: null })
 }
 
@@ -31,12 +31,12 @@ export function SavedNotice() {
 
   useEffect(() => {
     if (!notice) return
-    const timer = setTimeout(dismiss, SHOWN_MS)
+    const timer = setTimeout(dismissSaved, SHOWN_MS)
     return () => clearTimeout(timer)
   }, [notice])
 
   function openAgain({ href, overlay }: Again) {
-    dismiss()
+    dismissSaved()
     router.history.push(href, { overlay })
   }
 

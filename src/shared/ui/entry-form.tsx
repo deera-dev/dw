@@ -15,6 +15,7 @@ type EntryFormProps = {
   onClose: () => void
   onRemoved?: (() => void) | undefined
   removal?: { question: string; remove: () => Promise<unknown> } | null | undefined
+  saysSaved?: boolean
   children: ReactNode
 }
 
@@ -23,6 +24,7 @@ export function EntryForm({
   onClose,
   onRemoved = onClose,
   removal = null,
+  saysSaved = true,
   children,
 }: EntryFormProps) {
   const announce = useSaved()
@@ -40,7 +42,7 @@ export function EntryForm({
       if (typeof refusal === 'string') setProblem(refusal)
       else if (step === 'removing') onRemoved()
       else {
-        announce()
+        if (saysSaved) announce()
         onClose()
       }
     } catch (error) {

@@ -72,7 +72,7 @@ Schibsted Grotesk (lisensi OFL), ikut dibundel. Tanpa `tabular-nums`, karena tit
 - Nama isian ada di dalam kotaknya, di atas isinya.
 - 2 atau 3 pilihan berdampingan dalam satu kotak, lebih dari itu berupa pilihan yang turun ke baris berikutnya. Dua-duanya lewat `Choices`.
 - Enter pindah ke isian berikutnya, dan menyimpan di isian terakhir (`goToNextField`).
-- Setelah simpan muncul **Tersimpan** dengan **Catat lagi** kalau itu catatan baru. `EntryForm` sudah mengurusnya. Formulir sendiri memanggil `useSaved()`.
+- Setelah simpan muncul **Tersimpan** dengan **Catat lagi** kalau itu catatan baru. `EntryForm` sudah mengurusnya. Formulir sendiri memanggil `useSaved()`. Kalau layarnya sudah punya kabar sendiri, pakai `saysSaved={false}`.
 
 ## Navigasi
 - Lima tab melayang: Beranda, Uang, Makan, Kalender, Lainnya. Ikon selalu ditemani tulisan.
