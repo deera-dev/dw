@@ -4,6 +4,7 @@ import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { ListRow } from '@/shared/ui/list-row'
 import { LoadError } from '@/shared/ui/load-error'
+import { LoadingRows } from '@/shared/ui/loading-rows'
 import { PageAction } from '@/shared/ui/page-action'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
@@ -42,6 +43,7 @@ export function DatesPage() {
           />
         ))}
       </ul>
+      {dates || isError ? null : <LoadingRows />}
       <PageAction>
         <Button onClick={() => open(NEW_DATE)}>{messages.calendar.addDate}</Button>
       </PageAction>

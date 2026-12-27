@@ -1,0 +1,46 @@
+import { messages } from '@/shared/messages'
+
+export type Place = { href: string; overlay?: string }
+
+export type Result = { id: string; title: string; detail: string; words: string } & Place
+
+const text = messages.search.features
+
+const PLACES: Record<keyof typeof text, Place> = {
+  addTransaction: { href: '/money', overlay: 'transaction-new' },
+  addReminder: { href: '/calendar', overlay: 'reminder-new' },
+  addDate: { href: '/calendar/dates', overlay: 'date-new' },
+  addWeight: { href: '/health', overlay: 'weight-new' },
+  addPressure: { href: '/health', overlay: 'pressure-new' },
+  addRecipe: { href: '/meals/recipes', overlay: 'recipe-new' },
+  addPlan: { href: '/travel', overlay: 'plan-new' },
+  addDream: { href: '/travel/places', overlay: 'place-new' },
+  addPlace: { href: '/map', overlay: 'saved-place-new' },
+  addAccount: { href: '/money/accounts', overlay: 'account-new' },
+  money: { href: '/money' },
+  summary: { href: '/money/summary' },
+  accounts: { href: '/money/accounts' },
+  meals: { href: '/meals' },
+  recipes: { href: '/meals/recipes' },
+  calendar: { href: '/calendar' },
+  reminders: { href: '/calendar/reminders' },
+  dates: { href: '/calendar/dates' },
+  body: { href: '/health' },
+  exercise: { href: '/health/exercise' },
+  pregnancy: { href: '/health/pregnancy' },
+  plans: { href: '/travel' },
+  dreams: { href: '/travel/places' },
+  map: { href: '/map' },
+  history: { href: '/history' },
+  profile: { href: '/settings', overlay: 'profile' },
+  targets: { href: '/settings', overlay: 'targets' },
+  settings: { href: '/settings' },
+}
+
+export const features: Result[] = Object.entries(text).map(([id, [title, words]]) => ({
+  id,
+  title,
+  detail: '',
+  words: `${title} ${words}`,
+  ...PLACES[id as keyof typeof text],
+}))

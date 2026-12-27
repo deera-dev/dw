@@ -9,6 +9,8 @@ Risetnya ada di repo `deera-dev/maryam-app`, cabang `dev`: `docs/keputusan/2026-
 - Nama isian di dalam kotaknya, pilihan pendek berdampingan, Simpan selalu terlihat, Enter pindah isian, dan Catat lagi.
 - Beranda dibuka dengan yang perlu dikerjakan hari ini, bukan daftar fitur.
 - Tautan langsung ke halaman di dalam menu.
+- Satu pencarian untuk semua catatan dan fitur, dari setiap halaman.
+- Daftar panjang bisa dicari, disaring, dan diurutkan.
 
 ## Yang tidak diambil
 - Kain satin dan warna brand Maryam. DW tetap biru untuk Denny dan merah muda untuk Wulan.

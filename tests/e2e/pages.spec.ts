@@ -34,6 +34,7 @@ const pages = [
   { name: 'history', path: '/history', content: 'Menambah resep' },
   { name: 'settings', path: '/settings', content: 'Kabar pengingat' },
   { name: 'menu', path: '/menu', content: 'Keluar' },
+  { name: 'search', path: '/search?q=bayar', content: 'Bayar internet' },
 ]
 
 for (const { name, path, content } of pages) {
@@ -86,6 +87,17 @@ test('the back button closes the form first, then the page', async ({
   await expect(page.getByRole('heading', { name: 'Uang' })).toBeVisible()
   await page.goBack()
   await expect(page.getByText('Sisa uang')).toBeVisible()
+})
+
+test('one search finds a record from any page', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Kalender' }).click()
+  await page.getByRole('link', { name: 'Cari' }).click()
+  await page.getByLabel('Cari apa aja').fill('tempe')
+  await page.getByRole('button', { name: /Tempe goreng/ }).click()
+  await expect(page.getByRole('heading', { name: 'Tempe goreng' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByLabel('Cari apa aja')).toHaveValue('tempe')
 })
 
 test('the main button stays above the tabs', async ({ page }) => {

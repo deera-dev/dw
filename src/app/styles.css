@@ -109,6 +109,16 @@
   }
 }
 
+@utility late-in {
+  animation: late-in 200ms 300ms both;
+}
+
+@keyframes late-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes sheet-in {
   from {
     translate: 0 3rem;
