@@ -17,7 +17,7 @@ create table public.accounts (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   type text not null,
-  initial_balance bigint not null default 0,
+  initial_balance numeric not null default 0,
   owner_id uuid references public.profiles (id),
   created_by uuid not null references public.profiles (id),
   created_at timestamptz not null default now()
@@ -26,7 +26,7 @@ create table public.accounts (
 create table public.transactions (
   id uuid primary key default gen_random_uuid(),
   type text not null check (type in ('pemasukan', 'pengeluaran')),
-  amount bigint not null check (amount > 0),
+  amount numeric not null check (amount > 0),
   category text not null,
   description text,
   account_id uuid references public.accounts (id),
@@ -34,5 +34,52 @@ create table public.transactions (
   transaction_date date not null default current_date,
   created_at timestamptz not null default now()
 );
+
+create table public.activity_log (
+  id uuid primary key default gen_random_uuid(),
+  table_name text not null,
+  record_id text not null,
+  action text not null,
+  actor uuid,
+  payload jsonb,
+  created_at timestamptz not null default now()
+);
+
+create function public.activity_log_trigger() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_row jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+begin
+  insert into public.activity_log (table_name, record_id, action, actor, payload)
+  values (tg_table_name, v_row ->> 'id', tg_op, auth.uid(), v_row);
+  return null;
+end;
+$$;
+
+create trigger activity_log_accounts
+  after insert or update or delete on public.accounts
+  for each row execute function public.activity_log_trigger();
+
+create trigger activity_log_transactions
+  after insert or update or delete on public.transactions
+  for each row execute function public.activity_log_trigger();
+
+alter table public.profiles enable row level security;
+alter table public.accounts enable row level security;
+alter table public.transactions enable row level security;
+
+create policy "read profiles" on public.profiles for select to authenticated using (true);
+create policy "add own profile" on public.profiles for insert to authenticated with check (id = auth.uid());
+create policy "change profiles" on public.profiles for update to authenticated using (true);
+
+create policy "read accounts" on public.accounts for select to authenticated using (true);
+create policy "add accounts" on public.accounts for insert to authenticated with check (created_by = auth.uid());
+create policy "change accounts" on public.accounts for update to authenticated using (true);
+create policy "remove accounts" on public.accounts for delete to authenticated using (true);
+
+create policy "read transactions" on public.transactions for select to authenticated using (true);
+create policy "add transactions" on public.transactions for insert to authenticated with check (recorded_by = auth.uid());
+create policy "change transactions" on public.transactions for update to authenticated using (true);
+create policy "remove transactions" on public.transactions for delete to authenticated using (true);
 
 grant all on all tables in schema public to authenticated, service_role;
