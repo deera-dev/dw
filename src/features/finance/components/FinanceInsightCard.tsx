@@ -1,15 +1,15 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import type { FinanceInsight } from '../lib/insights';
-import { useThemeVars } from '../../../shared/theme/useThemeVars';
+import { Ionicons } from '@expo/vector-icons'
+import React from 'react'
+import { Text, View } from 'react-native'
+import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import type { FinanceInsight } from '../lib/insights'
 
 function formatRupiah(n: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
     maximumFractionDigits: 0,
-  }).format(n);
+  }).format(n)
 }
 
 export default function FinanceInsightCard({ insight }: { insight: FinanceInsight }) {
@@ -19,8 +19,8 @@ export default function FinanceInsightCard({ insight }: { insight: FinanceInsigh
     fastestRisingCategory,
     projectedEndBalance,
     daysLeftInMonth,
-  } = insight;
-  const { primaryDark } = useThemeVars();
+  } = insight
+  const { primaryDark } = useThemeVars()
 
   return (
     <View className="mb-4 rounded-2xl bg-primary-soft p-4">
@@ -33,7 +33,8 @@ export default function FinanceInsightCard({ insight }: { insight: FinanceInsigh
         <Text className="mb-1.5 text-sm text-ink">
           Pengeluaran bulan ini{' '}
           <Text className="font-semibold text-ink">
-            {pctChangeExpense >= 0 ? 'naik' : 'turun'} {Math.abs(pctChangeExpense).toFixed(0)}%
+            {pctChangeExpense >= 0 ? 'naik' : 'turun'}{' '}
+            {Math.abs(pctChangeExpense).toFixed(0)}%
           </Text>{' '}
           dibanding bulan lalu.
         </Text>
@@ -55,22 +56,28 @@ export default function FinanceInsightCard({ insight }: { insight: FinanceInsigh
 
       {fastestRisingCategory && (
         <Text className="mb-1.5 text-sm text-ink">
-          <Text className="font-semibold capitalize text-ink">{fastestRisingCategory.category}</Text> naik paling
-          tajam, {fastestRisingCategory.pctChange.toFixed(0)}% dari bulan lalu.
+          <Text className="font-semibold capitalize text-ink">
+            {fastestRisingCategory.category}
+          </Text>{' '}
+          naik paling tajam, {fastestRisingCategory.pctChange.toFixed(0)}% dari bulan
+          lalu.
         </Text>
       )}
 
       {projectedEndBalance != null && (
         <Text className="mb-1.5 text-sm text-ink">
           Proyeksi saldo akhir bulan (sisa {daysLeftInMonth} hari):{' '}
-          <Text className="font-semibold text-ink">{formatRupiah(projectedEndBalance)}</Text>.
+          <Text className="font-semibold text-ink">
+            {formatRupiah(projectedEndBalance)}
+          </Text>
+          .
         </Text>
       )}
 
       <Text className="mt-2 text-[10px] italic text-subtle">
-        Dihitung otomatis dari data yang kalian catat sendiri — bukan pengganti nasihat perencana
-        keuangan profesional.
+        Dihitung otomatis dari data yang kalian catat sendiri — bukan pengganti nasihat
+        perencana keuangan profesional.
       </Text>
     </View>
-  );
+  )
 }

@@ -1,4 +1,4 @@
-import type { BmiCategory } from './bmi';
+import type { BmiCategory } from './bmi'
 
 // Rekomendasi olahraga harian (PRD §4.6) — daftar tetap yang dirotasi
 // berdasarkan hari dalam setahun, bukan AI/model eksternal, supaya
@@ -9,7 +9,7 @@ import type { BmiCategory } from './bmi';
 //
 // Semua aktivitas sengaja dipilih yang bisa dilakukan di rumah — tanpa kolam
 // renang, sepeda, atau harus keluar rumah — supaya benar-benar praktis.
-type ExerciseSuggestion = { activity: string; durationMinutes: number; note: string };
+type ExerciseSuggestion = { activity: string; durationMinutes: number; note: string }
 
 const SUGGESTIONS_BY_BMI: Record<BmiCategory, ExerciseSuggestion[]> = {
   kurus: [
@@ -35,17 +35,53 @@ const SUGGESTIONS_BY_BMI: Record<BmiCategory, ExerciseSuggestion[]> = {
     },
   ],
   normal: [
-    { activity: 'Jalan cepat di tempat / keliling rumah', durationMinutes: 25, note: 'Kardio ringan-sedang, tanpa perlu keluar rumah.' },
-    { activity: 'Senam ringan di rumah', durationMinutes: 25, note: 'Gerakan seluruh tubuh, ikuti video 15-20 menit.' },
-    { activity: 'Yoga / peregangan', durationMinutes: 20, note: 'Jaga fleksibilitas & kurangi stres.' },
-    { activity: 'Jumping jack & gerakan kardio ringan', durationMinutes: 15, note: 'Tingkatkan detak jantung tanpa alat.' },
-    { activity: 'Naik-turun tangga rumah', durationMinutes: 15, note: 'Latihan kardio praktis di rumah.' },
+    {
+      activity: 'Jalan cepat di tempat / keliling rumah',
+      durationMinutes: 25,
+      note: 'Kardio ringan-sedang, tanpa perlu keluar rumah.',
+    },
+    {
+      activity: 'Senam ringan di rumah',
+      durationMinutes: 25,
+      note: 'Gerakan seluruh tubuh, ikuti video 15-20 menit.',
+    },
+    {
+      activity: 'Yoga / peregangan',
+      durationMinutes: 20,
+      note: 'Jaga fleksibilitas & kurangi stres.',
+    },
+    {
+      activity: 'Jumping jack & gerakan kardio ringan',
+      durationMinutes: 15,
+      note: 'Tingkatkan detak jantung tanpa alat.',
+    },
+    {
+      activity: 'Naik-turun tangga rumah',
+      durationMinutes: 15,
+      note: 'Latihan kardio praktis di rumah.',
+    },
   ],
   berisiko: [
-    { activity: 'Jalan cepat di tempat / keliling rumah', durationMinutes: 30, note: 'Kardio intensitas sedang, ramah sendi.' },
-    { activity: 'Senam aerobik ringan di rumah', durationMinutes: 30, note: 'Bantu turunkan berat secara bertahap.' },
-    { activity: 'Naik-turun tangga rumah (bertahap)', durationMinutes: 20, note: 'Kardio praktis, sesuaikan kecepatan dengan napas.' },
-    { activity: 'Yoga dinamis', durationMinutes: 25, note: 'Kombinasi gerak & peregangan, minim benturan.' },
+    {
+      activity: 'Jalan cepat di tempat / keliling rumah',
+      durationMinutes: 30,
+      note: 'Kardio intensitas sedang, ramah sendi.',
+    },
+    {
+      activity: 'Senam aerobik ringan di rumah',
+      durationMinutes: 30,
+      note: 'Bantu turunkan berat secara bertahap.',
+    },
+    {
+      activity: 'Naik-turun tangga rumah (bertahap)',
+      durationMinutes: 20,
+      note: 'Kardio praktis, sesuaikan kecepatan dengan napas.',
+    },
+    {
+      activity: 'Yoga dinamis',
+      durationMinutes: 25,
+      note: 'Kombinasi gerak & peregangan, minim benturan.',
+    },
   ],
   obesitas_1: [
     {
@@ -81,35 +117,55 @@ const SUGGESTIONS_BY_BMI: Record<BmiCategory, ExerciseSuggestion[]> = {
       note: 'Sangat ramah sendi, cocok untuk pemula.',
     },
   ],
-};
+}
 
 const GENERIC_SUGGESTIONS: ExerciseSuggestion[] = [
-  { activity: 'Jalan santai di rumah', durationMinutes: 20, note: 'Isi berat & tinggi badan biar saran lebih personal.' },
-  { activity: 'Peregangan ringan', durationMinutes: 10, note: 'Isi berat & tinggi badan biar saran lebih personal.' },
-  { activity: 'Naik-turun tangga rumah', durationMinutes: 10, note: 'Isi berat & tinggi badan biar saran lebih personal.' },
-  { activity: 'Yoga dasar', durationMinutes: 15, note: 'Isi berat & tinggi badan biar saran lebih personal.' },
-  { activity: 'Senam ringan di rumah', durationMinutes: 15, note: 'Isi berat & tinggi badan biar saran lebih personal.' },
-];
+  {
+    activity: 'Jalan santai di rumah',
+    durationMinutes: 20,
+    note: 'Isi berat & tinggi badan biar saran lebih personal.',
+  },
+  {
+    activity: 'Peregangan ringan',
+    durationMinutes: 10,
+    note: 'Isi berat & tinggi badan biar saran lebih personal.',
+  },
+  {
+    activity: 'Naik-turun tangga rumah',
+    durationMinutes: 10,
+    note: 'Isi berat & tinggi badan biar saran lebih personal.',
+  },
+  {
+    activity: 'Yoga dasar',
+    durationMinutes: 15,
+    note: 'Isi berat & tinggi badan biar saran lebih personal.',
+  },
+  {
+    activity: 'Senam ringan di rumah',
+    durationMinutes: 15,
+    note: 'Isi berat & tinggi badan biar saran lebih personal.',
+  },
+]
 
 function dayOfYear(date: Date) {
-  const start = new Date(date.getFullYear(), 0, 0);
-  const diff = date.getTime() - start.getTime();
-  return Math.floor(diff / (24 * 60 * 60 * 1000));
+  const start = new Date(date.getFullYear(), 0, 0)
+  const diff = date.getTime() - start.getTime()
+  return Math.floor(diff / (24 * 60 * 60 * 1000))
 }
 
 // Dipakai kalau BMI belum bisa dihitung (berat/tinggi belum diisi) — tetap
 // kasih saran umum daripada tidak menampilkan apa-apa.
 export function getTodayExerciseSuggestion(date: Date = new Date()): ExerciseSuggestion {
-  const idx = dayOfYear(date) % GENERIC_SUGGESTIONS.length;
-  return GENERIC_SUGGESTIONS[idx];
+  const idx = dayOfYear(date) % GENERIC_SUGGESTIONS.length
+  return GENERIC_SUGGESTIONS[idx]
 }
 
 export function getExerciseRecommendationForBmi(
   category: BmiCategory | null,
-  date: Date = new Date()
+  date: Date = new Date(),
 ): ExerciseSuggestion {
-  if (!category) return getTodayExerciseSuggestion(date);
-  const list = SUGGESTIONS_BY_BMI[category];
-  const idx = dayOfYear(date) % list.length;
-  return list[idx];
+  if (!category) return getTodayExerciseSuggestion(date)
+  const list = SUGGESTIONS_BY_BMI[category]
+  const idx = dayOfYear(date) % list.length
+  return list[idx]
 }

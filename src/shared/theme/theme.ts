@@ -1,15 +1,15 @@
-import { vars } from 'nativewind';
-import { emailToUsername } from '../lib/auth';
+import { vars } from 'nativewind'
+import { emailToUsername } from '../lib/auth'
 
 // Tema per-akun. Ditentukan dari prefix email (sebelum "@deera.id"),
 // yang sama dengan username yang diketik user di layar login.
-export type ThemeKey = 'denny' | 'wulan' | 'default';
+export type ThemeKey = 'denny' | 'wulan' | 'default'
 
 type ThemePalette = {
-  primary: string;
-  primaryDark: string;
-  primarySoft: string;
-};
+  primary: string
+  primaryDark: string
+  primarySoft: string
+}
 
 // Aplikasi dipakai berdua dengan tema dark (Denny & Wulan lebih suka gelap).
 // Warna aksen (primary) dibikin lebih jenuh/vivid dari revisi pertama —
@@ -32,7 +32,7 @@ export const themeColors: Record<ThemeKey, ThemePalette> = {
     primaryDark: '#E5E5E5',
     primarySoft: '#242424',
   },
-};
+}
 
 // Palet dark mode global (tidak per-akun) — dipakai untuk background halaman,
 // kartu, border, dan warna teks di seluruh app.
@@ -45,13 +45,13 @@ const DARK_BASE = {
   muted: '#9AA0A8', // label sekunder
   danger: '#E5766D', // merah lebih terang biar kebaca di atas dark
   success: '#6FCB74', // hijau lebih terang
-};
+}
 
 export function getThemeKey(email?: string | null): ThemeKey {
-  const username = emailToUsername(email);
-  if (username === 'denny') return 'denny';
-  if (username === 'wulan') return 'wulan';
-  return 'default';
+  const username = emailToUsername(email)
+  if (username === 'denny') return 'denny'
+  if (username === 'wulan') return 'wulan'
+  return 'default'
 }
 
 // Style object berisi CSS variable, dipasang di View paling luar (dan juga di
@@ -65,19 +65,19 @@ export function getThemeKey(email?: string | null): ThemeKey {
 // device Android — di beberapa HP class seperti `text-ink` gagal resolve dan
 // fallback ke warna default (hitam), padahal build & kode-nya sama persis.
 export function getThemeVars(key: ThemeKey) {
-  const c = themeColors[key];
+  const c = themeColors[key]
   return vars({
     '--color-primary': c.primary,
     '--color-primary-dark': c.primaryDark,
     '--color-primary-soft': c.primarySoft,
-  });
+  })
 }
 
 // Hex mentah (bukan var) buat komponen native yang tidak ikut nativewind,
 // misalnya tabBarStyle react-navigation.
-export const darkPalette = DARK_BASE;
+export const darkPalette = DARK_BASE
 
 // Aksen tetap untuk layar sebelum login (mis. tombol Masuk) — sengaja TIDAK
 // pakai `themeColors.default.primary` (abu-abu) karena itu memang dibuat
 // netral untuk elemen non-interaktif, dan bikin tombol kelihatan disabled.
-export const BRAND_ACCENT = '#4C7EF3';
+export const BRAND_ACCENT = '#4C7EF3'

@@ -1,18 +1,22 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useAllReminders, useDeactivateReminder, useUpcomingReminders } from '../hooks/useReminders';
-import { useReminderFormStore } from '../store/reminderFormStore';
-import AddReminderModal from '../components/AddReminderModal';
-import ScreenHeader from '../../../shared/ui/ScreenHeader';
-import EmptyState from '../../../shared/ui/EmptyState';
-import Fab from '../../../shared/ui/Fab';
-import SegmentedTabs from '../../../shared/ui/SegmentedTabs';
-import { useThemeVars } from '../../../shared/theme/useThemeVars';
-import { confirmAction } from '../../../shared/lib/confirm';
-import { REMINDER_CATEGORY_LABEL, REMINDER_RECURRENCE_LABEL } from '../categoryLabels';
+import { Ionicons } from '@expo/vector-icons'
+import React, { useState } from 'react'
+import { FlatList, Pressable, Text, View } from 'react-native'
+import { confirmAction } from '../../../shared/lib/confirm'
+import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import EmptyState from '../../../shared/ui/EmptyState'
+import Fab from '../../../shared/ui/Fab'
+import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
+import { REMINDER_CATEGORY_LABEL, REMINDER_RECURRENCE_LABEL } from '../categoryLabels'
+import AddReminderModal from '../components/AddReminderModal'
+import {
+  useAllReminders,
+  useDeactivateReminder,
+  useUpcomingReminders,
+} from '../hooks/useReminders'
+import { useReminderFormStore } from '../store/reminderFormStore'
 
-type Tab = 'aktif' | 'mendatang';
+type Tab = 'aktif' | 'mendatang'
 
 const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   obat: 'medkit-outline',
@@ -21,7 +25,7 @@ const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   cek_kesehatan: 'heart-outline',
   kontrol_dokter: 'medical-outline',
   umum: 'notifications-outline',
-};
+}
 
 function formatOccursAt(iso: string) {
   return new Date(iso).toLocaleString('id-ID', {
@@ -30,17 +34,21 @@ function formatOccursAt(iso: string) {
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-  });
+  })
 }
 
-export default function RemindersScreen({ showHeader = true }: { showHeader?: boolean } = {}) {
-  const [tab, setTab] = useState<Tab>('aktif');
-  const { data: reminders = [] } = useAllReminders();
-  const { data: upcoming = [], isLoading: upcomingLoading } = useUpcomingReminders(7);
-  const openModal = useReminderFormStore((s) => s.openModal);
-  const openEditModal = useReminderFormStore((s) => s.openEditModal);
-  const deactivateReminder = useDeactivateReminder();
-  const { primary } = useThemeVars();
+export default function RemindersScreen({
+  showHeader = true,
+}: {
+  showHeader?: boolean
+} = {}) {
+  const [tab, setTab] = useState<Tab>('aktif')
+  const { data: reminders = [] } = useAllReminders()
+  const { data: upcoming = [], isLoading: upcomingLoading } = useUpcomingReminders(7)
+  const openModal = useReminderFormStore((s) => s.openModal)
+  const openEditModal = useReminderFormStore((s) => s.openEditModal)
+  const deactivateReminder = useDeactivateReminder()
+  const { primary } = useThemeVars()
 
   function handleDeactivate(id: string, title: string) {
     confirmAction({
@@ -48,14 +56,18 @@ export default function RemindersScreen({ showHeader = true }: { showHeader?: bo
       message: title,
       confirmLabel: 'Nonaktifkan',
       onConfirm: () => deactivateReminder.mutate(id),
-    });
+    })
   }
 
   return (
     <View className="flex-1 bg-surface">
       {showHeader && (
         <View className="px-4 pt-4">
-          <ScreenHeader icon="notifications" title="Pengingat" subtitle="Obat, tagihan, tanggal penting" />
+          <ScreenHeader
+            icon="notifications"
+            title="Pengingat"
+            subtitle="Obat, tagihan, tanggal penting"
+          />
         </View>
       )}
 
@@ -79,13 +91,20 @@ export default function RemindersScreen({ showHeader = true }: { showHeader?: bo
               className="mb-2.5 flex-row items-center gap-3 rounded-xl bg-card p-3.5"
             >
               <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-soft">
-                <Ionicons name={CATEGORY_ICONS[item.category] ?? 'notifications-outline'} size={16} color={primary} />
+                <Ionicons
+                  name={CATEGORY_ICONS[item.category] ?? 'notifications-outline'}
+                  size={16}
+                  color={primary}
+                />
               </View>
               <View className="flex-1">
                 <Text className="text-[15px] font-semibold text-ink">{item.title}</Text>
                 <Text className="mt-0.5 text-xs text-muted">
-                  {REMINDER_CATEGORY_LABEL[item.category]} · {REMINDER_RECURRENCE_LABEL[item.recurrence]}
-                  {item.daily_times && item.daily_times.length > 0 ? ` (${item.daily_times.join(', ')})` : ''}
+                  {REMINDER_CATEGORY_LABEL[item.category]} ·{' '}
+                  {REMINDER_RECURRENCE_LABEL[item.recurrence]}
+                  {item.daily_times && item.daily_times.length > 0
+                    ? ` (${item.daily_times.join(', ')})`
+                    : ''}
                 </Text>
               </View>
               <Pressable
@@ -97,7 +116,9 @@ export default function RemindersScreen({ showHeader = true }: { showHeader?: bo
               </Pressable>
             </Pressable>
           )}
-          ListEmptyComponent={<EmptyState icon="notifications-outline" text="Belum ada pengingat." />}
+          ListEmptyComponent={
+            <EmptyState icon="notifications-outline" text="Belum ada pengingat." />
+          }
         />
       ) : (
         <FlatList
@@ -114,14 +135,22 @@ export default function RemindersScreen({ showHeader = true }: { showHeader?: bo
                   </Text>
                 )}
               </View>
-              <Text className="mt-1 text-xs text-muted">{formatOccursAt(item.occurs_at)}</Text>
-              <Text className="mt-0.5 text-xs text-subtle">{REMINDER_CATEGORY_LABEL[item.category]}</Text>
+              <Text className="mt-1 text-xs text-muted">
+                {formatOccursAt(item.occurs_at)}
+              </Text>
+              <Text className="mt-0.5 text-xs text-subtle">
+                {REMINDER_CATEGORY_LABEL[item.category]}
+              </Text>
             </View>
           )}
           ListEmptyComponent={
             <EmptyState
               icon="calendar-outline"
-              text={upcomingLoading ? 'Memuat...' : 'Tidak ada pengingat dalam 7 hari ke depan.'}
+              text={
+                upcomingLoading
+                  ? 'Memuat...'
+                  : 'Tidak ada pengingat dalam 7 hari ke depan.'
+              }
             />
           }
         />
@@ -131,5 +160,5 @@ export default function RemindersScreen({ showHeader = true }: { showHeader?: bo
 
       <AddReminderModal />
     </View>
-  );
+  )
 }

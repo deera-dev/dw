@@ -1,29 +1,33 @@
-import React, { useState } from 'react';
-import { View, Text, FlatList } from 'react-native';
-import { useTransactions } from '../hooks/useFinance';
-import { useTransactionFormStore } from '../store/transactionFormStore';
-import TransactionRow from '../components/TransactionRow';
-import AddTransactionModal from '../components/AddTransactionModal';
-import MonthlySummary from '../components/MonthlySummary';
-import AccountsSection from '../components/AccountsSection';
-import BudgetSummaryCard from '../components/BudgetSummaryCard';
-import ScreenHeader from '../../../shared/ui/ScreenHeader';
-import EmptyState from '../../../shared/ui/EmptyState';
-import Fab from '../../../shared/ui/Fab';
-import SegmentedTabs from '../../../shared/ui/SegmentedTabs';
-import FadeIn from '../../../shared/ui/FadeIn';
+import React, { useState } from 'react'
+import { FlatList, Text, View } from 'react-native'
+import EmptyState from '../../../shared/ui/EmptyState'
+import Fab from '../../../shared/ui/Fab'
+import FadeIn from '../../../shared/ui/FadeIn'
+import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
+import AccountsSection from '../components/AccountsSection'
+import AddTransactionModal from '../components/AddTransactionModal'
+import BudgetSummaryCard from '../components/BudgetSummaryCard'
+import MonthlySummary from '../components/MonthlySummary'
+import TransactionRow from '../components/TransactionRow'
+import { useTransactions } from '../hooks/useFinance'
+import { useTransactionFormStore } from '../store/transactionFormStore'
 
-type Tab = 'transaksi' | 'ringkasan' | 'akun';
+type Tab = 'transaksi' | 'ringkasan' | 'akun'
 
 export default function FinanceScreen() {
-  const { data: transactions = [] } = useTransactions();
-  const openModal = useTransactionFormStore((s) => s.openModal);
-  const [tab, setTab] = useState<Tab>('transaksi');
+  const { data: transactions = [] } = useTransactions()
+  const openModal = useTransactionFormStore((s) => s.openModal)
+  const [tab, setTab] = useState<Tab>('transaksi')
 
   return (
     <View className="flex-1 bg-surface">
       <View className="px-4 pt-4">
-        <ScreenHeader icon="wallet" title="Keuangan" subtitle="Pemasukan & pengeluaran berdua" />
+        <ScreenHeader
+          icon="wallet"
+          title="Keuangan"
+          subtitle="Pemasukan & pengeluaran berdua"
+        />
       </View>
 
       <SegmentedTabs
@@ -44,7 +48,9 @@ export default function FinanceScreen() {
             contentContainerStyle={{ padding: 16 }}
             ListHeaderComponent={<BudgetSummaryCard />}
             renderItem={({ item }) => <TransactionRow item={item} />}
-            ListEmptyComponent={<EmptyState icon="receipt-outline" text="Belum ada transaksi." />}
+            ListEmptyComponent={
+              <EmptyState icon="receipt-outline" text="Belum ada transaksi." />
+            }
           />
         ) : tab === 'ringkasan' ? (
           <MonthlySummary />
@@ -57,5 +63,5 @@ export default function FinanceScreen() {
 
       <AddTransactionModal />
     </View>
-  );
+  )
 }

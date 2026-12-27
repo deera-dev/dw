@@ -1,5 +1,5 @@
-import type { BmiCategory } from './bmi';
-import { idealWeightRangeKg } from './bmi';
+import type { BmiCategory } from './bmi'
+import { idealWeightRangeKg } from './bmi'
 
 // Program olahraga mingguan yang jelas per hari (bukan cuma satu saran acak)
 // — tujuannya hidup sehat jangka panjang, jadi disusun sebagai checklist
@@ -14,27 +14,27 @@ import { idealWeightRangeKg } from './bmi';
 // sekali (feedback pengguna) — semua gerakan dinyatakan sebagai set x
 // repetisi (gerakan yang bisa dihitung) atau set x detik (gerakan
 // isometrik/tahan & peregangan). Lihat `ProgramUnit` di bawah.
-export type ProgramUnit = 'repetisi' | 'detik' | 'langkah' | 'anak tangga';
+export type ProgramUnit = 'repetisi' | 'detik' | 'langkah' | 'anak tangga'
 
 export type ProgramItem = {
-  activity: string;
-  sets: number;
-  reps: number; // jumlah repetisi, ATAU jumlah detik/langkah/anak-tangga tergantung `unit`
-  unit: ProgramUnit;
-  note: string;
-};
+  activity: string
+  sets: number
+  reps: number // jumlah repetisi, ATAU jumlah detik/langkah/anak-tangga tergantung `unit`
+  unit: ProgramUnit
+  note: string
+}
 
 export function formatPrescription(item: ProgramItem): string {
-  return `${item.sets} set x ${item.reps} ${item.unit}`;
+  return `${item.sets} set x ${item.reps} ${item.unit}`
 }
 
 export function formatProgramItemLine(item: ProgramItem): string {
-  return `${item.activity} · ${formatPrescription(item)}`;
+  return `${item.activity} · ${formatPrescription(item)}`
 }
 
-export type ProgramGender = 'pria' | 'wanita';
+export type ProgramGender = 'pria' | 'wanita'
 
-const DAY_LABELS_FULL = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Minggu'];
+const DAY_LABELS_FULL = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Minggu']
 
 // ---- Kamus gerakan calisthenics (semua bodyweight, tanpa alat) ----
 
@@ -43,19 +43,19 @@ const DAY_LABELS_FULL = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 
 // 'steps'  -> gerakan jalan/langkah, dihitung sebagai langkah
 // 'stairs' -> naik-turun tangga, dihitung sebagai anak tangga
 // 'flex'   -> peregangan/yoga, dihitung sebagai detik tahan per pose
-type MoveKind = 'reps' | 'hold' | 'steps' | 'stairs' | 'flex';
+type MoveKind = 'reps' | 'hold' | 'steps' | 'stairs' | 'flex'
 
 type MoveDef = {
-  activity: string;
+  activity: string
   // Varian rendah-benturan/lebih ringan untuk kategori berat badan tinggi
   // (obesitas_1/obesitas_2) — lebih ramah sendi & lebih mudah untuk pemula.
-  lowImpactActivity?: string;
+  lowImpactActivity?: string
   // Kalau varian rendah-benturan mengubah sifat gerakan (mis. loncat jadi
   // jalan di tempat), satuannya juga bisa berubah — pakai lowImpactKind.
-  lowImpactKind?: MoveKind;
-  note: string;
-  kind: MoveKind;
-};
+  lowImpactKind?: MoveKind
+  note: string
+  kind: MoveKind
+}
 
 const MOVES = {
   pushUp: {
@@ -160,26 +160,26 @@ const MOVES = {
     note: 'Jaga fleksibilitas, redakan pegal, sekaligus turunkan stres.',
     kind: 'flex',
   },
-} as const satisfies Record<string, MoveDef>;
+} as const satisfies Record<string, MoveDef>
 
-type MoveId = keyof typeof MOVES;
+type MoveId = keyof typeof MOVES
 
 // ---- Penyesuaian intensitas per kategori BMI (basis sebelum progresi) ----
 
 type TierConfig = {
-  repsSets: number;
-  repsCount: number;
-  holdSets: number;
-  holdSeconds: number;
-  stepsSets: number;
-  stepsCount: number;
-  stairsSets: number;
-  stairsCount: number;
-  flexSets: number;
-  flexSeconds: number;
-  lowImpact: boolean;
-  cue: string;
-};
+  repsSets: number
+  repsCount: number
+  holdSets: number
+  holdSeconds: number
+  stepsSets: number
+  stepsCount: number
+  stairsSets: number
+  stairsCount: number
+  flexSets: number
+  flexSeconds: number
+  lowImpact: boolean
+  cue: string
+}
 
 const TIER_BY_BMI: Record<BmiCategory, TierConfig> = {
   kurus: {
@@ -252,7 +252,7 @@ const TIER_BY_BMI: Record<BmiCategory, TierConfig> = {
     lowImpact: true,
     cue: 'Set/repetisi sedikit dulu, konsisten lebih penting daripada intensitas.',
   },
-};
+}
 
 // ---- Progresi bertahap (progressive overload) ----
 // Prinsip standar & aman calisthenics: naikkan volume sedikit demi sedikit
@@ -261,70 +261,84 @@ const TIER_BY_BMI: Record<BmiCategory, TierConfig> = {
 // Dihitung murni dari data sendiri (tanggal log olahraga pertama), bukan
 // AI/eksternal — sesuai PRD §3.6.
 export type ProgressionPhase = {
-  phaseIndex: number;
-  phaseName: string;
-  weekRangeLabel: string;
-  multiplier: number;
-};
+  phaseIndex: number
+  phaseName: string
+  weekRangeLabel: string
+  multiplier: number
+}
 
 export const PROGRESSION_PHASES: ProgressionPhase[] = [
   { phaseIndex: 0, phaseName: 'Fondasi', weekRangeLabel: 'Minggu 1-2', multiplier: 1 },
-  { phaseIndex: 1, phaseName: 'Berkembang', weekRangeLabel: 'Minggu 3-4', multiplier: 1.2 },
+  {
+    phaseIndex: 1,
+    phaseName: 'Berkembang',
+    weekRangeLabel: 'Minggu 3-4',
+    multiplier: 1.2,
+  },
   { phaseIndex: 2, phaseName: 'Menguat', weekRangeLabel: 'Minggu 5-6', multiplier: 1.4 },
   { phaseIndex: 3, phaseName: 'Konsisten', weekRangeLabel: 'Minggu 7+', multiplier: 1.5 },
-];
+]
 
 // weeksSinceStart null artinya belum pernah mencentang apa pun sama sekali
 // (belum ada exercise_logs) — dianggap masih di Fase 1/Fondasi.
 export function getProgressionPhase(weeksSinceStart: number | null): ProgressionPhase {
-  if (weeksSinceStart == null || weeksSinceStart < 2) return PROGRESSION_PHASES[0];
-  if (weeksSinceStart < 4) return PROGRESSION_PHASES[1];
-  if (weeksSinceStart < 6) return PROGRESSION_PHASES[2];
-  return PROGRESSION_PHASES[3];
+  if (weeksSinceStart == null || weeksSinceStart < 2) return PROGRESSION_PHASES[0]
+  if (weeksSinceStart < 4) return PROGRESSION_PHASES[1]
+  if (weeksSinceStart < 6) return PROGRESSION_PHASES[2]
+  return PROGRESSION_PHASES[3]
 }
 
-const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
+const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000
 
 // "Lama ikut program" TIDAK disimpan sebagai kolom baru di DB — dihitung
 // langsung dari tanggal exercise_logs paling awal milik user (lihat
 // `fetchFirstExerciseLogDate` di api.ts). Kalau belum ada log sama sekali,
 // hasilnya null (artinya masih Fase 1).
-export function getWeeksSinceStart(firstLogDate: Date | string | null, now: Date = new Date()): number | null {
-  if (!firstLogDate) return null;
-  const start = typeof firstLogDate === 'string' ? new Date(firstLogDate) : firstLogDate;
-  const diffMs = now.getTime() - start.getTime();
-  if (diffMs <= 0) return 0;
-  return Math.floor(diffMs / MS_PER_WEEK);
+export function getWeeksSinceStart(
+  firstLogDate: Date | string | null,
+  now: Date = new Date(),
+): number | null {
+  if (!firstLogDate) return null
+  const start = typeof firstLogDate === 'string' ? new Date(firstLogDate) : firstLogDate
+  const diffMs = now.getTime() - start.getTime()
+  if (diffMs <= 0) return 0
+  return Math.floor(diffMs / MS_PER_WEEK)
 }
 
 // Bulatkan ke kelipatan tertentu (mis. 5 detik/langkah) supaya angkanya tetap
 // terasa "bulat" & enak dibaca meski sudah dikali multiplier progresi
 // (menghindari hasil aneh seperti "13.75 repetisi").
 function scaleCount(base: number, multiplier: number, roundToNearest = 1): number {
-  const scaled = base * multiplier;
-  const rounded = Math.round(scaled / roundToNearest) * roundToNearest;
-  return Math.max(roundToNearest, rounded);
+  const scaled = base * multiplier
+  const rounded = Math.round(scaled / roundToNearest) * roundToNearest
+  return Math.max(roundToNearest, rounded)
 }
 
 function pickActivity(id: MoveId, tier: TierConfig): string {
-  const def: MoveDef = MOVES[id];
-  return tier.lowImpact && def.lowImpactActivity ? def.lowImpactActivity : def.activity;
+  const def: MoveDef = MOVES[id]
+  return tier.lowImpact && def.lowImpactActivity ? def.lowImpactActivity : def.activity
 }
 
 function pickKind(id: MoveId, tier: TierConfig): MoveKind {
-  const def: MoveDef = MOVES[id];
-  return tier.lowImpact && def.lowImpactKind ? def.lowImpactKind : def.kind;
+  const def: MoveDef = MOVES[id]
+  return tier.lowImpact && def.lowImpactKind ? def.lowImpactKind : def.kind
 }
 
 function buildItem(id: MoveId, tier: TierConfig, multiplier: number): ProgramItem {
-  const def: MoveDef = MOVES[id];
-  const activity = pickActivity(id, tier);
-  const kind = pickKind(id, tier);
-  const note = `${def.note} ${tier.cue}`;
+  const def: MoveDef = MOVES[id]
+  const activity = pickActivity(id, tier)
+  const kind = pickKind(id, tier)
+  const note = `${def.note} ${tier.cue}`
 
   switch (kind) {
     case 'reps':
-      return { activity, sets: tier.repsSets, reps: scaleCount(tier.repsCount, multiplier), unit: 'repetisi', note };
+      return {
+        activity,
+        sets: tier.repsSets,
+        reps: scaleCount(tier.repsCount, multiplier),
+        unit: 'repetisi',
+        note,
+      }
     case 'hold':
       return {
         activity,
@@ -332,7 +346,7 @@ function buildItem(id: MoveId, tier: TierConfig, multiplier: number): ProgramIte
         reps: scaleCount(tier.holdSeconds, multiplier, 5),
         unit: 'detik',
         note,
-      };
+      }
     case 'steps':
       return {
         activity,
@@ -340,7 +354,7 @@ function buildItem(id: MoveId, tier: TierConfig, multiplier: number): ProgramIte
         reps: scaleCount(tier.stepsCount, multiplier, 5),
         unit: 'langkah',
         note,
-      };
+      }
     case 'stairs':
       return {
         activity,
@@ -348,7 +362,7 @@ function buildItem(id: MoveId, tier: TierConfig, multiplier: number): ProgramIte
         reps: scaleCount(tier.stairsCount, multiplier, 5),
         unit: 'anak tangga',
         note,
-      };
+      }
     case 'flex':
       return {
         activity,
@@ -356,10 +370,10 @@ function buildItem(id: MoveId, tier: TierConfig, multiplier: number): ProgramIte
         reps: scaleCount(tier.flexSeconds, multiplier, 5),
         unit: 'detik',
         note,
-      };
+      }
     default: {
-      const _exhaustive: never = kind;
-      return _exhaustive;
+      const _exhaustive: never = kind
+      return _exhaustive
     }
   }
 }
@@ -377,7 +391,7 @@ const PRIA_DAYS: MoveId[][] = [
   ['pushUp', 'squat', 'mountainClimber'],
   ['jalanCepat'],
   ['yoga'],
-];
+]
 
 const WANITA_DAYS: MoveId[][] = [
   ['squat', 'gluteBridge'],
@@ -387,7 +401,7 @@ const WANITA_DAYS: MoveId[][] = [
   ['squat', 'pushUp', 'plank'],
   ['jalanCepat'],
   ['yoga'],
-];
+]
 
 const NETRAL_DAYS: MoveId[][] = [
   ['pushUp', 'squat'],
@@ -397,22 +411,28 @@ const NETRAL_DAYS: MoveId[][] = [
   ['pushUp', 'squat', 'mountainClimber'],
   ['jalanCepat'],
   ['yoga'],
-];
+]
 
-type GenderKey = ProgramGender | 'netral';
+type GenderKey = ProgramGender | 'netral'
 
 const DAYS_BY_GENDER: Record<GenderKey, MoveId[][]> = {
   pria: PRIA_DAYS,
   wanita: WANITA_DAYS,
   netral: NETRAL_DAYS,
-};
+}
 
 // Tiap gerakan dalam sehari jadi ITEM CHECKLIST TERPISAH (bukan digabung jadi
 // satu baris seperti sebelumnya) — supaya satuannya bisa berbeda-beda per
 // gerakan (repetisi vs detik vs langkah) tanpa dipaksa jadi satu angka.
-function buildWeek(genderKey: GenderKey, category: BmiCategory, multiplier: number): ProgramItem[][] {
-  const tier = TIER_BY_BMI[category];
-  return DAYS_BY_GENDER[genderKey].map((ids) => ids.map((id) => buildItem(id, tier, multiplier)));
+function buildWeek(
+  genderKey: GenderKey,
+  category: BmiCategory,
+  multiplier: number,
+): ProgramItem[][] {
+  const tier = TIER_BY_BMI[category]
+  return DAYS_BY_GENDER[genderKey].map((ids) =>
+    ids.map((id) => buildItem(id, tier, multiplier)),
+  )
 }
 
 // Dipakai kalau berat/tinggi badan belum diisi sama sekali (BMI belum bisa dihitung).
@@ -424,7 +444,7 @@ const GENERIC_PROGRAM: ProgramItem[][] = Array.from({ length: 7 }, () => [
     unit: 'langkah' as ProgramUnit,
     note: 'Isi berat & tinggi badan biar program lebih personal.',
   },
-]);
+])
 
 // Tujuan program disesuaikan otomatis dari kategori BMI: yang belum di berat
 // ideal dapat program turun/naik berat, yang sudah ideal dapat program
@@ -435,12 +455,12 @@ export const PROGRAM_GOAL_LABEL: Record<BmiCategory, string> = {
   berisiko: 'Menurunkan berat badan',
   obesitas_1: 'Menurunkan berat badan secara bertahap',
   obesitas_2: 'Menurunkan berat badan secara bertahap & aman',
-};
+}
 
 export function getProgramGoalLabel(category: BmiCategory | null): string {
   return category
     ? PROGRAM_GOAL_LABEL[category]
-    : 'Isi berat & tinggi badan dulu supaya tujuan program bisa ditentukan';
+    : 'Isi berat & tinggi badan dulu supaya tujuan program bisa ditentukan'
 }
 
 // Pemanasan/pendinginan tetap konstan (tidak ikut naik-turun sesuai fase
@@ -451,7 +471,7 @@ const WARM_UP: ProgramItem = {
   reps: 60,
   unit: 'detik',
   note: 'Wajib sebelum mulai — turunkan risiko cedera otot.',
-};
+}
 
 const COOL_DOWN: ProgramItem = {
   activity: 'Pendinginan (peregangan penutup)',
@@ -459,46 +479,46 @@ const COOL_DOWN: ProgramItem = {
   reps: 60,
   unit: 'detik',
   note: 'Bantu otot pulih & turunkan detak jantung perlahan.',
-};
+}
 
 function withWarmUpCoolDown(days: ProgramItem[][]): ProgramItem[][] {
-  return days.map((items) => [WARM_UP, ...items, COOL_DOWN]);
+  return days.map((items) => [WARM_UP, ...items, COOL_DOWN])
 }
 
 function dayIndexMondayFirst(date: Date) {
-  return (date.getDay() + 6) % 7;
+  return (date.getDay() + 6) % 7
 }
 
 export function getDayLabel(dayIndex: number) {
-  return DAY_LABELS_FULL[dayIndex];
+  return DAY_LABELS_FULL[dayIndex]
 }
 
 function genderKeyOf(gender: ProgramGender | null): GenderKey {
-  return gender ?? 'netral';
+  return gender ?? 'netral'
 }
 
 export function getWeeklyProgram(
   category: BmiCategory | null,
   gender: ProgramGender | null = null,
-  weeksSinceStart: number | null = null
+  weeksSinceStart: number | null = null,
 ): ProgramItem[][] {
-  if (!category) return withWarmUpCoolDown(GENERIC_PROGRAM);
-  const phase = getProgressionPhase(weeksSinceStart);
-  return withWarmUpCoolDown(buildWeek(genderKeyOf(gender), category, phase.multiplier));
+  if (!category) return withWarmUpCoolDown(GENERIC_PROGRAM)
+  const phase = getProgressionPhase(weeksSinceStart)
+  return withWarmUpCoolDown(buildWeek(genderKeyOf(gender), category, phase.multiplier))
 }
 
 export function getTodayProgramItems(
   category: BmiCategory | null,
   gender: ProgramGender | null = null,
   weeksSinceStart: number | null = null,
-  date: Date = new Date()
+  date: Date = new Date(),
 ): ProgramItem[] {
-  const program = getWeeklyProgram(category, gender, weeksSinceStart);
-  return program[dayIndexMondayFirst(date)];
+  const program = getWeeklyProgram(category, gender, weeksSinceStart)
+  return program[dayIndexMondayFirst(date)]
 }
 
 export function getTodayDayIndex(date: Date = new Date()) {
-  return dayIndexMondayFirst(date);
+  return dayIndexMondayFirst(date)
 }
 
 // ---- Estimasi menit HANYA untuk kolom `duration_minutes` di DB ----
@@ -514,42 +534,42 @@ export function getTodayDayIndex(date: Date = new Date()) {
 // - Untuk unit 'repetisi', diasumsikan ~3 detik per repetisi (turun-naik
 //   terkontrol ala gerakan bodyweight standar).
 export function estimateMinutesForLog(item: ProgramItem): number {
-  const totalUnits = item.sets * item.reps;
-  let totalSeconds: number;
+  const totalUnits = item.sets * item.reps
+  let totalSeconds: number
   if (item.unit === 'detik') {
-    totalSeconds = totalUnits;
+    totalSeconds = totalUnits
   } else if (item.unit === 'langkah' || item.unit === 'anak tangga') {
-    totalSeconds = totalUnits * 0.6;
+    totalSeconds = totalUnits * 0.6
   } else {
-    totalSeconds = totalUnits * 3;
+    totalSeconds = totalUnits * 3
   }
-  return Math.max(1, Math.round(totalSeconds / 60));
+  return Math.max(1, Math.round(totalSeconds / 60))
 }
 
 // ---- Target berat & estimasi waktu (murni rumus, bukan AI/eksternal) ----
 
 export type WeightGoalEstimate = {
-  direction: 'turun' | 'naik' | 'maintain';
-  deltaKg: number;
-  estimatedWeeks: number | null;
-  message: string;
-};
+  direction: 'turun' | 'naik' | 'maintain'
+  deltaKg: number
+  estimatedWeeks: number | null
+  message: string
+}
 
 // Kecepatan aman/lestari yang umum dipakai sebagai patokan: ±0.5 kg/minggu.
 // Ini cuma perkiraan kasar berbasis rumus — hasil sebenarnya sangat tergantung
 // pola makan juga, bukan cuma olahraga, jadi bukan jaminan.
-const SAFE_KG_PER_WEEK = 0.5;
+const SAFE_KG_PER_WEEK = 0.5
 
 export function getWeightGoalEstimate(
   currentWeightKg: number,
   heightCm: number,
-  category?: BmiCategory | null
+  category?: BmiCategory | null,
 ): WeightGoalEstimate {
-  const { min, max } = idealWeightRangeKg(heightCm);
+  const { min, max } = idealWeightRangeKg(heightCm)
 
   if (currentWeightKg < min) {
-    const deltaKg = Math.round((min - currentWeightKg) * 10) / 10;
-    const estimatedWeeks = Math.max(1, Math.ceil(deltaKg / SAFE_KG_PER_WEEK));
+    const deltaKg = Math.round((min - currentWeightKg) * 10) / 10
+    const estimatedWeeks = Math.max(1, Math.ceil(deltaKg / SAFE_KG_PER_WEEK))
     return {
       direction: 'naik',
       deltaKg,
@@ -558,12 +578,12 @@ export function getWeightGoalEstimate(
         `Perlu sekitar ${deltaKg} kg lagi menuju berat ideal (${min}–${max} kg). ` +
         `Dengan kenaikan yang aman & lestari (~${SAFE_KG_PER_WEEK} kg/minggu), perkiraan kasar ${estimatedWeeks} minggu — ` +
         `tapi ini juga sangat tergantung asupan makan, bukan cuma olahraga. Perkiraan, bukan jaminan.`,
-    };
+    }
   }
 
   if (currentWeightKg > max) {
-    const deltaKg = Math.round((currentWeightKg - max) * 10) / 10;
-    const estimatedWeeks = Math.max(1, Math.ceil(deltaKg / SAFE_KG_PER_WEEK));
+    const deltaKg = Math.round((currentWeightKg - max) * 10) / 10
+    const estimatedWeeks = Math.max(1, Math.ceil(deltaKg / SAFE_KG_PER_WEEK))
     return {
       direction: 'turun',
       deltaKg,
@@ -572,7 +592,7 @@ export function getWeightGoalEstimate(
         `Perlu turun sekitar ${deltaKg} kg lagi menuju berat ideal (${min}–${max} kg). ` +
         `Dengan penurunan yang aman & lestari (~${SAFE_KG_PER_WEEK} kg/minggu), perkiraan kasar ${estimatedWeeks} minggu — ` +
         `tapi ini juga sangat tergantung pola makan, bukan cuma olahraga. Perkiraan, bukan jaminan.`,
-    };
+    }
   }
 
   return {
@@ -580,7 +600,7 @@ export function getWeightGoalEstimate(
     deltaKg: 0,
     estimatedWeeks: null,
     message: `Berat badan sudah di rentang ideal (${min}–${max} kg). Program di bawah fokus menjaga (maintenance), bukan menurunkan/menaikkan berat.`,
-  };
+  }
 }
 
-export { DAY_LABELS_FULL };
+export { DAY_LABELS_FULL }

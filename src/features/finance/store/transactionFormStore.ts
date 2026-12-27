@@ -1,26 +1,26 @@
-import { create } from 'zustand';
-import type { Tables } from '../../../shared/types/database';
+import { create } from 'zustand'
+import type { Tables } from '../../../shared/types/database'
 
-type Transaction = Tables<'transactions'>;
+type Transaction = Tables<'transactions'>
 
 type TransactionFormState = {
-  modalVisible: boolean;
-  editingId: string | null;
-  type: 'pemasukan' | 'pengeluaran';
-  amount: string;
-  category: string;
-  description: string;
-  accountId: string | null;
-  openModal: () => void;
-  openEditModal: (tx: Transaction) => void;
-  closeModal: () => void;
-  setType: (t: 'pemasukan' | 'pengeluaran') => void;
-  setAmount: (v: string) => void;
-  setCategory: (v: string) => void;
-  setDescription: (v: string) => void;
-  setAccountId: (v: string | null) => void;
-  reset: () => void;
-};
+  modalVisible: boolean
+  editingId: string | null
+  type: 'pemasukan' | 'pengeluaran'
+  amount: string
+  category: string
+  description: string
+  accountId: string | null
+  openModal: () => void
+  openEditModal: (tx: Transaction) => void
+  closeModal: () => void
+  setType: (t: 'pemasukan' | 'pengeluaran') => void
+  setAmount: (v: string) => void
+  setCategory: (v: string) => void
+  setDescription: (v: string) => void
+  setAccountId: (v: string | null) => void
+  reset: () => void
+}
 
 // Ini murni state form/UI (modal terbuka/tertutup, input yang sedang diketik) —
 // bukan data bisnis. Data transaksi sesungguhnya tetap dari React Query/Supabase.
@@ -60,4 +60,4 @@ export const useTransactionFormStore = create<TransactionFormState>((set) => ({
       editingId: null,
       accountId: null,
     }),
-}));
+}))

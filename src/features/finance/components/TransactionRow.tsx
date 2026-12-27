@@ -1,35 +1,35 @@
-import React from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import type { Tables } from '../../../shared/types/database';
-import { useAccounts, useDeleteTransaction } from '../hooks/useFinance';
-import { useProfilesMap } from '../../../shared/hooks/useProfiles';
-import { useTransactionFormStore } from '../store/transactionFormStore';
-import { confirmAction } from '../../../shared/lib/confirm';
+import { Ionicons } from '@expo/vector-icons'
+import React from 'react'
+import { Pressable, Text, View } from 'react-native'
+import { useProfilesMap } from '../../../shared/hooks/useProfiles'
+import { confirmAction } from '../../../shared/lib/confirm'
+import type { Tables } from '../../../shared/types/database'
+import { useAccounts, useDeleteTransaction } from '../hooks/useFinance'
+import { useTransactionFormStore } from '../store/transactionFormStore'
 
 function formatRupiah(n: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
     maximumFractionDigits: 0,
-  }).format(n);
+  }).format(n)
 }
 
 export default function TransactionRow({ item }: { item: Tables<'transactions'> }) {
-  const isIncome = item.type === 'pemasukan';
-  const deleteTransaction = useDeleteTransaction();
-  const profiles = useProfilesMap();
-  const recordedByName = profiles[item.recorded_by] ?? '—';
-  const openEditModal = useTransactionFormStore((s) => s.openEditModal);
-  const { data: accounts = [] } = useAccounts();
-  const accountName = accounts.find((a) => a.id === item.account_id)?.name;
+  const isIncome = item.type === 'pemasukan'
+  const deleteTransaction = useDeleteTransaction()
+  const profiles = useProfilesMap()
+  const recordedByName = profiles[item.recorded_by] ?? '—'
+  const openEditModal = useTransactionFormStore((s) => s.openEditModal)
+  const { data: accounts = [] } = useAccounts()
+  const accountName = accounts.find((a) => a.id === item.account_id)?.name
 
   function handleDelete() {
     confirmAction({
       title: 'Hapus transaksi?',
       message: `${item.category} — ${formatRupiah(item.amount)}`,
       onConfirm: () => deleteTransaction.mutate(item.id),
-    });
+    })
   }
 
   return (
@@ -39,14 +39,18 @@ export default function TransactionRow({ item }: { item: Tables<'transactions'> 
     >
       <View className="flex-1">
         <Text className="text-[15px] font-semibold text-ink">{item.category}</Text>
-        {item.description ? <Text className="mt-0.5 text-xs text-muted">{item.description}</Text> : null}
+        {item.description ? (
+          <Text className="mt-0.5 text-xs text-muted">{item.description}</Text>
+        ) : null}
         <Text className="mt-1 text-[11px] text-subtle">
           {item.transaction_date} · dicatat {recordedByName}
           {accountName ? ` · ${accountName}` : ''}
         </Text>
       </View>
       <View className="items-end">
-        <Text className={`text-[15px] font-bold ${isIncome ? 'text-success' : 'text-danger'}`}>
+        <Text
+          className={`text-[15px] font-bold ${isIncome ? 'text-success' : 'text-danger'}`}
+        >
           {isIncome ? '+' : '-'}
           {formatRupiah(item.amount)}
         </Text>
@@ -56,5 +60,5 @@ export default function TransactionRow({ item }: { item: Tables<'transactions'> 
         <Ionicons name="trash-outline" size={16} color="#E5766D" />
       </Pressable>
     </Pressable>
-  );
+  )
 }

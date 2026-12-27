@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated } from 'react-native';
+import type React from 'react'
+import { useEffect, useRef } from 'react'
+import { Animated } from 'react-native'
 
 // Pembungkus animasi fade sederhana (pakai Animated bawaan RN, tanpa
 // dependency tambahan) — dipakai buat konten yang berpindah lewat sub-tab
@@ -10,21 +11,21 @@ export default function FadeIn({
   duration = 180,
   style,
 }: {
-  children: React.ReactNode;
-  duration?: number;
-  style?: object;
+  children: React.ReactNode
+  duration?: number
+  style?: object
 }) {
-  const opacity = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
-    opacity.setValue(0);
+    opacity.setValue(0)
     Animated.timing(opacity, {
       toValue: 1,
       duration,
       useNativeDriver: true,
-    }).start();
+    }).start()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [])
 
-  return <Animated.View style={[{ flex: 1, opacity }, style]}>{children}</Animated.View>;
+  return <Animated.View style={[{ flex: 1, opacity }, style]}>{children}</Animated.View>
 }

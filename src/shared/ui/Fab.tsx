@@ -1,6 +1,6 @@
-import React from 'react';
-import { Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons'
+import React from 'react'
+import { Pressable } from 'react-native'
 
 export default function Fab({ onPress }: { onPress: () => void }) {
   return (
@@ -20,5 +20,5 @@ export default function Fab({ onPress }: { onPress: () => void }) {
     >
       <Ionicons name="add" size={26} color="#fff" />
     </Pressable>
-  );
+  )
 }

@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient } from '@tanstack/react-query'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -7,7 +7,7 @@ export const queryClient = new QueryClient({
       retry: 1,
     },
   },
-});
+})
 
 // Kunci query terpusat, biar konsisten dipakai untuk invalidate antar fitur.
 export const queryKeys = {
@@ -22,7 +22,8 @@ export const queryKeys = {
   mealPlansForRange: (from: string, to: string) => ['mealPlansRange', from, to] as const,
   recipes: ['recipes'] as const,
   todayReminders: ['todayReminders'] as const,
-  upcomingReminders: (from?: string, to?: string) => ['upcomingReminders', from, to] as const,
+  upcomingReminders: (from?: string, to?: string) =>
+    ['upcomingReminders', from, to] as const,
   allReminders: ['reminders'] as const,
   profiles: ['profiles'] as const,
   weightHistory: (userId: string) => ['weightHistory', userId] as const,
@@ -46,4 +47,4 @@ export const queryKeys = {
   locations: ['locations'] as const,
   savedPlaces: ['savedPlaces'] as const,
   activityLog: ['activityLog'] as const,
-};
+}

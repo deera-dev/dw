@@ -1,14 +1,14 @@
-import React from 'react';
-import { View, Text } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { useThemeVars } from '../theme/useThemeVars';
+import { Ionicons } from '@expo/vector-icons'
+import React from 'react'
+import { Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useThemeVars } from '../theme/useThemeVars'
 
 type ScreenHeaderProps = {
-  icon: keyof typeof Ionicons.glyphMap;
-  title: string;
-  subtitle?: string;
-};
+  icon: keyof typeof Ionicons.glyphMap
+  title: string
+  subtitle?: string
+}
 
 // Header konsisten untuk tiap layar utama — ikon bulat beraksen warna tema +
 // judul, biar terasa "dirancang" bukan cuma teks polos rata kiri.
@@ -16,8 +16,8 @@ type ScreenHeaderProps = {
 // supaya header tidak nabrak status bar — tiap layar sudah punya padding tetap
 // sendiri di View pembungkusnya (mis. `pt-4`), ini menambah jarak ekstra di atasnya.
 export default function ScreenHeader({ icon, title, subtitle }: ScreenHeaderProps) {
-  const { primary } = useThemeVars();
-  const insets = useSafeAreaInsets();
+  const { primary } = useThemeVars()
+  const insets = useSafeAreaInsets()
 
   return (
     <View className="mb-4 flex-row items-center gap-3" style={{ marginTop: insets.top }}>
@@ -29,5 +29,5 @@ export default function ScreenHeader({ icon, title, subtitle }: ScreenHeaderProp
         {subtitle ? <Text className="text-xs text-muted">{subtitle}</Text> : null}
       </View>
     </View>
-  );
+  )
 }

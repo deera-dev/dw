@@ -1,29 +1,29 @@
-import React from 'react';
-import { View, Text, FlatList, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useRecipes, useToggleFavoriteRecipe, useDeleteRecipe } from '../hooks/useRecipes';
-import { confirmAction } from '../../../shared/lib/confirm';
-import { useRecipeFormStore } from '../store/recipeFormStore';
-import AddRecipeModal from '../components/AddRecipeModal';
-import type { Tables } from '../../../shared/types/database';
-import EmptyState from '../../../shared/ui/EmptyState';
-import Fab from '../../../shared/ui/Fab';
-import { useThemeVars } from '../../../shared/theme/useThemeVars';
+import { Ionicons } from '@expo/vector-icons'
+import React from 'react'
+import { FlatList, Pressable, Text, View } from 'react-native'
+import { confirmAction } from '../../../shared/lib/confirm'
+import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import type { Tables } from '../../../shared/types/database'
+import EmptyState from '../../../shared/ui/EmptyState'
+import Fab from '../../../shared/ui/Fab'
+import AddRecipeModal from '../components/AddRecipeModal'
+import { useDeleteRecipe, useRecipes, useToggleFavoriteRecipe } from '../hooks/useRecipes'
+import { useRecipeFormStore } from '../store/recipeFormStore'
 
 export default function RecipesScreen() {
-  const { data: recipes = [] } = useRecipes();
-  const openModal = useRecipeFormStore((s) => s.openModal);
-  const openEditModal = useRecipeFormStore((s) => s.openEditModal);
-  const toggleFavorite = useToggleFavoriteRecipe();
-  const deleteRecipe = useDeleteRecipe();
-  const { primary } = useThemeVars();
+  const { data: recipes = [] } = useRecipes()
+  const openModal = useRecipeFormStore((s) => s.openModal)
+  const openEditModal = useRecipeFormStore((s) => s.openEditModal)
+  const toggleFavorite = useToggleFavoriteRecipe()
+  const deleteRecipe = useDeleteRecipe()
+  const { primary } = useThemeVars()
 
   function handleDelete(item: Tables<'recipes'>) {
     confirmAction({
       title: 'Hapus resep?',
       message: item.name,
       onConfirm: () => deleteRecipe.mutate(item.id),
-    });
+    })
   }
 
   return (
@@ -52,7 +52,9 @@ export default function RecipesScreen() {
               </View>
             </Pressable>
             <Pressable
-              onPress={() => toggleFavorite.mutate({ id: item.id, isFavorite: !item.is_favorite })}
+              onPress={() =>
+                toggleFavorite.mutate({ id: item.id, isFavorite: !item.is_favorite })
+              }
               className="h-9 w-9 items-center justify-center"
             >
               <Ionicons
@@ -70,12 +72,14 @@ export default function RecipesScreen() {
             </Pressable>
           </View>
         )}
-        ListEmptyComponent={<EmptyState icon="restaurant-outline" text="Belum ada resep tersimpan." />}
+        ListEmptyComponent={
+          <EmptyState icon="restaurant-outline" text="Belum ada resep tersimpan." />
+        }
       />
 
       <Fab onPress={openModal} />
 
       <AddRecipeModal />
     </View>
-  );
+  )
 }

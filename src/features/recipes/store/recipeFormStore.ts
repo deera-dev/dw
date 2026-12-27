@@ -1,22 +1,22 @@
-import { create } from 'zustand';
-import type { Tables } from '../../../shared/types/database';
+import { create } from 'zustand'
+import type { Tables } from '../../../shared/types/database'
 
-type Recipe = Tables<'recipes'>;
+type Recipe = Tables<'recipes'>
 
 type RecipeFormState = {
-  modalVisible: boolean;
-  editingId: string | null;
-  name: string;
-  ingredients: string;
-  instructions: string;
-  openModal: () => void;
-  openEditModal: (recipe: Recipe) => void;
-  closeModal: () => void;
-  setName: (v: string) => void;
-  setIngredients: (v: string) => void;
-  setInstructions: (v: string) => void;
-  reset: () => void;
-};
+  modalVisible: boolean
+  editingId: string | null
+  name: string
+  ingredients: string
+  instructions: string
+  openModal: () => void
+  openEditModal: (recipe: Recipe) => void
+  closeModal: () => void
+  setName: (v: string) => void
+  setIngredients: (v: string) => void
+  setInstructions: (v: string) => void
+  reset: () => void
+}
 
 export const useRecipeFormStore = create<RecipeFormState>((set) => ({
   modalVisible: false,
@@ -38,4 +38,4 @@ export const useRecipeFormStore = create<RecipeFormState>((set) => ({
   setIngredients: (ingredients) => set({ ingredients }),
   setInstructions: (instructions) => set({ instructions }),
   reset: () => set({ name: '', ingredients: '', instructions: '', editingId: null }),
-}));
+}))

@@ -1,54 +1,59 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { confirmAction } from '../../../shared/lib/confirm';
-import { useAuthStore } from '../../auth/store/authStore';
-import { useThemeVars } from '../../../shared/theme/useThemeVars';
-import { useProfilesList } from '../../../shared/hooks/useProfiles';
-import { useRecentWeightLogsAllProfiles, useDeleteWeightLog } from '../hooks/useHealth';
-import { useWeightFormStore } from '../store/weightFormStore';
-import AddWeightModal from '../components/AddWeightModal';
+import { Ionicons } from '@expo/vector-icons'
+import React, { useState } from 'react'
+import { Pressable, ScrollView, Text, View } from 'react-native'
+import { useProfilesList } from '../../../shared/hooks/useProfiles'
 import {
   BMI_CATEGORY_LABEL,
   calculateBmi,
   categorizeBmi,
   idealWeightRangeKg,
-} from '../../../shared/lib/bmi';
-import type { Tables } from '../../../shared/types/database';
-import ScreenHeader from '../../../shared/ui/ScreenHeader';
-import HydrationSection from '../components/HydrationSection';
-import BloodPressureSection from '../components/BloodPressureSection';
-import SmokingSection from '../components/SmokingSection';
-import HealthInsightCard from '../components/HealthInsightCard';
+} from '../../../shared/lib/bmi'
+import { confirmAction } from '../../../shared/lib/confirm'
+import { useThemeVars } from '../../../shared/theme/useThemeVars'
+import type { Tables } from '../../../shared/types/database'
+import ScreenHeader from '../../../shared/ui/ScreenHeader'
+import { useAuthStore } from '../../auth/store/authStore'
+import AddWeightModal from '../components/AddWeightModal'
+import BloodPressureSection from '../components/BloodPressureSection'
+import HealthInsightCard from '../components/HealthInsightCard'
+import HydrationSection from '../components/HydrationSection'
+import SmokingSection from '../components/SmokingSection'
+import { useDeleteWeightLog, useRecentWeightLogsAllProfiles } from '../hooks/useHealth'
+import { useWeightFormStore } from '../store/weightFormStore'
 
-type Profile = Tables<'profiles'>;
-type WeightLog = Tables<'weight_logs'>;
+type Profile = Tables<'profiles'>
+type WeightLog = Tables<'weight_logs'>
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
 }
 
 function WeightTrend({ logs }: { logs: WeightLog[] }) {
-  if (logs.length === 0) return null;
-  const recent = logs.slice(0, 6).reverse();
-  const weights = recent.map((l) => l.weight_kg);
-  const max = Math.max(...weights);
-  const min = Math.min(...weights);
-  const range = max - min || 1;
+  if (logs.length === 0) return null
+  const recent = logs.slice(0, 6).reverse()
+  const weights = recent.map((l) => l.weight_kg)
+  const max = Math.max(...weights)
+  const min = Math.min(...weights)
+  const range = max - min || 1
 
   return (
     <View className="mt-3 flex-row items-end gap-2" style={{ height: 56 }}>
       {recent.map((log) => {
-        const heightPct = 16 + ((log.weight_kg - min) / range) * 34;
+        const heightPct = 16 + ((log.weight_kg - min) / range) * 34
         return (
           <View key={log.id} className="flex-1 items-center">
-            <View className="w-full rounded-md bg-primary-soft" style={{ height: heightPct }} />
-            <Text className="mt-1 text-[9px] text-subtle">{formatDate(log.recorded_at)}</Text>
+            <View
+              className="w-full rounded-md bg-primary-soft"
+              style={{ height: heightPct }}
+            />
+            <Text className="mt-1 text-[9px] text-subtle">
+              {formatDate(log.recorded_at)}
+            </Text>
           </View>
-        );
+        )
       })}
     </View>
-  );
+  )
 }
 
 function ProfileHealthCard({
@@ -56,30 +61,31 @@ function ProfileHealthCard({
   logs,
   isSelf,
 }: {
-  profile: Profile;
-  logs: WeightLog[];
-  isSelf: boolean;
+  profile: Profile
+  logs: WeightLog[]
+  isSelf: boolean
 }) {
-  const openWeightModal = useWeightFormStore((s) => s.openModal);
-  const openEditWeightModal = useWeightFormStore((s) => s.openEditModal);
-  const deleteWeight = useDeleteWeightLog(profile.id);
-  const latest = logs[0];
-  const bmi = latest && profile.height_cm ? calculateBmi(latest.weight_kg, profile.height_cm) : null;
-  const category = bmi ? categorizeBmi(bmi) : null;
-  const ideal = profile.height_cm ? idealWeightRangeKg(profile.height_cm) : null;
+  const openWeightModal = useWeightFormStore((s) => s.openModal)
+  const openEditWeightModal = useWeightFormStore((s) => s.openEditModal)
+  const deleteWeight = useDeleteWeightLog(profile.id)
+  const latest = logs[0]
+  const bmi =
+    latest && profile.height_cm ? calculateBmi(latest.weight_kg, profile.height_cm) : null
+  const category = bmi ? categorizeBmi(bmi) : null
+  const ideal = profile.height_cm ? idealWeightRangeKg(profile.height_cm) : null
 
   function handleTapLatest() {
-    if (!isSelf || !latest) return;
-    openEditWeightModal(latest.id, latest.weight_kg, profile.height_cm);
+    if (!isSelf || !latest) return
+    openEditWeightModal(latest.id, latest.weight_kg, profile.height_cm)
   }
 
   function handleDeleteLatest() {
-    if (!isSelf || !latest) return;
+    if (!isSelf || !latest) return
     confirmAction({
       title: 'Hapus catatan berat ini?',
       message: `${latest.weight_kg} kg — ${formatDate(latest.recorded_at)}`,
       onConfirm: () => deleteWeight.mutate(latest.id),
-    });
+    })
   }
 
   return (
@@ -91,7 +97,9 @@ function ProfileHealthCard({
             onPress={() => openWeightModal(profile.height_cm)}
             className="rounded-full bg-primary px-3 py-1.5"
           >
-            <Text className="text-xs font-semibold text-white">+ Catat berat & tinggi</Text>
+            <Text className="text-xs font-semibold text-white">
+              + Catat berat & tinggi
+            </Text>
           </Pressable>
         )}
       </View>
@@ -145,55 +153,73 @@ function ProfileHealthCard({
         Info umum berdasarkan rumus BMI standar, bukan pengganti pemeriksaan medis.
       </Text>
     </View>
-  );
+  )
 }
 
-export default function HealthScreen({ showHeader = true }: { showHeader?: boolean } = {}) {
-  const session = useAuthStore((s) => s.session);
-  const profiles = useProfilesList();
-  const { data: allLogs = [] } = useRecentWeightLogsAllProfiles();
-  const [showInsight, setShowInsight] = useState(false);
-  const { primary } = useThemeVars();
+export default function HealthScreen({
+  showHeader = true,
+}: {
+  showHeader?: boolean
+} = {}) {
+  const session = useAuthStore((s) => s.session)
+  const profiles = useProfilesList()
+  const { data: allLogs = [] } = useRecentWeightLogsAllProfiles()
+  const [showInsight, setShowInsight] = useState(false)
+  const { primary } = useThemeVars()
 
-  const myProfile = profiles.find((p) => p.id === session?.user.id);
-  const partnerProfile = profiles.find((p) => p.id !== session?.user.id);
+  const myProfile = profiles.find((p) => p.id === session?.user.id)
+  const partnerProfile = profiles.find((p) => p.id !== session?.user.id)
 
-  const logsFor = (userId?: string) => allLogs.filter((l) => l.created_by === userId);
+  const logsFor = (userId?: string) => allLogs.filter((l) => l.created_by === userId)
 
   return (
     <View className="flex-1 bg-surface">
       {showHeader && (
         <View className="px-4 pt-4">
-          <ScreenHeader icon="heart" title="Kesehatan" subtitle="Berat, tinggi & BMI Denny & Wulan" />
+          <ScreenHeader
+            icon="heart"
+            title="Kesehatan"
+            subtitle="Berat, tinggi & BMI Denny & Wulan"
+          />
         </View>
       )}
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: showHeader ? 0 : 16, paddingBottom: 16 }}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: showHeader ? 0 : 16,
+          paddingBottom: 16,
+        }}
       >
-      <Pressable
-        className="mb-4 flex-row items-center justify-center gap-1.5 rounded-xl border border-primary p-3"
-        onPress={() => setShowInsight((v) => !v)}
-      >
-        <Ionicons name="sparkles-outline" size={15} color={primary} />
-        <Text className="text-sm font-semibold text-primary">
-          {showInsight ? 'Sembunyikan Tren' : 'Lihat Tren'}
-        </Text>
-      </Pressable>
+        <Pressable
+          className="mb-4 flex-row items-center justify-center gap-1.5 rounded-xl border border-primary p-3"
+          onPress={() => setShowInsight((v) => !v)}
+        >
+          <Ionicons name="sparkles-outline" size={15} color={primary} />
+          <Text className="text-sm font-semibold text-primary">
+            {showInsight ? 'Sembunyikan Tren' : 'Lihat Tren'}
+          </Text>
+        </Pressable>
 
-      {showInsight && <HealthInsightCard />}
+        {showInsight && <HealthInsightCard />}
 
-      <HydrationSection />
-      <BloodPressureSection />
-      <SmokingSection />
+        <HydrationSection />
+        <BloodPressureSection />
+        <SmokingSection />
 
-      {myProfile && <ProfileHealthCard profile={myProfile} logs={logsFor(myProfile.id)} isSelf />}
-      {partnerProfile && (
-        <ProfileHealthCard profile={partnerProfile} logs={logsFor(partnerProfile.id)} isSelf={false} />
-      )}
+        {myProfile && (
+          <ProfileHealthCard profile={myProfile} logs={logsFor(myProfile.id)} isSelf />
+        )}
+        {partnerProfile && (
+          <ProfileHealthCard
+            profile={partnerProfile}
+            logs={logsFor(partnerProfile.id)}
+            isSelf={false}
+          />
+        )}
 
-      <AddWeightModal />
+        <AddWeightModal />
       </ScrollView>
     </View>
-  );
+  )
 }

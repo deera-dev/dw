@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
-import { Platform, Pressable, Text, View, TextInput } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker'
+import React, { useState } from 'react'
+import { Platform, Pressable, Text, TextInput, View } from 'react-native'
 
 type TimePickerFieldProps = {
-  value: string; // format 'HH:MM', string kosong berarti belum diisi
-  onChange: (hhmm: string) => void;
-  placeholder?: string;
-  className?: string;
-};
+  value: string // format 'HH:MM', string kosong berarti belum diisi
+  onChange: (hhmm: string) => void
+  placeholder?: string
+  className?: string
+}
 
 function toHHMM(d: Date) {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 // Sama seperti DatePickerField tapi mode="time" — dipakai buat pengingat
@@ -21,15 +21,15 @@ export default function TimePickerField({
   placeholder = 'Pilih jam',
   className = '',
 }: TimePickerFieldProps) {
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(false)
   const timeValue = (() => {
-    const d = new Date();
+    const d = new Date()
     if (value && /^\d{2}:\d{2}$/.test(value)) {
-      const [h, m] = value.split(':').map(Number);
-      d.setHours(h, m, 0, 0);
+      const [h, m] = value.split(':').map(Number)
+      d.setHours(h, m, 0, 0)
     }
-    return d;
-  })();
+    return d
+  })()
 
   if (Platform.OS === 'web') {
     return (
@@ -41,7 +41,7 @@ export default function TimePickerField({
         value={value}
         onChangeText={onChange}
       />
-    );
+    )
   }
 
   return (
@@ -50,7 +50,9 @@ export default function TimePickerField({
         className={`flex-row items-center justify-between rounded-xl border border-border p-3 ${className}`}
         onPress={() => setShow(true)}
       >
-        <Text className={`text-sm ${value ? 'text-ink' : 'text-subtle'}`}>{value || placeholder}</Text>
+        <Text className={`text-sm ${value ? 'text-ink' : 'text-subtle'}`}>
+          {value || placeholder}
+        </Text>
       </Pressable>
       {show && (
         <DateTimePicker
@@ -60,11 +62,11 @@ export default function TimePickerField({
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
           themeVariant="dark"
           onChange={(event, selected) => {
-            setShow(false);
-            if (event.type === 'set' && selected) onChange(toHHMM(selected));
+            setShow(false)
+            if (event.type === 'set' && selected) onChange(toHHMM(selected))
           }}
         />
       )}
     </View>
-  );
+  )
 }

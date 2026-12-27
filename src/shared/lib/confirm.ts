@@ -1,4 +1,4 @@
-import { Alert, Platform } from 'react-native';
+import { Alert, Platform } from 'react-native'
 
 // react-native-web punya Alert.alert() yang benar-benar no-op (lihat
 // react-native-web/src/exports/Alert) — jadi SEMUA dialog konfirmasi/alert
@@ -12,31 +12,35 @@ import { Alert, Platform } from 'react-native';
 // Alert info/error satu tombol.
 export function showAlert(title: string, message?: string) {
   if (Platform.OS === 'web') {
-    window.alert(message ? `${title}\n\n${message}` : title);
-    return;
+    window.alert(message ? `${title}\n\n${message}` : title)
+    return
   }
-  Alert.alert(title, message);
+  Alert.alert(title, message)
 }
 
 // Dialog konfirmasi dua tombol (Batal / aksi). `destructive` cuma memengaruhi
 // warna tombol di native — di web pakai window.confirm bawaan browser.
 export function confirmAction(params: {
-  title: string;
-  message?: string;
-  confirmLabel?: string;
-  destructive?: boolean;
-  onConfirm: () => void;
+  title: string
+  message?: string
+  confirmLabel?: string
+  destructive?: boolean
+  onConfirm: () => void
 }) {
-  const { title, message, confirmLabel = 'Hapus', destructive = true, onConfirm } = params;
+  const { title, message, confirmLabel = 'Hapus', destructive = true, onConfirm } = params
 
   if (Platform.OS === 'web') {
-    const ok = window.confirm(message ? `${title}\n\n${message}` : title);
-    if (ok) onConfirm();
-    return;
+    const ok = window.confirm(message ? `${title}\n\n${message}` : title)
+    if (ok) onConfirm()
+    return
   }
 
   Alert.alert(title, message, [
     { text: 'Batal', style: 'cancel' },
-    { text: confirmLabel, style: destructive ? 'destructive' : 'default', onPress: onConfirm },
-  ]);
+    {
+      text: confirmLabel,
+      style: destructive ? 'destructive' : 'default',
+      onPress: onConfirm,
+    },
+  ])
 }

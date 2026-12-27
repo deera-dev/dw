@@ -11,7 +11,7 @@ export const PREGNANCY_CHECKLIST_TEMPLATE = [
   'Vitamin & suplemen prenatal',
   'Diskusi cuti melahirkan',
   'Siapkan perlengkapan bayi dasar',
-];
+]
 
 export const TRAVEL_CHECKLIST_TEMPLATE = [
   'Cek & booking tiket/transportasi',
@@ -22,4 +22,4 @@ export const TRAVEL_CHECKLIST_TEMPLATE = [
   'Obat-obatan pribadi',
   'Cek info cuaca tujuan',
   'Info darurat & asuransi perjalanan',
-];
+]

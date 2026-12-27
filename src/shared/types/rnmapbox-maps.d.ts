@@ -5,4 +5,4 @@
 // Expo, terpisah dari node_modules lokal ini) — cuma bikin tsc lokal di sini
 // tidak type-check API Mapbox secara detail. Aman dihapus kalau di lingkungan
 // lain node_modules/@rnmapbox/maps sudah punya file .d.ts yang lengkap.
-declare module '@rnmapbox/maps';
+declare module '@rnmapbox/maps'

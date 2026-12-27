@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import type React from 'react'
+import { useEffect } from 'react'
+import { BackHandler, ScrollView, StyleSheet, View } from 'react-native'
 
 // GANTI total dari RN <Modal>: di Android, <Modal> bawaan RN dirender di
 // window Dialog yang terpisah dari layar utama — dan KeyboardAvoidingView di
@@ -19,26 +20,28 @@ export default function BottomSheetModal({
   onClose,
   children,
 }: {
-  visible: boolean;
-  onClose?: () => void;
-  children: React.ReactNode;
+  visible: boolean
+  onClose?: () => void
+  children: React.ReactNode
 }) {
   useEffect(() => {
-    if (!visible || !onClose) return;
+    if (!visible || !onClose) return
     // Tombol back Android biasanya otomatis nutup <Modal> bawaan RN — karena
     // sekarang bukan <Modal> lagi, kita tangani manual biar perilakunya sama.
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
-      return true;
-    });
-    return () => sub.remove();
-  }, [visible, onClose]);
+      onClose()
+      return true
+    })
+    return () => sub.remove()
+  }, [visible, onClose])
 
-  if (!visible) return null;
+  if (!visible) return null
 
   return (
     <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
-      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }]} />
+      <View
+        style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }]}
+      />
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -48,5 +51,5 @@ export default function BottomSheetModal({
         </ScrollView>
       </View>
     </View>
-  );
+  )
 }

@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, View } from 'react-native';
-import { useThemeVars } from '../theme/useThemeVars';
+import React, { useEffect, useRef } from 'react'
+import { Animated, Pressable, View } from 'react-native'
+import { useThemeVars } from '../theme/useThemeVars'
 
 // React Native's built-in <Switch> tidak reliable diklik di react-native-web
 // (sama seperti Alert.alert & DateTimePicker yang juga bermasalah di web) —
@@ -12,20 +12,20 @@ export default function ToggleSwitch({
   onValueChange,
   disabled = false,
 }: {
-  value: boolean;
-  onValueChange: (v: boolean) => void;
-  disabled?: boolean;
+  value: boolean
+  onValueChange: (v: boolean) => void
+  disabled?: boolean
 }) {
-  const { primary } = useThemeVars();
-  const translateX = useRef(new Animated.Value(value ? 20 : 0)).current;
+  const { primary } = useThemeVars()
+  const translateX = useRef(new Animated.Value(value ? 20 : 0)).current
 
   useEffect(() => {
     Animated.timing(translateX, {
       toValue: value ? 20 : 0,
       duration: 150,
       useNativeDriver: true,
-    }).start();
-  }, [value, translateX]);
+    }).start()
+  }, [value, translateX])
 
   return (
     <Pressable
@@ -58,5 +58,5 @@ export default function ToggleSwitch({
         }}
       />
     </Pressable>
-  );
+  )
 }
