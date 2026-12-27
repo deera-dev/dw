@@ -11,6 +11,7 @@ import {
 } from 'react-native'
 import { confirmAction, showAlert } from '../../../shared/lib/confirm'
 import { errorMessage } from '../../../shared/lib/errorMessage'
+import { addDays, startOfWeek, toDateKey } from '../../../shared/lib/localDate'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import EmptyState from '../../../shared/ui/EmptyState'
 import FadeIn from '../../../shared/ui/FadeIn'
@@ -37,18 +38,8 @@ const MEAL_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 
 type Tab = 'menu' | 'resep'
 
-function toISO(d: Date) {
-  return d.toISOString().slice(0, 10)
-}
-
-function addDays(iso: string, delta: number) {
-  const d = new Date(`${iso}T00:00:00`)
-  d.setDate(d.getDate() + delta)
-  return toISO(d)
-}
-
 function formatDateLabel(iso: string) {
-  const todayISO = toISO(new Date())
+  const todayISO = toDateKey(new Date())
   const tomorrowISO = addDays(todayISO, 1)
   const yesterdayISO = addDays(todayISO, -1)
   if (iso === todayISO) return 'Hari Ini'
@@ -59,14 +50,6 @@ function formatDateLabel(iso: string) {
     day: 'numeric',
     month: 'long',
   })
-}
-
-function startOfWeek(iso: string) {
-  const d = new Date(`${iso}T00:00:00`)
-  const day = d.getDay() // 0 = Minggu
-  const diffToMonday = day === 0 ? -6 : 1 - day
-  d.setDate(d.getDate() + diffToMonday)
-  return toISO(d)
 }
 
 const DAY_LABELS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
@@ -81,7 +64,7 @@ function WeeklyOverview({
   const weekStart = startOfWeek(date)
   const weekEnd = addDays(weekStart, 6)
   const { data: plans = [] } = useMealPlansForRange(weekStart, weekEnd)
-  const todayISO = toISO(new Date())
+  const todayISO = toDateKey(new Date())
 
   const filledByDate: Record<string, number> = {}
   plans.forEach((p) => {
@@ -128,7 +111,7 @@ function WeeklyOverview({
 }
 
 function DailyPlanner() {
-  const [date, setDate] = useState(toISO(new Date()))
+  const [date, setDate] = useState(toDateKey(new Date()))
   const session = useAuthStore((s) => s.session)
   const { data: mealPlans = [] } = useMealPlansForDate(date)
   const { data: recipes = [] } = useRecipes()
@@ -228,7 +211,7 @@ function DailyPlanner() {
         >
           <Ionicons name="chevron-back" size={18} color="#EDEDED" />
         </Pressable>
-        <Pressable onPress={() => setDate(toISO(new Date()))}>
+        <Pressable onPress={() => setDate(toDateKey(new Date()))}>
           <Text className="font-title text-base font-bold capitalize text-ink">
             {formatDateLabel(date)}
           </Text>

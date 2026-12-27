@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { toDateKey } from '../../../shared/lib/localDate'
 import { useThemeVars } from '../../../shared/theme/useThemeVars'
 import EmptyState from '../../../shared/ui/EmptyState'
 import SegmentedTabs from '../../../shared/ui/SegmentedTabs'
@@ -17,10 +18,6 @@ const WEEKDAYS = [
 ]
 
 type ViewMode = 'harian' | 'mingguan' | 'bulanan'
-
-function toDateKey(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
 
 function formatOccursAt(iso: string) {
   return new Date(iso).toLocaleString('id-ID', {

@@ -1,3 +1,4 @@
+import { toMonthKey } from '../../../shared/lib/localDate'
 import type { Tables } from '../../../shared/types/database'
 
 type SummaryRow = Tables<'v_monthly_summary'>
@@ -22,9 +23,9 @@ export function computeFinanceInsight(params: {
   currentMonthExpense: number | null
 }): FinanceInsight {
   const now = new Date()
-  const thisKey = monthKey(now.toISOString())
+  const thisKey = toMonthKey(now)
   const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-  const lastKey = monthKey(lastMonthDate.toISOString())
+  const lastKey = toMonthKey(lastMonthDate)
 
   const thisMonthExpense = params.summary.filter(
     (r) => r.type === 'pengeluaran' && r.month && monthKey(r.month) === thisKey,

@@ -1,16 +1,13 @@
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { useState } from 'react'
 import { Platform, Pressable, Text, TextInput, View } from 'react-native'
+import { toDateKey } from '../lib/localDate'
 
 type DatePickerFieldProps = {
   value: string // format 'YYYY-MM-DD', string kosong berarti belum diisi
   onChange: (isoDate: string) => void
   placeholder?: string
   className?: string
-}
-
-function toISODate(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 function formatDateID(iso: string) {
@@ -65,7 +62,7 @@ export default function DatePickerField({
           themeVariant="dark"
           onChange={(event, selected) => {
             setShow(false)
-            if (event.type === 'set' && selected) onChange(toISODate(selected))
+            if (event.type === 'set' && selected) onChange(toDateKey(selected))
           }}
         />
       )}
