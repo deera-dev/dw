@@ -87,6 +87,8 @@ function insertRow(id: string, entry: RowEntry, personId: string) {
         destination: entry.destination,
         planned_date: entry.date,
       })
+    case 'shopping':
+      return supabase.from('shopping_items').insert({ ...own, title: entry.title })
     case 'note':
       return supabase.from('notes').insert({ ...own, body: entry.body })
     case 'wish':

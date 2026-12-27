@@ -1,7 +1,7 @@
 import { addDays, toDateKey, toIso } from '@/shared/local-date'
 import { saysAmount, saysNumber } from './check-numbers'
 import type { BodyNote, NoteEntry } from './entry'
-import type { NoteItem } from './note-answer'
+import type { NoteItem } from './note-item'
 import { isPossible } from './read-body'
 
 const LONGEST_LABEL = 80
@@ -87,7 +87,9 @@ export function checkItem(item: NoteItem, now: Date): NoteEntry | null {
     }
     case 'wish':
       return isLabel(item.place) ? { kind: 'wish', place: item.place } : null
-    case 'unplaced':
+    case 'shopping':
+      return isLabel(item.title) ? { kind: 'shopping', title: item.title } : null
+    case 'note':
       return null
   }
 }

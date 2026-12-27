@@ -79,7 +79,7 @@ export function saveAllocations(values: {
 export function moveMoney(values: {
   month: string
   from: string | null
-  to: string
+  to: string | null
   amount: number
 }) {
   return unwrap(

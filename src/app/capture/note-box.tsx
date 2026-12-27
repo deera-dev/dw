@@ -1,31 +1,37 @@
-import type { FormEvent, KeyboardEvent } from 'react'
-import { isAiInstalled } from '@/features/capture/ai-switch'
+import { useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { messages } from '@/shared/messages'
-import { Button } from '@/shared/ui/button'
+import { useUserId } from '@/shared/session/session-store'
 import { FormMessage } from '@/shared/ui/form-message'
 import { Sheet } from '@/shared/ui/sheet'
-import { LONGEST_NOTE } from './draft'
+import { openChat, useChatStore } from '../chat/chat-store'
+import { BoxForm } from './box-form'
 import { NoticeStrip } from './notice-strip'
 import { PictureButton } from './picture-button'
+import { ReceiptReview } from './receipt-review'
 import { ReceiptStrips } from './receipt-strips'
 import { ReviewForm } from './review-form'
 import { useNoteBox } from './use-note-box'
 import { useReceiptBox } from './use-receipt-box'
 
+function ChatStrip() {
+  const navigate = useNavigate()
+  const personId = useUserId()
+  const asked = useChatStore(({ turns }) => turns.filter(({ from }) => from === 'me'))
+  useEffect(() => openChat(personId), [personId])
+  if (asked.length === 0) return null
+  return (
+    <NoticeStrip
+      action={{ label: messages.chat.open, run: () => navigate({ to: '/chat' }) }}
+    >
+      {messages.chat.today(asked.length)}
+    </NoticeStrip>
+  )
+}
+
 export function NoteBox() {
   const box = useNoteBox()
   const receipts = useReceiptBox()
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    box.submit()
-  }
-
-  function submitOnEnter(event: KeyboardEvent) {
-    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
-    event.preventDefault()
-    box.submit()
-  }
 
   return (
     <div className="above-tabs z-10 mt-auto rounded-t-panel bg-surface">
@@ -42,41 +48,25 @@ export function NoteBox() {
         >
           {box.notice}
         </NoticeStrip>
-      ) : null}
-      <form onSubmit={submit} className="px-gutter pt-3">
+      ) : (
+        <ChatStrip />
+      )}
+      <BoxForm
+        text={box.text}
+        busy={box.busy}
+        isWorking={box.busy && !box.isReviewing}
+        onWrite={box.write}
+        onSubmit={box.submit}
+        whenEmpty={
+          <PictureButton busy={receipts.progress !== null} onChoose={receipts.submit} />
+        }
+      >
         {box.problem && !box.isReviewing ? (
           <div className="pb-3">
             <FormMessage problem={box.problem} />
           </div>
         ) : null}
-        <div className="flex items-end gap-2">
-          <textarea
-            aria-label={messages.capture.placeholder}
-            placeholder={messages.capture.placeholder}
-            rows={1}
-            maxLength={LONGEST_NOTE}
-            enterKeyHint="done"
-            autoComplete="off"
-            value={box.text}
-            readOnly={box.busy}
-            onChange={({ target }) => box.write(target.value)}
-            onKeyDown={submitOnEnter}
-            className="field-sizing-content max-h-40 min-h-15 min-w-0 flex-1 resize-none rounded-control bg-raised px-4 py-4 text-ink placeholder:text-faint placeholder:opacity-100"
-          />
-          <div className="shrink-0">
-            {box.text || box.busy || !isAiInstalled ? (
-              <Button type="submit" busy={box.busy && !box.isReviewing}>
-                {messages.capture.submit}
-              </Button>
-            ) : (
-              <PictureButton
-                busy={receipts.progress !== null}
-                onChoose={receipts.submit}
-              />
-            )}
-          </div>
-        </div>
-      </form>
+      </BoxForm>
       <Sheet
         title={messages.capture.review}
         open={box.isReviewing}
@@ -84,13 +74,7 @@ export function NoteBox() {
       >
         <ReviewForm box={box} intro={box.text} />
       </Sheet>
-      <Sheet
-        title={messages.capture.review}
-        open={receipts.isReviewing}
-        onClose={receipts.closeReview}
-      >
-        <ReviewForm box={receipts} intro={receipts.report} pictures={receipts.pictures} />
-      </Sheet>
+      <ReceiptReview box={receipts} />
     </div>
   )
 }

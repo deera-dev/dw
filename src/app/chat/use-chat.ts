@@ -1,0 +1,142 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { type NoteEntry, needsCheck } from '@/features/capture/entry'
+import { readNote } from '@/features/capture/read-note'
+import { readWish } from '@/features/capture/read-wish'
+import { fetchPlan } from '@/features/finance/plan/api'
+import type { AiFailure } from '@/lib/ask-claude'
+import { useUserId } from '@/shared/session/session-store'
+import { usePeople } from '@/shared/use-people'
+import { describeFailure } from '../capture/describe-failure'
+import { useNoteLines } from '../capture/use-note-lines'
+import { useSaving } from '../capture/use-saving'
+import {
+  addTurn,
+  clearTurns,
+  openChat,
+  removeTurn,
+  setWaiting,
+  useChatStore,
+} from './chat-store'
+import type { ChatQuestion } from './prompt'
+import { replyToAnswer, replyToEntries } from './reply-to-answer'
+import { runQuestion } from './run-question'
+import { type CatReply, type MyTurn, toCatTurn, toMyTurn } from './turn'
+
+const AWAY: AiFailure = { problem: 'unavailable' }
+
+export function useChat() {
+  const queryClient = useQueryClient()
+  const personId = useUserId()
+  const people = usePeople()
+  const { loadBooks, toLine } = useNoteLines()
+  const { save, markNotes } = useSaving()
+  const { turns, isWaiting } = useChatStore()
+
+  useEffect(() => openChat(personId), [personId])
+
+  async function file(
+    reply: CatReply,
+    entries: NoteEntry[],
+    { noteIds }: MyTurn,
+  ): Promise<CatReply> {
+    if (entries.length === 0) return reply
+    const books = await loadBooks()
+    const lines = entries.map((entry) => toLine(books, entry, crypto.randomUUID()))
+    if (needsCheck(entries)) return { ...reply, lines, noteIds }
+    const { left, saved, problem } = await save(lines)
+    if (!problem) markNotes(noteIds, true)
+    return { ...reply, lines: left, saved, problem, noteIds }
+  }
+
+  async function answer(turn: MyTurn): Promise<CatReply> {
+    const { text } = turn
+    const now = new Date()
+    const wish = readWish(text)
+    if (wish) return { from: 'joji', mood: 'thinking', say: [], wishes: [wish] }
+    const accountNames = (await loadBooks()).accounts.map(({ name }) => name)
+    const clear = readNote(text, { now, accountNames })
+    if (clear) {
+      const { reply, entries } = replyToEntries(clear)
+      return file(reply, entries, turn)
+    }
+    const { turns: all } = useChatStore.getState()
+    const question: ChatQuestion = {
+      text,
+      now,
+      writer: people.find(({ isMe }) => isMe)?.name ?? '',
+      partner: people.find(({ isMe }) => !isMe)?.name ?? '',
+      earlier: all.slice(
+        0,
+        all.findIndex(({ id }) => id === turn.id),
+      ),
+    }
+    const outcome = await runQuestion(question, { now, personId, queryClient })
+    if ('problem' in outcome) return describeAway(outcome)
+    if ('wishes' in outcome) {
+      return { from: 'joji', mood: 'thinking', say: [], wishes: outcome.wishes }
+    }
+    const { reply, entries } = await replyToAnswer(outcome, question, () =>
+      fetchPlan(undefined),
+    )
+    return file(reply, entries, turn)
+  }
+
+  function describeAway(failure: AiFailure): CatReply {
+    return {
+      from: 'jejen',
+      mood: 'thinking',
+      say: [describeFailure(failure)],
+      hasFailed: true,
+    }
+  }
+
+  async function ask(turn: MyTurn) {
+    setWaiting(true)
+    const reply = await answer(turn).catch(() => describeAway(AWAY))
+    addTurn(personId, toCatTurn(reply))
+    setWaiting(false)
+  }
+
+  function send(written: string, noteIds: string[] = []): boolean {
+    const text = written.trim()
+    if (!text || useChatStore.getState().isWaiting) return false
+    const turn = toMyTurn(text, noteIds)
+    addTurn(personId, turn)
+    ask(turn)
+    return true
+  }
+
+  function questionBefore(id: string): MyTurn | undefined {
+    const index = turns.findIndex((turn) => turn.id === id)
+    return turns.slice(0, index).findLast((turn) => turn.from === 'me')
+  }
+
+  function retry(id: string) {
+    const turn = questionBefore(id)
+    if (!turn || isWaiting) return
+    removeTurn(personId, id)
+    ask(turn)
+  }
+
+  async function keepAsNote(id: string) {
+    const turn = questionBefore(id)
+    if (!turn || isWaiting) return
+    setWaiting(true)
+    const { reply, entries } = replyToEntries([{ kind: 'note', body: turn.text }])
+    const kept = toCatTurn(await file(reply, entries, turn))
+    removeTurn(personId, id)
+    addTurn(personId, kept)
+    setWaiting(false)
+  }
+
+  return {
+    turns,
+    isWaiting,
+    send,
+    ask,
+    retry,
+    keepAsNote,
+    clear: () => clearTurns(personId),
+  }
+}

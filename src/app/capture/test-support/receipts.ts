@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { vi } from 'vitest'
-import type { ReceiptTransaction } from '@/features/capture/note-answer'
+import type { ReceiptTransaction } from '@/features/capture/receipt-answer'
 import { shrinkPicture } from '@/features/capture/shrink-picture'
 import { toDateKey } from '@/shared/local-date'
 import { fakeSupabase, recordedCalls, setSignedIn, setTables } from '@/test/fake-supabase'

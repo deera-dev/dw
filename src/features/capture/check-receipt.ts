@@ -1,7 +1,7 @@
 import { addDays, toDateKey } from '@/shared/local-date'
 import type { MoneyNote } from './entry'
-import type { ReceiptAnswer, ReceiptTransaction } from './note-answer'
 import type { Doubt } from './note-line'
+import type { ReceiptAnswer, ReceiptTransaction } from './receipt-answer'
 
 export type ReceiptReading = {
   entry: MoneyNote

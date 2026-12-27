@@ -1,12 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type AiFailure, askAboutReceipt } from '@/features/capture/ask-ai'
+import { askAboutReceipt } from '@/features/capture/ask-about-receipt'
 import { checkReceipt } from '@/features/capture/check-receipt'
-import {
-  LONGEST_NAME,
-  MOST_ACCOUNTS,
-  MOST_CATEGORIES,
-  type ReceiptRequest,
-} from '@/features/capture/note-answer'
+import type { ReceiptDetails } from '@/features/capture/receipt-prompt'
 import { fetchKnownReceipts } from '@/features/capture/record-money'
 import { shrinkPicture } from '@/features/capture/shrink-picture'
 import { fetchTransfers } from '@/features/finance/api'
@@ -15,6 +10,7 @@ import {
   NOT_CHOSEN,
   useCategorySuggestions,
 } from '@/features/finance/use-category-suggestions'
+import type { AiFailure } from '@/lib/ask-claude'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { queryKeys } from '@/shared/query-keys'
@@ -25,6 +21,8 @@ import { orElse, useNoteLines } from './use-note-lines'
 
 const MOST_PICTURES = 10
 const AT_ONCE = 3
+const LONGEST_NAME = 60
+const MOST_CATEGORIES = 40
 
 const text = messages.capture.receipts
 
@@ -65,13 +63,12 @@ function describeOutcomes(outcomes: Outcome[], tooMany: boolean): string | null 
   return said.join(' ') || null
 }
 
-function toRequest(books: ReceiptBooks, now: Date): Omit<ReceiptRequest, 'picture'> {
+function toDetails(books: ReceiptBooks, now: Date): ReceiptDetails {
   const isShort = (name: string) => name.trim() !== '' && name.length <= LONGEST_NAME
   return {
     today: toDateKey(now),
     accounts: books.accounts
       .filter(({ name }) => isShort(name))
-      .slice(0, MOST_ACCOUNTS)
       .map(({ name, type }) => ({ name, isCash: type === 'cash' })),
     categories: {
       out: books.categories.out.filter(isShort).slice(0, MOST_CATEGORIES),
@@ -113,9 +110,7 @@ export function useReceiptReading() {
     const picture = await shrinkPicture(file).catch(() => null)
     if (!picture) return { ...NOTHING, isClosed: true }
     const [answer, known] = await Promise.all([
-      askAboutReceipt({ ...toRequest(books, now), picture: picture.data }).catch(
-        () => AWAY,
-      ),
+      askAboutReceipt(picture.data, toDetails(books, now)).catch(() => AWAY),
       fetchKnownReceipts(picture.id).catch(() => null),
     ])
     if ('problem' in answer) return { ...NOTHING, failure: answer }

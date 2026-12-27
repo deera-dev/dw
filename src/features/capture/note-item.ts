@@ -58,10 +58,8 @@ export const noteItem = z.union([
     date: date.nullable(),
   }),
   z.object({ kind: z.literal('wish'), quote, place: z.string() }),
-  z.object({ kind: z.literal('unplaced'), quote }),
+  z.object({ kind: z.literal('shopping'), quote, title: z.string() }),
+  z.object({ kind: z.literal('note'), quote }),
 ])
 
-export const noteAnswer = z.object({ items: z.array(noteItem) })
-
 export type NoteItem = z.infer<typeof noteItem>
-export type NoteAnswer = z.infer<typeof noteAnswer>

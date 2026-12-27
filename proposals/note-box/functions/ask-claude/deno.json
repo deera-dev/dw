@@ -1,7 +1,7 @@
 {
   "imports": {
     "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@1.25.0",
-    "@anthropic-ai/sdk/helpers/zod": "npm:@anthropic-ai/sdk@1.25.0/helpers/zod",
+    "@anthropic-ai/sdk/lib/transform-json-schema": "npm:@anthropic-ai/sdk@1.25.0/lib/transform-json-schema",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0",
     "zod": "npm:zod@4.6.7"
   }

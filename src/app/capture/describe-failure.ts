@@ -1,4 +1,4 @@
-import type { AiFailure } from '@/features/capture/ask-ai'
+import type { AiFailure } from '@/lib/ask-claude'
 import { messages } from '@/shared/messages'
 
 export function describeFailure(failure: AiFailure): string {

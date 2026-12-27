@@ -1,4 +1,8 @@
-import type { ReceiptRequest } from './request.ts'
+export type ReceiptDetails = {
+  today: string
+  accounts: { name: string; isCash: boolean }[]
+  categories: { out: string[]; in: string[] }
+}
 
 export const RECEIPT_INSTRUCTIONS = `You read one picture for a couple's household money records. It is a photo of a shop receipt, or a screenshot from an Indonesian bank, wallet or shopping app. List every money transaction that it shows, from top to bottom.
 
@@ -24,18 +28,18 @@ function writeList(names: string[]): string {
   return names.map((name) => `- ${name.replaceAll('<', ' ')}`).join('\n')
 }
 
-export function writeReceiptMessage(request: Omit<ReceiptRequest, 'picture'>): string {
-  const accounts = request.accounts.map(({ name, isCash }) =>
+export function writeReceiptMessage(details: ReceiptDetails): string {
+  const accounts = details.accounts.map(({ name, isCash }) =>
     isCash ? `${name} (cash)` : name,
   )
-  return `<today>${request.today}</today>
+  return `<today>${details.today}</today>
 <accounts>
 ${writeList(accounts)}
 </accounts>
 <categories direction="out">
-${writeList(request.categories.out)}
+${writeList(details.categories.out)}
 </categories>
 <categories direction="in">
-${writeList(request.categories.in)}
+${writeList(details.categories.in)}
 </categories>`
 }

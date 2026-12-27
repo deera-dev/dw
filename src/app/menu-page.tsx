@@ -14,6 +14,7 @@ type Section = {
 }
 
 const SECTIONS: Section[] = [
+  { to: '/chat', label: messages.chat.title, icon: 'chat', pages: [] },
   { to: '/notes', label: messages.menu.notes, icon: 'note', pages: [] },
   {
     to: '/health',

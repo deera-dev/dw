@@ -38,6 +38,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   dreams: { href: '/travel/places' },
   map: { href: '/map' },
   notes: { href: '/notes' },
+  chat: { href: '/chat' },
   history: { href: '/history' },
   profile: { href: '/settings', overlay: 'profile' },
   targets: { href: '/settings', overlay: 'targets' },
