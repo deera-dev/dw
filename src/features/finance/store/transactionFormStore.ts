@@ -2,58 +2,53 @@ import { create } from 'zustand'
 import type { Tables } from '../../../shared/types/database'
 
 type Transaction = Tables<'transactions'>
+export type TransactionType = 'pemasukan' | 'pengeluaran'
 
-type TransactionFormState = {
-  modalVisible: boolean
-  editingId: string | null
-  type: 'pemasukan' | 'pengeluaran'
+type Fields = {
+  type: TransactionType
   amount: string
   category: string
   description: string
   accountId: string | null
-  openModal: () => void
-  openEditModal: (tx: Transaction) => void
-  closeModal: () => void
-  setType: (t: 'pemasukan' | 'pengeluaran') => void
-  setAmount: (v: string) => void
-  setCategory: (v: string) => void
-  setDescription: (v: string) => void
-  setAccountId: (v: string | null) => void
-  reset: () => void
 }
 
-export const useTransactionFormStore = create<TransactionFormState>((set) => ({
-  modalVisible: false,
+type TransactionFormState = Fields & {
+  modalVisible: boolean
+  editingId: string | null
+  openModal: () => void
+  openEditModal: (transaction: Transaction) => void
+  closeModal: () => void
+  change: (fields: Partial<Fields>) => void
+  startNext: (accountId: string) => void
+  finish: () => void
+}
+
+const EMPTY: Fields & { editingId: string | null } = {
   editingId: null,
   type: 'pengeluaran',
   amount: '',
   category: '',
   description: '',
   accountId: null,
-  openModal: () => set({ modalVisible: true, editingId: null, accountId: null }),
-  openEditModal: (tx) =>
+}
+
+export const useTransactionFormStore = create<TransactionFormState>((set) => ({
+  ...EMPTY,
+  modalVisible: false,
+  openModal: () =>
+    set((state) => ({ ...(state.editingId ? EMPTY : {}), modalVisible: true })),
+  openEditModal: (transaction) =>
     set({
       modalVisible: true,
-      editingId: tx.id,
-      type: tx.type as 'pemasukan' | 'pengeluaran',
-      amount: String(tx.amount),
-      category: tx.category,
-      description: tx.description ?? '',
-      accountId: tx.account_id ?? null,
+      editingId: transaction.id,
+      type: transaction.type as TransactionType,
+      amount: String(transaction.amount),
+      category: transaction.category,
+      description: transaction.description ?? '',
+      accountId: transaction.account_id,
     }),
   closeModal: () => set({ modalVisible: false }),
-  setType: (type) => set({ type }),
-  setAmount: (amount) => set({ amount }),
-  setCategory: (category) => set({ category }),
-  setDescription: (description) => set({ description }),
-  setAccountId: (accountId) => set({ accountId }),
-  reset: () =>
-    set({
-      amount: '',
-      category: '',
-      description: '',
-      type: 'pengeluaran',
-      editingId: null,
-      accountId: null,
-    }),
+  change: (fields) => set(fields),
+  startNext: (accountId) => set({ ...EMPTY, accountId }),
+  finish: () => set({ ...EMPTY, modalVisible: false }),
 }))

@@ -3,29 +3,30 @@ import type { Tables } from '../../../shared/types/database'
 import type { AccountType } from '../lib/accountBalance'
 
 type Account = Tables<'accounts'>
+type Fields = { name: string; type: AccountType; initialBalance: string }
 
-type AccountFormState = {
+type AccountFormState = Fields & {
   modalVisible: boolean
   editingId: string | null
-  name: string
-  type: AccountType
-  initialBalance: string
   openModal: () => void
   openEditModal: (account: Account) => void
   closeModal: () => void
-  setName: (v: string) => void
-  setType: (t: AccountType) => void
-  setInitialBalance: (v: string) => void
-  reset: () => void
+  change: (fields: Partial<Fields>) => void
+  finish: () => void
 }
 
-export const useAccountFormStore = create<AccountFormState>((set) => ({
-  modalVisible: false,
+const EMPTY: Fields & { editingId: string | null } = {
   editingId: null,
   name: '',
   type: 'bank',
   initialBalance: '',
-  openModal: () => set({ modalVisible: true, editingId: null }),
+}
+
+export const useAccountFormStore = create<AccountFormState>((set) => ({
+  ...EMPTY,
+  modalVisible: false,
+  openModal: () =>
+    set((state) => ({ ...(state.editingId ? EMPTY : {}), modalVisible: true })),
   openEditModal: (account) =>
     set({
       modalVisible: true,
@@ -35,8 +36,6 @@ export const useAccountFormStore = create<AccountFormState>((set) => ({
       initialBalance: String(account.initial_balance),
     }),
   closeModal: () => set({ modalVisible: false }),
-  setName: (name) => set({ name }),
-  setType: (type) => set({ type }),
-  setInitialBalance: (initialBalance) => set({ initialBalance }),
-  reset: () => set({ name: '', type: 'bank', initialBalance: '', editingId: null }),
+  change: (fields) => set(fields),
+  finish: () => set({ ...EMPTY, modalVisible: false }),
 }))

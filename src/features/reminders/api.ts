@@ -44,3 +44,9 @@ export async function fetchUpcomingReminders(fromISO?: string, toISO?: string) {
   if (error) throw error
   return data
 }
+
+export async function fetchTodayReminders() {
+  const { data, error } = await supabase.rpc('f_today_reminders')
+  if (error) throw error
+  return data
+}

@@ -38,7 +38,9 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 
 ## Uang
 - Saldo akun = saldo awal + uang masuk - uang keluar. Tidak disimpan sebagai angka, supaya selalu cocok dengan daftar transaksi.
-- Sisa uang bulan ini dan jumlah semua saldo adalah dua angka berbeda dan tidak digabung.
+- Sisa uang, sisa bulan ini, dan semua akun adalah tiga angka berbeda. Artinya di `glossary.md`.
+- Tanggal transaksi baru dikirim dari HP. Kalau diserahkan ke database, transaksi sebelum jam 07.00 bisa masuk ke hari kemarin.
+- Akun yang terisi sendiri di formulir adalah akun yang terakhir dipakai orang itu.
 - Naik turunnya nilai investasi dicatat sebagai transaksi biasa.
 - Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
 - Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.

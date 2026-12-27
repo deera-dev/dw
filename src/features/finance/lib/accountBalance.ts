@@ -1,4 +1,3 @@
-import type { Ionicons } from '@expo/vector-icons'
 import type { Tables } from '../../../shared/types/database'
 
 export type Account = Tables<'accounts'>
@@ -13,22 +12,6 @@ export const ACCOUNT_TYPE_OPTIONS: AccountType[] = [
   'cash',
   'lainnya',
 ]
-
-export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
-  bank: 'Rekening Bank',
-  tabungan: 'Tabungan',
-  saham: 'Saham/Investasi',
-  cash: 'Uang Tunai',
-  lainnya: 'Lainnya',
-}
-
-export const ACCOUNT_TYPE_ICON: Record<AccountType, keyof typeof Ionicons.glyphMap> = {
-  bank: 'business-outline',
-  tabungan: 'wallet-outline',
-  saham: 'trending-up-outline',
-  cash: 'cash-outline',
-  lainnya: 'ellipsis-horizontal-circle-outline',
-}
 
 export function computeAccountBalance(
   account: Account,

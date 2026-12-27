@@ -25,7 +25,7 @@ export default function BottomSheetModal({
   return (
     <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
       <View
-        style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.4)' }]}
+        style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(0,0,0,0.6)' }]}
       />
       <View style={{ flex: 1, justifyContent: 'flex-end' }}>
         <ScrollView

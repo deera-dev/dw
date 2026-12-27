@@ -34,3 +34,9 @@ export async function deleteMealPlan(id: string) {
   const { error } = await supabase.from('meal_plans').delete().eq('id', id)
   if (error) throw error
 }
+
+export async function fetchTodayMeals() {
+  const { data, error } = await supabase.from('v_today_meals').select('*')
+  if (error) throw error
+  return data
+}

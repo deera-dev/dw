@@ -5,6 +5,7 @@ import type { TablesInsert, TablesUpdate } from '../../../shared/types/database'
 import {
   deactivateReminder,
   fetchAllReminders,
+  fetchTodayReminders,
   fetchUpcomingReminders,
   insertReminder,
   updateReminder,
@@ -70,4 +71,8 @@ export function useUpdateReminder() {
       })
     },
   })
+}
+
+export function useTodayReminders() {
+  return useQuery({ queryKey: queryKeys.todayReminders, queryFn: fetchTodayReminders })
 }

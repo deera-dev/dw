@@ -95,3 +95,18 @@ export async function updateTransaction(id: string, patch: TablesUpdate<'transac
   if (error) throw error
   return data
 }
+
+export async function fetchCurrentBalance() {
+  const { data, error } = await supabase.from('v_current_balance').select('*').single()
+  if (error) throw error
+  return data
+}
+
+export async function fetchCurrentMonthExpense() {
+  const { data, error } = await supabase
+    .from('v_current_month_expense')
+    .select('*')
+    .single()
+  if (error) throw error
+  return data
+}

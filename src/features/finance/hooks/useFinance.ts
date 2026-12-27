@@ -4,6 +4,8 @@ import type { TablesInsert, TablesUpdate } from '../../../shared/types/database'
 import {
   fetchAccounts,
   fetchAllTransactions,
+  fetchCurrentBalance,
+  fetchCurrentMonthExpense,
   fetchMonthlySummary,
   fetchTransactions,
   insertAccount,
@@ -38,14 +40,13 @@ export function useFinanceOverview() {
   const { data: accounts = [], isLoading: loadingAccounts } = useAccounts()
   const { data: transactions = [], isLoading: loadingTransactions } = useAllTransactions()
 
-  const totalWealth = computeTotalWealth(accounts, transactions)
+  const totalBalance = computeTotalWealth(accounts, transactions)
   const cashFlow = computeCurrentMonthCashFlow(transactions)
 
   return {
     isLoading: loadingAccounts || loadingTransactions,
-    totalWealth,
-    sisaGajiBulanIni: cashFlow.net,
-    incomeThisMonth: cashFlow.income,
+    totalBalance,
+    leftThisMonth: cashFlow.net,
     expenseThisMonth: cashFlow.expense,
   }
 }
@@ -120,5 +121,16 @@ export function useDeleteAccount() {
       queryClient.invalidateQueries({ queryKey: queryKeys.accounts })
       invalidateFinance(queryClient)
     },
+  })
+}
+
+export function useCurrentBalance() {
+  return useQuery({ queryKey: queryKeys.balance, queryFn: fetchCurrentBalance })
+}
+
+export function useCurrentMonthExpense() {
+  return useQuery({
+    queryKey: queryKeys.currentMonthExpense,
+    queryFn: fetchCurrentMonthExpense,
   })
 }

@@ -1,120 +1,77 @@
-import { Ionicons } from '@expo/vector-icons'
-import { useState } from 'react'
-import { Pressable, ScrollView, View } from 'react-native'
-import { colors } from '../../../shared/theme/colors'
+import { ScrollView, View } from 'react-native'
+import { formatMonth, formatRupiah } from '../../../shared/lib/format'
+import { messages } from '../../../shared/messages'
+import type { Tables } from '../../../shared/types/database'
+import DetailRow from '../../../shared/ui/DetailRow'
+import SectionTitle from '../../../shared/ui/SectionTitle'
 import { Text } from '../../../shared/ui/Text'
 import {
   useCurrentBalance,
   useCurrentMonthExpense,
-} from '../../dashboard/hooks/useDashboard'
-import { useMonthlySummary } from '../hooks/useFinance'
+  useMonthlySummary,
+} from '../hooks/useFinance'
 import { computeFinanceInsight } from '../lib/insights'
-import FinanceInsightCard from './FinanceInsightCard'
+import MonthInsight from './MonthInsight'
 
-function formatRupiah(n: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(n)
+type SummaryRow = Tables<'v_monthly_summary'>
+
+function totalOf(rows: SummaryRow[]): number {
+  return rows.reduce((sum, row) => sum + (row.total ?? 0), 0)
 }
 
-function formatMonthLabel(month: string) {
-  const d = new Date(month)
-  if (Number.isNaN(d.getTime())) return month
-  return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+function MonthSection({ month, rows }: { month: string; rows: SummaryRow[] }) {
+  const income = rows.filter((row) => row.type === 'pemasukan')
+  const expense = rows.filter((row) => row.type === 'pengeluaran')
+
+  return (
+    <View>
+      <SectionTitle title={formatMonth(month)} />
+      <DetailRow label={messages.money.income} value={formatRupiah(totalOf(income))} />
+      <DetailRow label={messages.money.expense} value={formatRupiah(totalOf(expense))} />
+      <View className="mt-1 border-t border-line pt-1">
+        {expense.map((row) => (
+          <DetailRow
+            key={row.category}
+            label={`${row.category} (${row.jumlah_transaksi}x)`}
+            value={formatRupiah(row.total ?? 0)}
+          />
+        ))}
+      </View>
+    </View>
+  )
 }
 
 export default function MonthlySummary() {
-  const { data = [], isLoading } = useMonthlySummary()
-  const { data: balanceData } = useCurrentBalance()
-  const { data: expenseData } = useCurrentMonthExpense()
-  const [showInsight, setShowInsight] = useState(false)
+  const { data: summary, isError } = useMonthlySummary()
+  const { data: balance } = useCurrentBalance()
+  const { data: expense } = useCurrentMonthExpense()
 
-  const byMonth = new Map<string, typeof data>()
-  data.forEach((row) => {
-    const key = row.month ?? ''
-    byMonth.set(key, [...(byMonth.get(key) ?? []), row])
-  })
+  if (isError) {
+    return <Text className="px-5 py-6 text-muted">{messages.errors.notLoaded}</Text>
+  }
+  if (!summary) return null
 
-  const months = [...byMonth.entries()]
-
+  const months = [...new Set(summary.map((row) => row.month ?? ''))].filter(Boolean)
   const insight = computeFinanceInsight({
-    summary: data,
-    currentBalance: balanceData?.balance ?? null,
-    currentMonthExpense: expenseData?.total_pengeluaran_bulan_ini ?? null,
+    summary,
+    currentBalance: balance?.balance ?? null,
+    currentMonthExpense: expense?.total_pengeluaran_bulan_ini ?? null,
   })
 
   return (
-    <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
-      <Pressable
-        className="mb-4 flex-row items-center justify-center gap-1.5 rounded-xl border border-action p-3"
-        onPress={() => setShowInsight((v) => !v)}
-      >
-        <Ionicons name="sparkles-outline" size={15} color={colors.ink} />
-        <Text className="text-sm font-semibold text-ink">
-          {showInsight ? 'Sembunyikan Ringkasan' : 'Ringkas Bulan Ini'}
-        </Text>
-      </Pressable>
-
-      {showInsight && <FinanceInsightCard insight={insight} />}
-
-      {isLoading && <Text className="text-center text-faint">Memuat...</Text>}
-
-      {months.map(([month, rows]) => {
-        const income = rows.filter((r) => r.type === 'pemasukan')
-        const expense = rows.filter((r) => r.type === 'pengeluaran')
-        const totalIncome = income.reduce((s, r) => s + (r.total ?? 0), 0)
-        const totalExpense = expense.reduce((s, r) => s + (r.total ?? 0), 0)
-
-        return (
-          <View key={month} className="mb-4 rounded-2xl bg-raised p-4">
-            <Text className="mb-3 text-base font-bold capitalize text-ink">
-              {formatMonthLabel(month)}
-            </Text>
-
-            <View className="mb-3 flex-row justify-between">
-              <View>
-                <Text className="text-xs text-muted">Pemasukan</Text>
-                <Text className="text-base font-semibold text-success">
-                  {formatRupiah(totalIncome)}
-                </Text>
-              </View>
-              <View className="items-end">
-                <Text className="text-xs text-muted">Pengeluaran</Text>
-                <Text className="text-base font-semibold text-danger">
-                  {formatRupiah(totalExpense)}
-                </Text>
-              </View>
-            </View>
-
-            {expense.length > 0 && (
-              <View className="mt-1 border-t border-line pt-2">
-                <Text className="mb-1.5 text-xs font-semibold text-muted">
-                  Pengeluaran per kategori
-                </Text>
-                {expense.map((r) => (
-                  <View
-                    key={`${month}-${r.category}`}
-                    className="flex-row justify-between py-1"
-                  >
-                    <Text className="text-sm text-ink">
-                      {r.category} ({r.jumlah_transaksi}x)
-                    </Text>
-                    <Text className="text-sm font-medium text-ink">
-                      {formatRupiah(r.total ?? 0)}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-        )
-      })}
-
-      {!isLoading && months.length === 0 && (
-        <Text className="mt-10 text-center text-faint">Belum ada data transaksi.</Text>
+    <ScrollView className="flex-1" contentContainerClassName="px-5 pb-8">
+      {months.length === 0 ? (
+        <Text className="py-6 text-muted">{messages.money.noSummary}</Text>
+      ) : (
+        <MonthInsight insight={insight} />
       )}
+      {months.map((month) => (
+        <MonthSection
+          key={month}
+          month={month}
+          rows={summary.filter((row) => row.month === month)}
+        />
+      ))}
     </ScrollView>
   )
 }

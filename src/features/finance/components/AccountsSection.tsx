@@ -1,123 +1,72 @@
-import { Ionicons } from '@expo/vector-icons'
 import { FlatList, Pressable, View } from 'react-native'
-import { confirmAction, showAlert } from '../../../shared/lib/confirm'
+import { formatRupiah } from '../../../shared/lib/format'
 import { messages } from '../../../shared/messages'
-import { colors } from '../../../shared/theme/colors'
 import type { Tables } from '../../../shared/types/database'
-import Button from '../../../shared/ui/Button'
-import EmptyState from '../../../shared/ui/EmptyState'
+import Figure from '../../../shared/ui/Figure'
 import { Text } from '../../../shared/ui/Text'
-import { countTransactionsForAccount } from '../api'
-import { useAccounts, useAllTransactions, useDeleteAccount } from '../hooks/useFinance'
+import { useAccounts, useAllTransactions } from '../hooks/useFinance'
 import {
-  ACCOUNT_TYPE_ICON,
-  ACCOUNT_TYPE_LABEL,
   type AccountType,
   computeAccountBalance,
+  computeTotalWealth,
 } from '../lib/accountBalance'
 import { useAccountFormStore } from '../store/accountFormStore'
-import AddAccountModal from './AddAccountModal'
 
-function formatRupiah(n: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(n)
-}
-
-type Account = Tables<'accounts'>
-
-function AccountRow({ account, balance }: { account: Account; balance: number }) {
-  const deleteAccount = useDeleteAccount()
+function AccountRow({
+  account,
+  balance,
+}: {
+  account: Tables<'accounts'>
+  balance: number
+}) {
   const openEditModal = useAccountFormStore((s) => s.openEditModal)
-  const type = account.type as AccountType
-
-  async function handleDelete() {
-    const count = await countTransactionsForAccount(account.id)
-    if (count > 0) {
-      showAlert(
-        'Belum bisa dihapus',
-        `Akun "${account.name}" masih punya ${count} transaksi. Hapus atau pindahkan transaksinya dulu sebelum menghapus akun ini.`,
-      )
-      return
-    }
-    confirmAction({
-      title: 'Hapus akun?',
-      message: `${account.name} (${ACCOUNT_TYPE_LABEL[type]})`,
-      onConfirm: () => deleteAccount.mutate(account.id),
-    })
-  }
+  const type = messages.money.accountTypes[account.type as AccountType]
 
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${account.name}, ${type}, ${formatRupiah(balance)}`}
       onPress={() => openEditModal(account)}
-      className="mb-2.5 flex-row items-center justify-between rounded-xl bg-raised p-3.5"
+      className="min-h-[60px] flex-row items-center gap-4 border-b border-line px-5 py-2.5 active:bg-raised"
     >
-      <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-line">
-        <Ionicons name={ACCOUNT_TYPE_ICON[type]} size={18} />
-      </View>
       <View className="flex-1">
-        <Text className="text-[15px] font-semibold text-ink">{account.name}</Text>
-        <Text className="mt-0.5 text-xs text-muted">{ACCOUNT_TYPE_LABEL[type]}</Text>
-        <Text className="mt-1 text-[10px] text-faint">ketuk untuk edit</Text>
+        <Text className="font-bold">{account.name}</Text>
+        <Text className="text-sm text-faint">{type}</Text>
       </View>
-      <View className="items-end">
-        <Text className="text-[15px] font-bold text-ink">{formatRupiah(balance)}</Text>
-      </View>
-      <Pressable hitSlop={10} onPress={handleDelete} className="ml-3 p-1.5">
-        <Ionicons name="trash-outline" size={16} color={colors.danger} />
-      </Pressable>
+      <Text className="font-bold">{formatRupiah(balance)}</Text>
     </Pressable>
   )
 }
 
 export default function AccountsSection() {
-  const { data: accounts = [], isLoading } = useAccounts()
-  const { data: transactions = [] } = useAllTransactions()
-  const openModal = useAccountFormStore((s) => s.openModal)
+  const { data: accounts, isError } = useAccounts()
+  const { data: transactions } = useAllTransactions()
 
-  const totalBalance = accounts.reduce(
-    (sum, acc) => sum + computeAccountBalance(acc, transactions),
-    0,
-  )
+  if (isError) {
+    return <Text className="px-5 py-6 text-muted">{messages.errors.notLoaded}</Text>
+  }
+  if (!accounts || !transactions) return null
 
   return (
-    <View className="flex-1">
-      <FlatList
-        data={accounts}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 16 }}
-        ListHeaderComponent={
-          accounts.length > 0 ? (
-            <View className="mb-3 rounded-2xl bg-raised p-4">
-              <Text className="text-xs text-muted">Total saldo semua akun</Text>
-              <Text className="mt-1 text-xl font-bold text-ink">
-                {formatRupiah(totalBalance)}
-              </Text>
-            </View>
-          ) : null
-        }
-        renderItem={({ item }) => (
-          <AccountRow
-            account={item}
-            balance={computeAccountBalance(item, transactions)}
-          />
-        )}
-        ListEmptyComponent={
-          !isLoading ? (
-            <EmptyState text="Belum ada akun. Tambah akun (misal BCA, Tabungan, Cash) dulu supaya transaksi bisa dicatat per akun." />
-          ) : null
-        }
-      />
-
-      <Button
-        className="mx-5 my-3"
-        label={messages.actions.addAccount}
-        onPress={openModal}
-      />
-
-      <AddAccountModal />
-    </View>
+    <FlatList
+      data={accounts}
+      keyExtractor={(account) => account.id}
+      ListHeaderComponent={
+        accounts.length > 0 ? (
+          <View className="px-5 pb-3 pt-5">
+            <Figure
+              label={messages.money.allAccounts}
+              value={formatRupiah(computeTotalWealth(accounts, transactions))}
+            />
+          </View>
+        ) : null
+      }
+      renderItem={({ item }) => (
+        <AccountRow account={item} balance={computeAccountBalance(item, transactions)} />
+      )}
+      ListEmptyComponent={
+        <Text className="px-5 py-6 text-muted">{messages.money.noAccounts}</Text>
+      }
+    />
   )
 }

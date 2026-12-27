@@ -16,6 +16,7 @@ export function useRealtimeSync(enabled: boolean) {
         { event: '*', schema: 'public', table: 'transactions' },
         () => {
           queryClient.invalidateQueries({ queryKey: queryKeys.transactions })
+          queryClient.invalidateQueries({ queryKey: queryKeys.allTransactions })
           queryClient.invalidateQueries({ queryKey: queryKeys.monthlySummary })
           queryClient.invalidateQueries({ queryKey: queryKeys.balance })
           queryClient.invalidateQueries({ queryKey: queryKeys.currentMonthExpense })

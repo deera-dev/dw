@@ -5,6 +5,7 @@ import {
   deleteMealPlan,
   fetchMealPlansForDate,
   fetchMealPlansForRange,
+  fetchTodayMeals,
   saveMealPlan,
 } from '../api'
 
@@ -42,4 +43,8 @@ export function useDeleteMealPlan(dateISO: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.todayMeals })
     },
   })
+}
+
+export function useTodayMeals() {
+  return useQuery({ queryKey: queryKeys.todayMeals, queryFn: fetchTodayMeals })
 }

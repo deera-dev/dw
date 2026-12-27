@@ -1,13 +1,21 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import DashboardScreen from '../features/dashboard/screens/DashboardScreen'
+import {
+  type BottomTabNavigationProp,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs'
 import FinanceScreen from '../features/finance/screens/FinanceScreen'
 import MealPlanScreen from '../features/meal-plan/screens/MealPlanScreen'
 import ReminderCalendarScreen from '../features/reminders/screens/ReminderCalendarScreen'
 import { messages } from '../shared/messages'
 import { colors } from '../shared/theme/colors'
+import HomeScreen from './home/HomeScreen'
 import MenuNavigator from './menu/MenuNavigator'
 
-const Tab = createBottomTabNavigator()
+type TabName = (typeof messages.tabs)[keyof typeof messages.tabs]
+type TabParams = Record<TabName, undefined>
+
+export type TabNavigation = BottomTabNavigationProp<TabParams>
+
+const Tab = createBottomTabNavigator<TabParams>()
 
 export default function AppTabs() {
   return (
@@ -25,7 +33,7 @@ export default function AppTabs() {
         tabBarItemStyle: { justifyContent: 'center' },
       }}
     >
-      <Tab.Screen name={messages.tabs.home} component={DashboardScreen} />
+      <Tab.Screen name={messages.tabs.home} component={HomeScreen} />
       <Tab.Screen name={messages.tabs.money} component={FinanceScreen} />
       <Tab.Screen name={messages.tabs.meals} component={MealPlanScreen} />
       <Tab.Screen name={messages.tabs.calendar} component={ReminderCalendarScreen} />

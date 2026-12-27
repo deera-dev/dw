@@ -16,9 +16,10 @@ Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, pet
 - Coba bundel Android tanpa database asli: `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_ANON_KEY=test npx expo export --platform android --output-dir /tmp/dw-android`
 
 ## Peta folder
-- `src/app` navigasi dan tema akar
+- `src/app` navigasi, Beranda, dan Menu. Hanya folder ini yang boleh menggabungkan beberapa fitur.
 - `src/features/<feature>` satu folder per fitur. Fitur tidak saling impor.
 - `src/shared` komponen, format, `messages.ts`, klien Supabase
+- `src/test` alat tes, termasuk pengganti Supabase
 
 ## Bahasa
 - Semua yang teknis bahasa Inggris: folder, file, variabel, fungsi, tes, tabel, kolom, RPC.
