@@ -28,6 +28,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Boleh beli? | `purchaseAdvice` | | jawaban `yes`, `wait`, `no`, `unknown`, dihitung fungsi `purchase_advice` |
 | Yang bisa dipakai | `room` | | sisa pos dikurangi yang biasanya masih kepakai buat kategori lain di pos itu |
 | Pembelian | `purchase` | `purchases` | barang yang ditunggu, menunggu disetujui, atau sudah dibeli |
+| Daftar belanja | `shoppingItem` | `shopping_items` | yang mau dibeli, juga bahan dari menu. Yang sudah dibayar diberi `cleared_at` |
 | Batas setuju berdua | `agreementAbove` | `assistant_settings` | di atas harga ini, yang satu lagi harus setuju dulu |
 | Yang perlu diurus | `todo` | | tagihan, pos yang lebih, belanja yang perlu ditahan. Dihitung fungsi `money_todo` |
 | Menu makan | `mealPlan` | `meal_plans` | |

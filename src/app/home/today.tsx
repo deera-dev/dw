@@ -1,3 +1,4 @@
+import { useShopping } from '@/features/meals/shopping/use-shopping'
 import { useTodayMeals } from '@/features/meals/use-meals'
 import { useReminders, useTodayReminders } from '@/features/reminders/use-reminders'
 import { usePlans } from '@/features/travel/use-travel'
@@ -16,11 +17,26 @@ const NO_REMINDERS: DayRowData = {
   link: { to: '/calendar' },
 }
 
+function shoppingRow(items: { is_done: boolean }[]): DayRowData[] {
+  const left = items.filter((item) => !item.is_done).length
+  if (left === 0) return []
+  const { name, left: describe } = messages.meals.shopping
+  return [
+    {
+      id: 'shopping',
+      label: name,
+      value: describe(left),
+      link: { to: '/meals/shopping' },
+    },
+  ]
+}
+
 export function Today({ now }: { now: Date }) {
   const meals = useTodayMeals()
   const reminders = useTodayReminders()
   const { data: allReminders = [] } = useReminders()
   const { data: trips = [] } = usePlans()
+  const { items: shopping = [] } = useShopping()
   const part = dayPartOf(now)
   if (meals.isPending || reminders.isPending) return <LoadingRows />
 
@@ -31,6 +47,7 @@ export function Today({ now }: { now: Date }) {
     ...reminderRows(ahead, passed.length),
     ...(part === 'morning' && reminders.data?.length === 0 ? [NO_REMINDERS] : []),
     ...(asksForMenu ? [noMenuRow()] : mealRows(meals.data ?? [], MEALS_AHEAD[part])),
+    ...shoppingRow(shopping),
     ...comingUp(allReminders, trips, toDateKey(now)),
   ]
   return (

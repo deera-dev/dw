@@ -27,6 +27,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   summary: { href: '/money/summary' },
   accounts: { href: '/money/accounts' },
   meals: { href: '/meals' },
+  shopping: { href: '/meals/shopping' },
   recipes: { href: '/meals/recipes' },
   calendar: { href: '/calendar' },
   reminders: { href: '/calendar/reminders' },
