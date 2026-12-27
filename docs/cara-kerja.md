@@ -58,6 +58,14 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - `duration_minutes` hanya perkiraan: 3 detik per repetisi dan 0,6 detik per langkah.
 - Hari berturut-turut tidak putus hanya karena hari ini belum dicatat.
 
+## Jalan-jalan
+- "Sudah jalan" mencatat biayanya sebagai uang keluar dan menyimpan id transaksinya di rencana. Kalau rencananya dibuka lagi, transaksinya ikut dihapus. Kalau menyimpan rencananya gagal, transaksi yang baru dibuat dibatalkan supaya tidak tercatat dua kali.
+
+## Riwayat dan salinan data
+- Riwayat diisi trigger di database. Aplikasi hanya membaca.
+- Supabase memberi paling banyak 1.000 baris sekali minta. Hitungan saldo dan salinan data memakai `unwrapAll`, yang meminta lagi sampai habis.
+- Salinan data tidak memuat lokasi.
+
 ## Aplikasi Android lama
 - Kodenya ada di riwayat git sampai `feat/home-and-money`. Aplikasi yang sudah terpasang tidak bergantung pada repo ini, cuma pada database.
 - `SETUP_NOTIFIKASI.md` menjelaskan pengingat yang masih dipakai aplikasi itu.

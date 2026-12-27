@@ -60,6 +60,7 @@ export function Checklist({ title, items, commonItems, actions }: ChecklistProps
       <ul className="divide-y divide-line">
         {items?.map((item) => (
           <CheckRow
+            crossOut
             key={item.id}
             label={item.title}
             checked={item.is_done}

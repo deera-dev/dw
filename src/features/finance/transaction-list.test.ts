@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest'
+import { groupByDay } from '@/shared/group-by-day'
 import type { Transaction } from './account-balance'
 import {
+  dateOf,
   frequentCategories,
-  groupByDay,
   spentThisMonthBy,
   usualAccountId,
 } from './transaction-list'
@@ -32,7 +33,10 @@ const transactions = [
 
 test('puts transactions of one day together, newest day first', () => {
   expect(
-    groupByDay(transactions.slice(0, 4)).map(({ date, data }) => [date, data.length]),
+    groupByDay(transactions.slice(0, 4), dateOf).map(({ date, items }) => [
+      date,
+      items.length,
+    ]),
   ).toEqual([
     ['2026-03-10', 2],
     ['2026-03-01', 1],

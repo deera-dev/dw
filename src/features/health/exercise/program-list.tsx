@@ -67,6 +67,7 @@ export function ProgramList({
       <ul className="divide-y divide-line">
         {items.map((item) => (
           <CheckRow
+            crossOut
             key={item.activity}
             label={item.activity}
             detail={`${describeAmount(item)}. ${item.note}`}

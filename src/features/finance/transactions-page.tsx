@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { formatDay } from '@/shared/format'
+import { groupByDay } from '@/shared/group-by-day'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
@@ -11,7 +12,7 @@ import { usePeople } from '@/shared/use-people'
 import { NEW_ACCOUNT } from './accounts-page'
 import { MonthOverview } from './month-overview'
 import { TransactionForm } from './transaction-form'
-import { groupByDay } from './transaction-list'
+import { dateOf } from './transaction-list'
 import { TransactionRow } from './transaction-row'
 import { useAccounts, useTransactions } from './use-finance'
 
@@ -29,13 +30,13 @@ export function TransactionsPage() {
   return (
     <>
       <MonthOverview />
-      {groupByDay(transactions ?? []).map(({ date, data }) => (
+      {groupByDay(transactions ?? [], dateOf).map(({ date, items }) => (
         <section key={date}>
           <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">
             {formatDay(date, today)}
           </h2>
           <ul>
-            {data.map((transaction) => (
+            {items.map((transaction) => (
               <TransactionRow
                 key={transaction.id}
                 transaction={transaction}
