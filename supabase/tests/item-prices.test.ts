@@ -68,6 +68,12 @@ test('takes what was on the list off it, once', async () => {
       'select jsonb_agg(title) from shopping_items where cleared_at is null',
     ),
   ).toEqual(['Sabun'])
+  expect(
+    await db.value(
+      `select jsonb_agg(s.title) from shopping_items s
+       join item_prices p on p.title = s.title and p.created_at = s.cleared_at`,
+    ),
+  ).toEqual(['Telur satu papan'])
 })
 
 test('a stranger can neither read nor add prices', async () => {

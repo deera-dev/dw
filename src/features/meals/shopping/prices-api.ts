@@ -39,3 +39,21 @@ export async function rememberPrices(
     }),
   )
 }
+
+export async function putBackBought(entryId: string): Promise<void> {
+  const bought = await unwrap(
+    supabase.from('item_prices').select('title, created_at').eq('entry_id', entryId),
+  )
+  const [first] = bought
+  if (!first) return
+  await unwrap(
+    supabase
+      .from('shopping_items')
+      .update({ is_done: false, cleared_at: null })
+      .eq('cleared_at', first.created_at)
+      .in(
+        'title',
+        bought.map(({ title }) => title),
+      ),
+  )
+}
