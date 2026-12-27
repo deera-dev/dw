@@ -7,7 +7,7 @@ import { planDates, planSummary } from './reminder-messages.ts'
 
 const WATER_HOURS = [10, 13, 16, 19]
 const USUAL_EXERCISE_HOUR = 17
-const MEAL_ORDER = ['pagi', 'siang', 'malam']
+const MEAL_ORDER = ['sarapan', 'siang', 'malam']
 
 function planMenu(now: Date, meals: Facts['meals']): Planned[] {
   const base = { switch: 'menu', who: 'jejen', url: '/meals' } as const

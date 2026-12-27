@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest'
 import { DENNY, openDatabase, type TestDatabase, WULAN } from './database'
-import { addBothPhones, addSpending, readFacts } from './notification-steps'
+import { addBothPhones, addSpending, noticesFor, readFacts } from './notification-steps'
 
 let db: TestDatabase
 
@@ -71,14 +71,15 @@ test('the list is done when its last item is bought', async () => {
 
 test('a purchase is told when it is asked and when it is answered', async () => {
   await db.as(DENNY)
-  await db.run(
-    "insert into purchases (name, price, category, status) values ('Kipas', 300000, 'Rumah', 'asking')",
+  const id = await db.value(
+    `insert into purchases (name, price, category, status)
+     values ('Kipas', 300000, 'Rumah', 'asking') returning id`,
   )
   expect((await readFacts(db)).events).toMatchObject([
     { kind: 'purchase_asking', actor: DENNY, amount: 300_000, title: 'Kipas' },
   ])
   await db.as(WULAN)
-  await db.run("update purchases set status = 'agreed', answered_by = auth.uid()")
+  await db.run('select answer_purchase($1, true)', [id])
   expect((await readFacts(db)).events).toMatchObject([
     { kind: 'purchase_agreed', actor: WULAN, title: 'Kipas' },
   ])
@@ -105,6 +106,35 @@ test('meals, reminders, trips and notes are told too', async () => {
     ['note', undefined],
   ])
   expect(JSON.stringify(events)).not.toContain('Rahasia')
+})
+
+test('a changed menu is told, the same menu is not', async () => {
+  const plan = (menu: string) =>
+    db.run(
+      `insert into meal_plans (meal_date, meal_type, menu_description, created_by)
+       values (current_date + 1, 'malam', $1, auth.uid())
+       on conflict (meal_date, meal_type)
+       do update set menu_description = excluded.menu_description`,
+      [menu],
+    )
+  await db.as(WULAN)
+  await plan('Soto')
+  await plan('Soto')
+  await plan('Rawon')
+  const { events } = await readFacts(db)
+  expect(events.map(({ title }) => title)).toEqual(['Rawon', 'Rawon'])
+})
+
+test('a list finished in one go is told in one line', async () => {
+  await db.as(DENNY)
+  await db.run("insert into shopping_items (title) values ('Telur'), ('Susu')")
+  await db.run('update shopping_items set is_done = true')
+  const facts = await readFacts(db)
+  expect(facts.events.map(({ kind }) => kind)).toEqual(['shopping_done', 'shopping_done'])
+  expect(noticesFor(WULAN, facts)).toEqual([
+    'Belanjaan beres: Semua di daftar udah dibeli.',
+  ])
+  expect(noticesFor(DENNY, facts)).toEqual([])
 })
 
 test('a broken sender never stops a save', async () => {

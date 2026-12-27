@@ -172,11 +172,11 @@ const listening = { muted: [] }
 test('menu, movement and water come at their own hours', () => {
   const meals = [
     { type: 'malam', title: 'Soto' },
-    { type: 'pagi', title: 'Bubur' },
+    { type: 'sarapan', title: 'Bubur' },
   ]
   const quenched = { ...listening, needsWater: false }
   expect(noticesAt('09:30', { person: quenched, facts: { meals } })).toEqual([
-    'Menu hari ini | Pagi: Bubur\nMalam: Soto | /meals',
+    'Menu hari ini | Sarapan: Bubur\nMalam: Soto | /meals',
   ])
   expect(noticesAt('15:30', { person: quenched })).toEqual([
     'Malam ini makan apa? | Menunya belum ada. Mau aku pilihin? | /meals',

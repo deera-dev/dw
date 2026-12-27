@@ -9,7 +9,8 @@ create table public.meal_plans (
   meal_date date not null,
   meal_type text not null,
   menu_description text not null,
-  created_by uuid not null references public.profiles (id)
+  created_by uuid not null references public.profiles (id),
+  unique (meal_date, meal_type)
 );
 
 create table public.water_logs (

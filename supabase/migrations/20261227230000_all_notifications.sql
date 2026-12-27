@@ -133,13 +133,16 @@ begin
     select * from (values
       ('transactions', 'transaction', 'insert', 'true'),
       ('account_transfers', 'transfer', 'insert', 'true'),
-      ('money_entries', 'review', 'insert', 'new.status = ''needs_review'''),
+      ('money_entries', 'review', 'update of status',
+        'new.status = ''needs_review'' and old.status is distinct from new.status'),
       ('purchases', 'purchase', 'insert', 'new.status = ''asking'''),
       ('purchases', 'purchase', 'update of status',
         'new.status is distinct from old.status and new.status in (''asking'', ''agreed'', ''declined'')'),
       ('shopping_items', 'shopping', 'insert', 'not new.is_done'),
       ('shopping_items', 'shopping_done', 'update of is_done', 'new.is_done and not old.is_done'),
       ('meal_plans', 'meal', 'insert', 'true'),
+      ('meal_plans', 'meal', 'update of menu_description',
+        'new.menu_description is distinct from old.menu_description'),
       ('reminders', 'reminder', 'insert', 'true'),
       ('travel_plans', 'trip', 'insert', 'true'),
       ('notes', 'note', 'insert', 'true')
@@ -172,7 +175,14 @@ begin
         'amount', t.amount, 'title', coalesce(nullif(btrim(t.description), ''), t.category)
       ) into v_details
       from public.transactions t
-      where t.id = p_ref and t.transaction_date::date >= current_date - 3;
+      where t.id = p_ref
+        and t.transaction_date::date >= current_date - 3
+        and not exists (
+          select 1
+          from public.push_events v
+          join public.money_entries e on e.id = v.ref
+          where v.kind = 'review' and e.transaction_id = t.id and e.status <> 'merged'
+        );
     when p_kind = 'transfer' then
       select jsonb_build_object(
         'amount', t.amount, 'title', a.name || ' ke ' || b.name
@@ -233,11 +243,14 @@ declare
   v_today date := (p_now at time zone v_zone)::date;
   v_midnight timestamptz := v_today::timestamp at time zone v_zone;
   v_plan jsonb;
+  v_coming jsonb;
 begin
   begin
     v_plan := public.money_plan(null, v_today);
+    v_coming := public.money_plan(null, v_today + 3);
   exception when others then
     v_plan := null;
+    v_coming := null;
   end;
 
   return jsonb_build_object(
@@ -309,14 +322,21 @@ begin
     'pockets', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', k ->> 'id',
-        'month', v_plan ->> 'month',
+        'month', k ->> 'month',
         'name', k ->> 'name',
         'kind', k ->> 'kind',
         'planned', (k ->> 'carried')::bigint + (k ->> 'allocated')::bigint,
         'spent', (k ->> 'spent')::bigint,
         'dueOn', k ->> 'dueOn'
       ))
-      from jsonb_array_elements(v_plan -> 'pockets') k
+      from (
+        select p || jsonb_build_object('month', v_plan -> 'month') as k
+        from jsonb_array_elements(v_plan -> 'pockets') p
+        union all
+        select p || jsonb_build_object('month', v_coming -> 'month')
+        from jsonb_array_elements(v_coming -> 'pockets') p
+        where p ->> 'kind' = 'bill' and v_coming ->> 'month' <> v_plan ->> 'month'
+      ) every
     ), '[]'::jsonb),
     'meals', coalesce((
       select jsonb_agg(jsonb_build_object('type', m.meal_type, 'title', m.menu_description))

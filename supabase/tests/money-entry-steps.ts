@@ -18,8 +18,8 @@ export const WALLET = '00000000-0000-4000-8000-0000000000a2'
 
 let keys = 0
 
-export function openEntryDatabase() {
-  openTestDatabase()
+export function openEntryDatabase(olderSchemas: string[] = []) {
+  openTestDatabase(olderSchemas)
   beforeEach(async () => {
     await db.run(
       `insert into accounts (id, name, type, created_by)

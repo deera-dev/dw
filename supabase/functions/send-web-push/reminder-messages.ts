@@ -8,6 +8,7 @@ const DAYS_AHEAD = 7
 const DATE_DAYS = [DAYS_AHEAD, 1, 0]
 const IMPORTANT_DATE = 'tanggal_penting'
 const APPOINTMENT = 'kontrol_dokter'
+const VACCINATION = /\b(?:vaksin|imunisasi)/i
 const REMINDERS_URL = '/calendar/reminders'
 
 export function searchWindow(now: Date): { from: string; to: string } {
@@ -34,8 +35,8 @@ export function planExact(now: Date, occurrences: Occurrence[]): Message[] {
     }))
 }
 
-const isDate = ({ category }: Occurrence) =>
-  category === IMPORTANT_DATE || category === APPOINTMENT
+const isDate = ({ category, title }: Occurrence) =>
+  category === IMPORTANT_DATE || category === APPOINTMENT || VACCINATION.test(title)
 
 export function planDates(now: Date, occurrences: Occurrence[]): Planned[] {
   return occurrences

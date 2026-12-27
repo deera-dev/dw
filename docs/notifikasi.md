@@ -11,7 +11,7 @@ DW mengabari kedua HP begitu ada kejadian, ditambah kabar yang ada jamnya. Kabar
 | Uang masuk dan keluar | begitu tercatat |
 | Perlu dipilih | waktu DW ragu ini uang apa |
 | Pos hampir habis | waktu terpakai 80%, dan waktu habis |
-| Tagihan | tiga hari sebelumnya dan di harinya, kalau belum dibayar |
+| Tagihan | tiga hari sebelumnya dan di harinya, kalau belum dibayar, juga kalau jatuhnya di bulan berikutnya |
 | Minta persetujuan | waktu ditanya dan waktu dijawab |
 | Belanja | daftarnya nambah, atau semua sudah dibeli |
 | Menu | 09.00 menu hari ini, atau 15.00 kalau belum ada |
@@ -22,6 +22,7 @@ DW mengabari kedua HP begitu ada kejadian, ditambah kabar yang ada jamnya. Kabar
 
 ## Aturannya
 - Yang kamu lakukan sendiri tidak dikabarin ke kamu. Yang dicatat dari email bank dikabarin ke dua-duanya.
+- Kalau DW ragu, yang dikirim cuma pertanyaannya, bukan sekalian kabar uangnya.
 - Yang datang bersamaan digabung jadi satu per kucing. Yang dibatalkan sebelum terkirim tidak dikabarin.
 - Waktu jam tenang (bawaannya 22.00 sampai 06.00) semua ditahan sampai pagi, kecuali pengingat tepat waktu.
 - Angka kesehatan dan isi catatan tidak pernah ikut. Jumlah uang bisa disembunyikan.

@@ -32,7 +32,10 @@ const MOST_LINES = 5
 function joinOf(messages: Message[]): Message | null {
   const [first] = messages
   if (!first || messages.length === 1) return first ?? null
-  const lines = messages.map(({ title, body }) => (body ? `${title}: ${body}` : title))
+  const lines = [
+    ...new Set(messages.map(({ title, body }) => (body ? `${title}: ${body}` : title))),
+  ]
+  if (lines.length === 1) return first
   const hidden = lines.length - MOST_LINES
   return {
     ...first,
