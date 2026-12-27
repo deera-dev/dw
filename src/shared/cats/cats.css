@@ -1,0 +1,67 @@
+.cat-blink {
+  animation: cat-blink 5.5s infinite;
+  transform-origin: 60px 61px;
+}
+
+.cat-ear {
+  animation: cat-ear 3.5s infinite;
+  transform-origin: 36px 46px;
+}
+
+.cat-tail {
+  animation: cat-tail 3.2s ease-in-out infinite alternate;
+  transform-origin: 140px 216px;
+}
+
+.cat-breathe {
+  animation: cat-breathe 2.6s ease-in-out infinite alternate;
+  transform-origin: 110px 234px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-blink,
+  .cat-ear,
+  .cat-tail,
+  .cat-breathe {
+    animation: none;
+  }
+}
+
+@keyframes cat-blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes cat-ear {
+  0%,
+  86%,
+  94%,
+  100% {
+    transform: rotate(0);
+  }
+  90%,
+  97% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes cat-tail {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes cat-breathe {
+  to {
+    transform: scaleY(1.035);
+  }
+}

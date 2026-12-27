@@ -1,9 +1,27 @@
+function describeCat(
+  who: 'joji' | 'jejen',
+  mood: keyof typeof messages.cats.moods,
+): string {
+  return `${messages.cats.names[who]}, ${messages.cats.moods[mood]}`
+}
+
 export const messages = {
   start: {
     starting: 'Sebentar, DW dibuka lagi.',
     notStarted: 'DW belum bisa dibuka. Cek internetnya, lalu coba lagi.',
   },
   loading: 'Sebentar',
+  cats: {
+    names: { joji: 'Joji', jejen: 'Jejen' },
+    moods: {
+      calm: 'santai',
+      happy: 'lagi senang',
+      stern: 'lagi melotot',
+      thinking: 'lagi mikir',
+      asleep: 'lagi tidur',
+    },
+    describe: describeCat,
+  },
   tabs: {
     home: 'Beranda',
     money: 'Uang',

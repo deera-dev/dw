@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "../shared/cats/cats.css";
 
 @source not "../../.claude";
 
