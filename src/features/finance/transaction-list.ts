@@ -1,45 +1,28 @@
 import { toDateKey } from '@/shared/local-date'
 import type { Transaction, Transfer } from './account-balance'
 
-export type TransactionDay = { date: string; data: Transaction[] }
-
-function dateOf(transaction: Transaction): string {
+export function dateOf(transaction: Transaction): string {
   return transaction.transaction_date.slice(0, 10)
 }
 
-export function groupByDay(transactions: Transaction[]): TransactionDay[] {
-  const days = new Map<string, Transaction[]>()
-  for (const transaction of transactions) {
-    const date = dateOf(transaction)
-    days.set(date, [...(days.get(date) ?? []), transaction])
-  }
-  return [...days.entries()].map(([date, data]) => ({ date, data }))
-}
-
 export type MoneyRecord = Transaction | Transfer
-export type RecordDay = { date: string; records: MoneyRecord[] }
 
-function dayOf(record: MoneyRecord): string {
+export function dayOf(record: MoneyRecord): string {
   return 'transfer_date' in record ? record.transfer_date.slice(0, 10) : dateOf(record)
 }
 
-export function groupRecords(
+export function mergeRecords(
   transactions: Transaction[],
   transfers: Transfer[],
-): RecordDay[] {
+): MoneyRecord[] {
   const oldest = transactions.at(-1)
   const shown = transfers.filter(
     (transfer) => !oldest || dayOf(transfer) >= dateOf(oldest),
   )
-  const records = [...transactions, ...shown].sort(
+  return [...transactions, ...shown].sort(
     (a, b) =>
       dayOf(b).localeCompare(dayOf(a)) || b.created_at.localeCompare(a.created_at),
   )
-  const days = new Map<string, MoneyRecord[]>()
-  for (const record of records) {
-    days.set(dayOf(record), [...(days.get(dayOf(record)) ?? []), record])
-  }
-  return [...days.entries()].map(([date, own]) => ({ date, records: own }))
 }
 
 export function spentThisMonthBy(

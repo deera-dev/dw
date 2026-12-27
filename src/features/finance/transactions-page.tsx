@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { formatDay } from '@/shared/format'
+import { groupByDay } from '@/shared/group-by-day'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
@@ -12,7 +13,7 @@ import { NEW_ACCOUNT } from './accounts-page'
 import { MonthOverview } from './month-overview'
 import { ReviewStrip } from './review/review-strip'
 import { TransactionForm } from './transaction-form'
-import { groupRecords } from './transaction-list'
+import { dayOf, mergeRecords } from './transaction-list'
 import { TransactionRow } from './transaction-row'
 import { TransferForm } from './transfer-form'
 import { TransferRow } from './transfer-row'
@@ -31,6 +32,7 @@ export function TransactionsPage() {
   const today = toDateKey(new Date())
   const edited = transactions?.find(({ id }) => id === overlay)
   const editedTransfer = transfers.find(({ id }) => id === overlay)
+  const records = mergeRecords(transactions ?? [], transfers)
   const personOf = (personId: string) => people.find(({ id }) => id === personId)
   const accountName = (accountId: string | null) =>
     accounts.find(({ id }) => id === accountId)?.name
@@ -39,13 +41,13 @@ export function TransactionsPage() {
     <>
       <MonthOverview />
       <ReviewStrip />
-      {groupRecords(transactions ?? [], transfers).map(({ date, records }) => (
+      {groupByDay(records, dayOf).map(({ date, items }) => (
         <section key={date}>
           <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">
             {formatDay(date, today)}
           </h2>
           <ul>
-            {records.map((record) =>
+            {items.map((record) =>
               'transfer_date' in record ? (
                 <TransferRow
                   key={record.id}

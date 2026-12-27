@@ -2,6 +2,9 @@
 
 Aplikasi web pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, peta. Dibuka di browser dan dipasang di layar utama, di Android (Denny) dan iPhone (Wulan). React, Vite, TypeScript, Tailwind, shadcn/ui, TanStack Query dan Router, Supabase. Spesifikasi di `PRD.md`. Aturan ini diambil dari maryam-app, bedanya di `docs/keputusan/2026-12-27-aturan-dari-maryam.md`.
 
+## Tujuan
+DW adalah asisten pribadi Denny dan Wulan yang mencatat segalanya dan membantu tiap saat. Setiap layar diukur dengan `docs/tujuan.md`: mencatat selesai sesedikit mungkin langkah, dan Beranda menunjukkan yang penting sekarang.
+
 ## Mulai setiap sesi
 - Baca file ini, lalu bagian yang dikerjakan di `docs/`.
 - Satu sesi satu fitur, hasilnya satu PR kecil.
