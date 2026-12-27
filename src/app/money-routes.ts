@@ -1,5 +1,6 @@
 import { createRoute } from '@tanstack/react-router'
 import { AccountsPage } from '@/features/finance/accounts-page'
+import { AutomationPage } from '@/features/finance/automation/automation-page'
 import { MoneyLayout } from '@/features/finance/money-layout'
 import { readMonthSearch } from '@/features/finance/plan/month-search'
 import { PlanPage as MoneyPlanPage } from '@/features/finance/plan/plan-page'
@@ -39,6 +40,11 @@ export const moneyRoutes = [
       component: AccountsPage,
     }),
   ]),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/money/automation',
+    component: AutomationPage,
+  }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: '/money/review',

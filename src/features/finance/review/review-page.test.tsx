@@ -45,10 +45,8 @@ function show(patch: Record<string, unknown> = {}, path = '/money/review') {
   return renderApp(path)
 }
 
-const answers = () =>
-  recordedCalls
-    .filter(({ name }) => name === 'review_money_entry')
-    .map(({ args }) => args)
+const answers = (call = 'review_money_entry') =>
+  recordedCalls.filter(({ name }) => name === call).map(({ args }) => args)
 
 beforeEach(() => setSignedIn(true))
 
@@ -85,6 +83,26 @@ test('asks for the account only when it is unknown', async () => {
   await user.click(await screen.findByRole('radio', { name: 'Dompet' }))
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
   await waitFor(() => expect(answers()).toMatchObject([{ p_account_id: 'wallet' }]))
+})
+
+test('one answer makes it a transfer between our own accounts', async () => {
+  const { user } = show()
+  await user.click(await screen.findByRole('radio', { name: 'Pindah uang' }))
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Pilih dua akun')
+  expect(screen.queryByRole('radio', { name: 'Rekening' })).toBeNull()
+  await user.click(screen.getByRole('radio', { name: 'Dompet' }))
+  await user.click(screen.getByRole('button', { name: 'Simpan' }))
+  await waitFor(() =>
+    expect(answers('review_as_transfer')).toEqual([
+      {
+        p_entry_id: 'entry',
+        p_account_id: 'bank',
+        p_other_account_id: 'wallet',
+        p_remember: true,
+      },
+    ]),
+  )
 })
 
 test('shows what may be the same and takes the answer', async () => {

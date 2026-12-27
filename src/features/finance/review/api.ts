@@ -14,6 +14,13 @@ export type EntryAnswer =
     }
   | { id: string; action: 'same' | 'separate' }
 
+export type TransferAnswer = {
+  id: string
+  accountId: string | null
+  otherAccountId: string
+  remember: boolean
+}
+
 export function fetchOpenEntries() {
   return unwrap(
     supabase
@@ -38,6 +45,17 @@ export function reviewEntry(answer: EntryAnswer): Promise<Json> {
       p_entry_id: answer.id,
       p_action: answer.action,
       ...details,
+    }),
+  )
+}
+
+export function reviewAsTransfer(answer: TransferAnswer): Promise<Json> {
+  return unwrap(
+    supabase.rpc('review_as_transfer', {
+      p_entry_id: answer.id,
+      p_account_id: answer.accountId,
+      p_other_account_id: answer.otherAccountId,
+      p_remember: answer.remember,
     }),
   )
 }

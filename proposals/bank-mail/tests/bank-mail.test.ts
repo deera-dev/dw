@@ -29,7 +29,7 @@ const digest = (text: string) =>
 async function arrive(patch: Record<string, unknown> = {}, mailbox = 'first', own = key) {
   mails += 1
   const mail = {
-    bank: 'BCA',
+    bank: 'Bank Contoh',
     mailbox: await digest(mailbox),
     message: await digest(`mail-${mails}`),
     direction: 'out',
@@ -57,7 +57,7 @@ async function knowTheAccounts() {
     ['second', WALLET],
   ] as const) {
     await db.run(
-      "insert into mail_origins (bank, mailbox, account_id, person_id) values ('BCA', $1, $2, $3)",
+      "insert into mail_origins (bank, mailbox, account_id, person_id) values ('Bank Contoh', $1, $2, $3)",
       [await digest(mailbox), account, DENNY],
     )
   }

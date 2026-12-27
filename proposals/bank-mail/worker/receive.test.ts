@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { receive } from './index'
+import { receive } from './receive'
 import { sampleMail, table } from './sample-mail'
 
 const env = {
@@ -7,6 +7,7 @@ const env = {
   SUPABASE_KEY: 'public-key',
   MAIL_KEY: 'mail-key',
   CONFIRM_TO: 'orang@example.com',
+  BANKS: '{"bank.example":"Bank Contoh"}',
 }
 
 const purchase = table({ Status: 'Berhasil', Merchant: 'TOKO CONTOH', Total: 'Rp10.000' })
@@ -44,7 +45,7 @@ test('sends only what was read, never the mail or its addresses', async () => {
   expect(sent()).toEqual({
     p_key: 'mail-key',
     p_mail: {
-      bank: 'BCA',
+      bank: 'Bank Contoh',
       mailbox: expect.stringMatching(/^[\da-f]{64}$/),
       message: expect.stringMatching(/^[\da-f]{64}$/),
       direction: 'out',
@@ -59,7 +60,7 @@ test('sends only what was read, never the mail or its addresses', async () => {
 test('counts a bank mail it cannot read without sending its text', async () => {
   await deliver({ text: 'Kamu belanja Rp50.000 di TOKO CONTOH.' })
   expect(sent().p_mail).toEqual({
-    bank: 'BCA',
+    bank: 'Bank Contoh',
     mailbox: expect.any(String),
     message: expect.any(String),
     unread: true,

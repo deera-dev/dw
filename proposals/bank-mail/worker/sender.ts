@@ -2,11 +2,7 @@ import type { Email } from 'postal-mime'
 
 const RECEIVER = 'mx.cloudflare.net'
 
-const BANK_DOMAINS: Record<string, string> = {
-  'bca.co.id': 'BCA',
-  'klikbca.com': 'BCA',
-  'blubybcadigital.id': 'blu',
-}
+export type Banks = Record<string, string>
 
 const GOOGLE_CONFIRMATION = 'forwarding-noreply@google.com'
 
@@ -38,9 +34,9 @@ function senderOf(mail: Email): string | null {
   return isGenuine(mail) ? (mail.from?.address?.trim().toLowerCase() ?? null) : null
 }
 
-export function bankOf(mail: Email): string | null {
+export function bankOf(mail: Email, banks: Banks): string | null {
   const domain = senderOf(mail)?.split('@').at(-1)
-  return (domain && BANK_DOMAINS[domain]) || null
+  return domain && Object.hasOwn(banks, domain) ? (banks[domain] ?? null) : null
 }
 
 export function isForwardingConfirmation(mail: Email): boolean {

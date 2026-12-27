@@ -13,6 +13,7 @@ import {
   computeTotalWealth,
 } from './account-balance'
 import { AccountForm } from './account-form'
+import { AutomationLink } from './automation/automation-link'
 import { useAccounts, useAllTransactions, useTransfers } from './use-finance'
 
 export const NEW_ACCOUNT = 'account-new'
@@ -49,6 +50,7 @@ export function AccountsPage() {
           </ul>
         </>
       ) : null}
+      <AutomationLink />
       <div className="px-gutter">
         {isError ? <LoadError /> : null}
         {accounts?.length === 0 ? (

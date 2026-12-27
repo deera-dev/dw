@@ -65,6 +65,12 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
 - Aplikasi Android lama tidak mengenalnya. Di sana saldo per akun bisa beda, tapi pengeluaran dan jumlah semuanya tetap benar.
 
+## Email bank
+- Belum terpasang. Bahannya di `proposals/bank-mail`, cara memasangnya di `docs/pasang-email-bank.md`.
+- Worker membaca email, membuang isinya, lalu mengirim jumlah, toko, dan jamnya ke `record_bank_mail`. Setelah itu lewat jalur yang sama dengan catatan lain.
+- Jawaban pertama di "Perlu dicek" mengisi akun semua email dari bank dan kotak surat yang sama.
+- Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".
+
 ## Makan
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.

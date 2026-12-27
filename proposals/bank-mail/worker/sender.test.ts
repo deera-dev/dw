@@ -4,11 +4,14 @@ import { GENUINE, sampleMail } from './sample-mail'
 import { bankOf, isForwardingConfirmation } from './sender'
 
 const bank = async (parts: Parameters<typeof sampleMail>[0]) =>
-  bankOf(await PostalMime.parse(sampleMail(parts)))
+  bankOf(await PostalMime.parse(sampleMail(parts)), {
+    'bank.example': 'Bank Contoh',
+    'lain.example': 'Bank Lain',
+  })
 
 test('knows the bank when the receiver checked the sender', async () => {
-  expect(await bank({})).toBe('BCA')
-  expect(await bank({ from: 'blu <contoh@blubybcadigital.id>' })).toBe('blu')
+  expect(await bank({})).toBe('Bank Contoh')
+  expect(await bank({ from: 'Bank Lain <contoh@lain.example>' })).toBe('Bank Lain')
 })
 
 test.each([
@@ -32,8 +35,8 @@ test.each([
     },
   ],
   ['two senders', { headers: ['From: contoh@example.com'] }],
-  ['a look-alike domain', { from: 'BCA <contoh@bca.co.id.example.com>' }],
-  ['the name of a bank only', { from: '"contoh@bca.co.id" <contoh@example.com>' }],
+  ['a look-alike domain', { from: 'Bank Contoh <contoh@bank.example.example.com>' }],
+  ['the name of a bank only', { from: '"contoh@bank.example" <contoh@example.com>' }],
 ])('refuses mail with %s', async (_, parts) => {
   expect(await bank(parts)).toBeNull()
 })

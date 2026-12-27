@@ -10,14 +10,14 @@ type MailParts = {
 }
 
 export const GENUINE =
-  'mx.cloudflare.net; dkim=pass header.d=bca.co.id; dmarc=pass header.from=bca.co.id policy.dmarc=reject; spf=pass smtp.mailfrom=someone@example.com'
+  'mx.cloudflare.net; dkim=pass header.d=bank.example; dmarc=pass header.from=bank.example policy.dmarc=reject; spf=pass smtp.mailfrom=someone@example.com'
 
 export function sampleMail({
-  from = 'BCA <contoh@bca.co.id>',
+  from = 'Bank Contoh <contoh@bank.example>',
   to = 'orang@example.com',
   subject = 'Contoh Transaksi',
   results = GENUINE,
-  id = '<contoh-1@bca.co.id>',
+  id = '<contoh-1@bank.example>',
   headers = [],
   html,
   text = '',
