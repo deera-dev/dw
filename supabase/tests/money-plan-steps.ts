@@ -41,12 +41,14 @@ export function allocate(month: string, amounts: Record<string, number>) {
   return db.run('select save_allocations($1, $2)', [month, JSON.stringify(amounts)])
 }
 
-export function record(date: string, category: string, amount: number, person = DENNY) {
-  return db.run(
+export async function record(date: string, category: string, amount: number, person = DENNY) {
+  await db.as(person)
+  await db.run(
     `insert into transactions (type, amount, category, recorded_by, transaction_date)
      values ($1, $2, $3, $4, $5)`,
     [category === 'Gaji' ? 'pemasukan' : 'pengeluaran', amount, category, person, date],
   )
+  await db.as(DENNY)
 }
 
 export const plan = (month: string) => db.value<Plan>('select money_plan($1)', [month])
