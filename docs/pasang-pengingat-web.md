@@ -1,37 +1,18 @@
 # Memasang pengingat versi web
 
-Semua langkah ini mengubah Supabase yang dipakai sekarang, jadi baru dijalankan setelah Denny setuju. Pengingat aplikasi Android lama tidak ikut berubah.
+Semua langkah ini sudah dijalankan Denny di Supabase pada 27 Desember 2026. Jangan dijalankan lagi, catatan ini buat yang memasang dari awal. Pengingat aplikasi Android lama tidak ikut berubah.
 
 ## Yang ditambahkan
+- Tabel `push_settings`: kunci buat kirim kabar. Cuma server yang bisa membukanya, dan aplikasinya cuma bisa membaca kunci publiknya lewat `push_public_key()`.
 - Tabel `push_subscriptions`: HP mana yang mau dikabari. Tiap orang cuma bisa membaca, menambah, dan menghapus punyanya sendiri.
 - Tabel `push_deliveries`: kabar yang sudah terkirim, supaya tidak bunyi dua kali. Cuma server yang bisa membukanya.
 - Edge Function `send-web-push`: jalan tiap 5 menit. Pengingat tepat waktu dikirim di jamnya, ringkasan dikirim jam 07.00 dan 20.00.
 
 ## Urutan
-1. Pindahkan isi `proposals/web-push` ke `supabase`, lalu jalankan `supabase/migrations/20261227140000_web_push.sql`. Selama masih di `proposals`, tidak ada layanan yang bisa memasangnya sendiri waktu `main` berubah.
-2. Buat pasangan kunci sekali saja dengan `pnpm exec web-push generate-vapid-keys`. Kunci privatnya tidak boleh masuk repo atau chat.
-3. Isi secret Edge Function: `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`, `PUSH_SUBJECT` (alamat web DW, diawali `https://`), dan `PUSH_CRON_SECRET` (teks acak yang panjang).
-4. Pasang fungsinya: `supabase functions deploy send-web-push`. `verify_jwt` mati karena fungsinya memeriksa `PUSH_CRON_SECRET` sendiri.
-5. Simpan teks acak yang sama di Vault dengan nama `push_cron_secret`, lalu pasang jadwalnya di SQL Editor:
+1. Jalankan `supabase/migrations/20261227200000_web_push.sql`, lalu `supabase/functions/send-web-push/schedule.sql`, di SQL Editor.
+2. Pasang fungsi `send-web-push` dengan `verify_jwt` mati. Fungsinya memeriksa sendiri teks rahasia yang dikirim jadwalnya.
 
-```sql
-select cron.schedule(
-  'send-web-push',
-  '*/5 * * * *',
-  $$
-  select net.http_post(
-    url := 'https://ALAMAT_PROJECT.supabase.co/functions/v1/send-web-push',
-    headers := jsonb_build_object(
-      'x-cron-secret',
-      (select decrypted_secret from vault.decrypted_secrets where name = 'push_cron_secret')
-    ),
-    body := '{}'::jsonb
-  );
-  $$
-);
-```
-
-6. Isi `VITE_PUSH_PUBLIC_KEY` di tempat web-nya dipasang dengan kunci publik tadi, lalu pasang ulang web-nya. Selama ini kosong, pilihannya tidak muncul di Pengaturan.
+Tidak ada kunci yang perlu dibuat atau disalin. Teks rahasianya dibuat database, dan pasangan kuncinya dibuat fungsi itu sendiri waktu pertama jalan, paling lama 5 menit setelah dipasang. Sebelum kuncinya ada, pilihannya tidak muncul di Pengaturan.
 
 ## Di HP
 - Android: buka Pengaturan di DW, nyalakan "Kabari di HP ini".
@@ -39,4 +20,4 @@ select cron.schedule(
 - Kalau aplikasi Android lama masih terpasang di HP yang sama, pengingatnya bunyi dua kali sampai aplikasi lama dihapus.
 
 ## Membatalkan
-`select cron.unschedule('send-web-push');`, lalu hapus dua tabelnya. Data lain tidak tersentuh.
+`select cron.unschedule('send-web-push');`, lalu hapus fungsi `push_public_key()` dan tiga tabelnya. Data lain tidak tersentuh.

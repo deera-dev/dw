@@ -4,11 +4,6 @@ import { recordedWrites, setSignedIn, setTables } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
 
-vi.mock('./push-device', async (load) => {
-  vi.stubEnv('VITE_PUSH_PUBLIC_KEY', 'public-key')
-  return load()
-})
-
 const subscription = {
   endpoint: 'https://push.example.com/phone',
   unsubscribe: vi.fn(async () => true),
@@ -49,7 +44,7 @@ const findSwitch = () => screen.findByRole('checkbox', { name: /^Kabari di HP in
 
 beforeEach(() => {
   pushManager.getSubscription.mockResolvedValue(null)
-  setTables({ profiles })
+  setTables({ profiles, push_public_key: 'public-key' })
   setSignedIn(true)
 })
 
@@ -104,4 +99,12 @@ test('sends an iPhone to the home screen first', async () => {
   )
   renderApp('/settings')
   expect(await screen.findByText(/Tambah ke Layar Utama/)).toBeVisible()
+})
+
+test('hides the choice until the reminders are set up', async () => {
+  stubBrowser('granted')
+  setTables({ profiles, push_public_key: null })
+  renderApp('/settings')
+  expect(await screen.findByRole('checkbox', { name: /^Pengingat/ })).toBeVisible()
+  expect(screen.queryByRole('checkbox', { name: /^Kabari di HP ini/ })).toBeNull()
 })
