@@ -19,6 +19,8 @@ export const pictures = {
   'bicycle-crunch': { frames: 1, width: 503, height: 189 },
   'jumping-jack': { frames: 3, width: 397, height: 486, stepMs: 300 },
   march: { frames: 2, width: 220, height: 500, stepMs: 700 },
+  walk: { frames: 2, width: 176, height: 500, stepMs: 500 },
+  stairs: { frames: 2, width: 204, height: 508 },
   'mountain-climber': { frames: 2, width: 468, height: 330, stepMs: 700 },
   'cat-cow': { frames: 2, width: 444, height: 334, stepMs: 2000 },
   'childs-pose': { frames: 1, width: 480, height: 227 },
@@ -31,6 +33,8 @@ export const pictures = {
 } as const satisfies Record<string, Picture>
 
 export type PictureId = keyof typeof pictures
+
+export type PictureIds = readonly [PictureId, ...PictureId[]]
 
 const STEP_MS = 1100
 
