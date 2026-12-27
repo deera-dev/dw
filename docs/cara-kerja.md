@@ -81,6 +81,11 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Supabase memberi paling banyak 1.000 baris sekali minta. Hitungan saldo dan salinan data memakai `unwrapAll`, yang meminta lagi sampai habis.
 - Salinan data tidak memuat lokasi.
 
+## Pemasangan
+- Cara memasang dan kunci Google Maps ada di `docs/pasang-web.md`.
+- Header keamanan ditulis waktu build dari `config/security-headers.ts`. Kalau menambah layanan luar, alamatnya harus ditambah di sana.
+- `public/recover-start.js` membuka ulang DW sendiri kalau berkasnya belum sampai setelah versi baru dipasang. Disalin dari maryam-app.
+
 ## Aplikasi Android lama
 - Kodenya ada di riwayat git sampai `feat/home-and-money`. Aplikasi yang sudah terpasang tidak bergantung pada repo ini, cuma pada database.
 - `SETUP_NOTIFIKASI.md` menjelaskan pengingat yang masih dipakai aplikasi itu.

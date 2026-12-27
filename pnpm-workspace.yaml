@@ -1,3 +1,4 @@
 allowBuilds:
   core-js: false
+  workerd: false
   esbuild: false

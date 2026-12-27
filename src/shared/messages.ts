@@ -1,4 +1,8 @@
 export const messages = {
+  start: {
+    starting: 'Sebentar, DW dibuka lagi.',
+    notStarted: 'DW belum bisa dibuka. Cek internetnya, lalu coba lagi.',
+  },
   loading: 'Sebentar',
   tabs: {
     home: 'Beranda',
