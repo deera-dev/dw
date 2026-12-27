@@ -37,5 +37,6 @@ export const TABLE_OF_KIND = {
   importantDate: 'reminders',
   trip: 'travel_plans',
   wish: 'travel_wishlist',
+  shopping: 'shopping_items',
   note: 'notes',
 } as const satisfies Record<NoteEntry['kind'], string>

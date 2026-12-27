@@ -122,6 +122,13 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         value: entry.date ? formatDay(entry.date, context.today) : '',
         detail: entry.date ? '' : text.noDate,
       }
+    case 'shopping':
+      return {
+        kind: text.shopping,
+        title: capitalize(entry.title),
+        value: '',
+        detail: '',
+      }
     case 'note':
       return { kind: text.note, title: entry.body, value: '', detail: '' }
     case 'wish':

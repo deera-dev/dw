@@ -14,7 +14,6 @@ import {
   today,
 } from './test-support/receipts'
 
-vi.mock('@/features/capture/ai-switch', () => ({ isAiInstalled: true }))
 vi.mock('@/features/capture/shrink-picture', () => ({ shrinkPicture: vi.fn() }))
 
 beforeEach(startReceipts)
@@ -34,6 +33,7 @@ test('the same picture is not recorded twice', async () => {
   await send('lunch')
   expect(await screen.findByText('1 transaksi di foto ini sudah tercatat.')).toBeVisible()
   expect(screen.queryByRole('dialog')).toBeNull()
+  expect(invoke).not.toHaveBeenCalled()
 })
 
 test('a picture that was taken back can be recorded again', async () => {
@@ -55,13 +55,15 @@ test('several pictures end in one list and say which were not read', async () =>
   expect(invoke).toHaveBeenCalledTimes(2)
 })
 
-test('an answer that never comes says so and records nothing', async () => {
+test('an answer that never comes says so, records nothing, and can be tried again', async () => {
   invoke.mockResolvedValue({ data: null, error: new Error('timeout') })
-  await send('lunch')
-  expect(
-    await screen.findByText(/^1 foto belum terbaca\. Pilih lagi fotonya\. AI-nya/),
-  ).toBeVisible()
+  const user = await send('lunch')
+  expect(await screen.findByText(/^1 foto belum terbaca\. Claude lagi/)).toBeVisible()
   expect(recordedMoney()).toEqual([])
+  answerWith(lunch)
+  await user.click(screen.getByRole('button', { name: 'Coba lagi' }))
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Rp48.500')
+  expect(screen.queryByText(/belum terbaca/)).toBeNull()
 })
 
 test('a list that is closed waits on the phone', async () => {

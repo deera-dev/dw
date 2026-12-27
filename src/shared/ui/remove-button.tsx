@@ -3,12 +3,18 @@ import { messages } from '@/shared/messages'
 import { Button } from './button'
 
 type RemoveButtonProps = {
+  label?: string
   question: string
   busy: boolean
   onRemove: () => void
 }
 
-export function RemoveButton({ question, busy, onRemove }: RemoveButtonProps) {
+export function RemoveButton({
+  label = messages.actions.remove,
+  question,
+  busy,
+  onRemove,
+}: RemoveButtonProps) {
   const [asking, setAsking] = useState(false)
 
   if (!asking) {
@@ -18,7 +24,7 @@ export function RemoveButton({ question, busy, onRemove }: RemoveButtonProps) {
         onClick={() => setAsking(true)}
         className="press min-h-11 self-center rounded-full px-6 font-bold text-danger"
       >
-        {messages.actions.remove}
+        {label}
       </button>
     )
   }

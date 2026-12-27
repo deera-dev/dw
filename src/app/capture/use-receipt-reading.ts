@@ -1,12 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { type AiFailure, askAboutReceipt } from '@/features/capture/ask-ai'
+import { askAboutReceipt } from '@/features/capture/ask-about-receipt'
 import { checkReceipt } from '@/features/capture/check-receipt'
-import {
-  LONGEST_NAME,
-  MOST_ACCOUNTS,
-  MOST_CATEGORIES,
-  type ReceiptRequest,
-} from '@/features/capture/note-answer'
+import type { ReceiptDetails } from '@/features/capture/receipt-prompt'
 import { fetchKnownReceipts } from '@/features/capture/record-money'
 import { shrinkPicture } from '@/features/capture/shrink-picture'
 import { fetchTransfers } from '@/features/finance/api'
@@ -15,6 +10,7 @@ import {
   NOT_CHOSEN,
   useCategorySuggestions,
 } from '@/features/finance/use-category-suggestions'
+import type { AiFailure } from '@/lib/ask-claude'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { queryKeys } from '@/shared/query-keys'
@@ -25,10 +21,13 @@ import { orElse, useNoteLines } from './use-note-lines'
 
 const MOST_PICTURES = 10
 const AT_ONCE = 3
+const LONGEST_NAME = 60
+const MOST_CATEGORIES = 40
 
 const text = messages.capture.receipts
 
 type Outcome = {
+  file: File
   failure: AiFailure | null
   isClosed: boolean
   isEmpty: boolean
@@ -36,7 +35,7 @@ type Outcome = {
   unfinished: number
 }
 
-const NOTHING: Outcome = {
+const NOTHING: Omit<Outcome, 'file'> = {
   failure: null,
   isClosed: false,
   isEmpty: false,
@@ -65,13 +64,12 @@ function describeOutcomes(outcomes: Outcome[], tooMany: boolean): string | null 
   return said.join(' ') || null
 }
 
-function toRequest(books: ReceiptBooks, now: Date): Omit<ReceiptRequest, 'picture'> {
+function toDetails(books: ReceiptBooks, now: Date): ReceiptDetails {
   const isShort = (name: string) => name.trim() !== '' && name.length <= LONGEST_NAME
   return {
     today: toDateKey(now),
     accounts: books.accounts
       .filter(({ name }) => isShort(name))
-      .slice(0, MOST_ACCOUNTS)
       .map(({ name, type }) => ({ name, isCash: type === 'cash' })),
     categories: {
       out: books.categories.out.filter(isShort).slice(0, MOST_CATEGORIES),
@@ -109,17 +107,20 @@ export function useReceiptReading() {
     }
   }
 
-  async function readOne(file: File, books: ReceiptBooks, now: Date): Promise<Outcome> {
+  async function readOne(
+    file: File,
+    books: ReceiptBooks,
+    now: Date,
+  ): Promise<Omit<Outcome, 'file'>> {
     const picture = await shrinkPicture(file).catch(() => null)
     if (!picture) return { ...NOTHING, isClosed: true }
-    const [answer, known] = await Promise.all([
-      askAboutReceipt({ ...toRequest(books, now), picture: picture.data }).catch(
-        () => AWAY,
-      ),
-      fetchKnownReceipts(picture.id).catch(() => null),
-    ])
+    const { lines: waiting } = useReceiptStore.getState()
+    if (waiting.some(({ receipt }) => receipt?.picture === picture.id)) return NOTHING
+    const known = await fetchKnownReceipts(picture.id)
+    const recorded = known.filter(({ isUndone }) => !isUndone).length
+    if (recorded > 0) return { ...NOTHING, repeated: recorded }
+    const answer = await askAboutReceipt(picture.data, toDetails(books, now))
     if ('problem' in answer) return { ...NOTHING, failure: answer }
-    if (!known) return { ...NOTHING, failure: AWAY }
     const { readings, unfinished } = checkReceipt(answer, now, text.one)
     const { lines, repeated } = toReceiptLines(books, picture.id, readings, known)
     if (lines.length > 0) addReceiptLines(lines, picture)
@@ -136,22 +137,27 @@ export function useReceiptReading() {
       useReceiptStore.setState({
         progress: { done: outcomes.length, total: files.length },
       })
-    useReceiptStore.setState({ report: null })
+    useReceiptStore.setState(({ unread }) => ({
+      report: null,
+      unread: unread.filter((file) => !files.includes(file)),
+    }))
     showProgress()
     const now = new Date()
     const books = await loadReceiptBooks()
     async function work() {
       for (let file = waiting.shift(); file; file = waiting.shift()) {
-        const failed = (): Outcome => ({ ...NOTHING, failure: AWAY })
-        outcomes.push(await readOne(file, books, now).catch(failed))
+        const failed = () => ({ ...NOTHING, failure: AWAY })
+        outcomes.push({ ...(await readOne(file, books, now).catch(failed)), file })
         showProgress()
       }
     }
     await Promise.all(Array.from({ length: AT_ONCE }, work))
-    useReceiptStore.setState({
+    const failed = outcomes.flatMap(({ failure, file }) => (failure ? file : []))
+    useReceiptStore.setState(({ unread }) => ({
       progress: null,
       report: describeOutcomes(outcomes, chosen.length > files.length),
-    })
+      unread: [...unread, ...failed],
+    }))
   }
 
   return { read }

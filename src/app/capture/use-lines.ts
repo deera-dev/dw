@@ -12,7 +12,6 @@ const text = messages.capture
 function describeKept(lines: NoteLine[]): string {
   const [only] = lines
   if (!only || lines.length > 1) return text.savedMany(lines.length)
-  if (only.entry.kind === 'note') return text.savedAsNote
   const { kind, title, value } = describeLine(only.entry, {
     today: toDateKey(new Date()),
     accountName: undefined,
@@ -21,7 +20,7 @@ function describeKept(lines: NoteLine[]): string {
   return text.savedOne(kind, value || title)
 }
 
-function describeSaved(lines: NoteLine[], reason: string | null): string {
+function describeSaved(lines: NoteLine[]): string {
   const merged = lines.filter(({ record }) => record?.status === 'merged')
   const asked = lines.filter(({ record }) => record?.status === 'needs_review')
   const kept = lines.filter((line) => !merged.includes(line) && !asked.includes(line))
@@ -29,7 +28,6 @@ function describeSaved(lines: NoteLine[], reason: string | null): string {
     kept.length > 0 ? describeKept(kept) : null,
     merged.length > 0 ? text.alreadyRecorded(merged.length) : null,
     asked.length > 0 ? text.askedInMoney(asked.length) : null,
-    reason,
   ]
     .filter(Boolean)
     .join(' ')
@@ -56,17 +54,13 @@ export function useLines({ review, lines, setLines, onSaved, onUndone }: LinesSe
     setProblem(null)
   }
 
-  async function save(
-    checked: NoteLine[],
-    reason: string | null = null,
-    before: NoteLine[] = [],
-  ) {
+  async function save(checked: NoteLine[], before: NoteLine[] = []) {
     const result = await saving.save(checked)
     const all = [...before, ...result.saved]
     setSaved(all)
     setLines(result.left)
     setProblem(result.problem)
-    setNotice(all.length > 0 ? describeSaved(all, reason) : null)
+    setNotice(all.length > 0 ? describeSaved(all) : null)
     if (result.problem) return false
     onSaved()
     return true
@@ -76,14 +70,14 @@ export function useLines({ review, lines, setLines, onSaved, onUndone }: LinesSe
     const now = new Date()
     const missing = lines.map((line) => findLineProblem(line, now)).find(Boolean)
     if (missing) return setProblem(missing)
-    if (await save(lines, null, saved)) close()
+    if (await save(lines, saved)) close()
   }
 
   async function undo() {
     const result = await saving.undo(saved)
     setSaved(result.left)
     setProblem(result.problem)
-    setNotice(result.problem ? describeSaved(result.left, null) : text.undone)
+    setNotice(result.problem ? describeSaved(result.left) : text.undone)
     if (!result.problem) onUndone()
   }
 

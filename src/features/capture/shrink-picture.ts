@@ -1,6 +1,6 @@
 const LONGEST_EDGE = 2576
 const PATCH = 28
-const MOST_PATCHES = 4784
+const MOST_PATCHES = 2400
 const QUALITY = 0.88
 const NAME_BYTES = 12
 

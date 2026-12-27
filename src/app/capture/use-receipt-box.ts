@@ -6,7 +6,7 @@ import { useReceiptReading } from './use-receipt-reading'
 const noop = () => undefined
 
 export function useReceiptBox() {
-  const { lines, pictures, progress, report } = useReceiptStore()
+  const { lines, pictures, progress, report, unread } = useReceiptStore()
   const { read } = useReceiptReading()
   const isHere = useRef(true)
   const box = useLines({
@@ -31,5 +31,7 @@ export function useReceiptBox() {
     if (isHere.current && useReceiptStore.getState().lines.length > 0) box.openReview()
   }
 
-  return { ...box, pictures, progress, report, submit }
+  const retry = unread.length > 0 ? () => submit(unread) : null
+
+  return { ...box, pictures, progress, report, submit, retry }
 }

@@ -8,4 +8,4 @@
 
 **Penyedianya Claude langsung.** Denny: "full claude aja deh". Bukan lewat fal.ai. Akun, saldo, dan kuncinya dibuat Denny sendiri. Kuncinya hanya disimpan di server.
 
-**Tabel `notes` dan `note_ai_usage`** dipasang 27 Desember 2026. Denny: "Boleh, tambahin". Fungsi AI-nya menyusul.
+**Tabel `notes` dan `note_ai_usage`** dipasang 27 Desember 2026. Denny: "Boleh, tambahin". Fungsinya menyusul.

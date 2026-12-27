@@ -9,7 +9,7 @@ export type Note = Tables<'notes'>
 
 const NOTE_KEYS = [queryKeys.notes]
 
-function fetchOpenNotes() {
+export function fetchOpenNotes() {
   return unwrap(
     supabase
       .from('notes')

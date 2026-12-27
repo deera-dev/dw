@@ -49,7 +49,7 @@ beforeEach(() => {
 async function write(note: string) {
   const { user } = renderApp()
   await screen.findByRole('region', { name: 'Denny' })
-  await user.type(screen.getByLabelText('Catat apa aja'), `${note}{Enter}`)
+  await user.type(screen.getByLabelText('Tanya atau catat'), `${note}{Enter}`)
   return user
 }
 
@@ -77,7 +77,7 @@ const savedTables = () => recordedWrites.map(({ table, action }) => `${table} ${
 test('water is saved at once and can be taken back', async () => {
   const user = await write('minum 2 gelas')
   expect(await screen.findByText('Tersimpan: Minum, 2 gelas')).toBeVisible()
-  expect(screen.getByLabelText('Catat apa aja')).toHaveValue('')
+  expect(screen.getByLabelText('Tanya atau catat')).toHaveValue('')
   expect(recordedWrites[0]).toMatchObject({
     table: 'water_logs',
     value: { created_by: 'first', amount_glasses: 2 },
@@ -111,7 +111,7 @@ test('closing the sheet saves nothing and keeps the note', async () => {
   const user = await write('bensin 100 ribu')
   await user.click(await screen.findByRole('button', { name: 'Tutup' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  expect(screen.getByLabelText('Catat apa aja')).toHaveValue('bensin 100 ribu')
+  expect(screen.getByLabelText('Tanya atau catat')).toHaveValue('bensin 100 ribu')
   expect(recordedWrites).toEqual([])
 })
 
@@ -120,7 +120,7 @@ test('a note that is not saved yet is kept on the phone', async () => {
   await user.click(await screen.findByRole('button', { name: 'Tutup' }))
   cleanup()
   renderApp()
-  expect(await screen.findByLabelText('Catat apa aja')).toHaveValue('bensin 100 ribu')
+  expect(await screen.findByLabelText('Tanya atau catat')).toHaveValue('bensin 100 ribu')
 })
 
 test('a retry after a lost connection saves only what is left', async () => {
@@ -139,14 +139,4 @@ test('a line the server already has counts as saved', async () => {
   refuseNextWrite('water_logs', '23505', 'Key (id)=(sample) already exists.')
   await write('minum 2 gelas')
   expect(await screen.findByText('Tersimpan: Minum, 2 gelas')).toBeVisible()
-})
-
-test('a note that is not clear is kept as it is, without asking the AI', async () => {
-  await write('tadi ketemu teman lama')
-  expect(await screen.findByText('Disimpan di Catatan.')).toBeVisible()
-  expect(recordedWrites[0]).toMatchObject({
-    table: 'notes',
-    value: { body: 'tadi ketemu teman lama' },
-  })
-  expect(screen.queryByLabelText('Foto')).toBeNull()
 })

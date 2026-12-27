@@ -60,7 +60,7 @@ test('asks with the usual category filled in and shows the answer', async () => 
 test('a wish typed in the note box goes straight to the answer', async () => {
   const { user } = show('/')
   await user.type(
-    await screen.findByLabelText('Catat apa aja'),
+    await screen.findByLabelText('Tanya atau catat'),
     'mau beli kopi 480 ribu{Enter}',
   )
   expect(await screen.findByRole('heading', { name: 'Kopi' })).toBeVisible()

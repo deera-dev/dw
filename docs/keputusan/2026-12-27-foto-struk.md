@@ -2,7 +2,7 @@
 
 **Permintaan Denny:** "saya cuma input screenshot atau foto dari struk transaksi, nanti otomatis masuk".
 
-**Modelnya Claude Sonnet 5.6 untuk foto.** Denny: "jangan model hemat kalau sering salah". Tulisan tetap dibaca Haiku 5.5. Keduanya bisa diganti dari Supabase tanpa memasang ulang.
+**Modelnya Claude Sonnet 5.6 untuk foto.** Denny: "jangan model hemat kalau sering salah". Tulisan dan obrolan memakai model yang sama. Bisa diganti dari Supabase tanpa memasang ulang.
 
 **Jumlahnya selalu ditunjukkan sebelum disimpan.** Salah satu angka saja sudah merusak saldo dan rencana. Fotonya tampil di sebelah angkanya, jadi mengeceknya sekali lihat.
 
@@ -10,6 +10,6 @@
 
 **Fotonya tidak disimpan.** Yang dibutuhkan hanya catatannya, dan struk sering memuat nama dan nomor rekening. Anthropic menghapus isi permintaan API paling lama 30 hari dan tidak memakainya untuk melatih model.
 
-**Perkiraan biaya:** satu foto paling besar 4.784 token gambar, sekitar $0,02. Sepuluh foto sehari sekitar $7 sebulan. Ini hitungan, belum diukur.
+**Perkiraan biaya:** satu foto paling besar 2.400 token gambar, sekitar $0,015. Lima foto sehari sekitar $2,25 sebulan. Ini hitungan, belum diukur.
 
 **Membagikan dari aplikasi lain.** Di Android, aplikasi web yang dipasang bisa muncul di menu Bagikan. Di iPhone belum bisa (Safari sampai 27.3), jadi pilih fotonya dari tombol **Foto**.
