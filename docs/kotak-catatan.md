@@ -25,7 +25,7 @@ Denny, 27 Desember 2026: "berasa mahal banget ya".
 ## Joji dan Jejen
 Dua kucing Denny dan Wulan. Joji menjawab soal uang: pendek, agak cuek, kadang "Hsss." kalau ada pos yang lebih, lalu mengalah. Jejen menjawab soal harian: ramai dan tidak pernah marah. Dua-duanya tidak menyalahkan siapa pun. Suasana hatinya (`mood`) sudah ikut di setiap jawaban. Gambarnya mengikuti suasana hati itu: kepala kecil di sebelah nama, dan badan utuh saat obrolannya masih kosong.
 
-Gambarnya di `public/cats`, dipasang lewat `src/shared/cats/cat.tsx`: satu file per suasana hati, kepala dan badan utuh. Geraknya ada di dalam file SVG dan berhenti untuk HP yang meminta gerakan dikurangi. Joji tidak punya gambar senang bermain, Jejen tidak punya gambar marah.
+Gambarnya di `public/cats`, dipasang lewat `src/shared/cats/cat.tsx`: satu file per suasana hati, kepala dan badan utuh. Geraknya ada di dalam file SVG. HP yang meminta gerakan dikurangi mendapat file yang sama dengan akhiran `#still`, yang diam. Joji tidak punya gambar senang bermain, Jejen tidak punya gambar marah.
 
 Tugas dan sifatnya ditulis di satu tempat, `CHAT_INSTRUCTIONS` di `prompt.ts`.
 

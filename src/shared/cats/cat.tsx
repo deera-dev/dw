@@ -15,14 +15,18 @@ type CatProps = {
 
 export function Cat({ who, mood, pose, alt, className }: CatProps) {
   const [width, height] = SIZES[who][pose]
-  const drawing = `${who}-${moodFor(who, mood)}`
+  const mark = `${who}-${moodFor(who, mood)}`
+  const drawing = `/cats/${pose === 'head' ? `${mark}-head` : mark}.svg`
   return (
-    <img
-      src={`/cats/${pose === 'head' ? `${drawing}-head` : drawing}.svg`}
-      alt={alt}
-      width={width}
-      height={height}
-      className={`shrink-0 object-contain ${className}`}
-    />
+    <picture className="contents">
+      <source media="(prefers-reduced-motion: reduce)" srcSet={`${drawing}#still`} />
+      <img
+        src={drawing}
+        alt={alt}
+        width={width}
+        height={height}
+        className={`shrink-0 object-contain ${className}`}
+      />
+    </picture>
   )
 }
