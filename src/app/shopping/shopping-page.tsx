@@ -7,13 +7,12 @@ import { usualCategory } from '@/features/finance/usual-category'
 import { CheaperMenu } from '@/features/meals/shopping/cheaper-menu'
 import { estimateList, priceOf } from '@/features/meals/shopping/estimate'
 import { JustBought } from '@/features/meals/shopping/just-bought'
-import { MenuIngredients } from '@/features/meals/shopping/menu-ingredients'
 import {
   useClearShopping,
   useItemPrices,
   useShopping,
-  useShoppingActions,
 } from '@/features/meals/shopping/use-shopping'
+import { useShoppingActions } from '@/features/meals/shopping/use-shopping-actions'
 import { Checklist } from '@/shared/checklist/checklist'
 import { describeError } from '@/shared/describe-error'
 import { formatNumber, formatRupiah } from '@/shared/format'
@@ -40,17 +39,28 @@ export function ShoppingPage() {
   const estimate = estimateList(items?.map(({ title }) => title) ?? [], prices)
   const room = useRoom(category)
   const isTooMuch = room !== null && estimate.total > room
-  const bought = items?.filter((item) => item.is_done).map(({ id }) => id) ?? []
+  const basket = items?.filter((item) => item.is_done) ?? []
+  const paid = estimateList(
+    basket.map(({ title }) => title),
+    prices,
+  )
+  const basketPrice = paid.priced === basket.length ? paid.total : 0
 
-  function describePrice({ title }: { title: string }) {
+  function describePrice({ id, title }: { id: string; title: string }) {
     const price = priceOf(title, prices)
-    return price === null ? null : text.about(formatNumber(price))
+    const isFromMenu = items?.some((item) => item.id === id && item.isFromMenu)
+    return (
+      [
+        ...(isFromMenu ? [text.fromMenu] : []),
+        ...(price === null ? [] : [text.about(formatNumber(price))]),
+      ].join(', ') || null
+    )
   }
 
   function finish(message: string) {
     setSaved(message)
     setPurchaseId(crypto.randomUUID())
-    clear.mutate(bought)
+    clear.mutate(basket.map(({ id }) => id))
   }
 
   function startFinishing() {
@@ -60,7 +70,6 @@ export function ShoppingPage() {
 
   return (
     <>
-      <MenuIngredients />
       {isError ? (
         <div className="px-gutter pt-4">
           <LoadError />
@@ -98,16 +107,27 @@ export function ShoppingPage() {
           }
           success={saved}
         />
-        {bought.length > 0 ? (
+        {basket.length > 0 ? (
           <Button onClick={startFinishing}>{text.finish}</Button>
         ) : null}
       </div>
       {isTooMuch ? <CheaperMenu /> : null}
       <JustBought />
       <Sheet title={text.finish} open={overlay === FINISH} onClose={close}>
+        <p className="pb-3 text-muted">{text.alreadyRecorded}</p>
+        <button
+          type="button"
+          onClick={() => {
+            finish(text.takenOff)
+            close()
+          }}
+          className="pill mb-5 w-full"
+        >
+          {text.onlyTakeOff}
+        </button>
         <BuyForm
           key={purchaseId}
-          wish={{ name: text.name, price: 0, category }}
+          wish={{ name: text.name, price: basketPrice, category }}
           purchaseId={purchaseId}
           onBought={finish}
           onClose={close}

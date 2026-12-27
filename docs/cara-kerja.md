@@ -96,11 +96,16 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
 
+## Menu
+- "Saran menu" mengisi tujuh hari ke depan yang masih kosong, dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan. Waktu makannya ikut yang biasa diisi.
+- Sarannya baru jadi menu setelah "Pakai menu ini" ditekan. Butuh paling sedikit tiga pilihan masakan.
+
 ## Daftar belanja
-- Bahan diambil dari resep yang ada di menu hari ini sampai lusa. Satu baris satu bahan. Kalau resepnya cuma satu baris, dipisah di koma.
-- Yang sudah ada di daftar, atau baru dibeli tiga hari terakhir, tidak ditawarkan lagi.
-- "Belanja selesai" mencatat satu pengeluaran lewat `record_purchase`, lalu yang dicentang hilang dari daftar. Yang belum dibeli tetap ada.
-- Isinya tidak dihapus, cuma diberi `cleared_at`. Tiga hari terakhir tampil di "Baru dibeli" dan bisa dibalikin.
+- Bahan dari resep di menu yang belum lewat, sampai lusa, langsung tampil di daftar dengan tulisan "Dari menu". Bahan itu dihitung di HP (`composeList`), baru disimpan setelah dicentang atau diubah. Jadi kalau menunya ganti, daftarnya ikut ganti.
+- "Ayam 1 ekor" dan "Ayam 2 kg" dianggap barang yang sama (`thingOf`).
+- Yang baru dibeli tiga hari terakhir dianggap masih ada di rumah, bumbu dan minyak 30 hari. Menghapus bahan dari menu artinya barangnya masih ada.
+- "Belanja selesai" mengisi jumlahnya kalau semua yang dicentang ada harganya, lalu mencatat satu pengeluaran lewat `record_purchase`. Kalau struk atau email bank sudah mencatatnya, "Coret dari daftar aja" cuma mengosongkan yang dicentang.
+- Yang selesai dibeli tidak dihapus, cuma diberi `cleared_at`. Tiga hari terakhir tampil di "Baru dibeli" dan bisa dibalikin.
 - Harga diambil dari foto struk, lewat `record_receipt_items`. Yang ada di daftar sekalian ditandai sudah dibeli. Struk yang dibatalkan harganya tidak dipakai. Barangnya balik ke daftar lewat `putBackBought`.
 - Yang disimpan harga satu barang, atau satu kilo buat barang timbangan. Kalau beratnya tidak ditulis di daftar, dipakai yang dibayar terakhir kali.
 - Kalau daftarnya lebih mahal dari yang bisa dipakai, DW menawarkan resep yang lebih murah buat menu yang belum lewat, paling banyak dua (`cheaper-swaps.ts`). Hematnya = bahan yang keluar dari daftar - bahan yang harus ditambah. Bahan yang sudah dicentang, sudah di rumah, atau dipakai menu lain tidak dihitung hemat.

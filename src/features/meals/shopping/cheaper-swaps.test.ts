@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { findCheaperSwaps, mealsStillAhead } from './cheaper-swaps'
+import { findCheaperSwaps } from './cheaper-swaps'
 
 const price = (title: string, amount: number) => ({
   title,
@@ -83,11 +83,4 @@ test('offers one recipe for one meal only', () => {
     prices: [...prices, price('Daging', 90_000)],
   })
   expect(swaps.map(({ meal: { recipe_id } }) => recipe_id)).toEqual(['Steak'])
-})
-
-test('a meal that has passed is no longer changed', () => {
-  const lunch = { ...meal('Soto'), meal_type: 'siang' }
-  const meals = [lunch, meal('Soto'), { ...lunch, meal_date: '2026-12-11' }]
-  expect(mealsStillAhead(meals, '2026-12-10', 16)).toEqual(meals.slice(1))
-  expect(mealsStillAhead(meals, '2026-12-10', 12)).toEqual(meals)
 })

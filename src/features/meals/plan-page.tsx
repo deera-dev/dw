@@ -10,6 +10,7 @@ import { useOverlay } from '@/shared/use-overlay'
 import { MealForm } from './meal-form'
 import { MEAL_TYPES } from './meal-types'
 import { useMealPlans } from './use-meals'
+import { WeekDraftPanel } from './week-draft-panel'
 import { WeekStrip } from './week-strip'
 
 export function PlanPage() {
@@ -59,6 +60,7 @@ export function PlanPage() {
           ))}
         </ul>
       ) : null}
+      <WeekDraftPanel />
       {openType ? (
         <Sheet
           open
