@@ -23,7 +23,7 @@ export function CategoryField({ value, suggestions, onChange }: CategoryFieldPro
             type="button"
             aria-pressed={category === value}
             onClick={() => onChange(category)}
-            className="press min-h-11 rounded-control bg-raised px-4 font-medium aria-pressed:bg-action aria-pressed:font-bold aria-pressed:text-on-action"
+            className="press min-h-11 rounded-full bg-raised px-4 font-medium aria-pressed:bg-action aria-pressed:font-bold aria-pressed:text-on-action"
           >
             {category}
           </button>

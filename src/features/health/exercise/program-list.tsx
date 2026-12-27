@@ -66,11 +66,11 @@ export function ProgramList({
           }
         />
       </div>
-      <ul className="divide-y divide-line">
+      <ul className="flex flex-col gap-3 px-gutter pt-4">
         {items.map((item) => {
           const isDone = doneToday.some(({ activity }) => activity === item.activity)
           return (
-            <li key={item.activity}>
+            <li key={item.activity} className="overflow-hidden rounded-panel bg-card">
               <MovePictures name={item.activity} ids={item.pictures} isDone={isDone} />
               <CheckLine
                 crossOut

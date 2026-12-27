@@ -8,7 +8,7 @@ export function LoadError() {
       <p>{messages.errors.notLoaded}</p>
       <button
         type="button"
-        className="press min-h-11 shrink-0 rounded-control bg-raised px-4 font-bold"
+        className="pill"
         onClick={() => queryClient.refetchQueries({ type: 'active' })}
       >
         {messages.actions.retry}

@@ -14,7 +14,7 @@ export function LogSheet({ name, title, entries }: LogSheetProps) {
   const today = toDateKey(new Date())
   return (
     <Sheet title={title} open={overlay === name} onClose={close}>
-      <ul className="-mx-gutter divide-y divide-line">
+      <ul className="-mx-gutter">
         {entries.map(({ id, time, label }) => (
           <ListRow
             key={id}

@@ -5,19 +5,24 @@ type FieldProps = ComponentProps<'input'> & { label: string; error?: string | nu
 export function Field({ label, error, className = '', ...rest }: FieldProps) {
   const id = useId()
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="font-medium text-muted">
-        {label}
-      </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className="min-h-13 w-full rounded-control bg-raised px-4 text-ink"
-        {...rest}
-      />
+    <div className={className}>
+      <div className="relative">
+        <label
+          htmlFor={id}
+          className="pointer-events-none absolute inset-x-4 top-2.5 truncate text-muted text-sm"
+        >
+          {label}
+        </label>
+        <input
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="min-h-16 w-full rounded-control bg-raised px-4 pt-7 pb-2 font-medium text-ink text-lg"
+          {...rest}
+        />
+      </div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className="text-danger">
+        <p id={`${id}-error`} role="alert" className="px-4 pt-1.5 text-danger">
           {error}
         </p>
       ) : null}

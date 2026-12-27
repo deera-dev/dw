@@ -10,9 +10,10 @@ import { queryKeys } from '@/shared/query-keys'
 import { BackTitle } from '@/shared/ui/back-title'
 import { ListRow } from '@/shared/ui/list-row'
 import { LoadError } from '@/shared/ui/load-error'
+import { LoadingRows } from '@/shared/ui/loading-rows'
 import { useListSearch } from '@/shared/ui/use-list-search'
 import { usePeople } from '@/shared/use-people'
-import { describeActivity } from './describe-activity'
+import { ACTIVITY_KINDS, describeActivity } from './describe-activity'
 
 const SHOWN_ENTRIES = 200
 
@@ -26,9 +27,32 @@ function fetchActivities() {
   )
 }
 
-function searchText(entry: Tables<'activity_log'>): string {
+type Entry = Tables<'activity_log'>
+
+function searchText(entry: Entry): string {
   const { title, detail } = describeActivity(entry)
   return `${title} ${detail}`
+}
+
+const SORTS = [
+  {
+    value: 'newest',
+    label: messages.list.newest,
+    compare: (a: Entry, b: Entry) => b.created_at.localeCompare(a.created_at),
+  },
+  {
+    value: 'oldest',
+    label: messages.list.oldest,
+    compare: (a: Entry, b: Entry) => a.created_at.localeCompare(b.created_at),
+  },
+]
+
+const KIND = {
+  id: 'kind',
+  label: messages.list.kind,
+  options: ACTIVITY_KINDS,
+  test: ({ table_name: table }: Entry, value: string) =>
+    ACTIVITY_KINDS.some((kind) => kind.value === value && kind.tables.includes(table)),
 }
 
 export function HistoryPage() {
@@ -37,7 +61,22 @@ export function HistoryPage() {
     queryKey: queryKeys.activityLog,
     queryFn: fetchActivities,
   })
-  const { field, found } = useListSearch(entries, messages.history.search, searchText)
+  const { field, found } = useListSearch(entries, {
+    id: 'history',
+    label: messages.history.search,
+    textOf: searchText,
+    sorts: SORTS,
+    filters: [
+      {
+        id: 'person',
+        label: messages.list.person,
+        options: people.map(({ id, name }) => ({ value: id, label: name })),
+        test: (entry, person) =>
+          entry.actor === person && !describeActivity(entry).isShared,
+      },
+      KIND,
+    ],
+  })
   const today = toDateKey(new Date())
   const days = groupByDay(found ?? [], (entry) => toDateKey(new Date(entry.created_at)))
 
@@ -51,9 +90,10 @@ export function HistoryPage() {
           <p className="pt-3 text-muted">{messages.history.nothing}</p>
         ) : null}
       </div>
+      {entries || isError ? null : <LoadingRows />}
       {days.map(({ date: day, items }) => (
         <section key={day}>
-          <h2 className="px-gutter pt-5 pb-1 font-bold text-muted">
+          <h2 className="px-gutter pt-6 pb-2 font-bold text-muted">
             {formatDay(day, today)}
           </h2>
           <ul>

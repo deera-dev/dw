@@ -13,13 +13,17 @@ export function RemoveButton({ question, busy, onRemove }: RemoveButtonProps) {
 
   if (!asking) {
     return (
-      <Button quiet onClick={() => setAsking(true)}>
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="press min-h-11 self-center rounded-full px-6 font-bold text-danger"
+      >
         {messages.actions.remove}
-      </Button>
+      </button>
     )
   }
   return (
-    <div className="flex flex-col gap-2 border-line border-t pt-4">
+    <div className="flex flex-col gap-3 rounded-panel bg-surface p-4">
       <p role="alert" className="font-bold">
         {question}
       </p>

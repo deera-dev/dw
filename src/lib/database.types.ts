@@ -145,6 +145,27 @@ export type Database = {
           },
         ]
       }
+      assistant_settings: {
+        Row: {
+          agreement_above: number | null
+          exempt_categories: string[]
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          agreement_above?: number | null
+          exempt_categories?: string[]
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          agreement_above?: number | null
+          exempt_categories?: string[]
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       blood_pressure_logs: {
         Row: {
           created_by: string
@@ -809,6 +830,103 @@ export type Database = {
         }
         Relationships: []
       }
+      purchases: {
+        Row: {
+          answered_by: string | null
+          asked_by: string
+          category: string
+          cover_amount: number
+          cover_from: string | null
+          cover_month: string | null
+          cover_to: string | null
+          created_at: string
+          entry_id: string | null
+          id: string
+          name: string
+          price: number
+          ready_on: string | null
+          reminder_id: string | null
+          status: string
+        }
+        Insert: {
+          answered_by?: string | null
+          asked_by?: string
+          category: string
+          cover_amount?: number
+          cover_from?: string | null
+          cover_month?: string | null
+          cover_to?: string | null
+          created_at?: string
+          entry_id?: string | null
+          id?: string
+          name: string
+          price: number
+          ready_on?: string | null
+          reminder_id?: string | null
+          status: string
+        }
+        Update: {
+          answered_by?: string | null
+          asked_by?: string
+          category?: string
+          cover_amount?: number
+          cover_from?: string | null
+          cover_month?: string | null
+          cover_to?: string | null
+          created_at?: string
+          entry_id?: string | null
+          id?: string
+          name?: string
+          price?: number
+          ready_on?: string | null
+          reminder_id?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'purchases_answered_by_fkey'
+            columns: ['answered_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'purchases_asked_by_fkey'
+            columns: ['asked_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'purchases_cover_from_fkey'
+            columns: ['cover_from']
+            isOneToOne: false
+            referencedRelation: 'pockets'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'purchases_cover_to_fkey'
+            columns: ['cover_to']
+            isOneToOne: false
+            referencedRelation: 'pockets'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'purchases_entry_id_fkey'
+            columns: ['entry_id']
+            isOneToOne: false
+            referencedRelation: 'money_entries'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'purchases_reminder_id_fkey'
+            columns: ['reminder_id']
+            isOneToOne: false
+            referencedRelation: 'reminders'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       push_subscriptions: {
         Row: {
           auth: string
@@ -1323,8 +1441,16 @@ export type Database = {
       }
     }
     Functions: {
+      answer_purchase: {
+        Args: { p_agreed: boolean; p_id: string }
+        Returns: undefined
+      }
       assign_category: {
         Args: { p_category: string; p_pocket_id: string }
+        Returns: undefined
+      }
+      drop_purchase: {
+        Args: { p_id: string }
         Returns: undefined
       }
       f_today_reminders: {
@@ -1355,6 +1481,10 @@ export type Database = {
         Args: { p_month?: string; p_today?: string }
         Returns: Json
       }
+      money_todo: {
+        Args: { p_today?: string }
+        Returns: Json
+      }
       move_between_pockets: {
         Args: {
           p_amount: number
@@ -1364,8 +1494,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      purchase_advice: {
+        Args: { p_category: string; p_price: number; p_today?: string }
+        Returns: Json
+      }
       record_money_entry: {
         Args: { p_entry: Json }
+        Returns: Json
+      }
+      record_purchase: {
+        Args: { p_purchase: Json; p_today?: string }
         Returns: Json
       }
       review_as_transfer: {
@@ -1412,9 +1550,23 @@ export type Database = {
         Args: { p_created_by: string }
         Returns: undefined
       }
+      undo_purchase: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       undo_money_entry: {
         Args: { p_entry_id: string }
         Returns: undefined
+      }
+      wait_for_purchase: {
+        Args: {
+          p_category: string
+          p_name: string
+          p_price: number
+          p_ready_on: string
+          p_reminder_title: string
+        }
+        Returns: string
       }
     }
     Enums: {

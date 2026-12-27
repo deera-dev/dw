@@ -21,7 +21,7 @@ function PersonPanel({
 }) {
   return (
     <label
-      className={`press flex flex-1 cursor-pointer items-end p-gutter font-extrabold text-title has-focus-visible:outline-3 has-focus-visible:outline-ink has-focus-visible:-outline-offset-6 ${
+      className={`press flex flex-1 cursor-pointer items-end rounded-panel p-gutter font-extrabold text-title has-focus-visible:outline-3 has-focus-visible:outline-ink has-focus-visible:-outline-offset-6 ${
         chosen ? personFill[person] : `${personBase[person]} text-muted`
       }`}
     >
@@ -69,7 +69,7 @@ export function LoginPage() {
       <form onSubmit={submit} noValidate>
         <fieldset>
           <legend className="sr-only">{messages.login.who}</legend>
-          <div className="flex h-[38dvh] min-h-48 pt-[env(safe-area-inset-top)]">
+          <div className="flex h-[42dvh] min-h-52 gap-3 px-gutter pt-[calc(1.25rem+env(safe-area-inset-top))]">
             {PEOPLE.map((key) => (
               <PersonPanel
                 key={key}

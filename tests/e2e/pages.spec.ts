@@ -18,6 +18,7 @@ const pages = [
   { name: 'money', path: '/money', content: 'Pasar dan sabun cuci' },
   { name: 'plan', path: '/money/plan', content: 'Sewa rumah' },
   { name: 'pocket', path: '/money/plan/food', content: 'Pasar dan sabun cuci' },
+  { name: 'ask', path: '/money/ask', content: 'Mau beli apa?' },
   { name: 'review', path: '/money/review', content: 'Toko Sinar' },
   { name: 'summary', path: '/money/summary', content: 'Paling banyak' },
   { name: 'accounts', path: '/money/accounts', content: 'Dompet' },
@@ -38,6 +39,7 @@ const pages = [
   { name: 'history', path: '/history', content: 'Menambah resep' },
   { name: 'settings', path: '/settings', content: 'Kabar pengingat' },
   { name: 'menu', path: '/menu', content: 'Keluar' },
+  { name: 'search', path: '/search?q=bayar', content: 'Bayar internet' },
 ]
 
 for (const { name, path, content } of pages) {
@@ -54,6 +56,8 @@ const sheets = [
   { name: 'account-form', path: '/money/accounts', button: 'Tambah akun' },
   { name: 'divide-form', path: '/money/plan', button: 'Bagi uang' },
   { name: 'pocket-form', path: '/money/plan/food', button: 'Ubah pos' },
+  { name: 'pay-form', path: '/money/plan', button: 'Sudah dibayar' },
+  { name: 'limits-form', path: '/money/plan', button: /Batas setuju berdua/ },
   { name: 'cover-form', path: '/money/plan/treats', button: 'Tutup kelebihan' },
   { name: 'assign-form', path: '/money/plan', button: /Listrik/ },
   { name: 'transfer-form', path: '/money', button: /Pindah uang/ },
@@ -85,7 +89,7 @@ test('the back button closes the form first, then the page', async ({
   page,
 }, testInfo) => {
   await signIn(page)
-  await page.getByRole('link', { name: 'Uang' }).click()
+  await page.getByRole('link', { name: 'Uang', exact: true }).click()
   await page.getByRole('button', { name: 'Catat transaksi' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByLabel('Jumlah').fill('25000')
@@ -96,6 +100,43 @@ test('the back button closes the form first, then the page', async ({
   await expect(page.getByRole('heading', { name: 'Uang' })).toBeVisible()
   await page.goBack()
   await expect(page.getByText('Sisa uang')).toBeVisible()
+})
+
+test('one search finds a record from any page', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Kalender' }).click()
+  await page.getByRole('link', { name: 'Cari' }).click()
+  await page.getByLabel('Cari apa aja').fill('tempe')
+  await page.getByRole('button', { name: /Tempe goreng/ }).click()
+  await expect(page.getByRole('heading', { name: 'Tempe goreng' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByLabel('Cari apa aja')).toHaveValue('tempe')
+})
+
+test('the main button stays above the tabs', async ({ page }) => {
+  await signIn(page)
+  for (const [path, name] of [
+    ['/money', 'Catat transaksi'],
+    ['/calendar', 'Tambah pengingat'],
+    ['/', 'Catat'],
+  ] as const) {
+    await page.goto(path)
+    const button = await page.getByRole('button', { name, exact: true }).boundingBox()
+    const tabs = await page.getByRole('link', { name: 'Kalender' }).boundingBox()
+    expect(button && tabs && button.y + button.height).toBeLessThan(tabs?.y ?? 0)
+  }
+})
+
+test('an entry from the first page comes back to it', async ({ page }, testInfo) => {
+  await signIn(page)
+  await page.getByRole('link', { name: 'Tensi' }).click()
+  await page.getByLabel('Atas (sistol)').fill('118')
+  await page.getByLabel('Bawah (diastol)').fill('76')
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Catat lagi' })).toBeVisible()
+  await expect(page.getByText('Sisa uang')).toBeVisible()
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'saved-notice')
 })
 
 test('full stops and commas stay narrow in amounts', async ({ page }) => {

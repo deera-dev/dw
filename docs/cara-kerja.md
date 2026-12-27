@@ -15,9 +15,17 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Kalimat kesalahan dibuat di `shared/describe-error.ts`. Pesan asli dari sistem tidak pernah ditampilkan.
 
 ## Tombol kembali
+- Catat cepat di Beranda membuka halamannya langsung dengan lembarnya (`state={{ overlay }}`). Karena lembar ditutup lewat tombol kembali, setelah simpan layarnya kembali ke Beranda.
+- Catat lagi hanya muncul untuk lembar yang namanya berakhiran `-new`.
 - Lembar yang terbuka disimpan di riwayat browser lewat `useOverlay`, jadi tombol kembali Android dan geser kembali iPhone menutup lembar dulu, baru pindah halaman.
 - Nama lembar adalah id barisnya, atau `...-new` untuk yang baru. Isian selalu mulai dari baris itu, tidak terbawa dari lembar sebelumnya.
 - Pindah antar bagian Uang tidak menambah riwayat, supaya kembali tidak perlu ditekan berkali-kali.
+
+## Cari
+- Halaman `/search` mencari di data yang sudah diambil layar lain, jadi tidak ada permintaan khusus ke database. Transaksi yang dicari adalah yang tampil di halaman Transaksi.
+- Semua kata harus cocok. Kalau tidak ada yang cocok, dicari yang beda satu huruf dan ditulis bahwa itu tebakan. Angka tidak pernah ditebak.
+- Halaman atau formulir baru didaftarkan di `src/app/search/features.ts` dan kata lainnya di `messages.search.features`. Data baru di `use-records.ts`.
+- Yang dicari ikut di alamatnya, jadi tombol kembali membuka hasil yang tadi.
 
 ## Warna orang
 - Biru dan merah muda ditentukan dari akun yang masuk (`shared/people.ts`), bukan dari nama di profil, jadi tetap benar kalau namanya diganti.
@@ -60,6 +68,14 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Toko dikenali dari namanya tanpa angka. Kalau tidak ada nama toko, dari kata di catatannya.
 - Membatalkan hanya menghapus yang dibuat catatan itu. Transaksi yang diketik sendiri tidak ikut terhapus.
 - Jam dan tanggal memakai WIB.
+
+## Asisten uang
+- Jawaban "Boleh beli?" dihitung fungsi database `purchase_advice`, daftar "Yang perlu diurus" oleh `money_todo`. Aturan lengkapnya di `docs/keputusan/2026-12-27-asisten-keuangan.md`.
+- Yang bisa dipakai lebih kecil dari sisa pos, karena yang biasanya masih kepakai sampai akhir bulan dikurangi dulu.
+- Tanpa catatan sebulan penuh, jawabannya "Belum bisa jawab", bukan tebakan.
+- Membeli lewat asisten memakai `record_money_entry` juga, jadi email bank yang datang sesudahnya digabung, bukan tercatat dua kali.
+- Batas setuju berdua dijaga `record_purchase` di database. Mencatat belanja biasa tidak melewatinya, karena uangnya sudah keluar.
+- Yang menyetujui harus orang yang satunya, bukan yang bertanya.
 
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.

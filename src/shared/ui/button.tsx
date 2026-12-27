@@ -16,7 +16,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       aria-busy={busy}
-      className={`press flex min-h-13 w-full items-center justify-center gap-2 rounded-control px-5 font-bold disabled:opacity-60 ${
+      className={`press flex min-h-15 w-full items-center justify-center gap-2 rounded-full px-6 py-2 font-bold text-lg leading-tight disabled:opacity-60 ${
         quiet ? 'text-ink' : 'bg-action text-on-action'
       } ${className}`}
       {...rest}

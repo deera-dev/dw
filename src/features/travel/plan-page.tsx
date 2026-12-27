@@ -80,7 +80,7 @@ export function PlanPage() {
       ) : null}
       {plan ? (
         <>
-          <div className="px-gutter">
+          <div className="panel">
             <DetailList
               details={[
                 {
@@ -92,11 +92,7 @@ export function PlanPage() {
                 { id: 'budget', label: text.money, value: describeBudget(plan) },
               ]}
             />
-            <button
-              type="button"
-              onClick={() => open(EDIT)}
-              className="press min-h-11 rounded-control font-bold underline underline-offset-4"
-            >
+            <button type="button" onClick={() => open(EDIT)} className="pill mt-2 w-full">
               {text.editPlan}
             </button>
             <PlanStatus plan={plan} onFinish={() => open(FINISH)} />

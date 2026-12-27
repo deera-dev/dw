@@ -2,7 +2,6 @@ import { monthlySpending } from '@/features/finance/monthly-spending'
 import { useMonthlySummary } from '@/features/finance/use-finance'
 import { formatShortAmount, formatShortMonth } from '@/shared/format'
 import { messages } from '@/shared/messages'
-import { SectionTitle } from '@/shared/ui/section-title'
 
 const BAR_AREA_REM = 6
 
@@ -14,8 +13,8 @@ export function SpendingTrend() {
   const highest = Math.max(...months.map((month) => month.total), 1)
 
   return (
-    <section>
-      <SectionTitle title={messages.home.spending} />
+    <div className="pt-5">
+      <h2 className="pb-2 font-medium text-muted">{messages.home.spending}</h2>
       {months.length === 0 ? (
         <p className="text-muted">{messages.home.noSpending}</p>
       ) : (
@@ -27,7 +26,7 @@ export function SpendingTrend() {
                 <span className="text-muted">{formatShortAmount(total)}</span>
                 <span
                   aria-hidden
-                  className={`my-1 block min-h-0.5 ${isLatest ? 'bg-ink' : 'bg-line'}`}
+                  className={`my-1 block min-h-1 rounded-lg ${isLatest ? 'bg-ink' : 'bg-line'}`}
                   style={{ height: `${(total / highest) * BAR_AREA_REM}rem` }}
                 />
                 <span className={isLatest ? 'font-bold' : 'text-faint'}>
@@ -38,6 +37,6 @@ export function SpendingTrend() {
           })}
         </ol>
       )}
-    </section>
+    </div>
   )
 }

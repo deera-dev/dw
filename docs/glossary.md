@@ -25,6 +25,11 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Belum dibagi | `unassigned` | | uang yang belum punya pos |
 | Belum masuk pos | `unsorted` | | uang keluar yang kategorinya belum punya pos |
 | Sisa akhir bulan | `leftover` | `pockets.leftover` | `return` ke belum dibagi, `carry` ikut bulan depan |
+| Boleh beli? | `purchaseAdvice` | | jawaban `yes`, `wait`, `no`, `unknown`, dihitung fungsi `purchase_advice` |
+| Yang bisa dipakai | `room` | | sisa pos dikurangi yang biasanya masih kepakai buat kategori lain di pos itu |
+| Pembelian | `purchase` | `purchases` | barang yang ditunggu, menunggu disetujui, atau sudah dibeli |
+| Batas setuju berdua | `agreementAbove` | `assistant_settings` | di atas harga ini, yang satu lagi harus setuju dulu |
+| Yang perlu diurus | `todo` | | tagihan, pos yang lebih, belanja yang perlu ditahan. Dihitung fungsi `money_todo` |
 | Menu makan | `mealPlan` | `meal_plans` | |
 | Resep | `recipe` | `recipes` | |
 | Pengingat | `reminder` | `reminders` | kategori dan pengulangan memakai nilai lama berbahasa Indonesia |

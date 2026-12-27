@@ -1,3 +1,9 @@
+import {
+  assistantSettings,
+  moneyTodo,
+  purchaseAdvice,
+  purchases,
+} from './sample-assistant'
 import { healthTables } from './sample-health'
 import {
   accountTransfers,
@@ -157,6 +163,10 @@ export const tables: Record<string, unknown> = {
     { reminder_id: 'r1', title: 'Bayar internet', occurs_at: now.toISOString() },
   ],
   money_plan: moneyPlan,
+  money_todo: moneyTodo,
+  purchase_advice: purchaseAdvice,
+  purchases,
+  assistant_settings: assistantSettings,
   money_entries: moneyEntries,
   account_transfers: accountTransfers,
   mail_origins: mailOrigins,

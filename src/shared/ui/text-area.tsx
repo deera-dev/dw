@@ -6,14 +6,14 @@ export function TextArea({
 }: ComponentProps<'textarea'> & { label: string }) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-medium text-muted">
+    <div className="rounded-control bg-raised has-focus-visible:outline-3 has-focus-visible:outline-ink has-focus-visible:outline-offset-2">
+      <label htmlFor={id} className="block px-4 pt-2.5 text-muted text-sm">
         {label}
       </label>
       <textarea
         id={id}
         rows={4}
-        className="field-sizing-content min-h-28 w-full rounded-control bg-raised px-4 py-3 text-ink"
+        className="field-sizing-content block min-h-24 w-full resize-none rounded-control bg-transparent px-4 pt-1 pb-3 text-ink outline-none"
         {...rest}
       />
     </div>
