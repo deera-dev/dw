@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { displayAnswer } from './display-answer'
 
 const receiptItem = z.object({
   name: z.string(),
@@ -24,7 +25,10 @@ export const receiptTransaction = z.object({
   unsure: z.array(z.enum(['amount', 'merchant', 'date', 'account'])),
 })
 
-export const receiptAnswer = z.object({ transactions: z.array(receiptTransaction) })
+export const receiptAnswer = z.object({
+  transactions: z.array(receiptTransaction),
+  display: displayAnswer.nullable(),
+})
 
 export type AnsweredItem = z.infer<typeof receiptItem>
 export type ReceiptTransaction = z.infer<typeof receiptTransaction>

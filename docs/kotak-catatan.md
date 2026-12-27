@@ -60,6 +60,20 @@ Denny, 27 Desember 2026: "saya cuma input screenshot atau foto dari struk transa
 - **Belum terbaca** karena Claude sibuk atau internet putus: fotonya ditahan selama DW terbuka, dengan tombol **Coba lagi**.
 - **Fotonya tidak disimpan DW.** Yang tersisa di HP hanya hasil bacaannya, sampai disimpan atau dibuang.
 
+## Foto tensimeter dan timbangan
+Tombolnya sama, tombol **Foto**. DW sendiri yang mengenali fotonya struk atau alat ukur (`display` di jawabannya, `checkDisplay`, `toReadingLine`).
+
+1. Angkanya disalin persis seperti di layar alat. Angka yang buram, silau, tertutup, atau terpotong dikosongkan, tidak pernah ditebak.
+2. Kalau semuanya tajam dan masuk akal, langsung tersimpan, dengan **Ubah** dan **Batalkan**.
+3. Ditanya kalau angkanya kurang jelas atau jauh dari catatan terakhir (berat beda lebih dari 5 kg, tensi atas lebih dari 40, bawah lebih dari 25). Perbandingannya di HP, catatan lama tidak dikirim ke Claude.
+4. **Punya siapa:** yang memotret. Satu tekan **Punya ...** memindahkannya ke pasangan. Berat yang lebih mirip berat pasangan ditanyakan dulu.
+5. **Waktunya** dari waktu fotonya. Foto yang lebih tua dari 3 jam ditanyakan kapan diukurnya.
+6. Foto yang sama tidak tersimpan dua kali.
+
+DW tidak mengomentari angkanya. Tidak ada diagnosis dan tidak ada saran obat.
+
+**Kalau punya pasangan:** database hanya menerima catatan badan dari pemilik akunnya. Kalau ditolak, bacaannya ditaruh di Catatan dan pasangan menyimpannya dari HP-nya sendiri. Jam ukurnya tidak ikut, jadi yang tercatat jam saat ia menyimpannya.
+
 ## Yang bisa ditaruh
 | Catatan | Ditaruh ke | Sebelum tersimpan |
 |---|---|---|

@@ -47,7 +47,10 @@ test('a receipt is read, checked and saved', async ({ page, browser }, testInfo)
   const sent: { messages: { content: { source?: { data: string } }[] }[] }[] = []
   await page.route('**/functions/v1/ask-claude', (route) => {
     if (route.request().method() === 'POST') sent.push(route.request().postDataJSON())
-    return route.fulfill({ headers: HEADERS, json: toReply({ transactions: [lunch] }) })
+    return route.fulfill({
+      headers: HEADERS,
+      json: toReply({ transactions: [lunch], display: null }),
+    })
   })
   await page.route('**/money_entries?*source_key*', (route) =>
     route.fulfill({ headers: HEADERS, json: [] }),
@@ -76,7 +79,7 @@ test('a receipt is read, checked and saved', async ({ page, browser }, testInfo)
   await expectToFit(page, testInfo, 'receipt-review')
 
   await page.getByRole('button', { name: 'Tutup' }).click()
-  await expect(page.getByText('1 transaksi dari foto belum disimpan')).toBeVisible()
+  await expect(page.getByText('1 catatan dari foto belum disimpan')).toBeVisible()
   await expectLargeTargets(page)
   await expectToFit(page, testInfo, 'receipt-waiting')
   await page.getByRole('button', { name: 'Lihat' }).click()
@@ -109,7 +112,10 @@ test('a clear receipt is saved at once, and its prices can be changed', async ({
   }
   await useSampleServer(page)
   await page.route('**/functions/v1/ask-claude', (route) =>
-    route.fulfill({ headers: HEADERS, json: toReply({ transactions: [shop] }) }),
+    route.fulfill({
+      headers: HEADERS,
+      json: toReply({ transactions: [shop], display: null }),
+    }),
   )
   await page.route('**/money_entries?*source_key*', (route) =>
     route.fulfill({ headers: HEADERS, json: [] }),
