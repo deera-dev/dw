@@ -9,9 +9,6 @@ import RemindersScreen from './RemindersScreen'
 
 type Section = 'kalender' | 'pengingat' | 'tanggal_penting'
 
-// Kalender, Pengingat, dan Tanggal Penting digabung jadi satu hub karena
-// isinya sama-sama seputar jadwal — header sticky di atas, sub-tab di
-// bawahnya untuk pindah antar bagian.
 export default function ReminderCalendarScreen() {
   const [section, setSection] = useState<Section>('kalender')
 

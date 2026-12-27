@@ -1,11 +1,9 @@
 import { View, type ViewProps } from 'react-native'
 
 type CardProps = ViewProps & {
-  accent?: boolean // garis aksen warna tema di kiri — dipakai untuk kartu ringkasan/utama
+  accent?: boolean
 }
 
-// Komponen kartu terpusat biar seluruh app konsisten (radius, padding, shadow tipis),
-// daripada tiap layar nulis ulang "rounded-2xl bg-card p-4" dengan variasi kecil.
 export default function Card({
   accent,
   className = '',

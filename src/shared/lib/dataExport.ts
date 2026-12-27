@@ -1,9 +1,6 @@
 import { Share } from 'react-native'
 import { supabase } from './supabase'
 
-// Ekspor sederhana: tarik data utama dari tabel yang dipakai berdua, gabung
-// jadi satu JSON, lalu pakai Share API bawaan RN (tanpa dependency baru) biar
-// user bisa simpan/kirim sendiri lewat aplikasi apa pun yang ada di HP-nya.
 export async function exportAllDataAsJson() {
   const tables = [
     'profiles',

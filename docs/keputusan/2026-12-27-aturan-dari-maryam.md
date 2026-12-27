@@ -22,7 +22,7 @@
 
 **Belum diikuti kode waktu aturan ini masuk,** dikerjakan bertahap di PR berikutnya:
 
-- Komentar, warna yang ditulis langsung, teks yang tersebar di layar, dan file di atas 200 baris. File yang masih panjang dikecualikan satu per satu di `biome.json`, dan dicoret dari sana waktu dipecah.
+- Warna yang ditulis langsung, teks yang tersebar di layar, dan file di atas 200 baris. File yang masih panjang dikecualikan satu per satu di `biome.json`, dan dicoret dari sana waktu dipecah.
 - Fitur yang mengambil isi fitur lain, terutama `auth` dan `profile`. Kunci query di `src/app` juga dipakai dari `src/features` dan `src/shared`.
 - Saldo akun dan uang masuk keluar bulan ini masih dihitung di aplikasi (`finance/lib/accountBalance.ts`). Memindahkannya butuh perubahan database, jadi menunggu Denny.
 - `supabase/migrations`, dan tes untuk layar.

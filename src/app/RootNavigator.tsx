@@ -20,8 +20,6 @@ import {
 } from '../shared/theme/theme'
 import SehatTab from './tabs/SehatTab'
 
-// Tema dark react-navigation dasar, disesuaikan warnanya biar konsisten sama
-// palet dark kita sendiri (bukan warna dark default react-navigation).
 const navigationDarkTheme = {
   ...DarkTheme,
   colors: {
@@ -35,10 +33,6 @@ const navigationDarkTheme = {
 
 const Tab = createBottomTabNavigator()
 
-// Kesehatan+Kehamilan+Olahraga digabung jadi satu tab "Sehat" (Olahraga
-// sempat dipisah, tapi digabung balik atas permintaan user). Pengingat &
-// Tanggal Penting ada di tab "Kalender" — Pengaturan cuma berisi Profil &
-// preferensi.
 const TAB_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   Dasbor: 'home',
   Keuangan: 'wallet',
@@ -62,8 +56,6 @@ function AppTabs({ tintColor }: { tintColor: string }) {
           borderTopColor: darkPalette.border,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        // Transisi halus pindah tab (fade + sedikit geser), bawaan
-        // react-navigation v7 — tidak butuh reanimated/library tambahan.
         animation: 'shift',
         tabBarIcon: ({ color, size }) => (
           <Ionicons
@@ -104,8 +96,6 @@ export default function RootNavigator() {
     )
   }
 
-  // themeVars memasang CSS variable (--color-primary, dst) di root — semua
-  // class seperti bg-primary/text-primary di layar anak otomatis ikut warna ini.
   return (
     <View style={[{ flex: 1 }, themeVars]}>
       <NavigationContainer theme={navigationDarkTheme}>

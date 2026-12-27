@@ -2,9 +2,6 @@ import type { Tables } from '../../shared/types/database'
 
 type ActivityRow = Tables<'activity_log'>
 
-// Nama tabel teknis -> label ramah dibaca + ikon, dipakai di kartu Riwayat
-// Aktivitas. Sengaja generik (bukan render field-per-field dari payload)
-// biar 1 komponen bisa nampilin ke-16 tabel tanpa perlu logic khusus per tabel.
 const TABLE_META: Record<string, { label: string; icon: string }> = {
   transactions: { label: 'transaksi keuangan', icon: '💰' },
   accounts: { label: 'akun keuangan', icon: '🏦' },
@@ -34,8 +31,6 @@ const ACTION_VERB: Record<string, string> = {
   delete: 'menghapus',
 }
 
-// Coba tebak "judul" entri dari payload (name/title/description dsb) supaya
-// baris riwayat lebih informatif daripada cuma "menambahkan transaksi".
 function guessEntryTitle(payload: unknown): string | null {
   if (!payload || typeof payload !== 'object') return null
   const p = payload as Record<string, unknown>

@@ -12,9 +12,6 @@ export async function fetchTransactions(limit = 50) {
   return data
 }
 
-// Tanpa limit — dipakai untuk hitung saldo akun & arus kas bulanan, yang
-// butuh SEMUA transaksi (bukan cuma 50 terbaru). Aplikasi 2 orang, volume
-// data masih kecil, jadi aman diambil utuh dan dihitung di client.
 export async function fetchAllTransactions() {
   const { data, error } = await supabase
     .from('transactions')
@@ -55,9 +52,6 @@ export async function removeAccount(id: string) {
   if (error) throw error
 }
 
-// Dicek sebelum hapus akun — kalau masih ada transaksi yang menunjuk ke akun
-// ini, tolak penghapusan (lebih aman daripada diam-diam melepas account_id
-// jadi null di transaksi lama; user harus pindahkan/hapus transaksinya dulu).
 export async function countTransactionsForAccount(accountId: string) {
   const { count, error } = await supabase
     .from('transactions')

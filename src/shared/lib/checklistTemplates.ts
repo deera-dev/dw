@@ -1,7 +1,3 @@
-// Daftar checklist standar/umum, disimpan sebagai konstanta tetap di kode
-// (bukan AI/eksternal) — dipakai sebagai titik awal supaya Denny & Wulan
-// tidak perlu ketik dari nol, tinggal hapus/tambah sesuai kebutuhan mereka.
-
 export const PREGNANCY_CHECKLIST_TEMPLATE = [
   'Konsultasi ke dokter kandungan/bidan',
   'Booking kelas prenatal',

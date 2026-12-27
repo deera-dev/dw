@@ -3,13 +3,12 @@ import { QueryClient } from '@tanstack/react-query'
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 30_000, // data dianggap segar 30 detik — cukup untuk 2 pengguna
+      staleTime: 30_000,
       retry: 1,
     },
   },
 })
 
-// Kunci query terpusat, biar konsisten dipakai untuk invalidate antar fitur.
 export const queryKeys = {
   balance: ['balance'] as const,
   currentMonthExpense: ['currentMonthExpense'] as const,

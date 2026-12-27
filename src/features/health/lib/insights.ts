@@ -18,8 +18,6 @@ export type PersonHealthInsight = {
   smokingLine: string | null
 }
 
-// Semua di sini murni rumus/aturan dari data sendiri dibandingkan tabel
-// referensi standar (BMI, tensi) — tidak ada AI/model eksternal, sesuai PRD §4.12.
 export function computeHealthInsightForPerson(
   profile: Profile,
   weightLogs: WeightLog[],

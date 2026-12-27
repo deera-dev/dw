@@ -44,9 +44,6 @@ function categoryBadgeClass(category: ReturnType<typeof categorizeBloodPressure>
   return 'bg-danger/10 text-danger'
 }
 
-// Menampilkan SEMUA catatan hari ini (bukan cuma "terkini") supaya jelas
-// tensi memang boleh dicatat berkali-kali sehari (mis. pagi & malam) — bukan
-// dibatasi satu kali seperti kesan sebelumnya.
 function ProfileBpCard({ profile, logs }: { profile: Profile; logs: BpLog[] }) {
   const today = new Date()
   const todayLogs = logs.filter((l) => isSameDay(new Date(l.recorded_at), today))

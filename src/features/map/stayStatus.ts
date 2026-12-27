@@ -14,8 +14,6 @@ export function isDriving(loc: LocationRow | undefined | null): boolean {
   return loc.speed_mps >= DRIVING_SPEED_THRESHOLD_MPS
 }
 
-// Cocokkan posisi terhadap pin kategori "rumah" mana pun milik siapa saja
-// (rumah tetap rumah, dicek berdua) dalam radius HOME_RADIUS_M.
 export function isAtHome(
   loc: LocationRow | undefined | null,
   savedPlaces: SavedPlace[],
@@ -30,10 +28,6 @@ export function isAtHome(
     )
 }
 
-// Heuristik "kemungkinan menginap": sudah menetap cukup lama (bukan cuma
-// mampir) DAN posisi mulai menetap itu terjadi malam hari (>=20:00 atau
-// <05:00) — dua tanda ini bareng cukup untuk indikasi "nginep", tanpa perlu
-// nyimpen histori jam demi jam (sesuai batasan PRD §4.13).
 export function isLikelyOvernightStay(
   loc: LocationRow | undefined | null,
   nowMs: number,
@@ -48,8 +42,6 @@ export function isLikelyOvernightStay(
 
 export type StayLabel = { icon: string; text: string }
 
-// Satu fungsi ringkas dipakai UI untuk label status tempat seseorang saat
-// ini — urutan prioritas: rumah > kemungkinan menginap > biasa saja.
 export function describeStay(
   loc: LocationRow | undefined | null,
   savedPlaces: SavedPlace[],

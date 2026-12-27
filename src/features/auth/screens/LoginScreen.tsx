@@ -26,8 +26,6 @@ export default function LoginScreen() {
   const [submitting, setSubmitting] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
 
-  // Auto-fill kalau sebelumnya pernah login dengan "Ingat saya" aktif —
-  // supaya tidak perlu ngetik ulang nama & password tiap buka app.
   useEffect(() => {
     loadRememberedLogin().then((saved) => {
       if (saved) {
@@ -43,8 +41,6 @@ export default function LoginScreen() {
     setSubmitting(true)
     try {
       await signIn(usernameToEmail(username), password)
-      // signIn() tidak throw saat gagal (errornya disimpan di store) — cek
-      // state store terbaru setelah await untuk tahu apakah login berhasil.
       const latestError = useAuthStore.getState().error
       if (!latestError) {
         if (rememberMe) {

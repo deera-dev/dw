@@ -6,8 +6,6 @@ type EmptyStateProps = {
   text: string
 }
 
-// Empty state yang terasa ramah (ikon + kalimat ajakan), bukan cuma teks
-// abu-abu polos "Belum ada data."
 export default function EmptyState({ icon, text }: EmptyStateProps) {
   return (
     <View className="items-center py-10">

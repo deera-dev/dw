@@ -3,7 +3,7 @@
 Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, peta. Expo 54, React Native, NativeWind, React Query, Zustand, Supabase. Spesifikasi di `PRD.md`. Aturan ini diambil dari maryam-app dan disesuaikan, daftarnya di `docs/keputusan/2026-12-27-aturan-dari-maryam.md`.
 
 ## Mulai setiap sesi
-- Baca file ini, lalu dokumen fitur yang dikerjakan.
+- Baca file ini, lalu bagian yang dikerjakan di `docs/cara-kerja.md`.
 - Satu sesi satu fitur, hasilnya satu PR kecil.
 - Keputusan baru dicatat di `docs/keputusan/`.
 - Tulis ke Denny dalam bahasa Indonesia santai dan sederhana.
@@ -30,7 +30,7 @@ Aplikasi pribadi Denny dan Wulan: uang, makan, kalender, sehat, jalan-jalan, pet
 ## Kode
 - TypeScript strict, tanpa `any`. Tipe database digenerate.
 - Satu file satu tugas, maksimal 200 baris. Kecuali `messages.ts`, tipe hasil generate, migrasi, dan data tetap.
-- Tanpa komentar di kode. Sebelum menghapus komentar lama, pindahkan alasan yang masih berlaku (misal soal papan ketik dan warna di Android) ke `docs/keputusan/`.
+- Tanpa komentar di kode. Alasan yang perlu diketahui sebelum mengubah sesuatu ditulis di `docs/cara-kerja.md`.
 - Tanpa `console.log` dan kode mati.
 - Format rupiah, tanggal, dan jam hanya dari `src/shared`. Jangan ditulis ulang di layar.
 - Warna hanya lewat token tema.

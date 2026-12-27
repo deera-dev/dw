@@ -9,8 +9,6 @@ import { describeActivity } from '../labels'
 
 type ActivityRow = Tables<'activity_log'>
 
-// "Baru saja" / "X menit lalu" dsb — sama seperti pola di fitur Peta, tapi di
-// sini presisinya sampai hari/bulan karena riwayat bisa lebih lama.
 function formatWhen(iso: string) {
   const date = new Date(iso)
   const diffMs = Date.now() - date.getTime()
@@ -43,9 +41,6 @@ function ActivityRowItem({ row, actorName }: { row: ActivityRow; actorName: stri
   )
 }
 
-// Riwayat Aktivitas: baca-saja, diisi otomatis lewat trigger DB di ~16 tabel
-// (lihat migrasi add_activity_log) — supaya Denny & Wulan tau siapa nambah/
-// ubah/hapus apa, tanpa perlu buka tiap fitur satu-satu.
 export default function ActivityLogScreen({
   showHeader = true,
 }: {

@@ -1,8 +1,6 @@
 import { supabase } from '../../shared/lib/supabase'
 import type { TablesUpdate } from '../../shared/types/database'
 
-// ---- Rencana jalan-jalan ----
-
 export async function fetchTravelPlans() {
   const { data, error } = await supabase
     .from('travel_plans')
@@ -33,8 +31,6 @@ export async function deleteTravelPlan(id: string) {
   const { error } = await supabase.from('travel_plans').delete().eq('id', id)
   if (error) throw error
 }
-
-// ---- Wishlist ----
 
 export async function fetchTravelWishlist() {
   const { data, error } = await supabase
@@ -68,8 +64,6 @@ export async function updateWishlistPlace(
   const { error } = await supabase.from('travel_wishlist').update(patch).eq('id', id)
   if (error) throw error
 }
-
-// ---- Checklist per rencana ----
 
 export async function fetchTravelChecklist(travelPlanId: string) {
   const { data, error } = await supabase

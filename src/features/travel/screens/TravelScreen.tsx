@@ -62,8 +62,6 @@ const STATUS_BADGE: Record<string, string> = {
   batal: 'bg-danger/10 text-danger',
 }
 
-// Pengingat "waktunya quality time" (§4.8) — dihitung dari rencana jalan-jalan
-// terbaru; kalau sudah lama tidak ada agenda berdua, tampilkan banner ajakan.
 function QualityTimeBanner({ plans }: { plans: TravelPlan[] }) {
   const { primary } = useThemeVars()
   if (plans.length === 0) {
@@ -239,11 +237,6 @@ function TravelPlanCard({ plan, userId }: { plan: TravelPlan; userId: string }) 
     })
   }
 
-  // Budget jalan-jalan otomatis tersambung ke Keuangan: begitu status
-  // berubah jadi "Selesai" dan ada anggarannya, langsung dicatat sebagai
-  // pengeluaran kategori "Jalan-Jalan" — tidak perlu tombol manual lagi.
-  // Kalau status dibatalkan/dikembalikan ke rencana, transaksi otomatis
-  // tadi ikut dihapus supaya tidak ada catatan pengeluaran yang nyasar.
   async function cycleStatus() {
     const next =
       plan.status === 'rencana'

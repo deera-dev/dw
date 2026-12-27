@@ -33,7 +33,7 @@ export default function ImportantDatesSection() {
 
   const [showForm, setShowForm] = useState(false)
   const [title, setTitle] = useState('')
-  const [pickedDate, setPickedDate] = useState('') // 'YYYY-MM-DD', tahun diabaikan (berulang tahunan)
+  const [pickedDate, setPickedDate] = useState('')
   const [saving, setSaving] = useState(false)
 
   const importantDates = reminders.filter((r) => r.category === 'tanggal_penting')

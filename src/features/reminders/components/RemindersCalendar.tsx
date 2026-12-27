@@ -56,9 +56,6 @@ function ReminderList({
   )
 }
 
-// Kalender buatan sendiri (tanpa library eksternal), sekarang dengan 3 mode
-// tampilan — Harian, Mingguan, Bulanan — biar bisa fokus lihat jadwal hari
-// ini/minggu ini tanpa harus scroll grid bulan penuh.
 export default function RemindersCalendar() {
   const [mode, setMode] = useState<ViewMode>('bulanan')
   const [viewMonth, setViewMonth] = useState(() => {

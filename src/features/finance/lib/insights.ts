@@ -12,11 +12,9 @@ export type FinanceInsight = {
 }
 
 function monthKey(dateStr: string) {
-  return dateStr.slice(0, 7) // "YYYY-MM"
+  return dateStr.slice(0, 7)
 }
 
-// Semua di sini murni rumus/aturan dari data sendiri (rata-rata, % perubahan,
-// proyeksi linear) — tidak ada AI/model eksternal, sesuai PRD §4.12.
 export function computeFinanceInsight(params: {
   summary: SummaryRow[]
   currentBalance: number | null

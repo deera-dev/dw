@@ -2,9 +2,6 @@ import type { Tables } from '../../shared/types/database'
 
 type Reminder = Tables<'reminders'>
 
-// Label tampilan yang rapi untuk kategori pengingat — nilai di database tetap
-// snake_case (umum, tanggal_penting, dst.) supaya konsisten sebagai kode,
-// tapi yang dilihat user harus teks biasa.
 export const REMINDER_CATEGORY_LABEL: Record<Reminder['category'], string> = {
   umum: 'Umum',
   obat: 'Obat',

@@ -51,9 +51,6 @@ export default function AddReminderModal() {
     if (!session || !form.title.trim()) return
     setSaving(true)
     try {
-      // dailyTimes cuma relevan kalau recurrence 'harian' & user isi minimal 1
-      // jam — kalau kosong, jatuh balik ke perilaku lama (1x sehari, jam
-      // dibuat/diedit).
       const dailyTimes = isDaily && form.dailyTimes.length > 0 ? form.dailyTimes : null
       if (form.editingId) {
         await updateReminder.mutateAsync({

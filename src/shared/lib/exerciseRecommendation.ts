@@ -1,14 +1,5 @@
 import type { BmiCategory } from './bmi'
 
-// Rekomendasi olahraga harian (PRD §4.6) — daftar tetap yang dirotasi
-// berdasarkan hari dalam setahun, bukan AI/model eksternal, supaya
-// Denny & Wulan melihat saran yang sama di hari yang sama. Disesuaikan per
-// kategori BMI masing-masing (bukan cuma target menit generik) supaya lebih
-// relevan: yang kurus fokus latihan penguatan otot, yang kelebihan berat
-// fokus kardio ramah sendi dengan durasi lebih panjang.
-//
-// Semua aktivitas sengaja dipilih yang bisa dilakukan di rumah — tanpa kolam
-// renang, sepeda, atau harus keluar rumah — supaya benar-benar praktis.
 type ExerciseSuggestion = { activity: string; durationMinutes: number; note: string }
 
 const SUGGESTIONS_BY_BMI: Record<BmiCategory, ExerciseSuggestion[]> = {
@@ -153,8 +144,6 @@ function dayOfYear(date: Date) {
   return Math.floor(diff / (24 * 60 * 60 * 1000))
 }
 
-// Dipakai kalau BMI belum bisa dihitung (berat/tinggi belum diisi) — tetap
-// kasih saran umum daripada tidak menampilkan apa-apa.
 export function getTodayExerciseSuggestion(date: Date = new Date()): ExerciseSuggestion {
   const idx = dayOfYear(date) % GENERIC_SUGGESTIONS.length
   return GENERIC_SUGGESTIONS[idx]

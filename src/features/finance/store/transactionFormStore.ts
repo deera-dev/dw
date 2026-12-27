@@ -22,10 +22,6 @@ type TransactionFormState = {
   reset: () => void
 }
 
-// Ini murni state form/UI (modal terbuka/tertutup, input yang sedang diketik) —
-// bukan data bisnis. Data transaksi sesungguhnya tetap dari React Query/Supabase.
-// `editingId` null berarti mode tambah baru; terisi berarti sedang mengedit
-// transaksi yang sudah ada (dibuka lewat tap pada baris transaksi).
 export const useTransactionFormStore = create<TransactionFormState>((set) => ({
   modalVisible: false,
   editingId: null,

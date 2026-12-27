@@ -1,6 +1,3 @@
-// Tabel referensi BMI Asia-Pasifik (lebih sesuai untuk orang Indonesia
-// dibanding standar WHO umum) — konstanta tetap, tidak diambil dari layanan luar.
-// Lihat PRD §4.6 & §4.12.
 export type BmiCategory = 'kurus' | 'normal' | 'berisiko' | 'obesitas_1' | 'obesitas_2'
 
 export const BMI_CATEGORY_LABEL: Record<BmiCategory, string> = {
@@ -24,7 +21,6 @@ export function categorizeBmi(bmi: number): BmiCategory {
   return 'obesitas_2'
 }
 
-// Rentang berat ideal (kg) berdasarkan BMI normal Asia-Pasifik 18.5–22.9.
 export function idealWeightRangeKg(heightCm: number): { min: number; max: number } {
   const heightM = heightCm / 100
   return {

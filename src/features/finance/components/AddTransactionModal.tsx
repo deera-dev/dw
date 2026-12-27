@@ -27,7 +27,6 @@ export default function AddTransactionModal() {
     }
     setSaving(true)
     try {
-      // amount dikirim mentah; validasi "harus > 0" ditegakkan check constraint di Postgres.
       const payload = {
         type: form.type,
         amount: Number(form.amount.replace(/[^0-9]/g, '')),

@@ -4,7 +4,7 @@ import { Platform, Pressable, Text, TextInput, View } from 'react-native'
 import { toDateKey } from '../lib/localDate'
 
 type DatePickerFieldProps = {
-  value: string // format 'YYYY-MM-DD', string kosong berarti belum diisi
+  value: string
   onChange: (isoDate: string) => void
   placeholder?: string
   className?: string
@@ -16,12 +16,6 @@ function formatDateID(iso: string) {
   return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-// Komponen date picker terpusat, dipakai di semua form yang butuh input
-// tanggal (profil, kehamilan, jalan-jalan, tanggal penting) — supaya user
-// pilih dari kalender native, bukan ketik manual "YYYY-MM-DD".
-// @react-native-community/datetimepicker tidak punya implementasi web, jadi
-// khusus di web kita fallback ke TextInput manual (preview browser saja;
-// target utama aplikasi ini tetap Expo Go/dev build di HP).
 export default function DatePickerField({
   value,
   onChange,

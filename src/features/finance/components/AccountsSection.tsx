@@ -31,10 +31,6 @@ function AccountRow({ account, balance }: { account: Account; balance: number })
   const type = account.type as AccountType
 
   async function handleDelete() {
-    // Keputusan desain: BLOKIR penghapusan kalau akun masih punya transaksi
-    // terkait, daripada diam-diam melepas account_id transaksi lama jadi
-    // null. Lebih aman & lebih mudah dipahami user ("pindahkan/hapus dulu
-    // transaksinya") daripada riwayat transaksi tiba-tiba "kehilangan" akun.
     const count = await countTransactionsForAccount(account.id)
     if (count > 0) {
       showAlert(

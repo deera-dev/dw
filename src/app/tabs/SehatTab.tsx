@@ -9,10 +9,6 @@ import SegmentedTabs from '../../shared/ui/SegmentedTabs'
 
 type Section = 'kesehatan' | 'olahraga' | 'kehamilan'
 
-// Menggabungkan Kesehatan, Olahraga & Kehamilan jadi satu tab "Sehat" — header
-// judul tetap sticky di atas, sub-tab di bawahnya, baru konten layar
-// masing-masing (tanpa header sendiri, lewat prop showHeader). Olahraga sempat
-// jadi tab bottom-nav sendiri, tapi digabung balik ke sini atas permintaan user.
 export default function SehatTab() {
   const [section, setSection] = useState<Section>('kesehatan')
 

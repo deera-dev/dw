@@ -30,10 +30,6 @@ export default function App() {
   }, [fontsLoaded])
 
   if (!fontsLoaded) {
-    // Belum ada teks yang butuh dirender sebelum font siap, jadi cukup layar kosong sebentar
-    // (dark, biar konsisten sama tema app & tidak "kedip putih" pas buka app).
-    // Pakai hex langsung (bukan class bg-surface) karena CSS variable tema
-    // belum ke-mount di titik ini (RootNavigator belum render).
     return <View style={{ flex: 1, backgroundColor: darkPalette.surface }} />
   }
 

@@ -16,8 +16,6 @@ function formatMonthShort(month: string) {
   return d.toLocaleDateString('id-ID', { month: 'short' })
 }
 
-// Tren pengeluaran 6 bulan terakhir — bar chart ringan tanpa library tambahan,
-// konsisten dengan pola WeightTrend di modul Kesehatan.
 function ExpenseTrendChart() {
   const { data = [] } = useMonthlySummary()
 
@@ -63,8 +61,6 @@ function ExpenseTrendChart() {
   )
 }
 
-// Tren berat badan gabungan Denny & Wulan — dua mini-chart berdampingan
-// memakai warna yang sama (aksen tema), biar konsisten dengan modul Kesehatan.
 function WeightTrendMini({
   name,
   weights,

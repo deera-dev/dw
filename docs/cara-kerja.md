@@ -1,0 +1,67 @@
+# Cara kerja dan alasannya
+
+Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuatu ada di sini.
+
+## Android dan papan ketik
+- `useKeyboardBehavior`: sejak Expo SDK 53, Android memakai layar penuh sampai tepi. Kalau `behavior` di `KeyboardAvoidingView` selalu menyala, muncul ruang hitam dan isian tetap tertutup. Jadi `behavior` hanya diisi selama papan ketik terlihat.
+- `BottomSheetModal` bukan `Modal` dari React Native. Di Android, `Modal` dibuka di jendela terpisah dan `KeyboardAvoidingView` di dalamnya sering tidak bekerja. Lembar ini digambar langsung di layar yang sama, dan tombol kembali Android ditangani sendiri.
+- `KeyboardAvoidingView` cukup satu di `App.tsx`. Kalau dipasang lagi di dalam lembar, hitungannya bentrok dan isian paling bawah tertutup.
+
+## Warna dan huruf
+- Warna tetap ditulis sebagai nilai di `tailwind.config.js`, bukan variabel CSS. Di beberapa HP Android, variabel CSS dari NativeWind gagal terbaca dan tulisan jadi hitam di latar gelap.
+- `globalFonts.ts` menitipkan huruf dan warna lewat `Text.render`. Di React Native 0.81 `Text` tidak punya `render`, jadi titipan ini hanya bekerja di browser. Di HP hurufnya masih huruf bawaan. Penggantinya komponen teks sendiri di PR gaya Dua sisi.
+- `className` di `Animated.View` tidak selalu terbaca NativeWind, jadi isi yang bergerak memakai `style`.
+- Isi `Modal` tidak ikut variabel warna dari layar, jadi `useThemeVars` dipasang lagi di dalamnya.
+
+## Di browser
+- `Alert.alert` tidak melakukan apa-apa di browser, jadi pesan dan konfirmasi lewat `shared/lib/confirm.ts`.
+- `Switch` dan pemilih tanggal bawaan juga tidak jalan di browser. `ToggleSwitch`, `DatePickerField`, dan `TimePickerField` punya penggantinya.
+- Peta hanya untuk HP. `mapbox.web.ts` dan `MapScreen.web.tsx` menjaga supaya paket peta tidak ikut dibundel ke browser.
+- `rnmapbox-maps.d.ts` mengganti tipe paket peta yang pernah tidak ikut terpasang di komputer lokal.
+
+## Masuk
+- Orang masuk dengan nama. `shared/lib/auth.ts` menambahkan akhiran email karena Supabase butuh email.
+- `authStore.init` berhenti menunggu setelah 8 detik, karena sesi rusak di HP bisa membuat Supabase menunggu tanpa akhir.
+- `signIn` tidak melempar kesalahan. Hasilnya dibaca dari `error` di store.
+
+## Data bersama
+- `useRealtimeSync` mendengar perubahan tabel dan memuat ulang data yang terkait, supaya perubahan dari satu HP muncul di HP lain. Baru menyala setelah masuk.
+- Riwayat diisi trigger di database. Aplikasi hanya membaca. Layarnya (`features/activity`) sudah ada, tapi belum punya jalan masuk sampai tab Menu dibuat.
+- Rentang tanggal di `useReminders` dibulatkan ke hari dan disimpan dengan `useMemo`. Kalau dihitung ulang setiap gambar layar, datanya dimuat terus tanpa henti.
+
+## Tanggal
+- Semua hitungan tanggal lewat `shared/lib/localDate.ts`, memakai jam di HP. `toISOString()` memakai UTC, jadi tengah malam WIB terbaca sebagai hari sebelumnya.
+
+## Uang
+- Saldo akun = saldo awal + uang masuk - uang keluar. Tidak disimpan sebagai angka, supaya selalu cocok dengan daftar transaksi.
+- Sisa uang bulan ini dan jumlah semua saldo adalah dua angka berbeda dan tidak digabung.
+- Naik turunnya nilai investasi dicatat sebagai transaksi biasa.
+- Akun yang masih punya transaksi tidak bisa dihapus, supaya transaksi lama tidak kehilangan akunnya.
+- Jumlah harus lebih dari 0, dijaga database. Saldo awal boleh kosong atau minus.
+- Rencana jalan-jalan yang ditandai selesai dan punya anggaran otomatis tercatat sebagai uang keluar. Kalau statusnya dikembalikan, transaksinya ikut dihapus.
+
+## Sehat
+- Kategori BMI memakai batas Asia-Pasifik, dan tensi memakai acuan umum AHA dan Kemenkes. Keduanya tabel tetap di kode.
+- Satu gelas = 250 ml. Setelah jam 18.00, target minum yang belum tercapai disorot supaya bisa saling mengingatkan.
+- Tensi boleh dicatat berkali-kali sehari.
+- Hari beruntun tidak putus hanya karena hari ini belum dicatat.
+- Program olahraga disusun per hari, kategori BMI, dan gender, semuanya tanpa alat. Kategori berat memakai gerakan rendah benturan.
+- Fase program dihitung dari catatan olahraga pertama. Belum ada catatan berarti fase pertama.
+- Gerakan ditulis dalam set dan repetisi, detik, langkah, atau anak tangga, bukan menit. `duration_minutes` di database hanya perkiraan: 3 detik per repetisi dan 0,6 detik per langkah.
+- Perkiraan waktu ke berat ideal memakai 0,5 kg per minggu dan bukan jaminan.
+- Hitungan siklus memakai ovulasi 14 hari sebelum siklus berikutnya. Usia kehamilan dihitung dari hari pertama haid terakhir, perkiraan lahir 280 hari kemudian.
+
+## Peta
+- Tabel `locations` hanya menyimpan posisi terakhir, satu baris per orang. Tidak ada jejak perjalanan.
+- Posisi dikirim setiap pindah sekitar 50 meter atau 90 detik, supaya hemat baterai.
+- `arrived_at` tetap selama masih di tempat yang sama, dan diisi ulang waktu pindah.
+- Mematikan berbagi lokasi tidak menghapus posisi terakhir. Baris baru diisi 0,0 hanya kalau orangnya belum pernah berbagi.
+- 8 meter per detik dianggap berkendara. Menginap berarti sudah 5 jam di satu tempat dan sampai antara jam 20.00 dan 05.00.
+- Mapbox memakai urutan bujur lalu lintang.
+
+## Makan
+- Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
+
+## Pengingat
+- Jam pengingat harian boleh lebih dari satu. Kalau kosong, pengingat datang sekali sehari pada jam dibuat.
+- Pengingat mendesak dikirim tiap 5 menit pengecekan, sisanya di ringkasan jam 07.00 dan 20.00. Cara memasangnya di `SETUP_NOTIFIKASI.md`.

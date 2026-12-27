@@ -9,9 +9,6 @@ function formatRupiah(n: number) {
   }).format(n)
 }
 
-// Dua angka yang sengaja dipisah biar tidak tertukar maknanya:
-// - Sisa gaji bulan ini = arus kas bulan berjalan (uang masuk - keluar).
-// - Total kekayaan = saldo semua akun (bank/tabungan/saham/cash) digabung.
 export default function BudgetSummaryCard() {
   const { isLoading, sisaGajiBulanIni, totalWealth } = useFinanceOverview()
 

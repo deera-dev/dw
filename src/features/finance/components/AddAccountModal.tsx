@@ -25,16 +25,11 @@ export default function AddAccountModal() {
       const payload = {
         name: form.name.trim(),
         type: form.type,
-        // Saldo awal boleh kosong -> dianggap 0. Angka mentah, tidak perlu
-        // validasi lanjut karena kolomnya numeric biasa (bukan check > 0),
-        // saldo awal boleh negatif kalau memang akunnya lagi minus.
         initial_balance: Number(form.initialBalance.replace(/[^0-9-]/g, '')) || 0,
       }
       if (form.editingId) {
         await updateAccount.mutateAsync({ id: form.editingId, patch: payload })
       } else {
-        // owner_id sengaja tidak diminta di form — default null (akun
-        // bersama). Bisa ditambah pemilihan pemilik nanti kalau dibutuhkan.
         await addAccount.mutateAsync({
           created_by: session.user.id,
           owner_id: null,

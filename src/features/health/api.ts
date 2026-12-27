@@ -1,8 +1,6 @@
 import { supabase } from '../../shared/lib/supabase'
 import type { TablesUpdate } from '../../shared/types/database'
 
-// Dipakai untuk kartu "berat terkini" Denny & Wulan sekaligus di satu layar —
-// cukup ambil beberapa entri terbaru gabungan (2 orang, jarang input tiap hari).
 export async function fetchRecentWeightLogsAllProfiles(limit = 40) {
   const { data, error } = await supabase
     .from('weight_logs')
@@ -52,8 +50,6 @@ export async function updateHeight(userId: string, heightCm: number) {
   if (error) throw error
 }
 
-// ---- Hidrasi ----
-
 export async function fetchTodayWaterLogsAllProfiles() {
   const start = new Date()
   start.setHours(0, 0, 0, 0)
@@ -78,8 +74,6 @@ export async function deleteWaterLog(id: string) {
   if (error) throw error
 }
 
-// ---- Olahraga ----
-
 export async function fetchExerciseLogs(userId: string, limit = 20) {
   const { data, error } = await supabase
     .from('exercise_logs')
@@ -91,9 +85,6 @@ export async function fetchExerciseLogs(userId: string, limit = 20) {
   return data
 }
 
-// Cuma ambil kolom tanggal (bukan semua kolom) buat hitung "streak" hari
-// beruntun checklist olahraga tercatat — dibatasi 60 hari terakhir, lebih dari
-// cukup buat streak wajar tanpa perlu ambil seluruh histori.
 export async function fetchExerciseDatesForStreak(userId: string) {
   const cutoff = new Date()
   cutoff.setDate(cutoff.getDate() - 60)
@@ -134,10 +125,6 @@ export async function insertExerciseLog(
   if (error) throw error
 }
 
-// Dipakai untuk menentukan "sudah berapa lama ikut program olahraga" TANPA
-// kolom baru di DB — cukup ambil tanggal exercise_logs paling awal milik user
-// (lihat exerciseProgram.ts: getWeeksSinceStart/getProgressionPhase). Null
-// artinya user itu belum pernah mencentang apa pun (masih Fase 1/Fondasi).
 export async function fetchFirstExerciseLogDate(userId: string): Promise<string | null> {
   const { data, error } = await supabase
     .from('exercise_logs')
@@ -162,8 +149,6 @@ export async function updateExerciseLog(
   const { error } = await supabase.from('exercise_logs').update(patch).eq('id', id)
   if (error) throw error
 }
-
-// ---- Tensi Darah ----
 
 export async function fetchRecentBloodPressureAllProfiles(limit = 40) {
   const { data, error } = await supabase
@@ -210,8 +195,6 @@ export async function updateBloodPressureLog(
   const { error } = await supabase.from('blood_pressure_logs').update(patch).eq('id', id)
   if (error) throw error
 }
-
-// ---- Rokok ----
 
 export async function fetchTodaySmokingAllProfiles() {
   const start = new Date()

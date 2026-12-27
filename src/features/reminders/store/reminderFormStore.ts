@@ -9,9 +9,6 @@ type ReminderFormState = {
   title: string
   category: Reminder['category']
   recurrence: Reminder['recurrence']
-  // Cuma dipakai kalau recurrence === 'harian' & user isi >0 jam — buat
-  // pengingat yang perlu lebih dari 1x sehari (mis. minum obat pagi/siang/
-  // malam). Kosong berarti pakai perilaku lama (1x sehari di jam dibuat).
   dailyTimes: string[]
   openModal: () => void
   openEditModal: (reminder: Reminder) => void
@@ -24,9 +21,6 @@ type ReminderFormState = {
   reset: () => void
 }
 
-// `editingId` null = mode tambah baru; terisi = sedang mengedit pengingat yang
-// sudah ada (dibuka lewat tap pada baris pengingat, konsisten dengan pola di
-// modul Keuangan).
 export const useReminderFormStore = create<ReminderFormState>((set, get) => ({
   modalVisible: false,
   editingId: null,

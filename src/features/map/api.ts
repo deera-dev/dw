@@ -2,28 +2,14 @@ import { distanceMeters } from '../../shared/lib/geo'
 import { supabase } from '../../shared/lib/supabase'
 import type { TablesInsert, TablesUpdate } from '../../shared/types/database'
 
-// ---- Lokasi realtime (§4.13) ----
-// Satu baris per profil di tabel `locations`, di-upsert selagi is_sharing
-// aktif. Sengaja TIDAK menyimpan histori jejak — cuma posisi terkini/terakhir
-// (lihat PRD: "Yang sengaja dibatasi").
-
 export async function fetchAllLocations() {
   const { data, error } = await supabase.from('locations').select('*')
   if (error) throw error
   return data
 }
 
-// Radius "masih di tempat yang sama" — di bawah ini dianggap belum pindah,
-// jadi `arrived_at` (dipakai buat info "sudah di sini berapa lama") TIDAK
-// direset. Ini BUKAN log jejak (cuma satu timestamp yang dipertahankan/
-// direset), konsisten dengan PRD §4.13.
 const STAY_RADIUS_M = 100
 
-// Dipanggil berkala oleh watcher lokasi selagi sharing aktif. Sebelum upsert,
-// cek posisi lama dulu — kalau masih dekat (< STAY_RADIUS_M), pertahankan
-// arrived_at lama; kalau sudah pindah jauh, reset ke sekarang. `speedMps`
-// (opsional, null kalau GPS tidak memberi info kecepatan) dipakai UI buat
-// indikasi "sedang berkendara" — nilai sesaat, bukan histori.
 export async function upsertLocation(
   profileId: string,
   latitude: number,
@@ -55,12 +41,6 @@ export async function upsertLocation(
   if (error) throw error
 }
 
-// Toggle di Pengaturan — mematikan sharing TIDAK menghapus baris ATAU
-// menimpa lat/lng terakhir (posisi terakhir tetap tersimpan sebagai
-// "terakhir terlihat"), cuma menandai is_sharing supaya klien pasangan tahu
-// kapan harus berhenti anggap ini live. Cek dulu apakah baris sudah ada —
-// kalau belum, baru insert dengan placeholder 0,0 (belum pernah share sama
-// sekali), supaya update di sini tidak pernah menimpa koordinat asli.
 export async function setLocationSharing(profileId: string, isSharing: boolean) {
   const { data: existing, error: checkError } = await supabase
     .from('locations')
@@ -82,8 +62,6 @@ export async function setLocationSharing(profileId: string, isSharing: boolean) 
     if (error) throw error
   }
 }
-
-// ---- Pin tempat penting (§4.13) ----
 
 export async function fetchSavedPlaces() {
   const { data, error } = await supabase

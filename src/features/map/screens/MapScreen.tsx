@@ -44,8 +44,6 @@ type ViewMode = 'peta' | 'daftar'
 type CategoryFilter = 'semua' | PlaceCategory
 
 const JAKARTA_FALLBACK = { latitude: -6.2088, longitude: 106.8456 }
-// Di bawah radius ini dianggap "lagi bareng" — cukup longgar (bisa beda
-// lantai/sisi jalan tapi tetap dianggap satu tempat), bukan presisi GPS ketat.
 const TOGETHER_RADIUS_M = 150
 
 function openInMaps(latitude: number, longitude: number, label: string) {
@@ -73,9 +71,6 @@ function formatDistance(meters: number) {
   return `${(meters / 1000).toFixed(1)} km`
 }
 
-// Marker bulat gede + label nama di bawahnya, dipakai buat posisi Denny &
-// Wulan sendiri (bukan pin tempat) — supaya langsung kelihatan jelas siapa di
-// mana tanpa harus tap dulu (beda dari pin tempat yang cukup ikon kecil).
 function PersonMarker({
   coordinate,
   color,
@@ -132,10 +127,6 @@ function PersonMarker({
   )
 }
 
-// Kartu status utama — ini yang menjawab "lagi bareng nggak", "udah di sini
-// berapa lama", "udah bareng berapa lama". Sengaja dibuat "berisik" dengan
-// info kecil-kecil (jarak persis, jam update terakhir, dst.) sesuai
-// permintaan: "informasi penting dan gapenting masukin aja".
 function TogetherStatusCard({
   myLocation,
   partnerLocation,
@@ -309,8 +300,6 @@ export default function MapScreen() {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('semua')
   const [addModalVisible, setAddModalVisible] = useState(false)
 
-  // Cuma buat bikin teks "sudah X lama" ikut jalan tanpa perlu ada
-  // interaksi/refetch baru — dipaksa re-render tiap 30 detik.
   const [nowTick, setNowTick] = useState(() => Date.now())
   useEffect(() => {
     const interval = setInterval(() => setNowTick(Date.now()), 30_000)
@@ -318,14 +307,10 @@ export default function MapScreen() {
   }, [])
 
   const myLocation = locations.find((l) => l.profile_id === userId)
-  // Partner ditampilkan di kartu status meski sharing-nya lagi off (biar
-  // kelihatan "terakhir terlihat"), tapi marker peta cuma muncul kalau aktif.
   const partnerLocationRow = locations.find((l) => l.profile_id !== userId)
   const partnerLocation = partnerLocationRow?.is_sharing ? partnerLocationRow : undefined
   const isSharing = myLocation?.is_sharing ?? false
 
-  // Kirim update posisi selagi toggle sharing aktif — dipisah dari mutation
-  // toggle-nya sendiri supaya watcher otomatis start/stop ikut nilai terbaru.
   useLocationWatcher(userId, isSharing)
 
   const filteredPlaces = useMemo(
@@ -353,9 +338,6 @@ export default function MapScreen() {
     })
   }
 
-  // Mapbox pakai urutan [longitude, latitude] (GeoJSON), kebalikan dari
-  // react-native-maps yang pakai {latitude, longitude} — semua koordinat di
-  // bawah sengaja dikonversi ke format ini.
   const centerCoordinate: [number, number] = [
     myLocation?.longitude || partnerLocation?.longitude || JAKARTA_FALLBACK.longitude,
     myLocation?.latitude || partnerLocation?.latitude || JAKARTA_FALLBACK.latitude,

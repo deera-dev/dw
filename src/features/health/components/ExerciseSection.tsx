@@ -47,10 +47,6 @@ function isSameDay(a: Date, b: Date) {
   )
 }
 
-// Checklist program hidup sehat harian (bukan cuma saran) — item tetap per
-// hari dalam seminggu (Senin–Minggu) sesuai kategori BMI, dicentang saat
-// dikerjakan (otomatis tercatat sebagai exercise_log, ikut dihitung ke total
-// menit mingguan). Hanya pemilik akun sendiri yang bisa centang miliknya.
 function ProfileExerciseProgress({
   profile,
   bmiCategory,
@@ -71,22 +67,16 @@ function ProfileExerciseProgress({
   const totalMinutes = myLogs.reduce((s, l) => s + l.duration_minutes, 0)
   const target = profile.weekly_exercise_target_minutes
   const pct = Math.min(100, Math.round((totalMinutes / target) * 100))
-  const behind = new Date().getDay() >= 5 && totalMinutes < target // Jum'at–Minggu tapi belum capai target minggu ini
+  const behind = new Date().getDay() >= 5 && totalMinutes < target
 
   const addExercise = useAddExerciseLog(profile.id)
   const deleteExercise = useDeleteExerciseLog(profile.id)
   const [showWeek, setShowWeek] = useState(false)
 
-  // Fase progresi dihitung dari tanggal log olahraga PALING AWAL milik orang
-  // ini (bukan kolom baru di DB) — lihat exerciseProgram.ts. Kalau belum
-  // pernah mencentang apa pun, weeksSinceStart null (dianggap Fase 1).
   const { data: firstLogDate } = useFirstExerciseLogDate(profile.id)
   const weeksSinceStart = getWeeksSinceStart(firstLogDate ?? null)
   const phase = getProgressionPhase(weeksSinceStart)
 
-  // Lencana kecil konsistensi (bukan sistem poin/leaderboard) — cuma
-  // pengakuan ringan kalau checklist olahraga tercatat beberapa hari
-  // berturut-turut, buat bikin semangat lanjut.
   const { data: streakDates = [] } = useExerciseStreakDates(profile.id)
   const streakDays = computeStreakDays(streakDates)
 

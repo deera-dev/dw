@@ -2,9 +2,6 @@ import { ScrollView, View } from 'react-native'
 import ScreenHeader from '../../../shared/ui/ScreenHeader'
 import ExerciseSection from '../components/ExerciseSection'
 
-// Olahraga jadi sub-tab di dalam "Sehat" (bareng Kesehatan & Kehamilan) —
-// bukan tab bottom-nav sendiri, tapi tetap dipisah dari konten Kesehatan
-// biar user bisa fokus ke checklist programnya tanpa scroll panjang.
 export default function ExerciseScreen({
   showHeader = true,
 }: {

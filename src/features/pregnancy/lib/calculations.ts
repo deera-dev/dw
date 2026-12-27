@@ -1,6 +1,3 @@
-// Semua perhitungan di sini murni rumus umum (bukan diagnosis medis), sesuai
-// prinsip PRD "Analisa Data" — tidak ada AI/model eksternal.
-
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export type CycleInfo = {
@@ -31,7 +28,6 @@ export function computeCycleInfo(
   )
   const nextPeriodDate = new Date(currentCycleStart.getTime() + cycleLengthDays * DAY_MS)
 
-  // Ovulasi diperkirakan ~14 hari sebelum periode berikutnya (rumus standar umum).
   const ovulationDate = new Date(nextPeriodDate.getTime() - 14 * DAY_MS)
   const fertileWindowStart = new Date(ovulationDate.getTime() - 5 * DAY_MS)
   const fertileWindowEnd = new Date(ovulationDate.getTime() + 1 * DAY_MS)
@@ -71,7 +67,6 @@ export function computePregnancyInfo(pregnancyStartDate: Date): PregnancyInfo {
   const weeksPregnant = Math.floor(daysSinceStart / 7)
   const daysIntoWeek = daysSinceStart % 7
 
-  // Usia kehamilan dihitung dari HPHT, taksiran 40 minggu (280 hari) — rumus umum Naegele.
   const dueDate = new Date(start.getTime() + 280 * DAY_MS)
   const daysUntilDue = Math.ceil((dueDate.getTime() - now.getTime()) / DAY_MS)
 

@@ -1,7 +1,6 @@
 import { supabase } from '../../shared/lib/supabase'
 import type { TablesUpdate } from '../../shared/types/database'
 
-// Singleton settings — hanya boleh ada 1 baris untuk sepasang (Denny & Wulan).
 export async function fetchPregnancyProfile() {
   const { data, error } = await supabase
     .from('pregnancy_profile')
@@ -36,8 +35,6 @@ export async function upsertPregnancyProfile(
   if (error) throw error
   return data
 }
-
-// ---- Checklist ----
 
 export async function fetchPregnancyChecklist() {
   const { data, error } = await supabase
@@ -83,8 +80,6 @@ export async function deleteChecklistItem(id: string) {
   const { error } = await supabase.from('pregnancy_checklist_items').delete().eq('id', id)
   if (error) throw error
 }
-
-// ---- Kontak darurat ----
 
 export async function fetchPregnancyContacts() {
   const { data, error } = await supabase

@@ -4,9 +4,6 @@ import type { Tables } from '../../../shared/types/database'
 export type Account = Tables<'accounts'>
 export type Transaction = Tables<'transactions'>
 
-// `type` di database cuma text + check constraint (bukan enum Postgres), jadi
-// di generated types tampil sebagai `string`. Union ini yang jadi acuan di
-// sisi app supaya tetap type-safe dan konsisten dengan constraint di DB.
 export type AccountType = 'bank' | 'tabungan' | 'saham' | 'cash' | 'lainnya'
 
 export const ACCOUNT_TYPE_OPTIONS: AccountType[] = [
@@ -17,8 +14,6 @@ export const ACCOUNT_TYPE_OPTIONS: AccountType[] = [
   'lainnya',
 ]
 
-// Label rapi untuk ditampilkan ke user — nilai di DB tetap kode singkat
-// (bank, tabungan, saham, cash, lainnya) supaya konsisten sebagai data.
 export const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
   bank: 'Rekening Bank',
   tabungan: 'Tabungan',
@@ -35,12 +30,6 @@ export const ACCOUNT_TYPE_ICON: Record<AccountType, keyof typeof Ionicons.glyphM
   lainnya: 'ellipsis-horizontal-circle-outline',
 }
 
-// Saldo akun sengaja TIDAK disimpan sebagai angka berjalan di DB — supaya
-// selalu konsisten dengan ledger transaksi tanpa perlu trigger. Saldo akun =
-// initial_balance + semua pemasukan ke akun itu - semua pengeluaran dari akun
-// itu. Untuk akun investasi (saham) yang nilainya naik/turun sendiri (bukan
-// karena uang masuk/keluar), polanya: user mencatat transaksi pemasukan/
-// pengeluaran biasa dengan kategori semacam "Penyesuaian Nilai Investasi".
 export function computeAccountBalance(
   account: Account,
   transactions: Transaction[],
@@ -66,8 +55,6 @@ function isSameMonth(dateStr: string, ref: Date) {
   return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth()
 }
 
-// "Sisa gaji bulan ini" = arus kas bulan berjalan (pemasukan - pengeluaran),
-// beda konsepnya dari total kekayaan (saldo seluruh akun digabung).
 export function computeCurrentMonthCashFlow(
   transactions: Transaction[],
   now: Date = new Date(),

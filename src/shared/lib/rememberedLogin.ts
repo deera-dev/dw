@@ -1,8 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-// "Ingat saya" di layar login — cuma penyimpanan lokal di HP (bukan di
-// Supabase), jadi tetap sejalan dengan prinsip PRD "keamanan wajar, bukan
-// enkripsi tingkat enterprise" untuk aplikasi personal 2 pengguna ini.
 const KEY = 'dw_remembered_login'
 
 export type RememberedLogin = { username: string; password: string }

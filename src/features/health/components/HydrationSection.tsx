@@ -15,8 +15,6 @@ import {
 
 type Profile = Tables<'profiles'>
 
-// Menjelang malam (>= jam 18:00) dan target belum tercapai — disorot supaya
-// pasangan bisa saling mengingatkan (PRD §3 prinsip "Akuntabilitas berdua").
 function isEveningNotYetReached(total: number, target: number) {
   return new Date().getHours() >= 18 && total < target
 }
@@ -32,7 +30,6 @@ function ProfileWaterRow({ profile, isSelf }: { profile: Profile; isSelf: boolea
   const { primary } = useThemeVars()
   const [showHistory, setShowHistory] = useState(false)
 
-  // Urut dari yang paling baru biar konsisten dengan pola riwayat di modul lain.
   const myLogs = [...logs.filter((l) => l.created_by === profile.id)].sort(
     (a, b) => new Date(b.recorded_at).getTime() - new Date(a.recorded_at).getTime(),
   )

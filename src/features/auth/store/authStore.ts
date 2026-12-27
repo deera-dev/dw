@@ -21,12 +21,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   loading: true,
   error: null,
 
-  // Dipanggil sekali di root App — hanya menyambungkan listener Supabase Auth ke store,
-  // tidak ada logic tambahan di sini.
   init: () => {
-    // Kalau sesi tersimpan di HP korup/kadaluarsa (mis. sempat login saat jam HP salah),
-    // getSession() bisa nyangkut coba refresh token tanpa pernah resolve/reject.
-    // Timeout ini jadi jaring pengaman: paksa berhenti loading & bersihkan sesi lama.
     const timeout = new Promise<'timeout'>((resolve) =>
       setTimeout(() => resolve('timeout'), SESSION_TIMEOUT_MS),
     )
@@ -51,9 +46,6 @@ export const useAuthStore = create<AuthState>((set) => ({
         if (data.session) registerPushToken(data.session.user.id)
       })
       .catch((e: unknown) => {
-        // Tanpa catch ini, kalau getSession() reject (mis. HP tidak bisa
-        // menjangkau Supabase), loading tidak pernah jadi false —
-        // aplikasi kelihatan "loading terus" tanpa pesan apa pun.
         set({ loading: false, error: errorMessage(e, 'Gagal terhubung ke server.') })
       })
     supabase.auth.onAuthStateChange((event, session) => {

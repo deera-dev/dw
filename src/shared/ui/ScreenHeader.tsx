@@ -9,11 +9,6 @@ type ScreenHeaderProps = {
   subtitle?: string
 }
 
-// Header konsisten untuk tiap layar utama — ikon bulat beraksen warna tema +
-// judul, biar terasa "dirancang" bukan cuma teks polos rata kiri.
-// `insets.top` ditambahkan sebagai marginTop dinamis (tinggi status bar/notch)
-// supaya header tidak nabrak status bar — tiap layar sudah punya padding tetap
-// sendiri di View pembungkusnya (mis. `pt-4`), ini menambah jarak ekstra di atasnya.
 export default function ScreenHeader({ icon, title, subtitle }: ScreenHeaderProps) {
   const { primary } = useThemeVars()
   const insets = useSafeAreaInsets()

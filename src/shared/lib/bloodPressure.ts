@@ -1,6 +1,3 @@
-// Tabel referensi kategori tensi darah standar (acuan umum AHA/Kemenkes),
-// disimpan sebagai konstanta tetap di kode — bukan diambil live dari
-// internet — sesuai prinsip PRD §4.12 Analisa Data.
 export type BpCategory =
   'normal' | 'meningkat' | 'hipertensi_1' | 'hipertensi_2' | 'krisis'
 

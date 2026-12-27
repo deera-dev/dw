@@ -3,12 +3,6 @@ import { useEffect } from 'react'
 import { queryKeys } from '../../app/queryClient'
 import { supabase } from '../lib/supabase'
 
-// Supaya perubahan yang dibuat Denny langsung muncul di HP Wulan (dan sebaliknya)
-// tanpa perlu refresh manual — sesuai prinsip PRD "semua data terlihat berdua".
-// Cukup satu channel Realtime yang dengar 4 tabel yang dipakai bersama, lalu
-// invalidate query React Query yang relevan supaya data ke-refetch otomatis.
-// `enabled` dikontrol dari luar (baru subscribe kalau sudah login) karena
-// tabel-tabel ini hanya bisa dibaca oleh role authenticated.
 export function useRealtimeSync(enabled: boolean) {
   const queryClient = useQueryClient()
 

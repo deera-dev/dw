@@ -2,11 +2,6 @@ import { useEffect, useRef } from 'react'
 import { Animated, Pressable, View } from 'react-native'
 import { useThemeVars } from '../theme/useThemeVars'
 
-// React Native's built-in <Switch> tidak reliable diklik di react-native-web
-// (sama seperti Alert.alert & DateTimePicker yang juga bermasalah di web) —
-// jadi dibuat toggle sendiri pakai Pressable supaya konsisten & pasti bisa
-// diklik di semua platform, termasuk saat dites via browser. Posisi thumb
-// dianimasikan (bukan lompat langsung) biar terasa lebih halus.
 export default function ToggleSwitch({
   value,
   onValueChange,
@@ -40,9 +35,6 @@ export default function ToggleSwitch({
         className="h-6 w-11 justify-center rounded-full px-0.5"
         style={{ backgroundColor: value ? primary : '#3A3D44', position: 'absolute' }}
       />
-      {/* Semua styling lewat inline style (bukan className) — NativeWind tidak
-          selalu meng-intercept className di Animated.View, jadi kalau dikasih
-          className thumb ini bisa jadi transparan/tidak kelihatan sama sekali. */}
       <Animated.View
         style={{
           height: 20,

@@ -15,16 +15,10 @@ export const PLACE_CATEGORIES: {
   { value: 'lainnya', label: 'Lainnya', icon: 'location' },
 ]
 
-// Ambang batas kecepatan (m/s) buat indikasi "sedang berkendara" di peta —
-// ~8 m/s (~29 km/j) dipilih supaya jalan cepat/jogging tidak salah terdeteksi
-// sebagai naik kendaraan, tapi cukup rendah buat nangkep motor/mobil di kota.
 export const DRIVING_SPEED_THRESHOLD_MPS = 8
 
-// Radius dianggap "di rumah" kalau dekat pin kategori 'rumah'.
 export const HOME_RADIUS_M = 150
 
-// Stay dianggap "kemungkinan menginap" kalau sudah berlangsung >= ini DAN
-// dimulai pada jam malam (lihat isLikelyOvernightStay di geo-status util).
 export const OVERNIGHT_MIN_HOURS = 5
 
 export function categoryLabel(value: string) {

@@ -13,8 +13,6 @@ type WeightFormState = {
   reset: () => void
 }
 
-// Catat berat & tinggi digabung jadi satu form (satu modal) supaya tidak
-// perlu dua alur terpisah untuk dua data yang selalu dilihat berdampingan.
 export const useWeightFormStore = create<WeightFormState>((set) => ({
   modalVisible: false,
   editingId: null,

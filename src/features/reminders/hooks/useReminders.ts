@@ -15,9 +15,6 @@ export function useAllReminders() {
 }
 
 export function useUpcomingReminders(days = 7) {
-  // Dibungkus useMemo & dibulatkan ke hari — kalau dihitung ulang tiap render
-  // pakai `new Date()` mentah, queryKey berubah tiap milidetik dan bikin
-  // React Query fetch tanpa henti (dikira query baru terus).
   const { fromISO, toISO } = useMemo(() => {
     const from = new Date()
     from.setHours(0, 0, 0, 0)
@@ -33,10 +30,6 @@ export function useUpcomingReminders(days = 7) {
 }
 
 export function useRemindersInRange(fromISO: string, toISO: string, enabled = true) {
-  // Dipakai kalender visual (mode bulanan/mingguan/harian) — beda dari
-  // useUpcomingReminders karena rentangnya bebas (bisa mencakup tanggal yang
-  // sudah lewat), bukan selalu "dari hari ini". `enabled` dipakai supaya mode
-  // yang sedang tidak aktif tidak ikut fetch.
   return useQuery({
     queryKey: queryKeys.upcomingReminders(fromISO, toISO),
     queryFn: () => fetchUpcomingReminders(fromISO, toISO),

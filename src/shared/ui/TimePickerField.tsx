@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Platform, Pressable, Text, TextInput, View } from 'react-native'
 
 type TimePickerFieldProps = {
-  value: string // format 'HH:MM', string kosong berarti belum diisi
+  value: string
   onChange: (hhmm: string) => void
   placeholder?: string
   className?: string
@@ -13,8 +13,6 @@ function toHHMM(d: Date) {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-// Sama seperti DatePickerField tapi mode="time" — dipakai buat pengingat
-// yang perlu >1x sehari (mis. "minum obat" jam 07:00, 13:00, 20:00).
 export default function TimePickerField({
   value,
   onChange,

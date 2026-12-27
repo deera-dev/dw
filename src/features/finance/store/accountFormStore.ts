@@ -19,8 +19,6 @@ type AccountFormState = {
   reset: () => void
 }
 
-// Murni state form/UI untuk modal tambah/edit akun — sama polanya dengan
-// transactionFormStore. `editingId` null berarti mode tambah baru.
 export const useAccountFormStore = create<AccountFormState>((set) => ({
   modalVisible: false,
   editingId: null,

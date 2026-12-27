@@ -1,6 +1,3 @@
-// Util geografi kecil, dipakai fitur Peta Berdua — cuma perhitungan jarak
-// titik-ke-titik (Haversine), TIDAK ada logika routing/jalur (lihat PRD
-// §4.13: "tidak bikin sistem navigasi/routing sendiri").
 const EARTH_RADIUS_M = 6371000
 
 function toRad(deg: number) {
@@ -22,7 +19,6 @@ export function distanceMeters(
   return EARTH_RADIUS_M * c
 }
 
-// Format durasi (ms) jadi teks Indonesia singkat — "5 menit", "2 jam 10 menit", "1 hari 3 jam".
 export function formatDurationShort(ms: number): string {
   const totalMinutes = Math.max(0, Math.floor(ms / 60000))
   if (totalMinutes < 1) return 'baru saja'

@@ -9,9 +9,6 @@ import BottomSheetModal from '../../../shared/ui/BottomSheetModal'
 import { PLACE_CATEGORIES, type PlaceCategory } from '../constants'
 import { useAddSavedPlace } from '../hooks/useMap'
 
-// Koordinat pin baru diambil dari lokasi HP saat ini ketika modal dibuka —
-// paling masuk akal untuk kasus "lagi di resto ini, mau disimpan" tanpa perlu
-// UI pilih titik di peta secara manual (di luar scope MVP §4.13).
 export default function AddPlaceModal({
   visible,
   onClose,

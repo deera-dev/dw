@@ -22,8 +22,6 @@ export function useTransactions() {
   })
 }
 
-// Semua transaksi tanpa limit — dipakai untuk hitung saldo per akun & arus
-// kas bulan ini, yang butuh data utuh bukan cuma 50 transaksi terbaru.
 export function useAllTransactions() {
   return useQuery({ queryKey: queryKeys.allTransactions, queryFn: fetchAllTransactions })
 }
@@ -36,9 +34,6 @@ export function useAccounts() {
   return useQuery({ queryKey: queryKeys.accounts, queryFn: fetchAccounts })
 }
 
-// "Sisa gaji bulan ini" (arus kas bulan berjalan) & "total kekayaan" (saldo
-// semua akun digabung) — dua angka yang sengaja dipisah biar tidak tertukar
-// maknanya. Dihitung di client dari data akun + transaksi lengkap.
 export function useFinanceOverview() {
   const { data: accounts = [], isLoading: loadingAccounts } = useAccounts()
   const { data: transactions = [], isLoading: loadingTransactions } = useAllTransactions()
@@ -68,7 +63,6 @@ export function useAddTransaction() {
   return useMutation({
     mutationFn: (input: TablesInsert<'transactions'>) => insertTransaction(input),
     onSuccess: () => {
-      // Invalidate query yang kena dampak transaksi baru — biar Dasbor & daftar ikut update.
       invalidateFinance(queryClient)
     },
   })

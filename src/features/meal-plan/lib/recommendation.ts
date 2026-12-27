@@ -3,13 +3,6 @@ import type { Tables } from '../../../shared/types/database'
 type Recipe = Tables<'recipes'>
 type RecentPlan = { recipe_id: string | null; meal_date: string }
 
-// Rekomendasi menu murni berbasis rumus/aturan dari data resep & riwayat menu
-// yang sudah dicatat Denny & Wulan sendiri — tidak ada AI/model eksternal,
-// sesuai prinsip PRD §4.12. Skor: favorit dapat bobot tinggi, lalu makin lama
-// resep itu tidak dipakai makin tinggi skornya (mendorong variasi menu,
-// bukan mengulang menu yang sama terus). Kalau ada beberapa resep dengan
-// skor sama, dipilih acak di antara mereka supaya tiap tekan tombol terasa
-// beda (bukan tie-break yang selalu sama).
 export function recommendRecipeForMeal(
   recipes: Recipe[],
   recentPlans: RecentPlan[],

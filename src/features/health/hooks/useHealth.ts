@@ -90,8 +90,6 @@ export function useUpdateHeight(userId: string | undefined) {
   })
 }
 
-// ---- Hidrasi ----
-
 export function useTodayWaterAllProfiles() {
   return useQuery({
     queryKey: queryKeys.waterToday,
@@ -115,8 +113,6 @@ export function useDeleteWaterLog() {
   })
 }
 
-// ---- Olahraga ----
-
 export function useExerciseHistory(userId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.exerciseHistory(userId ?? ''),
@@ -132,9 +128,6 @@ export function useThisWeekExerciseAllProfiles() {
   })
 }
 
-// Dipakai untuk menghitung fase progresi (lihat exerciseProgram.ts) — tanggal
-// log olahraga paling awal jadi patokan "sudah berapa lama ikut program",
-// tanpa perlu kolom baru di DB.
 export function useFirstExerciseLogDate(userId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.firstExerciseLogDate(userId ?? ''),
@@ -143,7 +136,6 @@ export function useFirstExerciseLogDate(userId: string | undefined) {
   })
 }
 
-// Dipakai untuk lencana "X hari beruntun" checklist olahraga (lihat streak.ts).
 export function useExerciseStreakDates(userId: string | undefined) {
   return useQuery({
     queryKey: queryKeys.exerciseStreakDates(userId ?? ''),
@@ -203,8 +195,6 @@ export function useUpdateExerciseLog(userId: string | undefined) {
     },
   })
 }
-
-// ---- Tensi Darah ----
 
 export function useRecentBloodPressureAllProfiles() {
   return useQuery({
@@ -266,8 +256,6 @@ export function useUpdateBloodPressureLog(userId: string | undefined) {
     },
   })
 }
-
-// ---- Rokok ----
 
 export function useTodaySmokingAllProfiles() {
   return useQuery({

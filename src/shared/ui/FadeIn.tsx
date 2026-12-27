@@ -2,10 +2,6 @@ import type React from 'react'
 import { useEffect, useRef } from 'react'
 import { Animated } from 'react-native'
 
-// Pembungkus animasi fade sederhana (pakai Animated bawaan RN, tanpa
-// dependency tambahan) — dipakai buat konten yang berpindah lewat sub-tab
-// (SegmentedTabs) supaya transisinya halus, bukan langsung "ganti paksa".
-// Kasih `key` yang beda tiap kali kontennya ganti biar animasi ini re-trigger.
 export default function FadeIn({
   children,
   duration = 180,

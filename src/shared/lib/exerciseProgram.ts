@@ -1,25 +1,12 @@
 import type { BmiCategory } from './bmi'
 import { idealWeightRangeKg } from './bmi'
 
-// Program olahraga mingguan yang jelas per hari (bukan cuma satu saran acak)
-// — tujuannya hidup sehat jangka panjang, jadi disusun sebagai checklist
-// tetap Senin–Minggu yang berulang tiap minggu, disesuaikan per kategori BMI
-// DAN per gender (pria vs wanita dapat porsi latihan yang beda, sesuai
-// kebiasaan umum program fitness: pria lebih banyak porsi upper-body/push,
-// wanita lebih banyak porsi lower-body/glutes + core, dua-duanya tetap dapat
-// campuran kardio & fleksibilitas). Semua gerakan murni bodyweight/calisthenics
-// — bisa dilakukan di rumah, TANPA alat sama sekali.
-//
-// Catatan penting: program ini SENGAJA tidak lagi pakai satuan menit sama
-// sekali (feedback pengguna) — semua gerakan dinyatakan sebagai set x
-// repetisi (gerakan yang bisa dihitung) atau set x detik (gerakan
-// isometrik/tahan & peregangan). Lihat `ProgramUnit` di bawah.
 export type ProgramUnit = 'repetisi' | 'detik' | 'langkah' | 'anak tangga'
 
 export type ProgramItem = {
   activity: string
   sets: number
-  reps: number // jumlah repetisi, ATAU jumlah detik/langkah/anak-tangga tergantung `unit`
+  reps: number
   unit: ProgramUnit
   note: string
 }
@@ -36,22 +23,11 @@ export type ProgramGender = 'pria' | 'wanita'
 
 const DAY_LABELS_FULL = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Minggu']
 
-// ---- Kamus gerakan calisthenics (semua bodyweight, tanpa alat) ----
-
-// 'reps'   -> dihitung sebagai repetisi (push-up, squat, dst.)
-// 'hold'   -> gerakan isometrik/tahan, dihitung sebagai detik (plank, wall sit)
-// 'steps'  -> gerakan jalan/langkah, dihitung sebagai langkah
-// 'stairs' -> naik-turun tangga, dihitung sebagai anak tangga
-// 'flex'   -> peregangan/yoga, dihitung sebagai detik tahan per pose
 type MoveKind = 'reps' | 'hold' | 'steps' | 'stairs' | 'flex'
 
 type MoveDef = {
   activity: string
-  // Varian rendah-benturan/lebih ringan untuk kategori berat badan tinggi
-  // (obesitas_1/obesitas_2) — lebih ramah sendi & lebih mudah untuk pemula.
   lowImpactActivity?: string
-  // Kalau varian rendah-benturan mengubah sifat gerakan (mis. loncat jadi
-  // jalan di tempat), satuannya juga bisa berubah — pakai lowImpactKind.
   lowImpactKind?: MoveKind
   note: string
   kind: MoveKind
@@ -164,8 +140,6 @@ const MOVES = {
 
 type MoveId = keyof typeof MOVES
 
-// ---- Penyesuaian intensitas per kategori BMI (basis sebelum progresi) ----
-
 type TierConfig = {
   repsSets: number
   repsCount: number
@@ -254,12 +228,6 @@ const TIER_BY_BMI: Record<BmiCategory, TierConfig> = {
   },
 }
 
-// ---- Progresi bertahap (progressive overload) ----
-// Prinsip standar & aman calisthenics: naikkan volume sedikit demi sedikit
-// tiap beberapa minggu, bukan langsung berat — lalu berhenti di satu fase
-// maintenance yang berulang terus (bukan naik tanpa batas selamanya).
-// Dihitung murni dari data sendiri (tanggal log olahraga pertama), bukan
-// AI/eksternal — sesuai PRD §3.6.
 export type ProgressionPhase = {
   phaseIndex: number
   phaseName: string
@@ -279,8 +247,6 @@ export const PROGRESSION_PHASES: ProgressionPhase[] = [
   { phaseIndex: 3, phaseName: 'Konsisten', weekRangeLabel: 'Minggu 7+', multiplier: 1.5 },
 ]
 
-// weeksSinceStart null artinya belum pernah mencentang apa pun sama sekali
-// (belum ada exercise_logs) — dianggap masih di Fase 1/Fondasi.
 export function getProgressionPhase(weeksSinceStart: number | null): ProgressionPhase {
   if (weeksSinceStart == null || weeksSinceStart < 2) return PROGRESSION_PHASES[0]
   if (weeksSinceStart < 4) return PROGRESSION_PHASES[1]
@@ -290,10 +256,6 @@ export function getProgressionPhase(weeksSinceStart: number | null): Progression
 
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000
 
-// "Lama ikut program" TIDAK disimpan sebagai kolom baru di DB — dihitung
-// langsung dari tanggal exercise_logs paling awal milik user (lihat
-// `fetchFirstExerciseLogDate` di api.ts). Kalau belum ada log sama sekali,
-// hasilnya null (artinya masih Fase 1).
 export function getWeeksSinceStart(
   firstLogDate: Date | string | null,
   now: Date = new Date(),
@@ -305,9 +267,6 @@ export function getWeeksSinceStart(
   return Math.floor(diffMs / MS_PER_WEEK)
 }
 
-// Bulatkan ke kelipatan tertentu (mis. 5 detik/langkah) supaya angkanya tetap
-// terasa "bulat" & enak dibaca meski sudah dikali multiplier progresi
-// (menghindari hasil aneh seperti "13.75 repetisi").
 function scaleCount(base: number, multiplier: number, roundToNearest = 1): number {
   const scaled = base * multiplier
   const rounded = Math.round(scaled / roundToNearest) * roundToNearest
@@ -378,11 +337,6 @@ function buildItem(id: MoveId, tier: TierConfig, multiplier: number): ProgramIte
   }
 }
 
-// ---- Jadwal per hari (Senin=0 ... Minggu=6), beda per gender ----
-// Pria: lebih sering upper-body/push (push-up, dip, plank).
-// Wanita: lebih sering lower-body/glutes + core (squat, lunge, glute bridge, core).
-// Netral (gender belum diisi): campuran rata, tidak berat sebelah.
-
 const PRIA_DAYS: MoveId[][] = [
   ['pushUp', 'plank'],
   ['squat', 'lunge'],
@@ -421,9 +375,6 @@ const DAYS_BY_GENDER: Record<GenderKey, MoveId[][]> = {
   netral: NETRAL_DAYS,
 }
 
-// Tiap gerakan dalam sehari jadi ITEM CHECKLIST TERPISAH (bukan digabung jadi
-// satu baris seperti sebelumnya) — supaya satuannya bisa berbeda-beda per
-// gerakan (repetisi vs detik vs langkah) tanpa dipaksa jadi satu angka.
 function buildWeek(
   genderKey: GenderKey,
   category: BmiCategory,
@@ -435,7 +386,6 @@ function buildWeek(
   )
 }
 
-// Dipakai kalau berat/tinggi badan belum diisi sama sekali (BMI belum bisa dihitung).
 const GENERIC_PROGRAM: ProgramItem[][] = Array.from({ length: 7 }, () => [
   {
     activity: 'Jalan santai di rumah',
@@ -446,9 +396,6 @@ const GENERIC_PROGRAM: ProgramItem[][] = Array.from({ length: 7 }, () => [
   },
 ])
 
-// Tujuan program disesuaikan otomatis dari kategori BMI: yang belum di berat
-// ideal dapat program turun/naik berat, yang sudah ideal dapat program
-// maintenance — bukan cuma sekumpulan saran tanpa arah.
 export const PROGRAM_GOAL_LABEL: Record<BmiCategory, string> = {
   kurus: 'Menambah berat & membangun massa otot',
   normal: 'Menjaga berat badan ideal (maintenance)',
@@ -463,8 +410,6 @@ export function getProgramGoalLabel(category: BmiCategory | null): string {
     : 'Isi berat & tinggi badan dulu supaya tujuan program bisa ditentukan'
 }
 
-// Pemanasan/pendinginan tetap konstan (tidak ikut naik-turun sesuai fase
-// progresi ataupun kategori BMI) — tetap dinyatakan dalam detik, bukan menit.
 const WARM_UP: ProgramItem = {
   activity: 'Pemanasan (peregangan ringan & jalan di tempat)',
   sets: 1,
@@ -521,18 +466,6 @@ export function getTodayDayIndex(date: Date = new Date()) {
   return dayIndexMondayFirst(date)
 }
 
-// ---- Estimasi menit HANYA untuk kolom `duration_minutes` di DB ----
-// Kolom ini kolom lama (NOT NULL) yang tidak bisa dihapus tanpa migrasi, jadi
-// tetap harus diisi angka masuk akal tiap kali item checklist dicentang.
-// Ini BUKAN klaim presisi — cuma perkiraan kasar supaya progress bar
-// "menit minggu ini" yang sudah ada tetap menampilkan angka yang wajar:
-// - Untuk unit 'detik' (gerakan hold/isometrik & peregangan), reps SUDAH
-//   dalam satuan detik, jadi total waktu kerja bisa dihitung langsung
-//   (sets x detik), tidak perlu ditebak.
-// - Untuk unit 'langkah'/'anak tangga', diasumsikan ritme cepat ~0.6
-//   detik per langkah/anak tangga.
-// - Untuk unit 'repetisi', diasumsikan ~3 detik per repetisi (turun-naik
-//   terkontrol ala gerakan bodyweight standar).
 export function estimateMinutesForLog(item: ProgramItem): number {
   const totalUnits = item.sets * item.reps
   let totalSeconds: number
@@ -546,8 +479,6 @@ export function estimateMinutesForLog(item: ProgramItem): number {
   return Math.max(1, Math.round(totalSeconds / 60))
 }
 
-// ---- Target berat & estimasi waktu (murni rumus, bukan AI/eksternal) ----
-
 export type WeightGoalEstimate = {
   direction: 'turun' | 'naik' | 'maintain'
   deltaKg: number
@@ -555,9 +486,6 @@ export type WeightGoalEstimate = {
   message: string
 }
 
-// Kecepatan aman/lestari yang umum dipakai sebagai patokan: ±0.5 kg/minggu.
-// Ini cuma perkiraan kasar berbasis rumus — hasil sebenarnya sangat tergantung
-// pola makan juga, bukan cuma olahraga, jadi bukan jaminan.
 const SAFE_KG_PER_WEEK = 0.5
 
 export function getWeightGoalEstimate(
