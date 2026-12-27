@@ -8,7 +8,7 @@ export let db: TestDatabase
 
 export function openTestDatabase(proposals: string[] = []) {
   beforeAll(async () => {
-    db = await openDatabase(proposals)
+    db = await openDatabase({ proposals })
   })
   beforeEach(async () => {
     await db.run('begin')

@@ -101,3 +101,27 @@ test('saves an important date as a yearly reminder', async () => {
     },
   ])
 })
+
+test('an important date leads to the question about the gift', async () => {
+  setTables({
+    profiles,
+    reminders: [
+      {
+        id: 'birthday',
+        title: 'Ulang tahun contoh',
+        category: 'tanggal_penting',
+        recurrence: 'tahunan',
+        start_at: '2026-06-01T01:00:00Z',
+        daily_times: null,
+        is_urgent: false,
+      },
+    ],
+  })
+  const { user } = renderApp('/calendar/dates')
+  await user.click(await screen.findByRole('button', { name: /Ulang tahun contoh/ }))
+  await user.click(await screen.findByRole('link', { name: 'Cek uang buat kado' }))
+  expect(await screen.findByLabelText('Mau beli apa?')).toHaveValue(
+    'Kado: Ulang tahun contoh',
+  )
+  expect(screen.getByLabelText('Kategori')).toHaveValue('Kado')
+})

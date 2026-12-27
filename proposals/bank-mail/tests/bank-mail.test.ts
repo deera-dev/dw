@@ -17,7 +17,7 @@ type Entry = {
   account_id: string | null
 }
 
-openEntryDatabase(['proposals/bank-mail/migrations/20261227160000_bank_mail.sql'])
+openEntryDatabase(['proposals/bank-mail/migrations/20261227180000_bank_mail.sql'])
 
 let key = ''
 let mails = 0
