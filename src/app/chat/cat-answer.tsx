@@ -13,10 +13,10 @@ type CatAnswerProps = {
 }
 
 export function CatAnswer({ turn, onRetry, onKeepAsNote }: CatAnswerProps) {
-  const { id, from, say, rows, move, wishes, hasFailed } = turn
+  const { id, from, mood, say, rows, move, wishes, hasFailed } = turn
   const [lead, ...rest] = say
   return (
-    <CatSays who={from}>
+    <CatSays who={from} mood={mood}>
       {lead ? <p className="break-words font-bold text-lg leading-snug">{lead}</p> : null}
       {rest.map((words) => (
         <p key={words} className="break-words">

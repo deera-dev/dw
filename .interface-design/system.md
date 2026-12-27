@@ -99,3 +99,5 @@ Paling banyak tiga hal yang perlu diurus dan tiga pengingat. Sisanya satu baris 
 
 ## Ikon
 Digambar sendiri dalam satu gaya di `src/shared/ui/icon.tsx`: garis 2 px, ujung bulat. Dipakai di menu bawah, Lainnya, dan catat cepat, selalu dengan tulisan. Tidak ada emoji dan ikon kilau. Layar kosong cukup satu kalimat dan satu tombol.
+
+Joji dan Jejen bukan ikon atau hiasan. Mereka muncul hanya saat mereka yang bicara, dengan suasana hati yang sesuai kalimatnya.

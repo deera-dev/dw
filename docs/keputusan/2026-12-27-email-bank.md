@@ -28,6 +28,10 @@
 - Yang terbaca: QRIS, transfer sesama bank, transfer ke bank lain, virtual account, isi dompet digital, tarik dan setor tunai, belanja kartu online, dan uang masuk di bank yang mengabarkannya.
 - Biaya transfer ikut dihitung. Transaksi gagal dilewati.
 - Untuk virtual account, yang diingat nama produknya dan nama pemiliknya. Jadi isi saldo sendiri dan isi saldo orang lain tidak tertukar.
+- Email dari bank dan dompet digital yang dipakai Wulan juga sudah dicocokkan, dari contoh yang Wulan teruskan sendiri. Gmail Wulan tidak dibuka.
+- Kirim uang ke orang mencatat nama banknya juga, kalau emailnya menulis itu. Dua rekening atas nama yang sama jadi tidak tertukar waktu "Pindah uang" diingat.
+- Struk dari toko atau aplikasi belanja tidak dibaca kalau uang yang sama sudah dikabarkan banknya. Kalau dibaca juga, belanjanya tercatat dua kali.
+- Kecuali struk yang dibayar lewat bank yang tidak mengabarkannya. Pengirimnya ditulis di `BANKS` dengan `paidWith`, dan hanya struk dengan cara bayar itu yang dicatat. Cara bayar lain dilewati, supaya tidak dobel. Struk pesanan yang sama hanya dicatat sekali, walau emailnya dikirim ulang.
 - `BANKS` berisi alamat pengirim, bukan domainnya, supaya email promo tidak ikut.
 
 **Kalau belanja yang sama juga difoto**
@@ -37,11 +41,9 @@
 
 **Yang tetap dicatat sendiri**
 - Tidak semua bank mengirim email buat gesek kartu di toko atau uang masuk.
-- Dompet digital tidak mengirim email transaksi. Yang ketahuan hanya waktu saldonya diisi dari bank.
+- Tidak semua dompet digital mengirim email transaksi. Yang tidak mengirim hanya ketahuan waktu saldonya diisi dari bank.
 
 **Belum pasti**
-- Apakah ada alamat `@deera.id` yang sudah dipakai. Dicek dulu sebelum memasang, karena catatan email domainnya diganti.
-- Email dari Gmail Wulan belum dilihat.
 - Apakah tanda lolos DMARC tetap ada setelah diteruskan Gmail.
 
 **Library:** `postal-mime` (MIT-0), membaca susunan email di dalam Worker. Tidak ikut ke aplikasi.
