@@ -1,5 +1,5 @@
 import { checkItems } from '@/features/capture/check-items'
-import { type NoteEntry, needsCheck } from '@/features/capture/entry'
+import type { NoteEntry } from '@/features/capture/entry'
 import type { MoneyPlan } from '@/features/finance/plan/plan'
 import { messages } from '@/shared/messages'
 import type { ChatAnswer } from './answer'
@@ -20,7 +20,7 @@ export function replyToEntries(entries: NoteEntry[]): Reading {
     reply: {
       from: isMoney ? 'joji' : 'jejen',
       mood: isMoney ? 'calm' : 'happy',
-      say: [needsCheck(entries) ? text.checkFirst : text.kept],
+      say: [text.kept],
     },
     entries,
   }

@@ -1,25 +1,29 @@
 import type { ReactNode } from 'react'
 
-type NoticeStripProps = {
-  children: ReactNode
-  action?: { label: string; run: () => void; disabled?: boolean } | null
-}
+type Action = { label: string; run: () => void; disabled?: boolean }
 
-export function NoticeStrip({ children, action = null }: NoticeStripProps) {
+type NoticeStripProps = { children: ReactNode; actions?: Action[] }
+
+export function NoticeStrip({ children, actions = [] }: NoticeStripProps) {
   return (
-    <div className="flex min-h-13 items-center justify-between gap-3 border-line bg-card py-1 pr-3 pl-gutter not-first:border-t first:rounded-t-panel">
-      <p role="status" className="min-w-0 break-words">
+    <div className="flex min-h-13 flex-wrap items-center justify-between gap-x-3 border-line bg-card py-1 pr-3 pl-gutter not-first:border-t first:rounded-t-panel">
+      <div role="status" className="min-w-0 flex-1 basis-48 break-words py-1">
         {children}
-      </p>
-      {action ? (
-        <button
-          type="button"
-          disabled={action.disabled}
-          onClick={action.run}
-          className="press min-h-11 shrink-0 px-2 font-bold underline underline-offset-4"
-        >
-          {action.label}
-        </button>
+      </div>
+      {actions.length > 0 ? (
+        <div className="ml-auto flex shrink-0 gap-1">
+          {actions.map(({ label, run, disabled }) => (
+            <button
+              key={label}
+              type="button"
+              disabled={disabled}
+              onClick={run}
+              className="press min-h-11 px-2 font-bold underline underline-offset-4"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       ) : null}
     </div>
   )

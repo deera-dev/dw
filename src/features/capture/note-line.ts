@@ -15,6 +15,7 @@ export type Receipt = {
   picture: string
   time: string | null
   doubts: Doubt[]
+  amounts: number[]
   twin: string | null
   items: ReceiptItem[]
 }
