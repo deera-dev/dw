@@ -11,6 +11,7 @@ import { TransactionsPage } from '@/features/finance/transactions-page'
 import { BodyPage } from '@/features/health/body/body-page'
 import { ExercisePage } from '@/features/health/exercise/exercise-page'
 import { HealthLayout } from '@/features/health/health-layout'
+import { PregnancyPage } from '@/features/health/pregnancy/pregnancy-page'
 import { MealsLayout } from '@/features/meals/meals-layout'
 import { PlanPage } from '@/features/meals/plan-page'
 import { RecipePage } from '@/features/meals/recipe-page'
@@ -112,6 +113,11 @@ const routeTree = rootRoute.addChildren([
       getParentRoute: () => healthRoute,
       path: '/exercise',
       component: ExercisePage,
+    }),
+    createRoute({
+      getParentRoute: () => healthRoute,
+      path: '/pregnancy',
+      component: PregnancyPage,
     }),
   ]),
   createRoute({ getParentRoute: () => rootRoute, path: '/menu', component: MenuPage }),

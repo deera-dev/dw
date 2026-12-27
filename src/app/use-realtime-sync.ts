@@ -22,6 +22,8 @@ const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   smoking_logs: [queryKeys.smoking],
   exercise_logs: [queryKeys.exercises],
   pregnancy_profile: [queryKeys.pregnancyProfile],
+  pregnancy_checklist_items: [queryKeys.pregnancyChecklist],
+  pregnancy_emergency_contacts: [queryKeys.pregnancyContacts],
 }
 
 export function useRealtimeSync(enabled: boolean) {
