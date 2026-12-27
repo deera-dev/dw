@@ -2,6 +2,7 @@ export type ReceiptDetails = {
   today: string
   accounts: { name: string; isCash: boolean }[]
   categories: { out: string[]; in: string[] }
+  shopping: string[]
 }
 
 export const RECEIPT_INSTRUCTIONS = `You read one picture for a couple's household money records. It is a photo of a shop receipt, or a screenshot from an Indonesian bank, wallet or shopping app. List every money transaction that it shows, from top to bottom.
@@ -16,7 +17,8 @@ For every transaction:
 - merchant: the shop or the person, in normal capitals, without an address, a branch code or any account, card or phone number. Null when it is not shown.
 - printedTotal: the total that was really paid or received, copied exactly as it is printed. On a receipt this is the total after discount, tax and service, never the cash that was handed over, the change or the subtotal. With an admin fee it is the total with the fee.
 - amount: the same total as a whole number of rupiah. "25.000", "25,000" and "25.000,00" are 25000.
-- parts: when the picture itself lists what the total is made of, each line that adds to it as a positive number, such as the price of an item times its quantity, tax and service, and each discount as a negative number. Copy them as printed and never change one to make the sum fit. Empty when no lines are shown or when one of them can't be read.
+- items: only for a shop that sells goods to take home, such as a supermarket, minimarket, market, pharmacy or online shop, each thing on the receipt from top to bottom. Empty for a restaurant, a service or a bank or wallet screen. name says what it is in everyday Indonesian words with its brand and size, without a code; leave an abbreviation that isn't clear as it is printed. listName is the one title from <shopping> that it clearly is, copied exactly, otherwise null. quantity is how many, or the weight in kilograms with unit "kg". total is the printed price of the whole line, before a discount that has a line of its own, or null when a digit of it or of the quantity can't be read for certain.
+- parts: when the picture itself lists what the total is made of, every other line that changes it and is not in items: the lines of a restaurant bill, tax, service and delivery as positive numbers, each discount as a negative number. Copy them as printed and never change one to make the sum fit. Empty when no such lines are shown or when one of them can't be read.
 - date: YYYY-MM-DD. Indonesian receipts write the day before the month. "Hari ini" and "Kemarin" are counted from <today>. Without a year, use the latest such day that is not after <today>. Null when no day is shown.
 - time: HH:MM on a 24-hour clock, or null.
 - account: the name from <accounts> that the money left, or for "in" the one that it reached, copied exactly. Use it only when the picture shows which one it is: the bank or wallet whose app it is, the card or wallet that is printed, or cash that was handed over. Null when it is not shown, not in the list, or fits more than one name.
@@ -41,5 +43,8 @@ ${writeList(details.categories.out)}
 </categories>
 <categories direction="in">
 ${writeList(details.categories.in)}
-</categories>`
+</categories>
+<shopping>
+${writeList(details.shopping)}
+</shopping>`
 }

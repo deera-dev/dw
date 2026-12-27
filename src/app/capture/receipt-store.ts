@@ -25,6 +25,17 @@ const keptLine: z.ZodType<NoteLine> = z.object({
     time: z.string().nullable(),
     doubts: z.array(doubt),
     twin: z.string().nullable(),
+    items: z
+      .array(
+        z.object({
+          name: z.string(),
+          listName: z.string().nullable(),
+          quantity: z.number(),
+          unit: z.enum(['piece', 'kg']),
+          total: z.number(),
+        }),
+      )
+      .default([]),
   }),
   record: z.null(),
 })

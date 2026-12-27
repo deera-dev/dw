@@ -2,17 +2,27 @@ import type { NoteEntry } from './entry'
 
 export type Doubt = 'amount' | 'parts' | 'date' | 'account' | 'merchant'
 
+export type ReceiptItem = {
+  name: string
+  listName: string | null
+  quantity: number
+  unit: 'piece' | 'kg'
+  total: number
+}
+
 export type Receipt = {
   key: string
   picture: string
   time: string | null
   doubts: Doubt[]
   twin: string | null
+  items: ReceiptItem[]
 }
 
 export type MoneyRecord = {
   entryId: string
   status: 'recorded' | 'merged' | 'transfer' | 'needs_review'
+  arePricesLost?: boolean
 }
 
 export type NoteLine = {
