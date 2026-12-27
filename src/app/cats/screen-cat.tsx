@@ -129,7 +129,9 @@ const QUIET: Record<string, ReactNode> = {
 
 export function ScreenCat() {
   const path = useLocation({ select: ({ pathname }) => pathname.replace(/(.)\/$/, '$1') })
-  const isPastMonth = useLocation({ select: ({ search }) => 'month' in search })
+  const isPastMonth = useLocation({
+    select: ({ search }) => 'month' in search && Boolean(search.month),
+  })
   if (path === '/') return <HomeCat />
   if (path.startsWith('/money')) {
     return <MoneyCat path={path} isPastMonth={isPastMonth} />

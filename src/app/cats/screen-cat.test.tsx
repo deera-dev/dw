@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { samplePlan, samplePocket } from '@/features/finance/plan/sample-plan'
 import { setTables } from '@/test/fake-supabase'
@@ -31,6 +31,14 @@ test('Joji hisses on the money page and takes the subject to the chat', async ()
   expect(await screen.findByRole('button', { name: 'Sisa Jajan berapa?' })).toBeVisible()
   await user.click(screen.getByRole('link', { name: 'Kembali' }))
   await waitFor(() => expect(history.location.pathname).toBe('/money'))
+})
+
+test('Joji speaks about this month only', async () => {
+  setTables({ ...tables, money_plan: overspent })
+  const { history } = renderApp('/money/plan')
+  expect(await screen.findByText('Hsss, Jajan lebih Rp50.000.')).toBeVisible()
+  act(() => history.push('/money/plan?month=2026-11'))
+  await expectDrawing('Joji', 'joji-calm')
 })
 
 test('Jejen speaks for the days, and never gets angry about money', async () => {
