@@ -790,6 +790,10 @@ export const messages = {
     note: 'Catatan',
     shopping: 'Daftar belanja',
     aiRefused: (code: number) => `Claude menolak, kodenya ${code}.`,
+    aiKeyRefused: (code: number) =>
+      `Kunci Claude di Supabase ditolak, kodenya ${code}. Tempel lagi kuncinya.`,
+    aiUnpaid: (code: number) =>
+      `Claude menolak, kodenya ${code}. Biasanya saldonya habis. Cek di Console Claude.`,
     menuTaken: 'Menu di jam itu sudah ada. Ubah lewat halaman Makan.',
     change: 'Ubah',
     changeLine: (title: string) => `Ubah ${title}`,

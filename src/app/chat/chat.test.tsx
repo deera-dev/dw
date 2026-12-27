@@ -74,6 +74,20 @@ const failures: [string, unknown, RegExp][] = [
     new FunctionsHttpError(Response.json({ problem: 'full' }, { status: 429 })),
     /^Jatah tanya/,
   ],
+  [
+    'refuses the key',
+    new FunctionsHttpError(
+      Response.json({ problem: 'refused', code: 401 }, { status: 502 }),
+    ),
+    /^Kunci Claude di Supabase ditolak, kodenya 401/,
+  ],
+  [
+    'is not paid',
+    new FunctionsHttpError(
+      Response.json({ problem: 'refused', code: 400 }, { status: 502 }),
+    ),
+    /kodenya 400\. Biasanya saldonya habis/,
+  ],
 ]
 
 test.each(failures)(
