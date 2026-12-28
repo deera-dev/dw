@@ -324,13 +324,16 @@ begin
   ) then
     return 'own';
   end if;
-  if v_party.is_bill or public.learned_category(
-    p_entry.merchant, p_entry.note, p_entry.direction
-  ) is not null then
+  v_whose := public.whose_name(v_party.name);
+  if v_party.is_bill
+    or (v_party.name is not null or v_party.place is null)
+      and coalesce(v_whose, '-') not in ('own', 'likely')
+      and public.learned_category(
+        p_entry.merchant, p_entry.note, p_entry.direction
+      ) is not null
+  then
     return 'other';
   end if;
-
-  v_whose := public.whose_name(v_party.name);
   if v_party.is_wallet then
     return case
       when v_party.name is null then

@@ -85,6 +85,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 ## Uang sendiri atau orang lain
 - Yang menentukan nama, bukan jumlah (`own_money_sign`). Nama lengkap Denny dan Wulan ada di `known_parties`, bukan di repo. Nama yang disensor dicocokkan dari huruf awal dan panjang tiap katanya (`name_fits`).
 - Nama depannya cocok tapi lengkapnya belum dikenal: ditanyakan sekali di "Perlu dicek", dan belum dihitung sampai dijawab. Satu jawaban membereskan semua yang menunggu dengan nama itu.
+- Kategori yang pernah dipilih tidak mengalahkan nama sendiri, juga tidak mengalahkan perusahaan dompet digital yang emailnya tanpa nama orang.
 - Nama orang lain jadi uang keluar atau masuk biasa. Nama sendiri sebagai pelanggan di tagihan (toko atau cicilan) tetap uang keluar.
 - Isi saldo dompet digital atas nama sendiri bukan uang keluar. Yang keluar adalah waktu dompetnya dipakai. Dompet yang tidak mengirim email berarti belanjanya perlu dicatat dari foto atau kotak catatan.
 - Akun satunya dicari dari nama bank di email, lalu nama orangnya. Kalau belum ada, dibuatkan, dan dihapus lagi kalau ternyata tidak terpakai (`own_account_for`, `tidy_after_transfer`). Kalau diganti di lembarnya, DW ingat.
