@@ -12,6 +12,7 @@ export const queryKeys = {
   transferRules: ['transferRules'] as const,
   categoryRules: ['categoryRules'] as const,
   purchaseAdvice: ['purchaseAdvice'] as const,
+  planAutomation: ['planAutomation'] as const,
   moneyTodo: ['moneyTodo'] as const,
   purchases: ['purchases'] as const,
   assistantSettings: ['assistantSettings'] as const,

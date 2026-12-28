@@ -1,6 +1,33 @@
 import { dateKey } from './sample-time'
 
+export const planDraft = {
+  status: 'ready',
+  isOn: true,
+  isUndone: false,
+  filledAt: null,
+  moneyNow: null,
+  months: 3,
+  left: 1_425_000,
+  pockets: [
+    { name: 'Listrik', kind: 'bill', dueDay: 12, amount: 350_000, usual: 350_000 },
+    {
+      name: 'Makan',
+      kind: 'spending',
+      dueDay: null,
+      amount: 2_600_000,
+      usual: 2_440_000,
+    },
+    { name: 'Dana darurat', kind: 'goal', dueDay: null, amount: 500_000, usual: 0 },
+  ].map((pocket) => ({ pocketId: null, ...pocket })),
+}
+
 export const aheadTables = {
+  plan_automation: {
+    status: 'divided',
+    isOn: true,
+    isUndone: false,
+    filledAt: `${dateKey(0)}T05:30:00+07:00`,
+  },
   menu_automation: { status: 'on', needed: 3 },
   staples_overview: {
     staples: [

@@ -34,6 +34,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Menu diisi DW | `filledMeal` | `meal_plans.filled_by_dw_at` | menu yang diisi database karena kosong. Tandanya hilang begitu orang mengubahnya |
 | Barang rutin | `staple` | `staples` | barang yang selalu dibeli lagi. Tanda habis, baru beli, dan masih ada tersimpan di `staple_signs` |
 | Pilihan order | `orderIdea` | | tiga pilihan dari `food_orders` dan catatan uang. Yang ditolak tersimpan di `order_skips` |
+| Pembagian otomatis | `planFill` | `plan_fills` | bulan yang uangnya dibagi DW karena tidak ada yang membagi |
 | Daftar belanja | `shoppingItem` | `shopping_items` | yang mau dibeli, juga bahan dari menu. Yang sudah dibayar diberi `cleared_at` |
 | Harga barang | `itemPrice` | `item_prices` | harga satu barang dari struk terakhir, dipakai buat mengira-ngira belanja |
 | Batas setuju berdua | `agreementAbove` | `assistant_settings` | di atas harga ini, yang satu lagi harus setuju dulu |

@@ -19,7 +19,7 @@ type PlanStartFormProps = { plan: MoneyPlan | null; onClose: () => void }
 
 export function PlanStartForm({ plan, onClose }: PlanStartFormProps) {
   const [startDay, setStartDay] = useState(String(plan?.monthStartDay ?? 1))
-  const { amount: moneyNow } = useMoneyNow()
+  const moneyNow = useMoneyNow()
   const [typed, setMoney] = useState(plan ? formatNumber(moneyIn(plan)) : null)
   const money = typed ?? (moneyNow && moneyNow > 0 ? formatNumber(moneyNow) : '')
   const savePlanStart = useSavePlanStart()

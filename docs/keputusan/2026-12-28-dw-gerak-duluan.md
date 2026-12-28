@@ -10,6 +10,6 @@
 
 **Tanpa Claude.** Masakannya dari yang sudah mereka kenal, jadi tidak ada biaya dan tidak ada masakan yang asing.
 
-**Rencana uang menyusul** setelah catatan transaksi yang dobel dibereskan. Rencana dari catatan yang salah lebih buruk daripada tidak ada rencana.
+**Rencana uang baru dinyalakan setelah catatan transaksi yang dobel dibereskan.** File databasenya menolak jalan sebelum itu. Rencana dari catatan yang salah lebih buruk daripada tidak ada rencana. Hitungannya pindah dari HP ke database, supaya hanya ada satu hitungan.
 
 **Barang rutin dan pilihan order,** dari cerita Denny: "kita sering bingung order makan apa di grabfood" dan "kita sering lupa harus belanja apa, tiba2 seperti susu sudah habis, galon sudah abis dll". Galon dan susu langsung ikut dipantau. Denny tidak pernah menghitung berapa lama habisnya, jadi DW belajar dari tombol dan struk, dan tidak menyebut hari sebelum punya dasar.

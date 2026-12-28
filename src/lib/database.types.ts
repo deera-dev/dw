@@ -1657,6 +1657,10 @@ export type Database = {
         Args: { p_now?: string }
         Returns: Json
       }
+      plan_automation: {
+        Args: { p_now?: string }
+        Returns: Json
+      }
       purchase_advice: {
         Args: { p_category: string; p_price: number; p_today?: string }
         Returns: Json
@@ -1733,6 +1737,10 @@ export type Database = {
         Args: { p_is_on: boolean }
         Returns: number
       }
+      set_plan_filling: {
+        Args: { p_is_on: boolean }
+        Returns: undefined
+      }
       skip_order_idea: {
         Args: { p_name: string }
         Returns: undefined
@@ -1745,8 +1753,16 @@ export type Database = {
         Args: { p_id: string; p_now?: string }
         Returns: string
       }
+      undo_money_plan: {
+        Args: never
+        Returns: undefined
+      }
       undo_money_entry: {
         Args: { p_entry_id: string }
+        Returns: undefined
+      }
+      use_money_draft: {
+        Args: { p_today?: string }
         Returns: undefined
       }
       wait_for_purchase: {

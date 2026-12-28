@@ -100,12 +100,14 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
 
-## Saran pembagian uang
-- Muncul di Rencana kalau bulan ini belum dibagi. Dihitung di HP (`src/features/finance/plan/draft`), baru disimpan setelah "Pakai pembagian ini" ditekan.
-- Butuh catatan satu bulan penuh. Sebelum itu DW bilang mulai kapan sarannya ada, bukan menebak.
+## Pembagian uang otomatis
+- Tiap jam 05.30 dan 19.30 WIB database membagi uang bulan ini kalau belum ada yang membagi (`fill_money_plan`). Hitungannya di `draft_money_plan`, dan layar Rencana memakai hitungan yang sama. DW tidak pernah memindahkan uang sungguhan.
+- Hanya jalan kalau uangnya benar-benar cukup. Kalau kurang, DW menulis kurangnya berapa dan mencoba lagi sampai uangnya masuk.
+- Butuh catatan satu bulan penuh, dan untuk pembagian pertama saldo semua akun. Yang kurang disebut, tidak ditebak.
 - Tiap kategori diambil nilai tengah dari paling banyak tiga bulan terakhir. Kalau dibayar tepat sekali tiap bulan, tanggal dan jumlahnya mirip, dianggap tagihan beserta tanggalnya, kecuali "Lainnya". Kategori yang kecil-kecil digabung ke "Lainnya".
 - Pos yang sudah ada tetap memakai jatah bulan lalu, karena itu pilihan mereka. Biasanya habis berapa ditulis di bawahnya.
-- Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Kalau ada saldo yang belum diisi, saran pertama menunggu itu dulu. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
+- Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
+- Bulan yang dibagi DW tercatat di `plan_fills`. "Balikin" menghapus jatah bulan itu dan pos yang DW buat, dan DW tidak membagi bulan itu lagi. Begitu satu jatah diubah orang, tandanya hilang dan pembagiannya jadi milik mereka.
 
 ## Menu
 - Tiap jam 05.30 dan 19.30 WIB database mengisi menu yang masih kosong sampai tujuh hari ke depan (`fill_menu`, dijalankan `pg_cron` lewat `fill_in`). Ini jalan walaupun DW tidak dibuka. Diamnya mereka berarti menunya dipakai.

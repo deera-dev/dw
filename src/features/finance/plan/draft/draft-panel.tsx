@@ -3,8 +3,8 @@ import { formatNumber, formatRupiah } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { FormMessage } from '@/shared/ui/form-message'
-import type { DraftPocket, MoneyDraft } from './money-draft'
-import { useAcceptDraft } from './use-money-draft'
+import type { DraftPocket, MoneyDraft } from './api'
+import { useAcceptDraft, usePlanFilling } from './use-money-draft'
 
 const text = messages.plan.draft
 
@@ -16,17 +16,24 @@ function describePocket({ kind, dueDay, usual, amount }: DraftPocket): string {
     : messages.plan.groups.spending
 }
 
-export function DraftPanel({ draft, isNew }: { draft: MoneyDraft; isNew: boolean }) {
+function describeNext({ status, isOn, isUndone }: MoneyDraft): string {
+  if (!isOn || isUndone) return text.changeable
+  return status === 'ready' ? text.soon : text.later
+}
+
+export function DraftPanel({ draft }: { draft: MoneyDraft }) {
   const accept = useAcceptDraft()
+  const filling = usePlanFilling()
+  const failure = accept.error ?? filling.error
   return (
     <section className="panel mt-4">
       <h2 className="font-bold">{text.title}</h2>
       <p className="text-muted">
         {draft.months > 0 ? text.source(draft.months) : text.sameAsBefore}
       </p>
-      {isNew ? (
+      {draft.moneyNow === null ? null : (
         <p className="pt-2">{text.moneyNow(formatRupiah(draft.moneyNow))}</p>
-      ) : null}
+      )}
       <ul className="py-2">
         {draft.pockets.map((pocket) => (
           <li
@@ -46,15 +53,18 @@ export function DraftPanel({ draft, isNew }: { draft: MoneyDraft; isNew: boolean
           ? text.tooMuch(formatRupiah(-draft.left))
           : text.left(formatRupiah(draft.left))}
       </p>
-      <Button busy={accept.isPending} onClick={() => accept.mutate(draft)}>
+      <Button busy={accept.isPending} onClick={() => accept.mutate(undefined)}>
         {text.use}
       </Button>
-      <p className="pt-2 text-center text-muted text-sm">{text.changeable}</p>
+      <p className="pt-2 text-center text-muted text-sm">{describeNext(draft)}</p>
+      {draft.isOn ? null : (
+        <Button quiet busy={filling.isPending} onClick={() => filling.mutate(true)}>
+          {text.start}
+        </Button>
+      )}
       <FormMessage
         problem={
-          accept.isError
-            ? `${messages.errors.notSaved}. ${describeError(accept.error)}`
-            : null
+          failure ? `${messages.errors.notSaved}. ${describeError(failure)}` : null
         }
       />
     </section>

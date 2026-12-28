@@ -28,6 +28,7 @@ export const profiles = [profile('first', 'denny'), profile('second', 'wulan')]
 
 export const nothingPrepared: Record<string, unknown> = {
   menu_automation: { status: 'on', needed: 3 },
+  plan_automation: { status: 'divided', isOn: true, isUndone: false, filledAt: null },
   staples_overview: { staples: [], ask: null },
   order_ideas: {
     date: '2026-12-10',
