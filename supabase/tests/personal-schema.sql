@@ -16,4 +16,13 @@ create table public.travel_checklist_items (
   created_at timestamptz not null default now()
 );
 
+create table public.saved_places (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  category text not null,
+  latitude double precision not null,
+  longitude double precision not null,
+  created_at timestamptz not null default now()
+);
+
 grant all on all tables in schema public to authenticated, service_role;
