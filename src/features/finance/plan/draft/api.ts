@@ -15,6 +15,7 @@ const draftPocket = z.object({
 const settings = {
   isOn: z.boolean(),
   isUndone: z.boolean(),
+  hasManyQuestions: z.boolean(),
   filledAt: z.string().nullable(),
 }
 

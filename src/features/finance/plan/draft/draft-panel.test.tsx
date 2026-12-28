@@ -6,7 +6,7 @@ import { renderApp } from '@/test/render-app'
 import type { MoneyPlan } from '../plan'
 import { samplePlan, samplePocket } from '../sample-plan'
 
-const settings = { isOn: true, isUndone: false, filledAt: null }
+const settings = { isOn: true, isUndone: false, hasManyQuestions: false, filledAt: null }
 
 const draft = {
   ...settings,

@@ -16,8 +16,9 @@ function describePocket({ kind, dueDay, usual, amount }: DraftPocket): string {
     : messages.plan.groups.spending
 }
 
-function describeNext({ status, isOn, isUndone }: MoneyDraft): string {
+function describeNext({ status, isOn, isUndone, hasManyQuestions }: MoneyDraft): string {
   if (!isOn || isUndone) return text.changeable
+  if (hasManyQuestions) return text.afterQuestions
   return status === 'ready' ? text.soon : text.later
 }
 

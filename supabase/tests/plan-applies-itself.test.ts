@@ -56,6 +56,23 @@ test('waits while the money is not there, and divides once it comes', async () =
   expect(await fill(LATER)).toBe(true)
 })
 
+test('waits until the open questions about the records are answered', async () => {
+  await prepare()
+  await db.run('reset role')
+  await db.run(
+    `insert into money_entries
+       (source, source_key, person_id, direction, amount, occurred_at, status, reason)
+     select 'email', n::text, $1, 'out', 1000, '2026-12-09', 'needs_review', 'category'
+     from generate_series(1, 5) n`,
+    [DENNY],
+  )
+  expect(await fill()).toBe(false)
+  expect(await automation()).toMatchObject({ status: 'ready', hasManyQuestions: true })
+  await db.run('reset role')
+  await db.run("delete from money_entries where source_key = '1'")
+  expect(await fill(LATER)).toBe(true)
+})
+
 test('one tap takes everything back, and that month stays theirs', async () => {
   await prepare()
   await fill()

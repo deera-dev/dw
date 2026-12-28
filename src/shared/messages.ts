@@ -444,6 +444,7 @@ export const messages = {
       start: 'Bagi otomatis lagi',
       soon: 'Kalau nggak diubah, DW pakai ini sendiri.',
       later: 'DW bagi sendiri begitu uangnya cukup.',
+      afterQuestions: 'DW bagi sendiri setelah catatan yang masih ditanyain dijawab.',
       source: (months: number) => `Dari pengeluaran ${months} bulan terakhir.`,
       sameAsBefore: 'Sama kayak bulan lalu.',
       moneyNow: (amount: string) => `Uang sekarang ${amount}, dari saldo akun.`,

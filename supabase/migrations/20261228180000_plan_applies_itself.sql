@@ -428,6 +428,15 @@ begin
 end;
 $$;
 
+create function public.has_many_questions()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select count(*) >= 5 from public.money_entries where status = 'needs_review';
+$$;
+
 create function public.fill_money_plan(p_now timestamptz default now())
 returns boolean
 language plpgsql
@@ -444,7 +453,7 @@ begin
     return false;
   end if;
   v_draft := public.draft_money_plan(v_today);
-  if v_draft ->> 'status' <> 'ready' or exists (
+  if v_draft ->> 'status' <> 'ready' or public.has_many_questions() or exists (
     select 1 from public.plan_fills where month = ((v_draft ->> 'month') || '-01')::date
   ) then
     return false;
@@ -547,6 +556,7 @@ set search_path = ''
 as $$
   select d.draft || jsonb_build_object(
     'isOn', coalesce((select s.fills_plan from public.automation_settings s), true),
+    'hasManyQuestions', public.has_many_questions(),
     'filledAt', (
       select f.filled_at
       from public.plan_fills f
@@ -633,6 +643,7 @@ revoke execute on function
   public.usual_spending(date, integer),
   public.new_plan_pockets(date, integer, text[]),
   public.money_to_divide(),
+  public.has_many_questions(),
   public.draft_money_plan(date),
   public.use_money_draft(date),
   public.undo_money_plan(),
@@ -646,6 +657,7 @@ grant execute on function
   public.usual_spending(date, integer),
   public.new_plan_pockets(date, integer, text[]),
   public.money_to_divide(),
+  public.has_many_questions(),
   public.draft_money_plan(date),
   public.use_money_draft(date),
   public.undo_money_plan(),
