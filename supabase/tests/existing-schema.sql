@@ -5,7 +5,7 @@ create schema auth;
 grant usage on schema auth, public to anon, authenticated, service_role;
 
 create function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.user_id', true), '')::uuid;
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
 $$;
 
 create table public.profiles (

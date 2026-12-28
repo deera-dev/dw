@@ -6,8 +6,8 @@ import { Field } from '@/shared/ui/field'
 import { FormMessage } from '@/shared/ui/form-message'
 import { SectionTitle } from '@/shared/ui/section-title'
 import {
-  JEJEN_KINDS,
-  JOJI_KINDS,
+  DIRECT_KINDS,
+  LETTER_KINDS,
   type PushKind,
   usePushPreferences,
   useSavePushPreferences,
@@ -52,8 +52,8 @@ export function NotificationsPage() {
       {preferences ? (
         <>
           {[
-            { title: text.fromJoji, kinds: JOJI_KINDS },
-            { title: text.fromJejen, kinds: JEJEN_KINDS },
+            { title: text.rightAway, kinds: DIRECT_KINDS },
+            { title: text.inLetters, kinds: LETTER_KINDS },
           ].map(({ title, kinds }) => (
             <section key={title}>
               <div className="px-gutter">

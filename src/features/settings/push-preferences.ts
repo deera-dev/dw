@@ -9,15 +9,16 @@ import { useSave } from '@/shared/use-save'
 
 export type PushKind = keyof typeof messages.settings.kinds
 
-export const JOJI_KINDS: PushKind[] = ['money', 'review', 'pockets', 'bills', 'purchases']
-export const JEJEN_KINDS: PushKind[] = [
-  'shopping',
-  'menu',
+export const DIRECT_KINDS: PushKind[] = [
+  'review',
+  'purchases',
+  'money',
+  'bills',
+  'pockets',
   'exercise',
   'water',
-  'dates',
-  'shared',
 ]
+export const LETTER_KINDS: PushKind[] = ['dates', 'menu', 'shopping', 'shared']
 
 type Preferences = {
   muted: string[]

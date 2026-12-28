@@ -1,9 +1,9 @@
+import { isGenuine, readAnswer } from './answers.ts'
 import { type Database, openDatabase, StepError } from './database.ts'
-import { deliver, push } from './delivery.ts'
-import type { Facts, Occurrence } from './facts.ts'
+import { deliver, push, type Sender } from './delivery.ts'
 import type { Notice } from './message.ts'
 import { planFor } from './plan.ts'
-import { searchWindow } from './reminder-messages.ts'
+import { readSituation } from './situation.ts'
 import { createKeyPair, type KeyPair, type PushTarget } from './web-push.ts'
 
 declare const Deno: {
@@ -71,29 +71,23 @@ async function preparePair(database: Database, settings: Settings): Promise<KeyP
   return { publicKey: kept.public_key, privateKey: kept.private_key }
 }
 
+function senderFor(settings: Settings, keys: KeyPair): Sender {
+  return {
+    subject: APP_URL,
+    keys,
+    secret: settings.cron_secret,
+    answerUrl: `${url}/functions/v1/send-web-push`,
+  }
+}
+
 async function run(database: Database, settings: Settings): Promise<void> {
-  const keys = await preparePair(database, settings)
-  const now = new Date()
-  const { from, to } = searchWindow(now)
-  const [facts, occurrences] = await Promise.all([
-    database.ask<Facts>({
-      step: 'facts',
-      path: 'rpc/push_facts',
-      method: 'POST',
-      body: { p_now: now.toISOString() },
-    }),
-    database.ask<Occurrence[]>({
-      step: 'reminders',
-      path: 'rpc/f_upcoming_reminders',
-      method: 'POST',
-      body: { p_from: from, p_to: to },
-    }),
-  ])
+  const sender = senderFor(settings, await preparePair(database, settings))
+  const situation = await readSituation(database, new Date())
   const results = await Promise.allSettled(
-    facts.people.flatMap((person) => {
-      const messages = planFor(now, person, facts, occurrences)
+    situation.facts.people.flatMap((person) => {
+      const messages = planFor(person, situation)
       return person.phones.map((phone) =>
-        deliver(database, phone, messages, { keys, subject: APP_URL }),
+        deliver(database, { ...phone, person: person.id }, messages, sender),
       )
     }),
   )
@@ -109,21 +103,43 @@ async function sendTest(authorization: string, endpoint: string): Promise<Respon
   })
   if (!phone) return Response.json({ sent: false, status: 404 }, { headers: HEADERS })
   const database = openAsServer()
-  const keys = await preparePair(database, await readSettings(database))
-  const status = await push(phone, TEST_MESSAGE, { keys, subject: APP_URL }).catch(
-    () => 0,
-  )
+  const settings = await readSettings(database)
+  const sender = senderFor(settings, await preparePair(database, settings))
+  const receiver = { ...phone, person: '' }
+  const status = await push(receiver, TEST_MESSAGE, sender).catch(() => 0)
   return Response.json(
     { sent: status >= 200 && status < 300, status },
     { headers: HEADERS },
   )
 }
 
-async function answer(request: Request): Promise<Response> {
+async function takeAnswer(value: unknown): Promise<Response> {
+  const given = readAnswer(value)
+  const database = openAsServer()
+  const { cron_secret: secret } = await readSettings(database)
+  if (!given || !(await isGenuine(secret, given))) {
+    return Response.json({ step: 'signature' }, { status: 401, headers: HEADERS })
+  }
+  await database.ask({
+    step: 'answer',
+    path: 'rpc/push_answer',
+    method: 'POST',
+    body: {
+      p_person_id: given.person,
+      p_kind: given.kind,
+      p_ref: given.ref,
+      p_answer: given.answer,
+    },
+  })
+  return Response.json({ step: 'done' }, { headers: HEADERS })
+}
+
+async function respond(request: Request): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response(null, { headers: HEADERS })
   const secret = request.headers.get('x-cron-secret')
   if (secret === null) {
-    const { test } = await request.json()
+    const { test, answer } = await request.json()
+    if (answer !== undefined) return takeAnswer(answer)
     const authorization = request.headers.get('authorization')
     if (typeof test !== 'string' || !authorization) {
       return Response.json({ step: 'request' }, { status: 400, headers: HEADERS })
@@ -142,7 +158,7 @@ async function answer(request: Request): Promise<Response> {
 }
 
 Deno.serve((request) =>
-  answer(request).catch((error: unknown) => {
+  respond(request).catch((error: unknown) => {
     const problem =
       error instanceof StepError
         ? { step: error.step, status: error.status, code: error.code }
