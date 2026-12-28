@@ -1193,7 +1193,7 @@ export const messages = {
   chat: {
     title: 'Joji dan Jejen',
     hello:
-      'Halo! Tanya aja, atau kirim yang mau dicatat. Joji ngurus uang, aku ngurus harian.',
+      'Halo! Tanya, nyuruh, atau kirim yang mau dicatat. Joji ngurus uang, aku ngurus harian.',
     examples: [
       'Kamu bisa apa?',
       'Minggu ini boros di mana?',
@@ -1242,6 +1242,26 @@ export const messages = {
       nothingToBuy: 'Daftar belanjanya kosong.',
       toBuy: (count: number) => `Ada ${count} yang belum dibeli.`,
       balance: (amount: string) => `${amount}, menurut catatan DW.`,
+    },
+    changes: {
+      done: 'Siap, udah aku ubah.',
+      failed: 'Belum berhasil.',
+      which: 'Yang mana?',
+      notFound: (what: string) =>
+        what ? `Aku nggak nemu "${what}" di catatan kalian.` : 'Aku nggak nemu yang itu.',
+      cancelled: 'Dibatalin',
+      meals: { sarapan: 'sarapan', siang: 'makan siang', malam: 'makan malam' },
+      bought: 'Udah dibeli',
+      fromTo: (was: string, becomes: string) => `${was}. Jadi: ${becomes}`,
+      swapped: (menu: string) => `Tukeran sama ${menu}.`,
+      forGood: 'Berlaku seterusnya, bukan sekali ini aja.',
+      already: (title: string) => `${title} emang udah di waktu itu.`,
+      manyTimes: (title: string) =>
+        `${title} punya beberapa jam. Ubah jamnya dari Kalender, ya.`,
+      whenMissing: 'Mau dipindah ke kapan?',
+      unchangeable: 'Yang itu belum bisa aku ubah.',
+      everyWeek: (day: string) => `Tiap ${day}`,
+      everyMonth: (day: number) => `Tiap tanggal ${day}`,
     },
     move: {
       left: (pocket: string) => `Sisa ${pocket}`,

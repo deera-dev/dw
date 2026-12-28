@@ -17,6 +17,10 @@ export function formatShortDay(dateKey: string): string {
   return DAYS[new Date(`${dateKey}T00:00:00`).getDay()]?.slice(0, 3) ?? ''
 }
 
+export function formatWeekday(dateKey: string): string {
+  return DAYS[new Date(`${dateKey}T00:00:00`).getDay()] ?? ''
+}
+
 export function formatDay(dateKey: string, todayKey: string): string {
   if (dateKey === todayKey) return 'Hari ini'
   if (dateKey === addDays(todayKey, -1)) return 'Kemarin'
