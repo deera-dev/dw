@@ -10,6 +10,7 @@ export const CHANGEABLE = [
   'shopping',
   'trip',
   'errand',
+  'fact',
 ] as const
 
 export type ChangeableKind = (typeof CHANGEABLE)[number]

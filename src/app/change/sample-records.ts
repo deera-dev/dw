@@ -1,4 +1,5 @@
 import type { Errand } from '@/features/errands/api'
+import type { Fact } from '@/features/facts/api'
 import type { ListItem } from '@/features/meals/shopping/list'
 import type { Tables } from '@/lib/database.types'
 import { toIso } from '@/shared/local-date'
@@ -54,4 +55,18 @@ export const errand = (id: string, title: string, day: string | null = null): Er
   done_by: null,
   due_on: day,
   due_time: null,
+})
+
+export const fact = (id: string, title: string, patch: Partial<Fact> = {}): Fact => ({
+  id,
+  title,
+  kind: 'service',
+  detail: null,
+  due_on: null,
+  last_done_on: null,
+  repeat_months: 3,
+  remind_days: 7,
+  created_at: toIso('2026-12-01'),
+  created_by: 'first',
+  ...patch,
 })

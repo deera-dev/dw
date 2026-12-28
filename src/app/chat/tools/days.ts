@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { fetchErrands } from '@/features/errands/api'
+import { fetchFacts } from '@/features/facts/api'
 import { fetchMealPlans } from '@/features/meals/api'
 import { loadShoppingList } from '@/features/meals/shopping/load-list'
 import { fetchOccurrences } from '@/features/reminders/api'
@@ -63,6 +64,23 @@ export const dayTools = [
         day: errand.due_on ? describeDay(errand.due_on, now) : 'any day',
         time: errand.due_time ? formatClock(errand.due_time) : null,
         isDone: errand.done_at !== null,
+      }))
+    },
+  }),
+  createTool({
+    name: 'household_facts',
+    description:
+      'Lasting things they asked DW to know: when documents run out, when something was last serviced or vaccinated and when it is next, sizes, and what each of them likes. Use it for a question about these, and for a gift, a meal or a purchase that depends on them.',
+    input: z.object({}),
+    run: async (_input, { now }) => {
+      const facts = await fetchFacts()
+      if (facts.length === 0) return 'Nothing lasting has been kept yet.'
+      return facts.map(({ title, kind, detail, due_on: due, last_done_on: last }) => ({
+        title,
+        kind,
+        detail,
+        nextOrEnds: due && describeDay(due, now),
+        lastDone: last && describeDay(last, now),
       }))
     },
   }),

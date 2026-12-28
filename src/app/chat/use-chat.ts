@@ -8,6 +8,7 @@ import { readWish } from '@/features/capture/read-wish'
 import { fetchPlan } from '@/features/finance/plan/api'
 import type { AiFailure } from '@/lib/ask-claude'
 import { describeAiFailure } from '@/shared/describe-ai-failure'
+import { holdsSecret } from '@/shared/holds-secret'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
@@ -138,6 +139,11 @@ export function useChat() {
   function send(written: string, noteIds: string[] = []): boolean {
     const text = written.trim()
     if (!text || useChatStore.getState().isWaiting) return false
+    if (holdsSecret(text)) {
+      const say = [messages.capture.secret]
+      addTurn(personId, toCatTurn({ from: 'jejen', mood: 'thinking', say }))
+      return true
+    }
     const turn = toMyTurn(text, noteIds)
     addTurn(personId, turn)
     ask(turn)

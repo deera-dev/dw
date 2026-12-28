@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { FACT_KINDS } from '@/shared/household-fact'
 
 const quote = z.string()
 const date = z.string()
@@ -51,6 +52,15 @@ export const noteItem = z.union([
     date: z.string(),
     time: z.string(),
     otherTime: z.string(),
+  }),
+  z.object({
+    kind: z.literal('fact'),
+    quote,
+    title: z.string(),
+    about: z.enum(FACT_KINDS),
+    detail: z.string(),
+    endsOn: z.string(),
+    lastDoneOn: z.string(),
   }),
   z.object({
     kind: z.literal('meal'),

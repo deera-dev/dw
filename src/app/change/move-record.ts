@@ -83,6 +83,14 @@ function rowsOf(
         rows: [{ table: 'errands', id, before: { due_on, due_time }, after }],
       }
     }
+    case 'fact': {
+      const { id, due_on } = record.row
+      const after = { due_on: moment.day }
+      return {
+        note: null,
+        rows: [{ table: 'household_facts', id, before: { due_on }, after }],
+      }
+    }
     case 'shopping':
       return { note: null, rows: [] }
   }

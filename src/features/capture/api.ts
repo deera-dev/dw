@@ -6,9 +6,10 @@ import type { Measure } from './check-display'
 import type { NoteEntry, ReminderNote } from './entry'
 import { type NoteLine, type Reading, TABLE_OF_KIND } from './note-line'
 import { recordMoney, undoMoney } from './record-money'
+import { saveFact, undoFact } from './save-fact'
 import { writeMeasure } from './write-measure'
 
-type RowEntry = Exclude<NoteEntry, { kind: 'money' }>
+type RowEntry = Exclude<NoteEntry, { kind: 'money' | 'fact' }>
 type EntryOf<Kind extends NoteEntry['kind']> = Extract<NoteEntry, { kind: Kind }>
 
 const ALREADY_THERE = '23505'
@@ -139,6 +140,7 @@ export async function saveLine(
 ): Promise<NoteLine | 'taken'> {
   const { id, entry } = line
   if (entry.kind === 'money') return { ...line, record: await recordMoney(line, entry) }
+  if (entry.kind === 'fact') return saveFact(line, entry, personId)
   const { reading } = line
   if (reading && (entry.kind === 'pressure' || entry.kind === 'weight')) {
     return saveReading(line, entry, reading, personId)
@@ -153,6 +155,7 @@ export async function undoLine(line: NoteLine) {
   const { id, entry } = line
   const table = line.reading?.isNoted ? 'notes' : TABLE_OF_KIND[entry.kind]
   if (table === 'transactions') return undoMoney(line)
+  if (table === 'household_facts') return undoFact(line)
   if (table === 'reminders') {
     await unwrap(supabase.from(table).update({ is_active: false }).eq('id', id))
     return

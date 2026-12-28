@@ -40,6 +40,8 @@ const PLACES: Record<keyof typeof text, Place> = {
   map: { href: '/map' },
   errands: { href: '/errands' },
   addErrand: { href: '/errands', overlay: 'errand-new' },
+  facts: { href: '/facts' },
+  addFact: { href: '/facts', overlay: 'fact-new' },
   notes: { href: '/notes' },
   chat: { href: '/chat' },
   history: { href: '/history' },

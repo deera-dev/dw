@@ -1,3 +1,5 @@
+import { describeFact } from '@/features/facts/fact'
+import { useFacts } from '@/features/facts/use-facts'
 import type { Transaction } from '@/features/finance/account-balance'
 import { dateOf } from '@/features/finance/transaction-list'
 import { useAccounts, useAllTransactions } from '@/features/finance/use-finance'
@@ -44,6 +46,7 @@ export function useRecords(): Group[] {
   const { data: plans = [] } = usePlans()
   const { data: dreams = [] } = usePlaces()
   const { data: places = [] } = useSavedPlaces()
+  const { data: facts = [] } = useFacts()
   const isDate = ({ category }: { category: string }) => category === IMPORTANT_DATE
 
   const groups: Group[] = [
@@ -83,6 +86,15 @@ export function useRecords(): Group[] {
         toResult(id, title, [formatDate(toDateKey(new Date(start)))], {
           href: '/calendar/dates',
           overlay: id,
+        }),
+      ),
+    },
+    {
+      kind: 'facts',
+      results: facts.map((fact) =>
+        toResult(fact.id, fact.title, [describeFact(fact, today)], {
+          href: '/facts',
+          overlay: fact.id,
         }),
       ),
     },

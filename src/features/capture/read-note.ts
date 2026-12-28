@@ -2,6 +2,7 @@ import { toDateKey } from '@/shared/local-date'
 import type { NoteEntry } from './entry'
 import { readBody } from './read-body'
 import { type NotePerson, readErrand } from './read-errand'
+import { readFact } from './read-fact'
 import { readMoney } from './read-money'
 import { readReminder } from './read-reminder'
 import { restoreCase } from './restore-case'
@@ -19,12 +20,15 @@ function readPart(
     readBody(text) ??
     readReminder(text, now) ??
     readErrand(text, now, people) ??
+    readFact(text, toDateKey(now), people) ??
     readMoney(text, { today: toDateKey(now), accountNames })
   )
 }
 
 function withWrittenCase(entry: NoteEntry, note: string): NoteEntry {
-  return 'title' in entry ? { ...entry, title: restoreCase(entry.title, note) } : entry
+  return 'title' in entry && entry.kind !== 'fact'
+    ? { ...entry, title: restoreCase(entry.title, note) }
+    : entry
 }
 
 export function readNote(note: string, context: NoteContext): NoteEntry[] | null {

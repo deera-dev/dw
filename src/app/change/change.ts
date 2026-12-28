@@ -6,6 +6,7 @@ type Tables = {
   shopping_items: TablesUpdate<'shopping_items'>
   travel_plans: TablesUpdate<'travel_plans'>
   errands: TablesUpdate<'errands'>
+  household_facts: TablesUpdate<'household_facts'>
 }
 
 export type ChangedTable = keyof Tables

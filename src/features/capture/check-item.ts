@@ -1,27 +1,15 @@
 import { addDays, toDateKey, toIso } from '@/shared/local-date'
+import { checkFact } from './check-fact'
 import { saysAmount, saysNumber } from './check-numbers'
+import { isBetween, isDay, isLabel } from './check-values'
 import type { BodyNote, ErrandNote, NoteEntry } from './entry'
 import type { NoteItem } from './note-item'
 import { isPossible } from './read-body'
 import type { NotePerson } from './read-errand'
 
-const LONGEST_LABEL = 80
 const LONGEST_EXERCISE = 600
 const YEAR = 366
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/
-
-function isDay(date: string): boolean {
-  const time = Date.parse(`${date}T00:00:00Z`)
-  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === date
-}
-
-function isBetween(date: string, first: string, last: string): boolean {
-  return isDay(date) && date >= first && date <= last
-}
-
-function isLabel(text: string): boolean {
-  return text.trim() !== '' && text.length <= LONGEST_LABEL
-}
 
 function saysBody(quote: string, body: BodyNote): boolean {
   if (body.kind === 'weight') return saysNumber(quote, body.kilograms)
@@ -104,6 +92,8 @@ export function checkItem(
     }
     case 'errand':
       return checkErrand(item, now, people)
+    case 'fact':
+      return checkFact(item, today)
     case 'meal': {
       const { quote: _quote, ...meal } = item
       const isNear = isBetween(meal.date, addDays(today, -7), addDays(today, 31))

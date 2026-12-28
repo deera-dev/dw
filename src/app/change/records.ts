@@ -1,6 +1,7 @@
 import type { MealSlot } from '@/features/capture/read-change'
 import { type Errand, fetchErrands } from '@/features/errands/api'
 import { openErrands } from '@/features/errands/errand'
+import { type Fact, fetchFacts } from '@/features/facts/api'
 import { fetchMealPlans } from '@/features/meals/api'
 import type { ListItem } from '@/features/meals/shopping/list'
 import { loadShoppingList } from '@/features/meals/shopping/load-list'
@@ -18,6 +19,7 @@ type Source =
   | { kind: 'shopping'; row: ListItem }
   | { kind: 'trip'; row: Tables<'travel_plans'> }
   | { kind: 'errand'; row: Errand }
+  | { kind: 'fact'; row: Fact }
 
 export type Changeable = Source & {
   title: string
@@ -62,24 +64,25 @@ type Rows = {
   shopping?: ListItem[]
   trips?: Tables<'travel_plans'>[]
   errands?: Errand[]
+  facts?: Fact[]
 }
 
 export async function loadChangeable(now: Date): Promise<Changeable[]> {
   const today = toDateKey(now)
-  const [reminders, meals, shopping, trips, errands] = await Promise.all([
+  const [reminders, meals, shopping, trips, errands, facts] = await Promise.all([
     fetchReminders(),
     fetchMealPlans(addDays(today, -DAYS_BACK), addDays(today, DAYS_AHEAD)),
     loadShoppingList(),
     fetchPlans(),
     fetchErrands(),
+    fetchFacts(),
   ])
-  return toChangeable({ reminders, meals, shopping, trips, errands }, today)
+  return toChangeable({ reminders, meals, shopping, trips, errands, facts }, today)
 }
 
-export function toChangeable(
-  { reminders = [], meals = [], shopping = [], trips = [], errands = [] }: Rows,
-  today: string,
-): Changeable[] {
+export function toChangeable(rows: Rows, today: string): Changeable[] {
+  const { reminders = [], meals = [], shopping = [], trips = [] } = rows
+  const { errands = [], facts = [] } = rows
   return [
     ...reminders.flatMap((row) => fromReminder(row, today)),
     ...meals.map((row) => ({
@@ -114,6 +117,13 @@ export function toChangeable(
       title: row.title,
       day: row.due_on,
       time: row.due_time?.slice(0, 5) ?? null,
+      row,
+    })),
+    ...facts.map((row) => ({
+      ...once,
+      kind: 'fact' as const,
+      title: row.title,
+      day: row.due_on,
       row,
     })),
   ]

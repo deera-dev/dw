@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { createStore, useStore } from 'zustand'
 import { readNote } from '@/features/capture/read-note'
 import { readWish } from '@/features/capture/read-wish'
+import { holdsSecret } from '@/shared/holds-secret'
+import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
 import { usePeople } from '@/shared/use-people'
 import { useChat } from '../chat/use-chat'
@@ -59,6 +61,7 @@ export function useNoteBox() {
   async function submit() {
     const { text, noteIds } = draft
     if (!text.trim() || busy) return
+    if (holdsSecret(text)) return store.setState({ problem: messages.capture.secret })
     if (state.lines.length > 0 && text === state.source) return box.openReview()
     const wish = readWish(text)
     if (wish) {

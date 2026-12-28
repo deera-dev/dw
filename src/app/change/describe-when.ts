@@ -1,4 +1,4 @@
-import { formatClock, formatDate, formatDay, formatWeekday } from '@/shared/format'
+import { formatClock, formatDate, formatFarDay, formatWeekday } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { Changeable } from './records'
 
@@ -11,10 +11,11 @@ export function describeWhen(
   today: string,
 ): string {
   if (kind === 'shopping') return messages.capture.shopping
+  if (!day && kind === 'fact') return messages.facts.title
   if (!day) return kind === 'errand' ? messages.errands.anyDay : messages.capture.noDate
   const clock = time && messages.calendar.at(formatClock(time))
   const repeated = {
-    sekali: formatDay(day, today),
+    sekali: formatFarDay(day, today),
     harian: messages.calendar.recurrences.harian,
     mingguan: text.everyWeek(formatWeekday(day)),
     bulanan: text.everyMonth(Number(day.slice(8))),

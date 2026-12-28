@@ -1,4 +1,5 @@
 import type { ChangeWish } from '@/features/capture/read-change'
+import { afterDone, datesOf, describeFact } from '@/features/facts/fact'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { cancelRecord, finishErrand, markBought } from './cancel-record'
@@ -19,10 +20,10 @@ function renameRow(record: Changeable, title: string): RowChange | null {
       after: { menu_description: title, recipe_id: null },
     }
   }
-  if (record.kind === 'errand') {
+  if (record.kind === 'errand' || record.kind === 'fact') {
     const { row } = record
     return {
-      table: 'errands',
+      table: record.kind === 'fact' ? 'household_facts' : 'errands',
       id: row.id,
       before: { title: row.title },
       after: { title },
@@ -55,6 +56,14 @@ export function propose(
   if (action === 'done' && record.kind === 'errand') {
     const rows = [finishErrand(record.row, personId)]
     return { ...proposal, becomes: text.finished, rows }
+  }
+  if (action === 'done' && record.kind === 'fact') {
+    const today = toDateKey(now)
+    const { row } = record
+    const after = afterDone(row, today)
+    const becomes = describeFact({ ...row, ...after }, today)
+    const change = { id: row.id, before: datesOf(row), after }
+    return { ...proposal, becomes, rows: [{ table: 'household_facts', ...change }] }
   }
   if (action === 'done' && record.kind === 'shopping') {
     return { ...proposal, becomes: text.bought, rows: [markBought(record.row)] }

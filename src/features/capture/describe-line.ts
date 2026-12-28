@@ -4,6 +4,7 @@ import {
   formatDay,
   formatDecimal,
   formatRupiah,
+  formatWithin,
 } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { NoteEntry } from './entry'
@@ -69,6 +70,19 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         title: capitalize(title),
         value: time ? formatClock(time) : '',
         detail: date ? formatDay(date, context.today) : messages.errands.anyDay,
+      }
+    }
+    case 'fact': {
+      const { factKind, title, detail, dueOn, lastDoneOn } = entry
+      const facts = messages.facts
+      const last = lastDoneOn && facts.last(formatWithin(lastDoneOn, context.today))
+      const due = dueOn && formatWithin(dueOn, context.today)
+      const next = due && (factKind === 'document' ? facts.ends(due) : facts.next(due))
+      return {
+        kind: facts.kinds[factKind],
+        title,
+        value: detail ?? '',
+        detail: [last, next].filter(Boolean).join(', '),
       }
     }
     case 'water':

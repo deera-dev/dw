@@ -64,6 +64,10 @@ export function cancelRecord(record: Changeable): RowChange {
       const before = { title, assigned_to, due_on, due_time }
       return { table: 'errands', id, before, after: null }
     }
+    case 'fact': {
+      const { id, created_at: _made, created_by: _maker, ...before } = record.row
+      return { table: 'household_facts', id, before, after: null }
+    }
     case 'shopping': {
       const { id, title, isFromMenu } = record.row
       if (isFromMenu) return fromMenu(title, true)

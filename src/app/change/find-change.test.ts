@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { readChange } from '@/features/capture/read-change'
 import { toChange } from './find-change'
 import { toChangeable } from './records'
-import { dinner, errand, reminder, thingToBuy } from './sample-records'
+import { dinner, errand, fact, reminder, thingToBuy } from './sample-records'
 
 const NOW = new Date('2026-12-30T14:00:00')
 const TODAY = '2026-12-30'
@@ -21,6 +21,14 @@ const records = toChangeable(
     ],
     meals: [dinner('soup', 'Sop buntut', TODAY), dinner('satay', 'Sate ayam', TOMORROW)],
     errands: [errand('water', 'Beli galon'), errand('tax', 'Urus pajak', TOMORROW)],
+    facts: [
+      fact('cooler', 'Servis AC', { due_on: '2027-01-02' }),
+      fact('papers', 'STNK mobil', {
+        kind: 'document',
+        due_on: '2027-01-20',
+        repeat_months: 12,
+      }),
+    ],
     shopping: [thingToBuy('eggs', 'Telur'), thingToBuy('menu:cabai', 'Cabai', true)],
   },
   TODAY,
@@ -142,4 +150,21 @@ test('an errand is finished, moved, and gets an hour', () => {
   expect(only('beli galon jadi jam 5 sore')?.rows).toMatchObject([
     { before: { due_on: null }, after: { due_on: TODAY, due_time: '17:00' } },
   ])
+})
+
+test('a service counts on from today, a paper from its own date', () => {
+  expect(only('servis ac udah beres')).toMatchObject({
+    becomes: 'Terakhir hari ini. Lagi Minggu, 28 Mar',
+    rows: [
+      {
+        table: 'household_facts',
+        before: { due_on: '2027-01-02', last_done_on: null },
+        after: { due_on: '2027-03-28', last_done_on: TODAY },
+      },
+    ],
+  })
+  expect(only('stnk mobil udah beres')?.rows[0]?.after).toEqual({
+    due_on: '2028-01-20',
+    last_done_on: TODAY,
+  })
 })
