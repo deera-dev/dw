@@ -2,16 +2,20 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { NoteEntry } from '@/features/capture/entry'
 import { findMissing } from '@/features/capture/find-missing'
+import { type ChangeWish, readChange } from '@/features/capture/read-change'
 import { readNote } from '@/features/capture/read-note'
 import { readWish } from '@/features/capture/read-wish'
 import { fetchPlan } from '@/features/finance/plan/api'
 import type { AiFailure } from '@/lib/ask-claude'
 import { describeAiFailure } from '@/shared/describe-ai-failure'
+import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
 import { usePeople } from '@/shared/use-people'
 import { useNoteLines } from '../capture/use-note-lines'
 import { useSaving } from '../capture/use-saving'
+import { toChangeWish } from '../change/change-item'
+import { useChanging } from '../change/use-changing'
 import { answerKnown } from './answer-known'
 import {
   addTurn,
@@ -24,6 +28,7 @@ import {
 import { readKnownQuestion } from './known-question'
 import type { ChatQuestion } from './prompt'
 import { replyToAnswer, replyToEntries } from './reply-to-answer'
+import { type MadeChange, replyToChanges } from './reply-to-changes'
 import { runQuestion } from './run-question'
 import { type CatReply, type MyTurn, toCatTurn, toMyTurn } from './turn'
 
@@ -35,6 +40,7 @@ export function useChat() {
   const people = usePeople()
   const { loadBooks, toLines } = useNoteLines()
   const { save, markNotes } = useSaving()
+  const { make } = useChanging()
   const { turns, isWaiting } = useChatStore()
 
   useEffect(() => openChat(personId), [personId])
@@ -57,11 +63,29 @@ export function useChat() {
     return { ...reply, say, lines: left, saved, problem, noteIds }
   }
 
+  async function makeAll(wishes: ChangeWish[], now: Date): Promise<MadeChange[]> {
+    const made: MadeChange[] = []
+    for (const wish of wishes) made.push({ wish, result: await make(wish, now) })
+    return made
+  }
+
+  async function answerChange(wish: ChangeWish, turn: MyTurn, now: Date) {
+    const made = await makeAll([wish], now)
+    if (made.some(({ result }) => result !== null)) return replyToChanges(made)
+    const { meal, onDay: date, toTitle: menu } = wish
+    if (!meal || !date || !menu) return null
+    const { reply, entries } = replyToEntries([{ kind: 'meal', meal, menu, date }])
+    return file(reply, entries, turn)
+  }
+
   async function answer(turn: MyTurn): Promise<CatReply> {
     const { text } = turn
     const now = new Date()
     const wish = readWish(text)
     if (wish) return { from: 'joji', mood: 'thinking', say: [], wishes: [wish] }
+    const change = readChange(text, toDateKey(now))
+    const changed = change && (await answerChange(change, turn, now))
+    if (changed) return changed
     const accountNames = (await loadBooks()).accounts.map(({ name }) => name)
     const clear = readNote(text, { now, accountNames })
     if (clear) {
@@ -91,7 +115,9 @@ export function useChat() {
     const { reply, entries } = await replyToAnswer(outcome, question, () =>
       fetchPlan(undefined),
     )
-    return file(reply, entries, turn)
+    const wishes = outcome.answer.changes.flatMap((item) => toChangeWish(item, now) ?? [])
+    if (wishes.length === 0) return file(reply, entries, turn)
+    return file(replyToChanges(await makeAll(wishes, now)), entries, turn)
   }
 
   function describeAway(failure: AiFailure): CatReply {
