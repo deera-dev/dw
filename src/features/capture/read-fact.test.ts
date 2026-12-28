@@ -28,6 +28,7 @@ test.each([
   ['terakhir servis ac 5 des', 'Servis AC', '2025-12-05', '2026-03-05'],
   ['udah servis motor kemarin', 'Servis motor', '2026-03-09', '2026-06-09'],
   ['servis mobil terakhir 2 minggu lalu', 'Servis mobil', '2026-02-24', '2026-08-24'],
+  ['udah cuci ac kemarin', 'Cuci AC', '2026-03-09', '2026-06-09'],
   ['baru ganti oli hari ini', 'Ganti oli', '2026-03-10', '2026-06-10'],
 ])('%s is a service', (text, title, lastDoneOn, dueOn) => {
   expect(read(text)).toMatchObject({ factKind: 'service', title, lastDoneOn, dueOn })
@@ -57,6 +58,10 @@ test.each([
   'susu habis 5 maret',
   'servis motor 350rb',
   'udah servis motor',
+  'udah servis motor hari ini 350rb',
+  'udah ganti oli tadi 150 ribu',
+  'udah cuci baju hari ini',
+  'baru ganti baju tadi',
   'paspor wulan habis 31 februari 2027',
   'beli celana ukuran l',
   'ukuran kamar 3x4',

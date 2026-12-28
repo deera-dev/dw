@@ -17,10 +17,12 @@ const ENDS =
   /^(.+?) (?:(?:udah|sudah|bakal|akan) )?(?:habis|berlaku|berakhir|jatuh tempo|mati|kedaluwarsa|expired?)(?:nya)?(?: masa berlakunya)?(?: sampai| sampe| di| pada)? (.+)$/
 const PAPERS =
   /\b(?:stnk|sim|paspor|pajak|asuransi|kontrak|sewa|visa|garansi|surat|kartu)\b/
-const LAST =
-  /^(?:(?:terakhir(?: kali)?|baru(?: aja)?|udah|sudah|abis|habis) )(?:di)?((?:servis|service|ganti|kuras|cuci|isi freon|bersihin|vaksin|imunisasi) .+)$/
-const LAST_AFTER =
-  /^((?:servis|service|ganti|kuras|cuci|isi freon|bersihin|vaksin|imunisasi) .+?) terakhir (.+)$/
+const CARE =
+  '(?:(?:servis|service|vaksin|imunisasi) .+|(?:ganti|kuras|cuci|bersihin|isi) (?:oli|aki|ban|kampas|filter|toren|ac|freon|gas ac)\\b.*?)'
+const LAST = new RegExp(
+  `^(?:terakhir(?: kali)?|baru(?: aja)?|udah|sudah|abis|habis) (?:di)?(${CARE})$`,
+)
+const LAST_AFTER = new RegExp(`^(${CARE}) terakhir (.+)$`)
 const NEXT_VACCINE =
   /^((?:vaksin|imunisasi) .+?) (?:lagi|berikutnya|selanjutnya)(?: tanggal)? (.+)$/
 const EXTRA = /\b(?:tanggal|tgl|pada|di|itu|nya|jadi)\b/g
@@ -100,7 +102,13 @@ function readService(text: string, today: string): FactNote | null {
   if (!day || day.date > today) return null
   const rest = tidy(day.rest.replace(EXTRA, ' '))
   const what = title ?? rest
-  if (!what || (title && rest) || what.split(' ').length > LONGEST_WORDS) return null
+  if (
+    !what ||
+    (title && rest) ||
+    /\d/.test(what) ||
+    what.split(' ').length > LONGEST_WORDS
+  )
+    return null
   const { repeatMonths } = guessRule(what)
   const dueOn = repeatMonths && monthsLater(day.date, repeatMonths)
   return factOf(what, { lastDoneOn: day.date, dueOn: dueOn || null })
