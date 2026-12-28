@@ -26,6 +26,12 @@ const pages = [
   { name: 'pocket', path: '/money/plan/food', content: 'Pasar dan sabun cuci' },
   { name: 'ask', path: '/money/ask', content: 'Mau beli apa?' },
   { name: 'review', path: '/money/review', content: 'Toko Sinar' },
+  { name: 'missed', path: '/money/missed', content: 'Nggak ada yang kelewat' },
+  {
+    name: 'question',
+    path: '/money/question?purchase=11111111-1111-4111-8111-111111111111',
+    content: 'Makasih',
+  },
   { name: 'summary', path: '/money/summary', content: 'Paling banyak' },
   { name: 'accounts', path: '/money/accounts', content: 'Dompet' },
   { name: 'automation', path: '/money/automation', content: 'Yang sudah hafal' },

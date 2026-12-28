@@ -15,6 +15,7 @@ export const queryKeys = {
   moneyTodo: ['moneyTodo'] as const,
   purchases: ['purchases'] as const,
   assistantSettings: ['assistantSettings'] as const,
+  moneyDayChecks: ['moneyDayChecks'] as const,
   accountTransfers: ['accountTransfers'] as const,
   todayMeals: ['todayMeals'] as const,
   mealPlans: ['mealPlans'] as const,

@@ -14,7 +14,7 @@ const EXISTING_SCHEMA = `
   create schema auth;
   grant usage on schema auth, public to anon, authenticated;
   create function auth.uid() returns uuid language sql stable as $$
-    select nullif(current_setting('request.user_id', true), '')::uuid;
+    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
   $$;
   create table public.profiles (id uuid primary key);
   grant select on public.profiles to authenticated;
@@ -27,7 +27,9 @@ export async function openDatabase(migration: string) {
   await db.exec(readFileSync(resolve(process.cwd(), MIGRATIONS, migration), 'utf8'))
 
   async function as(userId: string) {
-    await db.exec(`reset role; set request.user_id = '${userId}'; set role authenticated`)
+    await db.exec(
+      `reset role; set request.jwt.claim.sub = '${userId}'; set role authenticated`,
+    )
   }
 
   return { db, as }

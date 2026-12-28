@@ -22,6 +22,7 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
     queryKeys.moneyTodo,
     queryKeys.itemPrices,
   ],
+  money_day_checks: [queryKeys.moneyDayChecks],
   purchases: [queryKeys.purchases, queryKeys.moneyTodo],
   assistant_settings: [queryKeys.assistantSettings, queryKeys.purchaseAdvice],
   budget_settings: PLAN_KEYS,

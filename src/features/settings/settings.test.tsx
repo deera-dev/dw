@@ -32,7 +32,7 @@ test('changes the targets and leaves the smoking details alone', async () => {
 
 test('turns the digest off with one tap', async () => {
   const { user } = renderApp('/settings')
-  await user.click(await screen.findByRole('checkbox', { name: /^Ringkasan/ }))
+  await user.click(await screen.findByRole('checkbox', { name: /^Kabar pagi/ }))
   await waitFor(() =>
     expect(recordedWrites).toMatchObject([{ value: { notify_digest: false } }]),
   )

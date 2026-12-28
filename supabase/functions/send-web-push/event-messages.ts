@@ -1,142 +1,105 @@
-import type { EventKind, PushEvent, PushPerson } from './facts.ts'
-import type { Message, Switch } from './message.ts'
+import type { Facts, PushEvent, PushPerson } from './facts.ts'
+import type { Message } from './message.ts'
 
-type Told = Pick<Message, 'title' | 'body' | 'url'>
-type Teller = {
-  switch: Switch
-  who: Message['who']
-  tell: (event: PushEvent, amount: string) => Told
-}
+type Told = Omit<Message, 'key' | 'from'>
+
+export const formatRupiah = (amount: number) =>
+  `Rp${String(Math.round(amount)).replace(/\B(?=(\d{3})+$)/g, '.')}`
 
 const withAmount = (title: string, amount: string) =>
   amount ? `${title} ${amount}` : title
-const nameOf = ({ actorName }: PushEvent) => {
-  const name = actorName ?? 'DW'
-  return name.charAt(0).toUpperCase() + name.slice(1)
+
+export const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1)
+
+const nameOf = ({ actorName }: PushEvent) => capitalize(actorName ?? 'DW')
+
+function tellTransaction(event: PushEvent, amount: string, large: number | null) {
+  const isIncome = event.direction === 'in'
+  const isLarge = large !== null && (event.amount ?? 0) >= large
+  if (!isIncome && !isLarge) return null
+  return {
+    switch: 'money',
+    who: 'joji',
+    title: withAmount(isIncome ? 'Uang masuk' : 'Uang keluar', amount),
+    body: event.title ?? '',
+    url: '/money',
+  } satisfies Told
 }
 
-const TELLERS: Record<EventKind, Teller> = {
-  transaction: {
-    switch: 'money',
-    who: 'joji',
-    tell: ({ direction, title }, amount) => ({
-      title: withAmount(direction === 'in' ? 'Uang masuk' : 'Uang keluar', amount),
-      body: title ?? '',
-      url: '/money',
-    }),
-  },
-  transfer: {
-    switch: 'money',
-    who: 'joji',
-    tell: ({ title }, amount) => ({
-      title: withAmount('Pindah uang', amount),
-      body: title ?? '',
-      url: '/money',
-    }),
-  },
-  review: {
+const REVIEW_TITLES: Record<string, string> = {
+  possible_double: 'Ini udah kecatat belum?',
+  possible_transfer: 'Ini pindah uang sendiri?',
+}
+
+function tellReview({ ref, reason = '', title }: PushEvent, amount: string): Told {
+  return {
     switch: 'review',
     who: 'joji',
-    tell: ({ title }, amount) => ({
-      title: 'Yang ini masuk ke mana?',
-      body: [title, amount].filter(Boolean).join(', '),
-      url: '/money/review',
-    }),
-  },
-  purchase_asking: {
-    switch: 'purchases',
-    who: 'joji',
-    tell: (event, amount) => ({
-      title: `${nameOf(event)} mau beli ${event.title}`,
-      body: amount ? `${amount}. Setuju nggak?` : 'Setuju nggak?',
-      url: '/money/ask',
-    }),
-  },
-  purchase_agreed: {
-    switch: 'purchases',
-    who: 'joji',
-    tell: (event) => ({
-      title: `${event.title} disetujui`,
-      body: `${nameOf(event)} bilang boleh.`,
-      url: '/money/ask',
-    }),
-  },
-  purchase_declined: {
-    switch: 'purchases',
-    who: 'joji',
-    tell: (event) => ({
-      title: `${event.title} jangan dulu`,
-      body: `${nameOf(event)} belum setuju.`,
-      url: '/money/ask',
-    }),
-  },
-  shopping: {
-    switch: 'shopping',
-    who: 'jejen',
-    tell: ({ title }) => ({
-      title: 'Belanjaan nambah',
-      body: title ?? '',
-      url: '/meals/shopping',
-    }),
-  },
-  shopping_done: {
-    switch: 'shopping',
-    who: 'jejen',
-    tell: () => ({
-      title: 'Belanjaan beres',
-      body: 'Semua di daftar udah dibeli.',
-      url: '/meals/shopping',
-    }),
-  },
-  meal: {
-    switch: 'menu',
-    who: 'jejen',
-    tell: ({ title }) => ({ title: 'Menu nambah', body: title ?? '', url: '/meals' }),
-  },
-  reminder: {
-    switch: 'shared',
-    who: 'jejen',
-    tell: ({ title }) => ({
-      title: 'Pengingat baru',
-      body: title ?? '',
-      url: '/calendar/reminders',
-    }),
-  },
-  trip: {
-    switch: 'shared',
-    who: 'jejen',
-    tell: ({ title }) => ({
-      title: 'Rencana jalan baru',
-      body: title ?? '',
-      url: '/travel',
-    }),
-  },
-  note: {
-    switch: 'shared',
-    who: 'jejen',
-    tell: (event) => ({
-      title: `Ada catatan dari ${nameOf(event)}`,
-      body: '',
-      url: '/notes',
-    }),
-  },
+    title: REVIEW_TITLES[reason] ?? 'Yang ini masuk ke mana?',
+    body: [title, amount].filter(Boolean).join(', '),
+    url: `/money/question?entry=${ref}`,
+    isQuestion: true,
+  }
 }
 
-const formatRupiah = (amount: number) =>
-  `Rp${String(Math.round(amount)).replace(/\B(?=(\d{3})+$)/g, '.')}`
+function tellAsking(event: PushEvent, amount: string): Told {
+  const { ref } = event
+  return {
+    switch: 'purchases',
+    who: 'joji',
+    title: `${nameOf(event)} mau beli ${event.title}`,
+    body: amount ? `${amount}. Setuju nggak?` : 'Setuju nggak?',
+    url: `/money/question?purchase=${ref}`,
+    isQuestion: true,
+    answers: [
+      { label: 'Setuju', kind: 'purchase', ref, answer: 'yes' },
+      { label: 'Belum dulu', kind: 'purchase', ref, answer: 'no' },
+    ],
+  }
+}
 
-export function planEvents(person: PushPerson, events: PushEvent[]): Message[] {
-  return events
-    .filter(({ kind, actor }) => kind in TELLERS && actor !== person.id)
-    .map((event) => {
-      const { switch: name, who, tell } = TELLERS[event.kind]
+function tellAnswer(event: PushEvent, isAgreed: boolean): Told {
+  return {
+    switch: 'purchases',
+    who: 'joji',
+    title: isAgreed ? `${event.title} disetujui` : `${event.title} jangan dulu`,
+    body: `${nameOf(event)} ${isAgreed ? 'bilang boleh' : 'belum setuju'}.`,
+    url: '/money/ask',
+  }
+}
+
+function tell(event: PushEvent, amount: string, facts: Facts): Told | null {
+  switch (event.kind) {
+    case 'transaction':
+      return tellTransaction(event, amount, facts.largeAmount)
+    case 'review':
+      return tellReview(event, amount)
+    case 'purchase_asking':
+      return tellAsking(event, amount)
+    case 'purchase_agreed':
+      return tellAnswer(event, true)
+    case 'purchase_declined':
+      return tellAnswer(event, false)
+    default:
+      return null
+  }
+}
+
+export function planEvents(person: PushPerson, facts: Facts): Message[] {
+  return facts.events
+    .filter(({ actor }) => actor !== person.id)
+    .flatMap((event) => {
       const isHidden = person.hidesAmounts || event.amount === undefined
-      return {
-        key: `event:${event.id}`,
-        switch: name,
-        who,
-        from: new Date(event.at),
-        ...tell(event, isHidden ? '' : formatRupiah(event.amount ?? 0)),
-      }
+      const told = tell(event, isHidden ? '' : formatRupiah(event.amount ?? 0), facts)
+      return told
+        ? [
+            {
+              ...told,
+              isLasting: true,
+              key: `event:${event.id}`,
+              from: new Date(event.at),
+            },
+          ]
+        : []
     })
 }
