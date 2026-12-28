@@ -565,6 +565,27 @@ as $$
   ) d;
 $$;
 
+create function public.remember_still_at_home()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.staple_signs (thing, sign, noted_on)
+  values (
+    public.thing_key(old.title), 'still', (clock_timestamp() at time zone 'Asia/Jakarta')::date
+  )
+  on conflict do nothing;
+  return null;
+end;
+$$;
+
+create trigger remember_still_at_home
+  after delete on public.shopping_items
+  for each row when (old.filled_by_dw_at is not null and not old.is_done)
+  execute function public.remember_still_at_home();
+
 create or replace function public.fill_in(p_now timestamptz default now())
 returns void
 language plpgsql
@@ -601,6 +622,7 @@ $$;
 
 revoke execute on function
   public.note_own_division(),
+  public.remember_still_at_home(),
   public.apply_money_draft(jsonb, date, uuid),
   public.fill_money_plan(timestamptz)
 from public, anon, authenticated;
