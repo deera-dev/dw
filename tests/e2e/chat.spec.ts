@@ -12,7 +12,7 @@ const HEADERS = {
   'access-control-allow-headers': '*',
 }
 
-const empty = { mood: 'happy', rows: [], items: [], move: null }
+const empty = { mood: 'happy', rows: [], items: [], changes: [], move: null }
 
 async function answerWith(page: Page, answer: object) {
   await page.route('**/functions/v1/ask-claude', (route) =>
@@ -92,4 +92,14 @@ test('a purchase shows the verdict of the plan', async ({ page }, testInfo) => {
   await expect(page.getByRole('link', { name: 'Buka pilihannya' })).toBeVisible()
   await expectLargeTargets(page)
   await expectToFit(page, testInfo, 'chat-purchase')
+})
+
+test('a reminder is changed by writing it', async ({ page }, testInfo) => {
+  await page.goto('/chat')
+  await page.getByLabel('Tanya atau catat').fill('geser bayar internet ke tanggal 10')
+  await page.getByLabel('Tanya atau catat').press('Enter')
+  await expect(page.getByText('Siap, udah aku ubah.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Batalkan' })).toBeVisible()
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'chat-change')
 })

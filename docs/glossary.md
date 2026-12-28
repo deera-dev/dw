@@ -56,4 +56,5 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Hal penting | `householdFact` | `household_facts` | surat, servis, vaksin, ukuran, dan kesukaan. Tanpa nomor apa pun |
 | Jadwal yang didatangi | `outing` | `reminders.place`, `travel_minutes`, `bring` | tempat, lama jalan, dan bawaan sebuah pengingat |
 | Kotak catatan | `capture` | | tempat mencatat apa saja di Beranda |
+| Perubahan dari obrolan | `recordChange` | | satu catatan lama yang diubah, dibatalkan, atau dicoret lewat tulisan |
 | Catatan yang terbaca | `noteEntry` | | satu kalimat bisa berisi beberapa |
