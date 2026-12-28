@@ -11,7 +11,8 @@ export function AutomaticNote({ recordId }: { recordId: string }) {
   const bank = origins.find(({ id }) => id === entry.origin_id)?.bank
   return (
     <p className="text-muted">
-      {text.recordedFrom(bank)} {entry.is_category_guessed ? text.guessed : null}
+      {text.recordedFrom(bank)} {entry.is_category_guessed ? text.guessed : null}{' '}
+      {entry.is_other_account_guessed ? messages.money.otherAccountGuessed : null}
     </p>
   )
 }
