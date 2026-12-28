@@ -41,11 +41,12 @@ export function cancelRecord(record: Changeable): RowChange {
         after: { status: 'batal' },
       }
     case 'meal': {
-      const { id, meal_date, meal_type, menu_description, recipe_id } = record.row
+      const { id, meal_date, meal_type, menu_description, recipe_id, is_ordered } =
+        record.row
       return {
         table: 'meal_plans',
         id,
-        before: { meal_date, meal_type, menu_description, recipe_id },
+        before: { meal_date, meal_type, menu_description, recipe_id, is_ordered },
         after: null,
       }
     }

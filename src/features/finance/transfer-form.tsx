@@ -11,6 +11,7 @@ import { AccountPicker } from './account-picker'
 import { toAmount, toAmountText } from './amount-text'
 import { AutomaticNote } from './automation/automatic-note'
 import { insertTransfer, removeTransfer, updateTransfer } from './transfer-api'
+import { TransferCorrection } from './transfer-correction'
 
 const CHANGED = [queryKeys.accountTransfers]
 
@@ -52,7 +53,12 @@ export function TransferForm({ edited, onClose }: TransferFormProps) {
         }
       }
     >
-      {edited ? <AutomaticNote recordId={edited.id} /> : null}
+      {edited ? (
+        <>
+          <AutomaticNote recordId={edited.id} />
+          <TransferCorrection transfer={edited} onClose={onClose} />
+        </>
+      ) : null}
       <Field
         label={messages.money.amount}
         inputMode="numeric"

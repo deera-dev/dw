@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { composeList, mealsStillAhead, menusWithoutIngredients } from './list'
+import { composeList, mealsToCook, menusWithoutIngredients } from './list'
 
 const now = new Date('2026-12-10T16:00:00')
 
@@ -8,6 +8,7 @@ const meal = (recipe_id: string, meal_date = '2026-12-10', meal_type = 'malam') 
   meal_type,
   recipe_id,
   menu_description: recipe_id,
+  is_ordered: false,
 })
 
 const row = (title: string, cleared_at: string | null = null) => ({
@@ -54,7 +55,9 @@ test('what is still at home is left out, seasoning for longer', () => {
 test('a meal that has passed needs nothing any more', () => {
   const lunch = meal('soup', '2026-12-10', 'siang')
   const meals = [lunch, meal('fried'), { ...lunch, meal_date: '2026-12-11' }]
-  expect(mealsStillAhead(meals, now)).toEqual(meals.slice(1))
+  expect(mealsToCook(meals, now)).toEqual(meals.slice(1))
+  const ordered = { ...meal('fried'), is_ordered: true }
+  expect(mealsToCook([ordered], now)).toEqual([])
 })
 
 test('a menu that was only typed uses the recipe with the same name', () => {

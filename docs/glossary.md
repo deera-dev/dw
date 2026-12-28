@@ -21,8 +21,9 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Perlu dicek | `needsReview` | `money_entries.status` | `reason`: `category`, `account`, `possible_double`, `possible_transfer` |
 | Aturan kategori | `categoryRule` | `category_rules` | toko atau kata yang selalu masuk satu kategori |
 | Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |
+| Uang sendiri, orang lain | `knownParty` | `known_parties` | nama di email bank yang pernah dijawab akun sendiri atau orang lain |
 | Email bank | `mailOrigin` | `mail_origins` | satu bank yang mengirim ke satu kotak surat, dan akun yang dimaksud |
-| Yang sudah hafal | `transferRule`, `categoryRule` | `transfer_rules`, `category_rules` | jawaban di "Perlu dicek" yang diingat untuk berikutnya |
+| Yang sudah hafal | `transferRule`, `categoryRule`, `knownParty` | `transfer_rules`, `category_rules`, `known_parties` | jawaban di "Perlu dicek" yang diingat untuk berikutnya |
 | Pos | `pocket` | `pockets` | jatah uang untuk satu keperluan. Jenisnya `spending`, `bill`, `goal` |
 | Kategori di pos | `pocketCategory` | `pocket_categories` | kategori transaksi yang mengurangi pos itu |
 | Jatah | `allocated` | `pocket_allocations` | uang yang dibagi ke satu pos untuk satu bulan |
@@ -32,6 +33,9 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Boleh beli? | `purchaseAdvice` | | jawaban `yes`, `wait`, `no`, `unknown`, dihitung fungsi `purchase_advice` |
 | Yang bisa dipakai | `room` | | sisa pos dikurangi yang biasanya masih kepakai buat kategori lain di pos itu |
 | Pembelian | `purchase` | `purchases` | barang yang ditunggu, menunggu disetujui, atau sudah dibeli |
+| Menu diisi DW | `filledMeal` | `meal_plans.filled_by_dw_at` | menu yang diisi database karena kosong. Tandanya hilang begitu orang mengubahnya |
+| Barang rutin | `staple` | `staples` | barang yang selalu dibeli lagi. Tanda habis, baru beli, dan masih ada tersimpan di `staple_signs` |
+| Pilihan order | `orderIdea` | | tiga pilihan dari `food_orders` dan catatan uang. Yang ditolak tersimpan di `order_skips` |
 | Daftar belanja | `shoppingItem` | `shopping_items` | yang mau dibeli, juga bahan dari menu. Yang sudah dibayar diberi `cleared_at` |
 | Harga barang | `itemPrice` | `item_prices` | harga satu barang dari struk terakhir, dipakai buat mengira-ngira belanja |
 | Batas setuju berdua | `agreementAbove` | `assistant_settings` | di atas harga ini, yang satu lagi harus setuju dulu |

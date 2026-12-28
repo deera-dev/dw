@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
-import { session } from './fixtures'
+import { nothingPrepared, session } from './fixtures'
 
 type Rows = Record<string, unknown>
 
@@ -48,7 +48,7 @@ function createQuery(name: string, error: Refusal | null = null) {
   let single = false
   const result = () => {
     if (error) return { data: null, error }
-    const rows = name in tables ? tables[name] : []
+    const rows = name in tables ? tables[name] : (nothingPrepared[name] ?? [])
     if (!Array.isArray(rows)) return { data: rows, error: null }
     return { data: single ? (rows[0] ?? null) : rows, error: null, count: rows.length }
   }

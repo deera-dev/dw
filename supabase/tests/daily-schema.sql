@@ -4,15 +4,6 @@ alter table public.profiles
   add column notify_urgent boolean not null default true,
   add column notify_digest boolean not null default true;
 
-create table public.meal_plans (
-  id uuid primary key default gen_random_uuid(),
-  meal_date date not null,
-  meal_type text not null,
-  menu_description text not null,
-  created_by uuid not null references public.profiles (id),
-  unique (meal_date, meal_type)
-);
-
 create table public.water_logs (
   id uuid primary key default gen_random_uuid(),
   amount_glasses numeric not null,
