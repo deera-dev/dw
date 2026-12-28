@@ -3,6 +3,7 @@ import type { Occurrence } from './facts.ts'
 import { line, list } from './letter-lines.ts'
 import type { Message } from './message.ts'
 import type { Outing, PersonalFacts } from './personal-facts.ts'
+import { type RainHour, rainOnTheWay } from './weather.ts'
 
 const HEADS_UP_MS = 15 * MINUTE_MS
 const HEALTH = ['kontrol_dokter', 'cek_kesehatan', 'obat']
@@ -31,13 +32,22 @@ export function departures(
   })
 }
 
+export function isLeavingSoon(now: Date, { leavesAt }: Departure): boolean {
+  return (
+    leavesAt !== null &&
+    now < leavesAt &&
+    now.getTime() >= leavesAt.getTime() - HEADS_UP_MS
+  )
+}
+
 export function planDeparture(
   now: Date,
-  { outing, occurrence, leavesAt, isPrivate }: Departure,
+  departure: Departure,
+  rain: RainHour[] = [],
 ): Message[] {
-  if (!leavesAt) return []
+  const { outing, occurrence, leavesAt, isPrivate } = departure
+  if (!leavesAt || !isLeavingSoon(now, departure)) return []
   const from = new Date(leavesAt.getTime() - HEADS_UP_MS)
-  if (now < from || now >= leavesAt) return []
   const { place, bring } = outing
   const at = `${occurrence.title} jam ${writeClock(new Date(occurrence.occurs_at))}`
   const things = isPrivate ? 'Bawaannya ada di DW.' : `Bawa: ${list(bring)}.`
@@ -50,6 +60,7 @@ export function planDeparture(
       body: [
         place && !isPrivate ? `${at} di ${place}.` : `${at}.`,
         ...(bring.length > 0 ? [things] : []),
+        ...rainOnTheWay(rain, leavesAt, new Date(occurrence.occurs_at)),
       ].join('\n'),
       url: '/calendar',
       from,

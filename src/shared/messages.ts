@@ -964,6 +964,7 @@ export const messages = {
       shopping: ['Belanja', 'Berapa yang belum dibeli dan yang baru'],
       shared: ['Yang baru ditambah', 'Pengingat, catatan, dan rencana jalan'],
     },
+    weatherSource: 'Perkiraan hujan, diringkas dari',
     quiet: 'Jam tenang',
     quietHint: 'Cuma pengingat tepat waktu yang tetap bunyi. Sisanya nunggu pagi.',
     quietFrom: 'Mulai',
