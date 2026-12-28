@@ -99,6 +99,33 @@ export async function expectLargeTargets(page: Page) {
   expect(small).toEqual([])
 }
 
+export async function expectNothingCovered(page: Page) {
+  const covered = await page
+    .locator('main')
+    .locator('a:visible, button:visible, input:visible, p:visible')
+    .evaluateAll((elements) => {
+      const floatOf = (element: Element | null): Element | null => {
+        if (!element || element === document.body) return null
+        const { position } = getComputedStyle(element)
+        if (position === 'sticky' || position === 'fixed') return element
+        return floatOf(element.parentElement)
+      }
+      return elements
+        .filter((element) => {
+          if (floatOf(element) || element.closest('[aria-hidden]')) return false
+          element.scrollIntoView({ block: 'center', behavior: 'instant' })
+          const box = element.getBoundingClientRect()
+          const hit = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.bottom - Math.min(4, box.height / 2),
+          )
+          return floatOf(hit) !== null
+        })
+        .map((element) => element.textContent || element.getAttribute('aria-label'))
+    })
+  expect(covered).toEqual([])
+}
+
 export function toReply(answer: unknown) {
   return {
     stopReason: 'end_turn',

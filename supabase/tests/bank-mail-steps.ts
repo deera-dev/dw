@@ -61,8 +61,8 @@ export async function knowTheAccounts() {
   await db.as(DENNY)
 }
 
-export function openMailDatabase() {
-  openEntryDatabase()
+export function openMailDatabase(olderSchemas: string[] = []) {
+  openEntryDatabase(olderSchemas)
   beforeEach(async () => {
     await db.run('reset role')
     key = await db.value<string>('select renew_mail_key()')

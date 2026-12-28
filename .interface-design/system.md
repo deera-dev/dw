@@ -87,12 +87,15 @@ Denny, 27 Desember 2026: "pokoknya diaplikasi ini minimalkan catat atau ketik ma
 ## Navigasi
 - Lima tab melayang: Beranda, Uang, Makan, Kalender, Lainnya. Ikon selalu ditemani tulisan.
 - Halaman di dalam satu tab lewat `SectionNav`, satu deret membulat yang muat tanpa digeser.
-- Lainnya menampilkan tautan langsung ke halaman di dalam Sehat dan Jalan-jalan.
+- Lainnya memperlihatkan semua fitur sekaligus, dikelompokkan, tiap kotak berisi ikon, nama, dan beberapa kata tentang gunanya. Tidak ada yang dilipat. Fitur baru wajib masuk `src/app/features/catalog.ts`, dan otomatis ikut di Lainnya, di jawaban "kamu bisa apa?", dan di perkenalan di Beranda.
+- Yang mengambang (menu, kotak catatan, kucing) tidak pernah menutupi isi halaman. `expectNothingCovered` di `tests/e2e` memeriksanya di tiap halaman.
 - Cari ada di kanan atas setiap halaman (`PageTitle` dan `BackTitle`), menemukan semua catatan dan fitur.
 - Yang menempel di atas tab memakai `above-tabs`. Jangan menulis jaraknya sendiri.
 
 ## Beranda
 Judulnya hari dan tanggal, tanpa sapaan. Bagian atasnya ikut jam (`src/app/home/day-ahead.tsx`), bagian bawahnya tetap: minum, uang, catat cepat, berat badan, lalu kotak catatan yang menempel di bawah.
+
+Di bawah bagian atas, Joji atau Jejen mengenalkan satu fitur yang belum pernah dibuka di HP itu: paling banyak satu sehari, dipilih dari keadaannya (menu terisi mengenalkan Belanja, uang baru dibagi mengenalkan Rencana), dan berhenti kalau semua sudah dikenal. Kehamilan tidak pernah dikenalkan.
 
 | Jam | Urutan bagian atas |
 |---|---|

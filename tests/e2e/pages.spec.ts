@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { expectLargeTargets, expectToFit, signIn, useSampleServer } from './helpers'
+import {
+  expectLargeTargets,
+  expectNothingCovered,
+  expectToFit,
+  signIn,
+  useSampleServer,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await useSampleServer(page)
@@ -39,7 +45,8 @@ const pages = [
   { name: 'notes', path: '/notes', content: 'Titip salam' },
   { name: 'map', path: '/map', content: 'Warung contoh' },
   { name: 'history', path: '/history', content: 'Menambah resep' },
-  { name: 'settings', path: '/settings', content: 'Kabar pengingat' },
+  { name: 'settings', path: '/settings', content: 'Pilih yang dikabarin' },
+  { name: 'notifications', path: '/settings/notifications', content: 'Jam tenang' },
   { name: 'menu', path: '/menu', content: 'Keluar' },
   { name: 'search', path: '/search?q=bayar', content: 'Bayar internet' },
 ]
@@ -51,6 +58,7 @@ for (const { name, path, content } of pages) {
     await expect(page.getByText(content).first()).toBeVisible()
     await expectLargeTargets(page)
     await expectToFit(page, testInfo, name)
+    await expectNothingCovered(page)
   })
 }
 

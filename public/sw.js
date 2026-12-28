@@ -1,10 +1,10 @@
 self.addEventListener('push', (event) => {
-  const { key, title, body, url } = event.data.json()
+  const { key, who, title, body, url } = event.data.json()
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
       tag: key,
-      icon: '/icon-192.png',
+      icon: who ? `/notification-${who}.png` : '/icon-192.png',
       lang: 'id',
       data: { url },
     }),

@@ -166,6 +166,7 @@ const answerers: Answerers = {
       `${open.map(({ title }) => title).join(', ')}.`,
     ])
   },
+  features: async () => ({ ...jejen([text.features]), showsFeatures: true }),
   balance: async ({ account }, context) => {
     const balances = await loadBalances(context)
     const asked = account

@@ -6,6 +6,7 @@ export type KnownQuestion =
   | { kind: 'last'; words: string }
   | { kind: 'shopping' }
   | { kind: 'balance'; account: string | null }
+  | { kind: 'features' }
 
 const DAYS: Record<string, number> = { 'hari ini': 0, besok: 1, lusa: 2 }
 const FILLERS = /\b(?:dong|ya|sih|nih|deh|joji|jejen|dw|sekarang)\b/g
@@ -29,6 +30,9 @@ const SHOPPING =
   /^(?:apa (?:aja|saja) yang (?:harus|perlu) dibeli|(?:isi )?daftar belanja(?:nya)?(?: ada)? apa(?: aja| saja)?)$/
 const BALANCE = /^(?:berapa )?saldo(?:nya)?(?: (?!berapa)(.+?))?(?: berapa)?$/
 
+const FEATURES =
+  /^(?:(?:kamu|kalian|kucingnya|aplikasinya) )?(?:bisa (?:apa|ngapain|bantu apa)|fitur(?:nya)? (?:apa|ada apa)|ada fitur apa)(?: aja| saja)?$/
+
 export function readKnownQuestion(message: string): KnownQuestion | null {
   const text = message
     .toLowerCase()
@@ -42,6 +46,7 @@ export function readKnownQuestion(message: string): KnownQuestion | null {
   if (wasteIn) return { kind: 'waste', period: wasteIn === 'minggu' ? 'week' : 'month' }
   const [, spentIn] = SPENT_FIRST.exec(text) ?? SPENT_LAST.exec(text) ?? []
   if (spentIn) return { kind: 'spent', period: spentIn === 'minggu' ? 'week' : 'month' }
+  if (FEATURES.test(text)) return { kind: 'features' }
   if (BILLS.test(text)) return { kind: 'bills' }
   if (SHOPPING.test(text)) return { kind: 'shopping' }
   const [, words] = LAST.exec(text) ?? []
