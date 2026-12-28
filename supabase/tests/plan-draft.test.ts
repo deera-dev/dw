@@ -109,6 +109,22 @@ test('names what is missing instead of guessing', async () => {
   })
 })
 
+test('an account below zero has a balance that was never filled in', async () => {
+  await account(9_000_000)
+  await history()
+  await db.run(
+    `insert into accounts (name, type, created_by) values ('Bank kosong', 'bank', $1)`,
+    [DENNY],
+  )
+  await db.run(
+    "update transactions set account_id = (select id from accounts where name = 'Bank kosong')",
+  )
+  expect(await draft()).toMatchObject({
+    status: 'needs_balance',
+    withoutBalance: ['Bank kosong'],
+  })
+})
+
 test('savings are not divided, and too little money is said as such', async () => {
   await account(9_000_000, { type: 'tabungan' })
   await account(100_000)

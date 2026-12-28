@@ -225,32 +225,35 @@ language sql
 stable
 set search_path = ''
 as $$
-  with spendable as (
-    select a.id, a.name, a.initial_balance, a.is_balance_known
+  with balances as (
+    select
+      a.name,
+      a.is_balance_known,
+      a.initial_balance
+        + coalesce((
+          select sum(case t.type when 'pemasukan' then t.amount else -t.amount end)
+          from public.transactions t
+          where t.account_id = a.id
+        ), 0)
+        + coalesce((
+          select sum(r.amount) from public.account_transfers r where r.to_account_id = a.id
+        ), 0)
+        - coalesce((
+          select sum(r.amount) from public.account_transfers r where r.from_account_id = a.id
+        ), 0) as balance
     from public.accounts a
     where a.type not in ('tabungan', 'saham')
   )
   select jsonb_build_object(
     'withoutBalance', coalesce(
-      jsonb_agg(s.name order by s.name) filter (where not s.is_balance_known), '[]'::jsonb
+      jsonb_agg(b.name order by b.name) filter (where not b.is_balance_known or b.balance < 0),
+      '[]'::jsonb
     ),
-    'amount', case when count(*) > 0 and bool_and(s.is_balance_known) then
-      sum(s.initial_balance)
-      + coalesce((
-        select sum(case t.type when 'pemasukan' then t.amount else -t.amount end)
-        from public.transactions t
-        where t.account_id in (select id from spendable)
-      ), 0)
-      + coalesce((
-        select sum(
-          case when r.to_account_id in (select id from spendable) then r.amount else 0 end
-          - case when r.from_account_id in (select id from spendable) then r.amount else 0 end
-        )
-        from public.account_transfers r
-      ), 0)
+    'amount', case
+      when bool_and(b.is_balance_known and b.balance >= 0) then sum(b.balance)
     end
   )
-  from spendable s;
+  from balances b;
 $$;
 
 create function public.draft_money_plan(p_today date default current_date)
