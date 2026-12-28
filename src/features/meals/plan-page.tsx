@@ -1,4 +1,5 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
+import type { Tables } from '@/lib/database.types'
 import { formatDay } from '@/shared/format'
 import { addDays, startOfWeek, toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
@@ -7,11 +8,16 @@ import { LoadError } from '@/shared/ui/load-error'
 import { PeriodNav } from '@/shared/ui/period-nav'
 import { Sheet } from '@/shared/ui/sheet'
 import { useOverlay } from '@/shared/use-overlay'
+import { FilledMenuPanel } from './filled/filled-menu-panel'
 import { MealForm } from './meal-form'
-import { MEAL_TYPES } from './meal-types'
+import { MEAL_TYPES, type MealType } from './meal-types'
 import { useMealPlans } from './use-meals'
-import { WeekDraftPanel } from './week-draft-panel'
 import { WeekStrip } from './week-strip'
+
+const describeType = (type: MealType, plan: Tables<'meal_plans'> | undefined) =>
+  plan?.filled_by_dw_at
+    ? `${messages.mealTypes[type]}, ${messages.meals.filled.byDw}`
+    : messages.mealTypes[type]
 
 export function PlanPage() {
   const navigate = useNavigate()
@@ -53,14 +59,14 @@ export function PlanPage() {
           {MEAL_TYPES.map((type) => (
             <ListRow
               key={type}
-              detail={messages.mealTypes[type]}
+              detail={describeType(type, planOf(type))}
               title={planOf(type)?.menu_description ?? messages.home.noMeals}
               onOpen={() => open(type)}
             />
           ))}
         </ul>
       ) : null}
-      <WeekDraftPanel />
+      <FilledMenuPanel />
       {openType ? (
         <Sheet
           open

@@ -31,6 +31,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Boleh beli? | `purchaseAdvice` | | jawaban `yes`, `wait`, `no`, `unknown`, dihitung fungsi `purchase_advice` |
 | Yang bisa dipakai | `room` | | sisa pos dikurangi yang biasanya masih kepakai buat kategori lain di pos itu |
 | Pembelian | `purchase` | `purchases` | barang yang ditunggu, menunggu disetujui, atau sudah dibeli |
+| Menu diisi DW | `filledMeal` | `meal_plans.filled_by_dw_at` | menu yang diisi database karena kosong. Tandanya hilang begitu orang mengubahnya |
 | Daftar belanja | `shoppingItem` | `shopping_items` | yang mau dibeli, juga bahan dari menu. Yang sudah dibayar diberi `cleared_at` |
 | Harga barang | `itemPrice` | `item_prices` | harga satu barang dari struk terakhir, dipakai buat mengira-ngira belanja |
 | Batas setuju berdua | `agreementAbove` | `assistant_settings` | di atas harga ini, yang satu lagi harus setuju dulu |

@@ -108,8 +108,13 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Kalau ada saldo yang belum diisi, saran pertama menunggu itu dulu. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
 
 ## Menu
-- "Saran menu" mengisi tujuh hari ke depan yang masih kosong, dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan. Waktu makannya ikut yang biasa diisi.
-- Sarannya baru jadi menu setelah "Pakai menu ini" ditekan. Butuh paling sedikit tiga pilihan masakan.
+- Tiap jam 05.30 dan 19.30 WIB database mengisi menu yang masih kosong sampai tujuh hari ke depan (`fill_menu`, dijalankan `pg_cron`). Ini jalan walaupun DW tidak dibuka. Diamnya mereka berarti menunya dipakai.
+- Isinya dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan tujuh hari. Waktu makannya ikut yang biasa diisi. Menu hari ini hanya diisi kalau waktu makannya belum lewat.
+- Yang diisi DW punya `filled_by_dw_at`. Begitu menunya ditulis atau diubah orang, tanda itu hilang dan DW tidak menyentuhnya lagi. Menulis menu di tempat yang diisi DW langsung menggantikannya, dari mana pun ditulisnya.
+- "Ganti" memilih masakan berikutnya (`swap_meal`). Menu yang dihapus dicatat di `skipped_meals`, jadi tidak diisi lagi.
+- "Jangan isi sendiri" mematikannya dan mengosongkan yang diisi DW mulai hari ini. "Isi sendiri lagi" menyalakan dan langsung mengisi (`set_menu_filling`).
+- Butuh paling sedikit tiga masakan yang dikenal. Kalau kurang, DW menawarkan masakan rumahan yang tinggal ditekan.
+- Menu yang diisi DW tidak mengirim notifikasi sendiri. Kabarnya ikut notifikasi pagi dan malam, bahannya dari `menu_automation`.
 
 ## Resep
 - "Isi bahannya" meminta Claude mengisi bahan dan cara masak dari nama masakannya, buat dua orang (`recipe-help.ts`). Hasilnya dicek dulu, lihat `docs/keputusan/2026-12-27-resep-diisi-claude.md`.

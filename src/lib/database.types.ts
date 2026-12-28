@@ -406,6 +406,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
+          filled_by_dw_at: string | null
           id: string
           meal_date: string
           meal_type: string
@@ -415,6 +416,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by: string
+          filled_by_dw_at?: string | null
           id?: string
           meal_date: string
           meal_type: string
@@ -424,6 +426,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
+          filled_by_dw_at?: string | null
           id?: string
           meal_date?: string
           meal_type?: string
@@ -1605,6 +1608,10 @@ export type Database = {
           title: string
         }[]
       }
+      menu_automation: {
+        Args: { p_now?: string }
+        Returns: Json
+      }
       money_plan: {
         Args: { p_month?: string; p_today?: string }
         Returns: Json
@@ -1703,6 +1710,14 @@ export type Database = {
       undo_purchase: {
         Args: { p_id: string }
         Returns: undefined
+      }
+      set_menu_filling: {
+        Args: { p_is_on: boolean }
+        Returns: number
+      }
+      swap_meal: {
+        Args: { p_id: string; p_now?: string }
+        Returns: string
       }
       undo_money_entry: {
         Args: { p_entry_id: string }

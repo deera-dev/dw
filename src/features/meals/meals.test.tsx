@@ -82,24 +82,3 @@ test('reads a recipe and changes it', async () => {
     { table: 'recipes', action: 'update', value: { name: 'Soto Lamongan' } },
   ])
 })
-
-test('one tap fills the week from dishes they know', async () => {
-  const dish = (id: string) => ({ ...soto, id, name: id })
-  setTables({
-    profiles,
-    recipes: ['Pecel', 'Rawon', 'Sayur'].map(dish),
-    meal_plans: [plan],
-  })
-  const { user } = renderApp('/meals')
-  await user.click(await screen.findByRole('button', { name: 'Ganti menu Besok' }))
-  await user.click(screen.getByRole('button', { name: 'Pakai menu ini' }))
-  await waitFor(() => expect(recordedWrites).toHaveLength(1))
-  const saved = recordedWrites[0]?.value
-  expect(saved).toHaveLength(7)
-  expect(saved).toMatchObject(
-    Array.from({ length: 7 }, (_, index) => ({
-      meal_date: addDays(today, index + 1),
-      meal_type: 'siang',
-    })),
-  )
-})
