@@ -5,6 +5,7 @@ import { CheckRow } from '@/shared/ui/check-row'
 import { Field } from '@/shared/ui/field'
 import { FormMessage } from '@/shared/ui/form-message'
 import { SectionTitle } from '@/shared/ui/section-title'
+import { SourceCredit } from '@/shared/ui/source-credit'
 import {
   DIRECT_KINDS,
   LETTER_KINDS,
@@ -14,6 +15,11 @@ import {
 } from './push-preferences'
 
 const text = messages.settings
+
+const WEATHER_SOURCES = [
+  { name: 'Weather data by Open-Meteo.com', address: 'https://open-meteo.com/' },
+  { name: 'CC BY 4.0', address: 'https://creativecommons.org/licenses/by/4.0/' },
+]
 
 export function NotificationsPage() {
   const { data: preferences, error } = usePushPreferences()
@@ -93,6 +99,7 @@ export function NotificationsPage() {
               />
             </ul>
           </section>
+          <SourceCredit label={text.weatherSource} sources={WEATHER_SOURCES} />
         </>
       ) : null}
     </div>

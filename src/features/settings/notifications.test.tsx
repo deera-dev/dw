@@ -45,6 +45,10 @@ test('switches one back on, and moves the quiet hours', async () => {
   await waitFor(() => expect(lastWrite()).toEqual({ ...mine, muted: ['water'] }))
   const from = screen.getByLabelText('Mulai')
   expect(from).toHaveValue('21:00')
+  expect(screen.getByRole('link', { name: /Open-Meteo/ })).toHaveAttribute(
+    'href',
+    'https://open-meteo.com/',
+  )
   await user.clear(from)
   await user.type(from, '22:30')
   await user.tab()

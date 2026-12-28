@@ -11,6 +11,8 @@ DW yang mendatangi, bukan kalian yang harus rajin membuka. Dua kabar sehari suda
 
 Dari urusan sehari-hari (`personal-messages.ts`, datanya dari `personal_facts()`), pagi ikut memuat jam berangkat, bawaan, tugas yang belum beres, dan surat atau servis yang mendekati tanggalnya. Malam memuat jam berangkat dan bawaan besok, isi koper yang belum siap, dan tugas yang belum beres. Surat dan servis disebut di hari pertama batas ingatnya, lalu seminggu sekali, lalu tiga hari dan sehari sebelumnya.
 
+Kemungkinan hujan (`weather.ts`) disebut satu baris: pagi buat sisa hari sampai 21.00, malam cuma buat besok pagi jam 05.00 sampai 11.00, dan di kabar "Waktunya berangkat" kalau hujannya kena di jalan. Disebut hujan kalau peluangnya mulai 60% dan minimal 0,5 mm sejam. Datanya dari Open-Meteo, gratis tanpa daftar dan tanpa kunci. Yang dikirim ke sana cuma posisi rumah yang dibulatkan ke 0,1 derajat (sekitar 11 km), tanpa nama atau alamat. Kalau rumah belum disimpan di Peta, yang dipakai tengah kota Jakarta. Kalau Open-Meteo tidak menjawab dalam tiga detik, barisnya dilewati. Lisensinya CC BY 4.0, jadi sumbernya selalu ikut ditulis.
+
 Pindah uang antar akun sendiri tidak dihitung uang keluar, termasuk yang masih ditanyakan. Baris yang kosong tidak ditulis. Pagi yang kosong tidak dikirim.
 
 Barang yang mau habis disebut di kabar pagi, dan pertanyaan "masih ada?" di kabar malam. Datanya dari `automation_report()`.
@@ -23,7 +25,7 @@ Tagihan dari email dan pos tagihan yang kata pertamanya sama dianggap satu, jadi
 - Di Android "Nggak ada" bisa ditekan langsung di notifikasinya.
 
 ## Isi dari bagian lain
-Bagian lain menambah kabarnya lewat `Addition` (`additions.ts`): baris buat pagi dan malam, dan kabar yang berdiri sendiri. `situation.ts` membaca datanya dari fungsi database masing-masing. Fungsi yang belum ada atau gagal dianggap kosong, jadi kabar lain tetap jalan.
+Bagian lain menambah kabarnya lewat `Addition` (`additions.ts`): baris buat pagi dan malam, dan kabar yang berdiri sendiri. `situation.ts` membaca datanya dari fungsi database masing-masing. Fungsi yang belum ada, gagal, atau jawabannya aneh dianggap kosong (`orNothing`), jadi kabar lain tetap jalan.
 
 ## Yang langsung bunyi
 
