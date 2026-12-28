@@ -10,13 +10,14 @@ export const SWITCHES = [
   'water',
   'dates',
   'shared',
+  'errands',
 ] as const
 
 export type Switch = (typeof SWITCHES)[number]
 
 export type Answer = {
   label: string
-  kind: 'purchase' | 'water'
+  kind: 'purchase' | 'water' | 'errand'
   ref: string
   answer: 'yes' | 'no'
 }

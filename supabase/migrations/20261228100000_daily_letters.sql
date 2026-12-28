@@ -290,6 +290,8 @@ begin
     perform public.answer_purchase(p_ref, p_answer = 'yes');
   elsif p_kind = 'water' and p_answer = 'yes' then
     insert into public.water_logs (amount_glasses, created_by) values (1, p_person_id);
+  elsif p_kind = 'errand' and p_answer = 'yes' then
+    perform public.answer_errand(p_person_id, p_ref, p_answer);
   else
     raise exception 'answer_wrong' using errcode = '22023';
   end if;

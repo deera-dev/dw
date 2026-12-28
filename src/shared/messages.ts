@@ -939,6 +939,7 @@ export const messages = {
     rightAway: 'Langsung bunyi',
     inLetters: 'Isi kabar pagi dan malam',
     kinds: {
+      errands: ['Tugas dan titipan', 'Waktu dititipin, waktunya, dan waktu beres'],
       review: ['Pertanyaan soal uang', 'Waktu DW ragu ini uang apa'],
       purchases: ['Minta persetujuan', 'Waktu ditanya dan waktu dijawab'],
       money: ['Uang masuk dan belanja besar', 'Yang kecil dijumlah di kabar malam'],

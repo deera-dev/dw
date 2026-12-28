@@ -9,6 +9,8 @@ DW yang mendatangi, bukan kalian yang harus rajin membuka. Dua kabar sehari suda
 | 07.00 | jadwal hari ini, tagihan sampai tiga hari ke depan, menu, pertanyaan yang belum dijawab, belanjaan, tanggal penting besok dan seminggu lagi, yang baru ditambah |
 | 20.00 | uang keluar hari ini, sisa pos yang dipakai atau tinggal dikit, uang masuk, jadwal dan menu besok, tagihan, pertanyaan yang belum dijawab, belanjaan, yang baru ditambah |
 
+Dari urusan sehari-hari (`personal-messages.ts`, datanya dari `personal_facts()`), pagi ikut memuat jam berangkat, bawaan, tugas yang belum beres, dan surat atau servis yang mendekati tanggalnya. Malam memuat jam berangkat dan bawaan besok, isi koper yang belum siap, dan tugas yang belum beres. Surat dan servis disebut di hari pertama batas ingatnya, lalu seminggu sekali, lalu tiga hari dan sehari sebelumnya.
+
 Pindah uang antar akun sendiri tidak dihitung uang keluar, termasuk yang masih ditanyakan. Baris yang kosong tidak ditulis. Pagi yang kosong tidak dikirim.
 
 ## Yang langsung bunyi
@@ -16,6 +18,8 @@ Pindah uang antar akun sendiri tidak dihitung uang keluar, termasuk yang masih d
 | Pilihan di Pengaturan | Kapan |
 |---|---|
 | Pengingat tepat waktu | di jamnya, juga waktu jam tenang |
+| Waktunya berangkat | 15 menit sebelum jam berangkat, buat jadwal yang ada lama jalannya. Ikut pilihan Pengingat tepat waktu, jadi jam tenang tetap bunyi |
+| Tugas dan titipan | waktu dititipin, di jamnya, dan waktu yang dititipin selesai |
 | Pertanyaan soal uang | waktu DW ragu ini uang apa |
 | Minta persetujuan | waktu ditanya dan waktu dijawab |
 | Uang masuk dan belanja besar | begitu tercatat. Besar berarti mulai dari batas setuju berdua |
@@ -28,7 +32,7 @@ Yang lain (belanja, menu, catatan, pengingat, dan rencana baru) menunggu kabar p
 
 ## Menjawab dari notifikasi
 - Ketukan membuka `/money/question`, satu pertanyaan dengan jawabannya sebagai tombol. Alamatnya juga dititipkan di penyimpanan HP, supaya tetap kebuka kalau DW tadinya tertutup.
-- Di Android ada tombol di notifikasinya buat "Setuju", "Belum dulu", dan "Udah minum". Jawabannya langsung tersimpan tanpa membuka DW.
+- Di Android ada tombol di notifikasinya buat "Setuju", "Belum dulu", "Udah minum", dan "Udah beres". Jawabannya langsung tersimpan tanpa membuka DW.
 - iPhone tidak mendukung tombol di notifikasi web (dicek 28 Desember 2026 di caniuse, sampai iOS 27.3), jadi di sana selalu lewat ketukan.
 - Tiap jawaban ditandatangani server buat satu orang dan satu hal. `push_answer()` cuma bisa dipanggil server.
 
@@ -37,7 +41,7 @@ Yang lain (belanja, menu, catatan, pengingat, dan rencana baru) menunggu kabar p
 - Yang datang bersamaan digabung jadi satu per kucing, kecuali pertanyaan. Yang dibatalkan sebelum terkirim tidak dikabarin.
 - Kalau DW ragu, yang dikirim cuma pertanyaannya, bukan sekalian kabar uangnya.
 - Waktu jam tenang (bawaannya 22.00 sampai 06.00) semua ditahan sampai pagi, kecuali pengingat tepat waktu.
-- Angka kesehatan dan isi catatan tidak pernah ikut. Jumlah uang bisa disembunyikan.
+- Angka kesehatan dan isi catatan tidak pernah ikut. Tempat dan bawaan buat kontrol juga tidak, dan vaksin cuma disebut "vaksin". Jumlah uang bisa disembunyikan.
 - Kabar baru harus punya pilihannya sendiri: tambahkan di `SWITCHES` (`message.ts`) dan di `messages.settings.kinds`. Tesnya gagal kalau cuma salah satu. Tanya dulu: harus langsung, atau cukup satu baris di kabar pagi dan malam (`letters.ts`)?
 
 ## Cara kerjanya

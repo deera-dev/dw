@@ -1,6 +1,8 @@
 import type { Database } from './database.ts'
 import type { Facts, Occurrence } from './facts.ts'
 import { type MailFacts, planMail } from './mail-messages.ts'
+import type { PersonalFacts } from './personal-facts.ts'
+import { planPersonal } from './personal-messages.ts'
 import type { Situation } from './plan.ts'
 import { searchWindow } from './reminder-messages.ts'
 
@@ -17,7 +19,7 @@ function askLater<Answer>(database: Database, name: string, now: Date) {
 
 export async function readSituation(database: Database, now: Date): Promise<Situation> {
   const { from, to } = searchWindow(now)
-  const [facts, occurrences, mail] = await Promise.all([
+  const [facts, occurrences, mail, personal] = await Promise.all([
     database.ask<Facts>({
       step: 'facts',
       path: 'rpc/push_facts',
@@ -31,12 +33,16 @@ export async function readSituation(database: Database, now: Date): Promise<Situ
       body: { p_from: from, p_to: to },
     }),
     askLater<MailFacts>(database, 'mail_facts', now),
+    askLater<PersonalFacts>(database, 'personal_facts', now),
   ])
   return {
     now,
     facts,
     occurrences,
     mailBills: mail?.bills ?? [],
-    additions: mail ? [planMail(now, mail)] : [],
+    additions: [
+      ...(mail ? [planMail(now, mail)] : []),
+      ...(personal ? [planPersonal(now, personal, occurrences)] : []),
+    ],
   }
 }

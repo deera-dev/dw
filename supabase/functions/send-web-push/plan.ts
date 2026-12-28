@@ -34,10 +34,15 @@ function isAskedAsBill({ now, facts }: Situation, { category, title }: Occurrenc
 export function planFor(person: PushPerson, situation: Situation): Message[] {
   const { now, facts, occurrences, mailBills = [], additions = [] } = situation
   const asksBills = wants(person, 'bills')
-  const exact = planExact(
-    now,
-    occurrences.filter((each) => !asksBills || !isAskedAsBill(situation, each)),
-  )
+  const added = additions.flatMap(({ messages }) => messages(person))
+  const isExact = (message: Message) => message.switch === 'exactReminders'
+  const exact = [
+    ...planExact(
+      now,
+      occurrences.filter((each) => !asksBills || !isAskedAsBill(situation, each)),
+    ),
+    ...added.filter(isExact),
+  ]
   const rest = isQuiet(now, person.quietFrom, person.quietTo)
     ? []
     : [
@@ -50,7 +55,7 @@ export function planFor(person: PushPerson, situation: Situation): Message[] {
           mailBills,
           more: joinLines(additions, person),
         }),
-        ...additions.flatMap(({ messages }) => messages(person)),
+        ...added.filter((message) => !isExact(message)),
       ]
   return [...exact, ...rest].filter((message) => wants(person, message.switch))
 }
