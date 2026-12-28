@@ -21,8 +21,9 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Perlu dicek | `needsReview` | `money_entries.status` | `reason`: `category`, `account`, `possible_double`, `possible_transfer` |
 | Aturan kategori | `categoryRule` | `category_rules` | toko atau kata yang selalu masuk satu kategori |
 | Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |
+| Uang sendiri, orang lain | `knownParty` | `known_parties` | nama di email bank yang pernah dijawab akun sendiri atau orang lain |
 | Email bank | `mailOrigin` | `mail_origins` | satu bank yang mengirim ke satu kotak surat, dan akun yang dimaksud |
-| Yang sudah hafal | `transferRule`, `categoryRule` | `transfer_rules`, `category_rules` | jawaban di "Perlu dicek" yang diingat untuk berikutnya |
+| Yang sudah hafal | `transferRule`, `categoryRule`, `knownParty` | `transfer_rules`, `category_rules`, `known_parties` | jawaban di "Perlu dicek" yang diingat untuk berikutnya |
 | Pos | `pocket` | `pockets` | jatah uang untuk satu keperluan. Jenisnya `spending`, `bill`, `goal` |
 | Kategori di pos | `pocketCategory` | `pocket_categories` | kategori transaksi yang mengurangi pos itu |
 | Jatah | `allocated` | `pocket_allocations` | uang yang dibagi ke satu pos untuk satu bulan |
