@@ -8,6 +8,7 @@ import type { Transaction } from '../account-balance'
 import { useAccounts, useAllTransactions } from '../use-finance'
 import type { MoneyEntry } from './api'
 import { EntryHeading } from './entry-heading'
+import { OwnMoneyQuestion } from './own-money-question'
 import { useReviewEntry } from './use-review'
 
 function describe(transaction: Transaction, accountName: string | undefined): string {
@@ -28,6 +29,9 @@ export function MatchQuestion({ entry }: { entry: MoneyEntry }) {
   const match = transactions.find(({ id }) => id === entry.matched_transaction_id)
   const isTransfer = entry.reason === 'possible_transfer'
   const { review: text } = messages
+  if (isTransfer && !entry.matched_transaction_id)
+    return <OwnMoneyQuestion entry={entry} />
+
   const answer = (action: 'same' | 'separate') => review.mutate({ id: entry.id, action })
 
   function question(found: Transaction): string {

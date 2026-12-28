@@ -5,7 +5,7 @@ export type MailOrigin = Tables<'mail_origins'>
 
 export type Rule = {
   id: string
-  table: 'transfer_rules' | 'category_rules'
+  table: 'transfer_rules' | 'category_rules' | 'known_parties'
   name: string
   result: string
 }
@@ -13,9 +13,10 @@ export type Rule = {
 export function listRules(
   transferRules: Tables<'transfer_rules'>[],
   categoryRules: Tables<'category_rules'>[],
+  knownParties: Tables<'known_parties'>[],
   accountName: (id: string) => string | undefined,
 ): Rule[] {
-  const { fromAccount, toAccount } = messages.automation
+  const { fromAccount, toAccount, ownParty, otherParty } = messages.automation
   const transfers = transferRules.map(({ id, match_key, direction, account_id }) => ({
     id,
     table: 'transfer_rules' as const,
@@ -28,5 +29,13 @@ export function listRules(
     name: match_key,
     result: category,
   }))
-  return [...transfers, ...categories].sort((a, b) => a.name.localeCompare(b.name))
+  const parties = knownParties.map(({ match_key, is_own }) => ({
+    id: match_key,
+    table: 'known_parties' as const,
+    name: match_key,
+    result: is_own ? ownParty : otherParty,
+  }))
+  return [...transfers, ...categories, ...parties].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )
 }

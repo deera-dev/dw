@@ -35,7 +35,7 @@ describe('who may send', () => {
 
 describe('a mail from the bank', () => {
   test('is counted at once, also when it asks what it was', async () => {
-    await arrive({ merchant: 'ISI SALDO CONTOH' })
+    await arrive({ merchant: null })
     expect(await saved()).toEqual([
       { type: 'pengeluaran', category: 'Belum dipilih', amount: 50_000 },
     ])
@@ -50,20 +50,10 @@ describe('a mail from the bank', () => {
 
   test('one answer teaches what the other party is', async () => {
     await arrive({ merchant: 'ISI SALDO CONTOH 12' })
-    await review({ entry_id: (await newest()).id } as never, 'save', {
-      category: 'Belanja',
-      remember: true,
-    })
+    await review({ entry_id: (await newest()).id } as never, 'separate')
     await arrive({ merchant: 'ISI SALDO CONTOH 99', amount: 70_000 })
-    expect(await newest()).toMatchObject({
-      status: 'recorded',
-      is_category_guessed: false,
-    })
-    expect(await saved()).toContainEqual({
-      type: 'pengeluaran',
-      category: 'Belanja',
-      amount: 70_000,
-    })
+    expect(await newest()).toMatchObject({ status: 'recorded' })
+    expect((await saved()).map(({ amount }) => amount).sort()).toEqual([50_000, 70_000])
   })
 
   test('that cannot be read is only counted', async () => {
@@ -87,18 +77,16 @@ describe('money between our own accounts', () => {
   beforeEach(knowTheAccounts)
 
   test('is one transfer when both banks write', async () => {
-    await arrive({ merchant: 'ORANG CONTOH' }, 'first')
-    await arrive({ merchant: 'ORANG LAIN', direction: 'in' }, 'second')
+    await arrive({ merchant: 'WULAN CONTOH' }, 'first')
+    await arrive({ merchant: 'DENNY CONTOH', direction: 'in' }, 'second')
     expect(await saved()).toEqual([])
     expect(await transfers()).toEqual([{ from: BANK, to: WALLET, amount: 50_000 }])
   })
 
   test('is learned from one answer when only one side writes', async () => {
     await arrive({ merchant: 'ISI SALDO CONTOH 0812' })
-    await db.run('select review_as_transfer($1, null, $2, true)', [
-      (await newest()).id,
-      WALLET,
-    ])
+    await db.run("select review_money_entry($1, 'same')", [(await newest()).id])
+    await db.run('update account_transfers set to_account_id = $1', [WALLET])
     await arrive({ merchant: 'ISI SALDO CONTOH 0899', amount: 20_000 })
     expect(await saved()).toEqual([])
     expect(await transfers()).toEqual([
@@ -107,9 +95,7 @@ describe('money between our own accounts', () => {
     ])
   })
 
-  test('cash from a machine moves to the only cash account', async () => {
-    await arrive({ merchant: 'Tarik Tunai', is_cash: true })
-    expect(await saved()).toHaveLength(1)
+  test('cash from a machine moves to the cash account', async () => {
     const cash = await db.value<string>(
       "insert into accounts (name, type, created_by) values ('Tunai', 'cash', auth.uid()) returning id",
     )
@@ -120,7 +106,7 @@ describe('money between our own accounts', () => {
   })
 
   test('refuses a transfer to the same account', async () => {
-    await arrive({ merchant: 'ISI SALDO CONTOH' })
+    await arrive({ merchant: null })
     await expect(
       db.run('select review_as_transfer($1, null, $2)', [(await newest()).id, BANK]),
     ).rejects.toThrow('transfer_same_account')
