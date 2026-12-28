@@ -1,6 +1,8 @@
+import { orNothing } from './additions.ts'
 import type { Database } from './database.ts'
 import { departures, isLeavingSoon } from './departure-messages.ts'
 import type { Facts, Occurrence } from './facts.ts'
+import { type HomeFacts, planHome } from './home-messages.ts'
 import { type MailFacts, planMail } from './mail-messages.ts'
 import type { PersonalFacts } from './personal-facts.ts'
 import { planPersonal } from './personal-messages.ts'
@@ -19,22 +21,21 @@ function askLater<Answer>(database: Database, name: string, now: Date) {
     .catch(() => null)
 }
 
-function rainFor(
+async function rainFor(
   now: Date,
   personal: PersonalFacts | null,
   occurrences: Occurrence[],
 ): Promise<RainHour[]> {
-  const isLeaving =
-    personal !== null &&
-    departures(personal, occurrences).some((each) => isLeavingSoon(now, each))
-  return personal && needsWeather(now, isLeaving)
-    ? askRain(now, personal.area).catch(() => [])
-    : Promise.resolve([])
+  if (!personal) return []
+  const isLeaving = departures(personal, occurrences).some((each) =>
+    isLeavingSoon(now, each),
+  )
+  return needsWeather(now, isLeaving) ? askRain(now, personal.area) : []
 }
 
 export async function readSituation(database: Database, now: Date): Promise<Situation> {
   const { from, to } = searchWindow(now)
-  const [facts, occurrences, mail, personal] = await Promise.all([
+  const [facts, occurrences, mail, personal, home] = await Promise.all([
     database.ask<Facts>({
       step: 'facts',
       path: 'rpc/push_facts',
@@ -49,16 +50,20 @@ export async function readSituation(database: Database, now: Date): Promise<Situ
     }),
     askLater<MailFacts>(database, 'mail_facts', now),
     askLater<PersonalFacts>(database, 'personal_facts', now),
+    askLater<HomeFacts>(database, 'automation_report', now),
   ])
-  const rain = await rainFor(now, personal, occurrences)
+  const rain = await rainFor(now, personal, occurrences).catch(() => [])
   return {
     now,
     facts,
     occurrences,
     mailBills: mail?.bills ?? [],
     additions: [
-      ...(mail ? [planMail(now, mail)] : []),
-      ...(personal ? [planPersonal(now, personal, occurrences, rain)] : []),
+      ...(mail ? [orNothing(() => planMail(now, mail))] : []),
+      ...(home ? [orNothing(() => planHome(now, home))] : []),
+      ...(personal
+        ? [orNothing(() => planPersonal(now, personal, occurrences, rain))]
+        : []),
     ],
   }
 }
