@@ -624,6 +624,9 @@ export const messages = {
     fromAccount: (account: string) => `Pindah uang dari ${account}`,
     ownParty: 'Uang sendiri',
     otherParty: 'Orang lain, bukan pindah uang',
+    guessedAs: (category: string) => `${category}, tebakan DW`,
+    guessedHint:
+      'Kalau tebakannya salah, ganti kategori di transaksinya. Kalau dihapus, transaksinya kembali ke Lainnya dan tidak ditebak lagi.',
     forget: (what: string) => `Lupakan ${what}?`,
     nothing: 'Belum ada yang tercatat otomatis.',
   },

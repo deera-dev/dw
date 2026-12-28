@@ -53,9 +53,9 @@ describe('two mails that were taken for one transfer', () => {
     expect(await rows()).toEqual([received, paid])
     expect(
       await db.value(
-        'select jsonb_agg(status) from money_entries where transfer_id is null',
+        'select jsonb_agg(reason order by direction) from money_entries where transfer_id is null',
       ),
-    ).toEqual(['recorded', 'recorded'])
+    ).toEqual([null, 'category'])
   })
 
   test('it does not happen again with them', async () => {

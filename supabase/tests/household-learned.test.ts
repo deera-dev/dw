@@ -89,3 +89,18 @@ describe('a category that was once chosen', () => {
     expect(await waiting()).toBe(0)
   })
 })
+
+test('a move takes the place of the same money typed by hand', async () => {
+  await db.as(DENNY)
+  await db.run(
+    `insert into transactions (type, amount, category, account_id, recorded_by, transaction_date)
+     select 'pemasukan', 325000, 'Transfer', id, $1,
+       (now() at time zone 'Asia/Jakarta')::date - 1
+     from accounts where name = 'Jago'`,
+    [DENNY],
+  )
+  await topUpMail()
+  await companyMail()
+  expect(await moves()).toEqual(['Mandiri > Jago 325000'])
+  expect(await totals()).toEqual({ spent: 1_000, received: 0 })
+})

@@ -167,6 +167,9 @@ export const tables: Record<string, unknown> = {
   transfer_rules: transferRules,
   category_rules: categoryRules,
   known_parties: [{ match_key: 'kawan contoh', is_own: false }],
+  shop_categories: [
+    { match_key: 'seribu lentera', category: 'Hiburan', status: 'answered' },
+  ],
   ...healthTables,
   ...travelTables,
 }
