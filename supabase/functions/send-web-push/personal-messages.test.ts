@@ -6,7 +6,13 @@ import type { Errand, PersonalFacts } from './personal-facts.ts'
 import { planPersonal } from './personal-messages.ts'
 import { planFor } from './plan.ts'
 
-const nothing: PersonalFacts = { errands: [], facts: [], outings: [], trips: [] }
+const nothing: PersonalFacts = {
+  errands: [],
+  facts: [],
+  outings: [],
+  trips: [],
+  area: null,
+}
 const wulan: PushPerson = { ...person, id: 'wulan', name: 'wulan' }
 
 function errand(title: string, patch: Partial<Errand> = {}): Errand {

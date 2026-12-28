@@ -75,6 +75,10 @@ test('the sender knows what is open, coming, and where they go', async () => {
        ('Vitamin', $1, $2, null, null, '{}')`,
     [NOW, DENNY],
   )
+  await db.run(
+    `insert into saved_places (name, category, latitude, longitude)
+     values ('Rumah', 'rumah', -1.23456, 100.98765)`,
+  )
   const trip = await db.value<string>(
     `insert into travel_plans (destination, planned_date, created_by)
      values ('Bandung', '2026-03-11', $1) returning id`,
@@ -101,6 +105,7 @@ test('the sender knows what is open, coming, and where they go', async () => {
     facts: [{ title: 'STNK motor', dueOn: '2026-04-09', remindDays: 30 }],
     outings: [{ place: 'Rumah Bu Contoh', travelMinutes: 45, bring: ['kue'] }],
     trips: [{ destination: 'Bandung', day: '2026-03-11', left: ['Charger'] }],
+    area: { latitude: -1.2, longitude: 101 },
   })
 })
 

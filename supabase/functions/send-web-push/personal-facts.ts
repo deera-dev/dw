@@ -33,4 +33,5 @@ export type PersonalFacts = {
   facts: HouseholdFact[]
   outings: Outing[]
   trips: { id: string; destination: string; day: string; left: string[] }[]
+  area: { latitude: number; longitude: number } | null
 }

@@ -141,7 +141,17 @@ begin
       from public.travel_plans t
       where t.status = 'rencana'
         and t.planned_date::date between v_today and v_today + 1
-    ), '[]'::jsonb)
+    ), '[]'::jsonb),
+    'area', (
+      select jsonb_build_object(
+        'latitude', round(p.latitude::numeric, 1),
+        'longitude', round(p.longitude::numeric, 1)
+      )
+      from public.saved_places p
+      where p.category = 'rumah'
+      order by p.created_at
+      limit 1
+    )
   );
 end;
 $$;
