@@ -119,6 +119,16 @@ test('runs with the other jobs and is part of the report', async () => {
   })
 })
 
+test('one broken part leaves the rest of the report standing', async () => {
+  await db.run('reset role')
+  await db.run('drop function plan_automation(timestamptz)')
+  expect(await db.value('select automation_report($1)', [NOW])).toMatchObject({
+    menu: { status: 'needs_dishes' },
+    order: { meal: 'siang' },
+    plan: null,
+  })
+})
+
 test('a stranger can do none of it', async () => {
   await prepare()
   await fill()
