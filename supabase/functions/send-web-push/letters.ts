@@ -1,4 +1,4 @@
-import { dayNumber, HOUR_MS, startOfDay } from './clock.ts'
+import { dateKey, dayNumber, HOUR_MS, startOfDay } from './clock.ts'
 import {
   billsUntil,
   comingDates,
@@ -58,7 +58,9 @@ function morning(letter: Letter): Planned[] {
 function evening(letter: Letter): Planned[] {
   const today = dayNumber(letter.now)
   const since = new Date(startOfDay(today).getTime() + MORNING_HOUR * HOUR_MS)
+  const day = dateKey(letter.now)
   const tellsMoney = wants(letter, 'money')
+  const asksMissed = tellsMoney && !letter.facts.today.isChecked
   const lines = [
     ...(tellsMoney ? [...pocketLines(letter), ...incomeLines(letter)] : []),
     ...line('Besok', scheduleOf(letter, today + 1)),
@@ -68,7 +70,7 @@ function evening(letter: Letter): Planned[] {
     ...letter.more.evening,
     ...shoppingLines(letter, since),
     ...newsLines(letter, since),
-    ...(tellsMoney ? ['Ada uang keluar atau masuk yang kelewat? Pencet buat catat'] : []),
+    ...(asksMissed ? ['Ada uang keluar atau masuk yang kelewat? Pencet buat catat'] : []),
   ]
   if (lines.length === 0) return []
   return [
@@ -78,8 +80,11 @@ function evening(letter: Letter): Planned[] {
       who: tellsMoney ? 'joji' : 'jejen',
       title: tellsMoney ? spendingTitle(letter) : 'Buat besok',
       body: lines.join('\n'),
-      url: tellsMoney ? '/money/today' : '/',
+      url: asksMissed ? `/money/missed?day=${day}` : tellsMoney ? '/money' : '/',
       isLasting: true,
+      ...(asksMissed && {
+        answers: [{ label: 'Nggak ada', kind: 'day', ref: day, answer: 'yes' }],
+      }),
       hour: EVENING_HOUR,
       until: 24,
     },

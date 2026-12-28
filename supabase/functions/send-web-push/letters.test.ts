@@ -57,6 +57,25 @@ test('the evening holds what was spent, what is left and tomorrow', () => {
   ])
 })
 
+test('asks whether money was missed until one of them has answered', () => {
+  const evening = (isChecked: boolean) =>
+    planLetters({
+      now: new Date('2026-03-10T20:05:00+07:00'),
+      person,
+      facts: { ...full, today: { ...full.today, isChecked } },
+      occurrences,
+      mailBills: [],
+      more: NO_LINES,
+    })[1]
+  expect(evening(false)).toMatchObject({
+    url: '/money/missed?day=2026-03-10',
+    answers: [{ label: 'Nggak ada', kind: 'day', ref: '2026-03-10' }],
+  })
+  expect(evening(true)?.body).not.toContain('kelewat')
+  expect(evening(true)?.url).toBe('/money')
+  expect(evening(true)?.answers).toBeUndefined()
+})
+
 test('no amount is left when amounts are hidden', () => {
   const { morning, evening } = lettersFor({ person: { hidesAmounts: true } })
   expect([...(morning ?? []), ...(evening ?? [])].join(' ')).not.toContain('Rp')

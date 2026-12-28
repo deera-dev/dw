@@ -72,7 +72,7 @@ export type Facts = {
   events: PushEvent[]
   pockets: PushPocket[]
   meals: PushMeal[]
-  today: { spent: number; received: number; count: number }
+  today: { spent: number; received: number; count: number; isChecked: boolean }
   largeAmount: number | null
   reviewsLeft: number
   shoppingLeft: number

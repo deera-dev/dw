@@ -54,10 +54,29 @@ test('a glass of water is saved for whoever drank it', async () => {
   expect(wulan).toMatchObject({ tracksWater: true })
 })
 
+test('one of them saying nothing was missed counts for both, today and yesterday', async () => {
+  const day = (back: number) =>
+    db.value<string>(
+      `select ((now() at time zone 'Asia/Jakarta')::date - $1::integer)::text`,
+      [back],
+    )
+  await answer(WULAN, 'day', await day(1), 'yes')
+  expect((await readFacts(db)).today).toMatchObject({ isChecked: false })
+  await answer(WULAN, 'day', await day(0), 'yes')
+  await answer(DENNY, 'day', await day(0), 'yes')
+  expect((await readFacts(db)).today).toMatchObject({ isChecked: true })
+  await db.as(DENNY)
+  expect(
+    await db.value('select checked_by from money_day_checks order by day desc limit 1'),
+  ).toBe(WULAN)
+  await expect(answer(WULAN, 'day', await day(2), 'yes')).rejects.toThrow('answer_wrong')
+})
+
 test.each([
   [STRANGER, 'water', 'yes'],
   [WULAN, 'water', 'no'],
   [WULAN, 'transactions', 'yes'],
+  [WULAN, 'day', 'yes'],
 ])('refuses %s, %s, %s', async (person, kind, given) => {
   await expect(answer(person, kind, WULAN, given)).rejects.toThrow(/missing|wrong/)
 })
@@ -65,6 +84,6 @@ test.each([
 test('only the server can pass an answer on', async () => {
   await db.as(WULAN)
   await expect(
-    db.run("select push_answer($1, 'water', $1, 'yes')", [WULAN]),
+    db.run("select push_answer($1, 'water', 'any', 'yes')", [WULAN]),
   ).rejects.toThrow(/permission denied/)
 })

@@ -1,3 +1,28 @@
+create table public.money_day_checks (
+  day date primary key,
+  checked_by uuid not null default auth.uid() references public.profiles (id),
+  checked_at timestamptz not null default now()
+);
+
+alter table public.money_day_checks enable row level security;
+
+create policy household_only on public.money_day_checks
+  for all to authenticated
+  using ((select public.is_household_member()))
+  with check ((select public.is_household_member()));
+
+revoke all on public.money_day_checks from anon, authenticated;
+grant select, insert on public.money_day_checks to authenticated;
+grant select, insert on public.money_day_checks to service_role;
+
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    alter publication supabase_realtime add table public.money_day_checks;
+  end if;
+end;
+$$;
+
 create or replace function public.note_push_event()
 returns trigger
 language plpgsql
@@ -241,7 +266,10 @@ begin
       select jsonb_build_object(
         'spent', coalesce(sum(t.amount) filter (where t.type = 'pengeluaran'), 0),
         'received', coalesce(sum(t.amount) filter (where t.type = 'pemasukan'), 0),
-        'count', count(*)
+        'count', count(*),
+        'isChecked', exists (
+          select 1 from public.money_day_checks c where c.day = v_today
+        )
       )
       from public.transactions t
       where t.transaction_date::date = v_today
@@ -268,7 +296,7 @@ $$;
 create function public.push_answer(
   p_person_id uuid,
   p_kind text,
-  p_ref uuid,
+  p_ref text,
   p_answer text
 )
 returns void
@@ -276,6 +304,8 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_today date := (now() at time zone 'Asia/Jakarta')::date;
 begin
   if not exists (select 1 from public.profiles where id = p_person_id) then
     raise exception 'person_missing' using errcode = '22023';
@@ -287,15 +317,21 @@ begin
   );
 
   if p_kind = 'purchase' and p_answer in ('yes', 'no') then
-    perform public.answer_purchase(p_ref, p_answer = 'yes');
+    perform public.answer_purchase(p_ref::uuid, p_answer = 'yes');
   elsif p_kind = 'water' and p_answer = 'yes' then
     insert into public.water_logs (amount_glasses, created_by) values (1, p_person_id);
+  elsif p_kind = 'day' and p_answer = 'yes'
+    and p_ref in (v_today::text, (v_today - 1)::text)
+  then
+    insert into public.money_day_checks (day, checked_by)
+    values (p_ref::date, p_person_id)
+    on conflict (day) do nothing;
   else
     raise exception 'answer_wrong' using errcode = '22023';
   end if;
 end;
 $$;
 
-revoke execute on function public.push_answer(uuid, text, uuid, text)
+revoke execute on function public.push_answer(uuid, text, text, text)
   from public, anon, authenticated;
-grant execute on function public.push_answer(uuid, text, uuid, text) to service_role;
+grant execute on function public.push_answer(uuid, text, text, text) to service_role;

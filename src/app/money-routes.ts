@@ -3,6 +3,7 @@ import { AccountsPage } from '@/features/finance/accounts-page'
 import { AskPage } from '@/features/finance/assistant/ask-page'
 import { readAskSearch } from '@/features/finance/assistant/ask-search'
 import { AutomationPage } from '@/features/finance/automation/automation-page'
+import { readDaySearch } from '@/features/finance/day-check/day-search'
 import { MoneyLayout } from '@/features/finance/money-layout'
 import { readMonthSearch } from '@/features/finance/plan/month-search'
 import { PlanPage as MoneyPlanPage } from '@/features/finance/plan/plan-page'
@@ -12,6 +13,7 @@ import { readQuestionSearch } from '@/features/finance/question/question-search'
 import { ReviewPage } from '@/features/finance/review/review-page'
 import { SummaryPage } from '@/features/finance/summary-page'
 import { TransactionsPage } from '@/features/finance/transactions-page'
+import { MissedPage } from './missed-page'
 import { rootRoute } from './root-route'
 
 const moneyRoute = createRoute({
@@ -60,6 +62,12 @@ export const moneyRoutes = [
     path: '/money/question',
     validateSearch: readQuestionSearch,
     component: QuestionPage,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/money/missed',
+    validateSearch: readDaySearch,
+    component: MissedPage,
   }),
   createRoute({
     getParentRoute: () => rootRoute,

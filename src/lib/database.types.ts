@@ -447,6 +447,24 @@ export type Database = {
           },
         ]
       }
+      money_day_checks: {
+        Row: {
+          checked_at: string
+          checked_by: string
+          day: string
+        }
+        Insert: {
+          checked_at?: string
+          checked_by?: string
+          day: string
+        }
+        Update: {
+          checked_at?: string
+          checked_by?: string
+          day?: string
+        }
+        Relationships: []
+      }
       money_entries: {
         Row: {
           account_id: string | null

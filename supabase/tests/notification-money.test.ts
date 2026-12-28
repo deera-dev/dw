@@ -26,7 +26,12 @@ test('a bank mail that is clear is told to both', async () => {
   await arrive({ merchant: 'KOPI CONTOH' })
   expect(await newest()).toMatchObject({ status: 'recorded' })
   expect(await tellBoth()).toEqual([[], []])
-  expect((await readFacts(db)).today).toEqual({ spent: 50_000, received: 0, count: 1 })
+  expect((await readFacts(db)).today).toEqual({
+    spent: 50_000,
+    received: 0,
+    count: 1,
+    isChecked: false,
+  })
 })
 
 test('a bank mail about a large amount or an income is told at once', async () => {
@@ -89,7 +94,12 @@ test('money between their own accounts is not spending', async () => {
   await arrive(mail, 'first')
   await arrive({ ...mail, merchant: 'DENNY CONTOH', direction: 'in' }, 'second')
   expect(await tellBoth()).toEqual([[], []])
-  expect((await readFacts(db)).today).toEqual({ spent: 0, received: 0, count: 0 })
+  expect((await readFacts(db)).today).toEqual({
+    spent: 0,
+    received: 0,
+    count: 0,
+    isChecked: false,
+  })
 })
 
 const noon = (date: string) => new Date(`${date}T12:00:00+07:00`)

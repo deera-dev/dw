@@ -17,6 +17,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Semua akun | `totalBalance` | | jumlah saldo semua akun, termasuk saldo awal |
 | Pindah uang | `transfer` | `account_transfers` | antar akun sendiri. Bukan uang masuk atau keluar |
 | Catatan uang | `moneyEntry` | `money_entries` | satu kabar tentang uang, dari kotak catatan, email, atau notifikasi. Bisa jadi transaksi, pindah uang, atau digabung |
+| Sudah dicek hari ini | `dayCheck` | `money_day_checks` | jawaban "Ada uang yang kelewat?" untuk satu hari, berlaku buat berdua |
 | Perlu dicek | `needsReview` | `money_entries.status` | `reason`: `category`, `account`, `possible_double`, `possible_transfer` |
 | Aturan kategori | `categoryRule` | `category_rules` | toko atau kata yang selalu masuk satu kategori |
 | Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |

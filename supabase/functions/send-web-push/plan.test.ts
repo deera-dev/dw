@@ -25,7 +25,7 @@ const nothing: Facts = {
   events: [],
   pockets: [],
   meals: [],
-  today: { spent: 0, received: 0, count: 0 },
+  today: { spent: 0, received: 0, count: 0, isChecked: false },
   largeAmount: 500_000,
   reviewsLeft: 0,
   shoppingLeft: 0,

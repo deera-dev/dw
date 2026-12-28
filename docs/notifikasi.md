@@ -6,10 +6,20 @@ DW yang mendatangi, bukan kalian yang harus rajin membuka. Dua kabar sehari suda
 
 | Jam | Isinya, urut dari yang paling penting |
 |---|---|
-| 07.00 | jadwal hari ini, tagihan sampai tiga hari ke depan, menu, pertanyaan yang belum dijawab, belanjaan, tanggal penting besok dan seminggu lagi, yang baru ditambah |
-| 20.00 | uang keluar hari ini, sisa pos yang dipakai atau tinggal dikit, uang masuk, jadwal dan menu besok, tagihan, pertanyaan yang belum dijawab, belanjaan, yang baru ditambah |
+| 07.00 | jadwal hari ini, tagihan sampai tiga hari ke depan dan yang lewat, menu, pertanyaan yang belum dijawab, paket yang dibayar tunai, belanjaan, tanggal penting besok dan seminggu lagi, yang baru ditambah |
+| 20.00 | uang keluar hari ini, sisa pos yang dipakai atau tinggal dikit, uang masuk, jadwal dan menu besok, tagihan, pertanyaan yang belum dijawab, paket yang sampai, belanjaan, yang baru ditambah, lalu "Ada uang yang kelewat?" |
 
 Pindah uang antar akun sendiri tidak dihitung uang keluar, termasuk yang masih ditanyakan. Baris yang kosong tidak ditulis. Pagi yang kosong tidak dikirim.
+
+Tagihan dari email dan pos tagihan yang kata pertamanya sama dianggap satu, jadi disebut sekali.
+
+## Uang yang kelewat
+- Kabar malam membuka `/money/missed`. Di sana ada yang sudah tercatat hari itu, tombol "Nggak ada yang kelewat", isian jumlah yang tersimpan begitu kategorinya ditekan, dan tombol foto. Akunnya sudah terisi yang biasa dipakai.
+- Jawabannya disimpan per hari di `money_day_checks`, berlaku buat berdua, jadi yang sudah dijawab satu orang tidak ditanyakan lagi.
+- Di Android "Nggak ada" bisa ditekan langsung di notifikasinya.
+
+## Isi dari bagian lain
+Bagian lain menambah kabarnya lewat `Addition` (`additions.ts`): baris buat pagi dan malam, dan kabar yang berdiri sendiri. `situation.ts` membaca datanya dari fungsi database masing-masing. Fungsi yang belum ada atau gagal dianggap kosong, jadi kabar lain tetap jalan.
 
 ## Yang langsung bunyi
 
@@ -20,6 +30,7 @@ Pindah uang antar akun sendiri tidak dihitung uang keluar, termasuk yang masih d
 | Minta persetujuan | waktu ditanya dan waktu dijawab |
 | Uang masuk dan belanja besar | begitu tercatat. Besar berarti mulai dari batas setuju berdua |
 | Tagihan | 09.00 di harinya dan sehari setelahnya, kalau belum dibayar |
+| Acara dari email | dua jam sebelum jamnya: kereta, tiket, janji dokter |
 | Pos hampir habis | waktu terpakai 80%, dan waktu habis |
 | Olahraga | di jam biasanya, kalau sebulan terakhir pernah gerak dan hari ini belum. Tidak dikirim waktu sedang hamil |
 | Minum | 11.00 dan 15.00, cuma buat yang tiga hari terakhir masih mencatat minum |
@@ -28,7 +39,7 @@ Yang lain (belanja, menu, catatan, pengingat, dan rencana baru) menunggu kabar p
 
 ## Menjawab dari notifikasi
 - Ketukan membuka `/money/question`, satu pertanyaan dengan jawabannya sebagai tombol. Alamatnya juga dititipkan di penyimpanan HP, supaya tetap kebuka kalau DW tadinya tertutup.
-- Di Android ada tombol di notifikasinya buat "Setuju", "Belum dulu", dan "Udah minum". Jawabannya langsung tersimpan tanpa membuka DW.
+- Di Android ada tombol di notifikasinya buat "Setuju", "Belum dulu", "Udah minum", dan "Nggak ada". Jawabannya langsung tersimpan tanpa membuka DW.
 - iPhone tidak mendukung tombol di notifikasi web (dicek 28 Desember 2026 di caniuse, sampai iOS 27.3), jadi di sana selalu lewat ketukan.
 - Tiap jawaban ditandatangani server buat satu orang dan satu hal. `push_answer()` cuma bisa dipanggil server.
 

@@ -16,7 +16,7 @@ export type Switch = (typeof SWITCHES)[number]
 
 export type Answer = {
   label: string
-  kind: 'purchase' | 'water'
+  kind: 'purchase' | 'water' | 'day'
   ref: string
   answer: 'yes' | 'no'
 }

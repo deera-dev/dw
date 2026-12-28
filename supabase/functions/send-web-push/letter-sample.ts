@@ -82,7 +82,7 @@ export const full: Facts = {
     { date: '2026-03-10', type: 'sarapan', title: 'Bubur' },
     { date: '2026-03-11', type: 'siang', title: 'Rawon' },
   ],
-  today: { spent: 250_000, received: 1_000_000, count: 3 },
+  today: { spent: 250_000, received: 1_000_000, count: 3, isChecked: false },
   largeAmount: 500_000,
   reviewsLeft: 2,
   shoppingLeft: 5,
@@ -93,7 +93,7 @@ export const empty: Facts = {
   events: [],
   pockets: [],
   meals: [],
-  today: { spent: 0, received: 0, count: 0 },
+  today: { spent: 0, received: 0, count: 0, isChecked: false },
   reviewsLeft: 0,
   shoppingLeft: 0,
 }
