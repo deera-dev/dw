@@ -50,6 +50,24 @@ create table public.reminders (
   created_at timestamptz not null default now()
 );
 
+create table public.recipes (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  ingredients text,
+  is_favorite boolean not null default false,
+  created_by uuid not null references public.profiles (id)
+);
+
+create table public.meal_plans (
+  id uuid primary key default gen_random_uuid(),
+  meal_date date not null,
+  meal_type text not null,
+  menu_description text not null,
+  recipe_id uuid references public.recipes (id) on delete set null,
+  created_by uuid not null references public.profiles (id),
+  unique (meal_date, meal_type)
+);
+
 create table public.activity_log (
   id uuid primary key default gen_random_uuid(),
   table_name text not null,

@@ -8,6 +8,8 @@ import { CheaperMenu } from '@/features/meals/shopping/cheaper-menu'
 import { estimateList, priceOf } from '@/features/meals/shopping/estimate'
 import { JustBought } from '@/features/meals/shopping/just-bought'
 import { MissingRecipes } from '@/features/meals/shopping/missing-recipes'
+import { StapleQuestion } from '@/features/meals/shopping/staples/staple-question'
+import { StaplesPanel } from '@/features/meals/shopping/staples/staples-panel'
 import {
   useClearShopping,
   useItemPrices,
@@ -49,10 +51,11 @@ export function ShoppingPage() {
 
   function describePrice({ id, title }: { id: string; title: string }) {
     const price = priceOf(title, prices)
-    const isFromMenu = items?.some((item) => item.id === id && item.isFromMenu)
+    const item = items?.find((each) => each.id === id)
     return (
       [
-        ...(isFromMenu ? [text.fromMenu] : []),
+        ...(item?.isFromMenu ? [text.fromMenu] : []),
+        ...(item?.filled_by_dw_at ? [messages.meals.staples.fromDw] : []),
         ...(price === null ? [] : [text.about(formatNumber(price))]),
       ].join(', ') || null
     )
@@ -71,6 +74,7 @@ export function ShoppingPage() {
 
   return (
     <>
+      <StapleQuestion />
       <MissingRecipes />
       {isError ? (
         <div className="px-gutter pt-4">
@@ -114,6 +118,7 @@ export function ShoppingPage() {
         ) : null}
       </div>
       {isTooMuch ? <CheaperMenu /> : null}
+      <StaplesPanel />
       <JustBought />
       <Sheet title={text.finish} open={overlay === FINISH} onClose={close}>
         <p className="pb-3 text-muted">{text.alreadyRecorded}</p>

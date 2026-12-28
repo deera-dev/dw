@@ -13,7 +13,7 @@ import { LoadError } from '@/shared/ui/load-error'
 import { LoadingRows } from '@/shared/ui/loading-rows'
 import { useListSearch } from '@/shared/ui/use-list-search'
 import { usePeople } from '@/shared/use-people'
-import { ACTIVITY_KINDS, describeActivity } from './describe-activity'
+import { ACTIVITY_KINDS, describeActivity, isFilledByDw } from './describe-activity'
 
 const SHOWN_ENTRIES = 200
 
@@ -100,7 +100,9 @@ export function HistoryPage() {
             {items.map((entry) => {
               const { title, detail, isShared } = describeActivity(entry)
               const person = people.find(({ id }) => id === entry.actor)
-              const actor = person?.name ?? messages.money.someone
+              const actor =
+                person?.name ??
+                (isFilledByDw(entry) ? messages.history.dw : messages.money.someone)
               return (
                 <ListRow
                   key={entry.id}
