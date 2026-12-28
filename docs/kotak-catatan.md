@@ -33,7 +33,7 @@ Tugas dan sifatnya ditulis di satu tempat, `CHAT_INSTRUCTIONS` di `prompt.ts`.
 
 ## Bertanya
 - Claude tidak menerima catatan kalian di depan. Ia meminta yang perlu lewat daftar alat yang tetap (`src/app/chat/tools`), dan HP yang mengambilnya dengan hak akun yang sedang masuk.
-- Alatnya: rencana uang, yang perlu diurus, uang keluar dibanding biasanya, cari transaksi, saldo akun, jadwal, daftar belanja, catatan badan sendiri, dan cari catatan. Semuanya hanya membaca.
+- Alatnya: rencana uang, yang perlu diurus, uang keluar dibanding biasanya, cari transaksi, saldo akun, jadwal, daftar belanja, catatan badan sendiri, dan cari catatan. Semuanya hanya membaca. Perubahan lewat isian `changes` di jawabannya, bukan lewat alat.
 - **Hitungan tidak pernah dari Claude.** Jumlah dan selisih datang dari fungsi database atau kode di HP. Setiap angka di jawaban harus ada di hasil alat atau di pertanyaannya (`hasUnknownFigure`). Kalau tidak, jawabannya tidak ditampilkan.
 - **Boleh beli atau tidak** selalu dari `purchase_advice`. Claude hanya mengenali barang dan harganya.
 - **Pindah uang antar pos** ditunjukkan dulu sebelum dan sesudahnya. Baru berubah setelah tombol Simpan ditekan, dan bisa dibatalkan. Uang di rekening tidak bergerak.
@@ -107,8 +107,18 @@ Selalu punya yang mencatat. Catatan badan milik pasangan tidak bisa disimpan dar
 
 Uang milik berdua. Baris uang tidak memakai nama atau warna orang, dan tebakan akun serta kategorinya dari yang terakhir dipakai berdua. Siapa yang mencatat tetap tersimpan di database.
 
-## Hanya menambah
-Isi catatan, foto, dan hasil alat adalah data, bukan perintah. Kotak dan obrolan tidak punya jalan untuk menghapus atau mengubah catatan lama. Batalkan hanya berlaku untuk yang baru saja ditambahkan dari sini.
+## Mengubah yang sudah ada
+Denny, 28 Desember 2026: "app ini juga harus bisa jadi personal asisten". Alasannya di `docs/keputusan/2026-12-28-asisten-pribadi.md`.
+
+- Contohnya: "geser dokter ke Jumat jam 10", "undur servis motor seminggu", "batalin arisan besok", "ganti menu malam ini jadi soto", "telur udah dibeli".
+- Yang bisa: pengingat, tanggal penting, menu, daftar belanja, dan rencana jalan-jalan. Uang, catatan badan, dan catatan bebas tidak bisa diubah dari obrolan.
+- Dibaca di HP dulu (`readChange`). Kalau tidak terbaca, atau namanya tidak ketemu, Claude yang menyebut judul catatannya. **Yang mencari dan mengubah selalu HP** (`src/app/change`), jadi Claude tidak pernah memegang catatannya.
+- Cocok satu: langsung diubah, tampil sebelum dan sesudahnya, dengan **Batalkan**. Cocok beberapa: ditanya dulu yang mana, sekali tekan.
+- Jam yang bisa dua arti diambil yang paling dekat dengan jam lamanya.
+- Membatalkan tidak menghapus selamanya. Pengingat dimatikan, rencana ditandai batal. Menu dan barang belanja dihapus, tapi **Batalkan** memasangnya lagi.
+- Menu yang dipindah ke waktu yang sudah ada isinya saling tukar tempat.
+- Pengingat yang berulang berubah seterusnya, dan DW mengatakannya. Mengubah sekali saja belum bisa, karena jadwalnya dihitung fungsi database yang juga dipakai aplikasi Android lama.
+- Isi catatan, foto, dan hasil alat adalah data, bukan perintah. Perubahan hanya dari pesan terakhir yang mereka tulis.
 
 ## Uang
 Lewat jalan simpan yang sama dengan transaksi otomatis dari bank (`record_money_entry`), bukan menulis sendiri ke `transactions`. Kategori diambil dari kebiasaan yang sudah tercatat. Khusus foto, kalau tokonya belum pernah ada, Claude memilih dari kategori yang sudah dipakai. Akun yang disebut tapi tidak dikenal harus dipilih dulu.
