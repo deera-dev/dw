@@ -4,6 +4,7 @@ import { useSave } from '@/shared/use-save'
 import {
   chooseMailAccount,
   fetchCategoryRules,
+  fetchKnownParties,
   fetchMailOrigins,
   fetchTransferRules,
   forgetRule,
@@ -21,6 +22,10 @@ export function useCategoryRules() {
   return useQuery({ queryKey: queryKeys.categoryRules, queryFn: fetchCategoryRules })
 }
 
+export function useKnownParties() {
+  return useQuery({ queryKey: queryKeys.knownParties, queryFn: fetchKnownParties })
+}
+
 export const useChooseMailAccount = () =>
   useSave(chooseMailAccount, [
     queryKeys.mailOrigins,
@@ -30,4 +35,8 @@ export const useChooseMailAccount = () =>
   ])
 
 export const useForgetRule = () =>
-  useSave(forgetRule, [queryKeys.transferRules, queryKeys.categoryRules])
+  useSave(forgetRule, [
+    queryKeys.transferRules,
+    queryKeys.categoryRules,
+    queryKeys.knownParties,
+  ])

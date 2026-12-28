@@ -53,8 +53,7 @@ test('a possible double asks, and is quiet once it is answered', async () => {
 })
 
 test('a possible transfer asks once and does not call it income', async () => {
-  const before = new Date(Date.now() - 25 * 60_000).toISOString()
-  await arrive({ merchant: 'WULAN CONTOH', occurred_at: before }, 'first')
+  await arrive({ merchant: 'ORANG CONTOH' }, 'first')
   await arrive({ merchant: 'KAWAN CONTOH', direction: 'in' }, 'second')
   expect(await newest()).toMatchObject({ reason: 'possible_transfer' })
   const [denny] = await tellBoth()

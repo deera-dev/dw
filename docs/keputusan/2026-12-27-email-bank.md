@@ -27,8 +27,9 @@
 
 **Belajar dari jawaban**
 - Kategori yang diganti di transaksinya diingat untuk toko itu.
-- Isi saldo dan kirim uang ke akun sendiri dijawab "Pindah uang" sekali, lalu diingat. Kalau dua bank sama-sama memberi kabar, pindahnya ketahuan sendiri.
-- Tarik dan setor tunai jadi pindah uang dengan akun tunai, kalau akun tunainya cuma satu.
+- Isi saldo dan kirim uang ke akun sendiri jadi pindah uang tanpa ditanya, kalau namanya nama Denny atau Wulan.
+- Denny, 28 Des 2026: "pencatatan transaksi otomatis banyak jadi double, karena ada transfer masuk dan transfer keluar, ada pindah dana segala macem". Sejak itu nama yang menentukan, juga yang disensor. Denny setuju: "nah iya gitu aja, karena nama kita kan ga bakal berubah". Jumlah dan waktu hanya dipakai buat menggabungkan dua email dari pindah yang sama.
+- Tarik dan setor tunai jadi pindah uang dengan akun tunai. Kalau belum ada, akunnya dibuatkan.
 
 **Dicocokkan dengan email asli (27 Des 2026)**
 - Atas izin Denny, bentuk email dari Gmail Denny dibaca. Tidak ada isinya yang disimpan. Contoh di tes memakai nama dan angka karangan.

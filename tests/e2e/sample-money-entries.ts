@@ -31,6 +31,7 @@ const entry = (id: string, patch: Record<string, unknown>) => ({
 
 export const moneyEntries = [
   entry('shop', { merchant: 'Toko Sinar' }),
+  entry('friend', { merchant: 'Wulan Contoh Nama Panjang', reason: 'possible_transfer' }),
   entry('fuel', {
     person_id: 'first',
     amount: 50_000,

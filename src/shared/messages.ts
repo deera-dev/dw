@@ -355,6 +355,18 @@ export const messages = {
     toAccount: 'Ke',
     transferAccountsMissing: 'Pilih dua akun yang berbeda.',
     betweenAccounts: (from: string, to: string) => `${from} ke ${to}`,
+    movedBetween: (from: string, to: string) => `Dari ${from} ke ${to}`,
+    notCounted: 'Pindah uang, bukan uang masuk atau keluar',
+    transferMeaning:
+      'Uang pindah antar akun kalian sendiri, jadi tidak dihitung sebagai uang masuk atau uang keluar.',
+    isIncome: 'Ini uang masuk',
+    isExpense: 'Ini uang keluar',
+    isTwoRecords: 'Ini dua transaksi',
+    isOwnMoney: 'Ini uang kita sendiri',
+    otherAccountGuessed:
+      'Akun yang satunya dipilih DW. Kalau salah, ganti saja, DW ingat untuk berikutnya.',
+    twoRecordsHint: (from: string, to: string) =>
+      `Kalau salah, DW catat lagi uang keluar dari ${from} dan uang masuk ke ${to}, dan ingat untuk berikutnya.`,
     newAccount: 'Akun baru',
     editAccount: 'Ubah akun',
     accountName: 'Nama akun',
@@ -580,6 +592,14 @@ export const messages = {
     separate: 'Dua transaksi',
     isTransfer: 'Pindah uang',
     notTransfer: 'Bukan',
+    whoseMoney: {
+      out: (name: string) => `${name}, ini kalian sendiri?`,
+      in: (name: string) => `Uang dari ${name}, ini dari kalian sendiri?`,
+    },
+    whoseMoneyHint:
+      'Belum dihitung sampai dijawab. Uang yang muter di kalian berdua bukan uang masuk atau keluar.',
+    isOurs: 'Uang kita sendiri',
+    isTheirs: 'Orang lain',
   },
   automation: {
     title: 'Catat otomatis',
@@ -602,6 +622,8 @@ export const messages = {
     rules: 'Yang sudah hafal',
     toAccount: (account: string) => `Pindah uang ke ${account}`,
     fromAccount: (account: string) => `Pindah uang dari ${account}`,
+    ownParty: 'Uang sendiri',
+    otherParty: 'Orang lain, bukan pindah uang',
     forget: (what: string) => `Lupakan ${what}?`,
     nothing: 'Belum ada yang tercatat otomatis.',
   },
