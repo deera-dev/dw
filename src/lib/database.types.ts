@@ -12,6 +12,7 @@ export type Database = {
           amount: number
           created_at: string
           description: string | null
+          fee_transaction_id: string | null
           from_account_id: string
           id: string
           recorded_by: string
@@ -22,6 +23,7 @@ export type Database = {
           amount: number
           created_at?: string
           description?: string | null
+          fee_transaction_id?: string | null
           from_account_id: string
           id?: string
           recorded_by?: string
@@ -32,6 +34,7 @@ export type Database = {
           amount?: number
           created_at?: string
           description?: string | null
+          fee_transaction_id?: string | null
           from_account_id?: string
           id?: string
           recorded_by?: string
@@ -474,6 +477,7 @@ export type Database = {
           direction: string
           id: string
           is_category_guessed: boolean
+          is_other_account_guessed: boolean
           matched_transaction_id: string | null
           merchant: string | null
           note: string | null
@@ -496,6 +500,7 @@ export type Database = {
           direction: string
           id?: string
           is_category_guessed?: boolean
+          is_other_account_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -518,6 +523,7 @@ export type Database = {
           direction?: string
           id?: string
           is_category_guessed?: boolean
+          is_other_account_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -1587,6 +1593,10 @@ export type Database = {
       }
     }
     Functions: {
+      mark_own_money: {
+        Args: { p_transaction_id: string }
+        Returns: undefined
+      }
       correct_transfer: {
         Args: { p_direction?: string; p_transfer_id: string }
         Returns: undefined

@@ -285,6 +285,9 @@ export const messages = {
     isIncome: 'Ini uang masuk',
     isExpense: 'Ini uang keluar',
     isTwoRecords: 'Ini dua transaksi',
+    isOwnMoney: 'Ini uang kita sendiri',
+    otherAccountGuessed:
+      'Akun yang satunya dipilih DW. Kalau salah, ganti saja, DW ingat untuk berikutnya.',
     twoRecordsHint: (from: string, to: string) =>
       `Kalau salah, DW catat lagi uang keluar dari ${from} dan uang masuk ke ${to}, dan ingat untuk berikutnya.`,
     newAccount: 'Akun baru',
@@ -512,6 +515,14 @@ export const messages = {
     separate: 'Dua transaksi',
     isTransfer: 'Pindah uang',
     notTransfer: 'Bukan',
+    whoseMoney: {
+      out: (name: string) => `${name}, ini kalian sendiri?`,
+      in: (name: string) => `Uang dari ${name}, ini dari kalian sendiri?`,
+    },
+    whoseMoneyHint:
+      'Belum dihitung sampai dijawab. Uang yang muter di kalian berdua bukan uang masuk atau keluar.',
+    isOurs: 'Uang kita sendiri',
+    isTheirs: 'Orang lain',
   },
   automation: {
     title: 'Catat otomatis',

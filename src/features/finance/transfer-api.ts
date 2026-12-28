@@ -30,6 +30,10 @@ export function correctTransfer({
   )
 }
 
+export function markOwnMoney(transactionId: string) {
+  return unwrap(supabase.rpc('mark_own_money', { p_transaction_id: transactionId }))
+}
+
 export function removeTransfer(id: string) {
   return unwrap(supabase.from('account_transfers').delete().eq('id', id))
 }

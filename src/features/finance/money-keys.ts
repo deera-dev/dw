@@ -6,6 +6,7 @@ export const MONEY_KEYS = [
   queryKeys.transactions,
   queryKeys.allTransactions,
   queryKeys.accountTransfers,
+  queryKeys.accounts,
   queryKeys.monthlySummary,
   queryKeys.balance,
   queryKeys.currentMonthExpense,

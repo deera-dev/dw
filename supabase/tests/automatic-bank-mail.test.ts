@@ -5,8 +5,6 @@ import { addPocket, db, start } from './money-plan-steps'
 
 openMailDatabase()
 
-const bank = 'Contoh'
-
 describe('the category of a clear mail', () => {
   test.each([
     ['RISOLES CONTOH 02', 'Jajan'],
@@ -88,28 +86,26 @@ describe('what may be their own money', () => {
     ['TOP UP CONTOH', 'out'],
     ['WULAN CONTOH, Bank Lain', 'out'],
     ['DENNY CONTOH', 'in'],
-    ['Tarik Tunai', 'out'],
-    [null, 'out'],
-  ])('%s, %s, is asked', async (merchant, direction) => {
+  ])('%s, %s, is asked and not counted yet', async (merchant, direction) => {
     await arrive({ merchant, direction })
-    expect(await newest()).toMatchObject({ status: 'needs_review', reason: 'category' })
+    expect(await newest()).toMatchObject({
+      status: 'needs_review',
+      reason: 'possible_transfer',
+    })
+    expect(await saved()).toEqual([])
     expect(await transfers()).toBeNull()
   })
 
-  test('is saved once they say that it was no transfer', async () => {
-    await arrive({ merchant: 'ORANG CONTOH', bank }, 'first')
-    await arrive(
-      {
-        merchant: 'WULAN CONTOH',
-        direction: 'in',
-        bank: 'Lain',
-        occurred_at: new Date(Date.now() - 7_200_000).toISOString(),
-      },
-      'second',
-    )
-    const asked = await newest()
-    expect(asked).toMatchObject({ reason: 'possible_transfer' })
-    await db.run("select review_money_entry($1, 'separate')", [asked.id])
+  test('without any name asks what it was', async () => {
+    await arrive({ merchant: null })
+    expect(await newest()).toMatchObject({ status: 'needs_review', reason: 'category' })
+  })
+
+  test('is saved once they say that it was somebody else', async () => {
+    await arrive({ merchant: 'WULAN CONTOH' })
+    await db.run("select review_money_entry($1, 'separate')", [(await newest()).id])
     expect(await newest()).toMatchObject({ status: 'recorded', category: 'Lainnya' })
+    await arrive({ merchant: 'WULAN CONTOH', amount: 70_000 })
+    expect(await saved()).toHaveLength(2)
   })
 })

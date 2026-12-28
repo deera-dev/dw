@@ -66,10 +66,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - `source_key` membuat kabar yang sama tidak tercatat dua kali, juga waktu dikirim ulang.
 - Kabar digabung dengan transaksi yang sudah ada kalau arah, jumlah, dan akunnya sama. Dua email dibandingkan jamnya, paling jauh satu jam. Dengan yang diketik cukup harinya.
 - Dua kabar dari sumber yang sama tidak pernah digabung, jadi dua kali parkir tetap dua.
-- Uang keluar dan masuk di dua akun sendiri dengan jumlah sama dalam 15 menit jadi satu pindah uang hanya kalau ada tanda kedua, yaitu nama Denny atau Wulan, isi saldo, atau nama yang pernah dijawab uang sendiri. Jumlah yang sama saja tidak cukup, karena transfer dari orang lain bisa kebetulan sama dengan belanja (`transfer_verdict`).
-- Kalau tandanya kurang, keduanya langsung terhitung sebagai uang keluar dan uang masuk, lalu paling banyak ditanyakan sekali. Jawabannya diingat di `known_parties`. Selisih sampai 10.000 dicatat sebagai "Biaya admin".
-- Tidak ditanyakan kalau uangnya ke toko yang dikenal, atau ke dan dari nama yang pernah dijawab orang lain.
-- Nama yang tidak berarti apa-apa, seperti "Transfer masuk", tidak pernah dihafal (`is_vague_party`).
+- Uang yang muter di Denny dan Wulan (dua orang, bank, dan dompet digitalnya) selalu jadi pindah uang, juga kalau emailnya cuma satu. Lihat "Uang sendiri atau orang lain".
 - Tanpa kategori, uangnya tetap terhitung keluar dengan kategori "Belum dipilih". Kemungkinan dobel belum dihitung sampai dijawab.
 - Toko dikenali dari namanya tanpa angka. Kalau tidak ada nama toko, dari kata di catatannya.
 - Membatalkan hanya menghapus yang dibuat catatan itu. Transaksi yang diketik sendiri tidak ikut terhapus.
@@ -85,9 +82,20 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Uang jalan-jalan diambil dari pos yang memuat kategori "Jalan-Jalan", kategori yang juga dipakai waktu rencananya selesai. Semua rencana memakai pos yang sama. Yang disarankan tiap bulan = kurangnya dibagi berapa kali lagi uang dibagi sebelum berangkat.
 - Tanggal penting tampil di Beranda sejak 30 hari sebelumnya, jalan-jalan dan kontrol dokter sejak 14 hari. Paling banyak tiga. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
 
+## Uang sendiri atau orang lain
+- Yang menentukan nama, bukan jumlah (`own_money_sign`). Nama lengkap Denny dan Wulan ada di `known_parties`, bukan di repo. Nama yang disensor dicocokkan dari huruf awal dan panjang tiap katanya (`name_fits`).
+- Nama depannya cocok tapi lengkapnya belum dikenal: ditanyakan sekali di "Perlu dicek", dan belum dihitung sampai dijawab. Satu jawaban membereskan semua yang menunggu dengan nama itu.
+- Nama orang lain jadi uang keluar atau masuk biasa. Nama sendiri sebagai pelanggan di tagihan (toko atau cicilan) tetap uang keluar.
+- Isi saldo dompet digital atas nama sendiri bukan uang keluar. Yang keluar adalah waktu dompetnya dipakai. Dompet yang tidak mengirim email berarti belanjanya perlu dicatat dari foto atau kotak catatan.
+- Akun satunya dicari dari nama bank di email, lalu nama orangnya. Kalau belum ada, dibuatkan, dan dihapus lagi kalau ternyata tidak terpakai (`own_account_for`, `tidy_after_transfer`). Kalau diganti di lembarnya, DW ingat.
+- Email kedua dari pindah yang sama masuk ke catatan yang sama, siapa pun yang datang duluan (`other_half_of`). Yang dipilih yang paling dekat waktunya, dengan selisih yang masuk akal sebagai biaya (`pair_distance`). Biayanya dicatat sebagai "Biaya admin" dan ikut terhapus kalau pindahnya dihapus.
+- Uang yang cuma lewat dompet digital, dari satu bank ke bank lain, jadi satu pindah antar bank.
+- Dua nama orang lain dengan jumlah sama dalam 15 menit ditanyakan sekali. Cuma satu sisi yang dihitung sampai dijawab.
+- Dua email dari bank yang sama dengan jumlah, arah, nama, dan detik yang sama dihitung satu.
+
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
-- Yang salah dibetulkan dari lembarnya dengan satu tombol, lewat `correct_transfer`. Transaksi dari emailnya kembali seperti semula, aturan yang menyebabkannya dihapus, dan nama pengirimnya diingat sebagai orang lain.
+- Yang salah dibetulkan dari lembarnya dengan satu tombol. `correct_transfer` mengembalikan uang masuk dan keluarnya, `mark_own_money` membuat uang keluar atau masuk jadi pindah uang. Dua-duanya mengingat namanya.
 - Pindah uang yang tidak berasal dari email tidak punya transaksi asal, jadi tombolnya dua: uang masuk atau uang keluar.
 - Aplikasi Android lama tidak mengenalnya. Di sana saldo per akun bisa beda, tapi pengeluaran dan jumlah semuanya tetap benar.
 
@@ -97,7 +105,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Email pertama dari sebuah bank memakai akun yang namanya memuat bank itu. Kalau belum ada, `mail_account_for` membuatnya. Kalau ada dua yang cocok, ditanyakan sekali di "Perlu dicek".
 - Akun buatan DW saldonya belum diketahui. Layar menulis "Saldo belum diisi", bukan 0, dan akun itu tidak ikut dijumlah. `set_account_balance` menerima saldo sekarang, lalu menghitung mundur saldo awalnya.
 - Kategorinya berurutan: yang pernah dipilih untuk toko itu, kategori yang namanya ada di nama toko, daftar kata di `guess_category`, lalu "Lainnya". Mengganti kategori transaksinya mengajari DW untuk toko itu.
-- Yang masih ditanyakan: mungkin tercatat dua kali, mungkin uang sendiri yang pindah (`may_be_own_money`), dan email tanpa nama penerima.
+- Yang masih ditanyakan: mungkin tercatat dua kali, mungkin uang sendiri yang pindah (`own_money_sign`), dan email tanpa nama penerima.
 - Memilih akun lain di "Catat otomatis" memindahkan semua yang tercatat dari bank dan kotak surat itu.
 - Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".
 

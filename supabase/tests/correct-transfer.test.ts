@@ -72,29 +72,22 @@ describe('two mails that were taken for one transfer', () => {
   })
 })
 
-test('a wrong rule goes together with the transfer it made', async () => {
-  await arrive({ merchant: 'KAWAN CONTOH', direction: 'in' }, 'second')
+test('a wrong answer goes together with the transfer it made', async () => {
   await db.run('reset role')
   await db.run(
-    `insert into transfer_rules (match_key, direction, account_id)
-     values ('kawan contoh', 'in', $1)`,
-    [BANK],
+    "insert into known_parties (match_key, is_own) values ('kawan contoh', true)",
   )
   await arrive({ merchant: 'KAWAN CONTOH', direction: 'in', amount: 60_000 }, 'second')
-  expect(await transfers()).toEqual([{ from: BANK, to: WALLET, amount: 60_000 }])
+  expect(await transfers()).toMatchObject([{ to: WALLET, amount: 60_000 }])
   await correct()
-  expect(await db.value('select count(*)::int from transfer_rules')).toBe(0)
   await arrive({ merchant: 'KAWAN CONTOH', direction: 'in', amount: 70_000 }, 'second')
   expect(await transfers()).toBeNull()
-  expect(await saved()).toHaveLength(3)
+  expect(await saved()).toHaveLength(2)
 })
 
 test('a fee that came with the transfer is not counted twice', async () => {
-  const out = { amount: 52_500, merchant: 'ORANG CONTOH' }
-  const into = { account_id: WALLET, direction: 'in', merchant: 'KAWAN CONTOH' }
-  await send(out)
-  const asked = await send(into)
-  await db.run("select review_money_entry($1, 'same')", [asked.entry_id])
+  await send({ amount: 52_500, merchant: 'WULAN CONTOH' })
+  await send({ account_id: WALLET, direction: 'in', merchant: 'DENNY CONTOH' })
   expect(await saved()).toMatchObject([{ category: 'Biaya admin', amount: 2_500 }])
   await correct()
   expect((await saved()).map(({ amount }) => amount).sort()).toEqual([50_000, 52_500])

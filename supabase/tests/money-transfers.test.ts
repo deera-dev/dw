@@ -20,6 +20,7 @@ const into = {
   direction: 'in',
   merchant: 'DENNY CONTOH',
 }
+const unnamed = { ...into, merchant: null }
 const later = (time: string) => ({ occurred_at: `2026-12-10T${time}:00+07:00` })
 
 test('a named transfer is not spending', async () => {
@@ -57,9 +58,9 @@ test('a mail about a transfer that is already noted adds nothing', async () => {
 })
 
 describe('when it is not certain', () => {
-  test('hours apart asks, and yes makes it a transfer', async () => {
-    await send(out)
-    const answer = await send({ ...into, ...later('15:00') })
+  test('a strange name asks, and yes makes it a transfer', async () => {
+    await send({ ...out, merchant: 'ORANG CONTOH' })
+    const answer = await send({ ...unnamed, ...later('10:05') })
     expect(answer.reason).toBe('possible_transfer')
     await review(answer, 'same')
     expect(await saved()).toEqual([])
@@ -67,15 +68,15 @@ describe('when it is not certain', () => {
   })
 
   test('no keeps both as they were', async () => {
-    await send(out)
-    await review(await send({ ...into, ...later('15:00') }), 'separate')
+    await send({ ...out, merchant: 'ORANG CONTOH' })
+    await review(await send({ ...unnamed, ...later('10:05') }), 'separate')
     expect((await saved()).map(({ type }) => type)).toEqual(['pengeluaran', 'pemasukan'])
     expect(await transfers()).toBeNull()
   })
 
   test('the difference is saved as a fee', async () => {
     await send({ ...out, amount: 202_500 })
-    await review(await send({ ...into, ...later('10:02') }), 'same')
+    await send({ ...into, ...later('10:02') })
     expect(await saved()).toEqual([
       { type: 'pengeluaran', category: 'Biaya admin', amount: 2_500 },
     ])

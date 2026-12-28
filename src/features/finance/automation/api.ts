@@ -5,14 +5,21 @@ import type { Rule } from './rules'
 
 export type AutomaticEntry = Pick<
   Tables<'money_entries'>,
-  'transaction_id' | 'transfer_id' | 'origin_id' | 'is_category_guessed' | 'direction'
+  | 'transaction_id'
+  | 'transfer_id'
+  | 'origin_id'
+  | 'is_category_guessed'
+  | 'direction'
+  | 'is_other_account_guessed'
 >
 
 export function fetchAutomaticEntries(): Promise<AutomaticEntry[]> {
   return unwrapAll((from, to) =>
     supabase
       .from('money_entries')
-      .select('transaction_id, transfer_id, origin_id, is_category_guessed, direction')
+      .select(
+        'transaction_id, transfer_id, origin_id, is_category_guessed, direction, is_other_account_guessed',
+      )
       .eq('source', 'email')
       .in('status', ['recorded', 'transfer'])
       .order('id')
