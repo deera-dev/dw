@@ -14,7 +14,7 @@ const errand = (id: string, title: string, patch: object) => ({
 })
 
 export const errands = [
-  errand('water', 'Beli galon', { due_on: dateKey(now), due_time: '17:00:00' }),
+  errand('water', 'Beli galon', { due_on: dateKey(0), due_time: '17:00:00' }),
   errand('lamp', 'Ganti lampu dapur yang mati sebelum tamu datang', {}),
   errand('laundry', 'Ambil cucian', { assigned_to: 'second', created_by: 'first' }),
   errand('bill', 'Kirim paket', {
@@ -39,11 +39,11 @@ const fact = (id: string, title: string, patch: object) => ({
 
 export const householdFacts = [
   fact('cooler', 'Servis AC', {
-    due_on: dateKey(daysAgo(-3)),
-    last_done_on: dateKey(daysAgo(87)),
+    due_on: dateKey(-3),
+    last_done_on: dateKey(87),
     repeat_months: 3,
   }),
-  fact('papers', 'STNK motor', { kind: 'document', due_on: dateKey(daysAgo(-200)) }),
+  fact('papers', 'STNK motor', { kind: 'document', due_on: dateKey(-200) }),
   fact('shoes', 'Ukuran sepatu Wulan', { kind: 'size', detail: '38' }),
   fact('taste', 'Wulan nggak suka pedas', { kind: 'preference' }),
 ]

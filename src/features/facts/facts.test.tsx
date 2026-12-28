@@ -40,7 +40,7 @@ beforeEach(() => {
 
 test('what is close shows at home, is done in one press and can be taken back', async () => {
   const { user } = renderApp('/')
-  const now = await screen.findByRole('region', { name: 'Perlu diurus' })
+  const now = await screen.findByRole('region', { name: 'Udah waktunya' })
   expect(within(now).queryByText('STNK motor')).toBeNull()
   await user.click(within(now).getByRole('button', { name: 'Udah: Servis AC' }))
   await user.click(

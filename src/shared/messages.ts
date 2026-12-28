@@ -1099,7 +1099,7 @@ export const messages = {
     done: 'Udah',
     doneOf: (title: string) => `Udah: ${title}`,
     undoOf: (title: string) => `Batalkan: ${title}`,
-    forNow: 'Perlu diurus',
+    forNow: 'Udah waktunya',
     others: (count: number) => `Lihat ${count} lagi`,
   },
   notes: {

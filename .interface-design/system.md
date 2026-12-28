@@ -107,6 +107,8 @@ Di bawah bagian atas, Joji atau Jejen mengenalkan satu fitur yang belum pernah d
 | 15.00 sampai 19.00 | makan malam atau ajakan mengisi menunya, yang masih akan datang, yang perlu diurus |
 | mulai 19.00 | uang keluar hari ini, pengingat malam ini, besok, yang perlu diurus |
 
+Di antara keduanya, kalau ada: siap-siap (jam berangkat, tempat, dan bawaan acara hari ini, mulai 17.00 juga besok), tugas kamu (paling banyak tiga), dan hal penting yang udah waktunya (paling banyak dua). Kalau kosong, tidak ada judulnya.
+
 Paling banyak tiga hal yang perlu diurus dan tiga pengingat. Sisanya satu baris yang membuka halamannya. Pengingat yang lewat setengah jam diringkas jadi jumlahnya. Olahraga muncul di jam yang biasanya, sore kalau belum ada catatannya, dan hilang kalau sudah selesai. Di bawahnya paling banyak tiga yang sebentar lagi: tanggal penting (30 hari), kontrol dokter dan jalan-jalan (14 hari).
 
 ## HP dan layar lebar
