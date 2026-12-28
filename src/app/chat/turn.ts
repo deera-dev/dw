@@ -1,5 +1,6 @@
 import type { NoteLine } from '@/features/capture/note-line'
 import { type CatName, moodFor } from '@/shared/cats/moods'
+import type { RecordChange } from '../change/change'
 
 export const CATS = ['joji', 'jejen'] as const
 export const MOODS = ['calm', 'happy', 'thinking', 'stern', 'hissing', 'playful'] as const
@@ -37,6 +38,7 @@ export type CatTurn = {
   wishes: PurchaseWish[]
   move: PocketMove | null
   isMoved: boolean
+  changes?: RecordChange[]
   showsFeatures: boolean
   problem: string | null
   hasFailed: boolean

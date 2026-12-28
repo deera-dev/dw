@@ -52,4 +52,5 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Riwayat | `activityLog` | `activity_log` | |
 | Profil | `profile` | `profiles` | |
 | Kotak catatan | `capture` | | tempat mencatat apa saja di Beranda |
+| Perubahan dari obrolan | `recordChange` | | satu catatan lama yang diubah, dibatalkan, atau dicoret lewat tulisan |
 | Catatan yang terbaca | `noteEntry` | | satu kalimat bisa berisi beberapa |
