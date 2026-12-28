@@ -3,6 +3,7 @@ import { DetailList } from '@/shared/ui/detail-list'
 import { FeatureGroups } from '../features/feature-groups'
 import { CatSays } from './cat-says'
 import type { CatTurn } from './turn'
+import { TurnChanges } from './turn-changes'
 import { TurnLines } from './turn-lines'
 import { TurnMove } from './turn-move'
 import { TurnWish } from './turn-wish'
@@ -35,6 +36,7 @@ export function CatAnswer({ turn, onRetry, onKeepAsNote }: CatAnswerProps) {
         </div>
       ) : null}
       {showsFeatures ? <FeatureGroups /> : null}
+      <TurnChanges turn={turn} />
       {move ? <TurnMove turn={turn} move={move} /> : <TurnLines turn={turn} />}
       {hasFailed ? (
         <div className="flex flex-wrap gap-2">
