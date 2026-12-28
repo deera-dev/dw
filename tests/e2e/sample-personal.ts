@@ -59,4 +59,5 @@ export const outing = {
   place: 'Rumah Bu Contoh',
   travel_minutes: null,
   bring: ['Kue', 'Uang arisan'],
+  created_at: daysAgo(2).toISOString(),
 }

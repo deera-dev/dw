@@ -38,21 +38,22 @@ export function usualThings(title: string, place: string | null): string[] {
   return RULES.find(([pattern]) => pattern.test(words))?.[1] ?? []
 }
 
+const newestFirst = (earlier: Earlier[]) =>
+  earlier.toSorted((a, b) => b.created_at.localeCompare(a.created_at))
+
 export function knownPlaces(earlier: Earlier[]): string[] {
-  const newest = earlier.toSorted((a, b) => b.created_at.localeCompare(a.created_at))
   const places = new Map<string, string>()
-  for (const { place } of newest) {
+  for (const { place } of newestFirst(earlier.filter((each) => each.place))) {
     if (place && !places.has(place.toLowerCase())) places.set(place.toLowerCase(), place)
   }
   return [...places.values()]
 }
 
 export function travelTo(place: string | null, earlier: Earlier[]): number | null {
-  const newest = earlier.toSorted((a, b) => b.created_at.localeCompare(a.created_at))
-  return (
-    newest.find((each) => each.travel_minutes !== null && isSame(each.place, place))
-      ?.travel_minutes ?? null
+  const known = earlier.filter(
+    (each) => each.travel_minutes !== null && isSame(each.place, place),
   )
+  return newestFirst(known)[0]?.travel_minutes ?? null
 }
 
 export function completeOuting(
@@ -60,9 +61,9 @@ export function completeOuting(
   { place, travelMinutes, bring }: Outing,
   earlier: Earlier[],
 ): Outing {
-  const before = earlier
-    .filter((each) => isSame(each.title, title) && each.bring.length > 0)
-    .toSorted((a, b) => b.created_at.localeCompare(a.created_at))[0]
+  const [before] = newestFirst(
+    earlier.filter((each) => isSame(each.title, title) && each.bring.length > 0),
+  )
   return {
     place,
     travelMinutes: travelMinutes ?? travelTo(place, earlier),
