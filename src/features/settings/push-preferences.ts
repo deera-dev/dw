@@ -10,6 +10,7 @@ import { useSave } from '@/shared/use-save'
 export type PushKind = keyof typeof messages.settings.kinds
 
 export const DIRECT_KINDS: PushKind[] = [
+  'errands',
   'review',
   'purchases',
   'money',

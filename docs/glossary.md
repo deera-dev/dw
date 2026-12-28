@@ -52,5 +52,8 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Tempat favorit | `savedPlace` | `saved_places` | |
 | Riwayat | `activityLog` | `activity_log` | |
 | Profil | `profile` | `profiles` | |
+| Tugas, titipan | `errand` | `errands` | yang harus dikerjakan Denny, Wulan, atau siapa aja, sampai ditandai beres |
+| Hal penting | `householdFact` | `household_facts` | surat, servis, vaksin, ukuran, dan kesukaan. Tanpa nomor apa pun |
+| Jadwal yang didatangi | `outing` | `reminders.place`, `travel_minutes`, `bring` | tempat, lama jalan, dan bawaan sebuah pengingat |
 | Kotak catatan | `capture` | | tempat mencatat apa saja di Beranda |
 | Catatan yang terbaca | `noteEntry` | | satu kalimat bisa berisi beberapa |

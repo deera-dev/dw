@@ -23,7 +23,7 @@ export type Letter = {
   more: Lines
 }
 
-function list(names: string[]): string {
+export function list(names: string[]): string {
   const hidden = names.length - MOST_NAMES
   const shown = names.slice(0, MOST_NAMES).join(', ')
   return hidden > 0 ? `${shown}, dan ${hidden} lagi` : shown

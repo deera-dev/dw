@@ -326,6 +326,8 @@ begin
     insert into public.money_day_checks (day, checked_by)
     values (p_ref::date, p_person_id)
     on conflict (day) do nothing;
+  elsif p_kind = 'errand' and p_answer = 'yes' then
+    perform public.answer_errand(p_person_id, p_ref::uuid, p_answer);
   else
     raise exception 'answer_wrong' using errcode = '22023';
   end if;

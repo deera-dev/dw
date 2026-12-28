@@ -39,7 +39,12 @@ export function MissedPage() {
             </Link>
           </>
         ) : (
-          <Button quiet busy={save.isPending} onClick={() => save.mutate(day)}>
+          <Button
+            quiet
+            className="bg-raised"
+            busy={save.isPending}
+            onClick={() => save.mutate(day)}
+          >
             {text.nothing}
           </Button>
         )}
