@@ -3,7 +3,8 @@ import { fetchErrands } from '@/features/errands/api'
 import { fetchFacts } from '@/features/facts/api'
 import { fetchMealPlans } from '@/features/meals/api'
 import { loadShoppingList } from '@/features/meals/shopping/load-list'
-import { fetchOccurrences } from '@/features/reminders/api'
+import { fetchOccurrences, fetchReminders } from '@/features/reminders/api'
+import { comingOutings, describeOuting } from '@/features/reminders/outing'
 import { fetchPlans } from '@/features/travel/api'
 import { formatClock, formatTime } from '@/shared/format'
 import { addDays, daysBetween, toDateKey, toIso } from '@/shared/local-date'
@@ -20,18 +21,29 @@ export const dayTools = [
     input: z.object({ from: dayInput, to: dayInput }),
     run: async ({ from, to }, { now }) => {
       const last = daysBetween(from, to) > MOST_DAYS ? addDays(from, MOST_DAYS) : to
-      const [reminders, meals, trips] = await Promise.all([
+      const [reminders, meals, trips, series] = await Promise.all([
         fetchOccurrences(toIso(from), toIso(addDays(last, 1))),
         fetchMealPlans(from, last),
         fetchPlans(),
+        fetchReminders(),
       ])
       return {
-        reminders: reminders.map(({ title, category, occurs_at: time }) => ({
-          day: describeDay(toDateKey(new Date(time)), now),
-          time: formatTime(time),
-          title,
-          category,
-        })),
+        reminders: reminders.map(
+          ({ title, category, occurs_at: time, reminder_id: id }) => {
+            const outing = comingOutings(
+              [{ title, occurs_at: time, reminder_id: id }],
+              series,
+              now,
+            )[0]
+            return {
+              day: describeDay(toDateKey(new Date(time)), now),
+              time: formatTime(time),
+              title,
+              category,
+              ...(outing && { preparation: describeOuting(outing) }),
+            }
+          },
+        ),
         meals: meals.map((meal) => ({
           day: describeDay(meal.meal_date, now),
           meal: meal.meal_type,

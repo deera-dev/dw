@@ -8,6 +8,7 @@ import { DayLead } from './day-lead'
 import { type DayPart, dayPartOf } from './day-part'
 import { ErrandsNow } from './errands-now'
 import { FactsNow } from './facts-now'
+import { OutingsNow } from './outings-now'
 import { Today } from './today'
 import { Tomorrow } from './tomorrow'
 
@@ -31,6 +32,7 @@ export function DayAhead() {
     lead: <DayLead now={now} />,
     errands: (
       <>
+        <OutingsNow now={now} />
         <ErrandsNow now={now} />
         <FactsNow now={now} />
       </>

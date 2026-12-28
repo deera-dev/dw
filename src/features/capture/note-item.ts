@@ -43,6 +43,8 @@ export const noteItem = z.union([
     date,
     time,
     otherTime: time.nullable(),
+    place: z.string(),
+    bring: z.array(z.string()),
   }),
   z.object({
     kind: z.literal('errand'),

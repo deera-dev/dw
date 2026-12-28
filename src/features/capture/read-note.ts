@@ -26,9 +26,16 @@ function readPart(
 }
 
 function withWrittenCase(entry: NoteEntry, note: string): NoteEntry {
-  return 'title' in entry && entry.kind !== 'fact'
-    ? { ...entry, title: restoreCase(entry.title, note) }
-    : entry
+  if (!('title' in entry) || entry.kind === 'fact') return entry
+  const title = restoreCase(entry.title, note)
+  if (entry.kind !== 'reminder' || !entry.outing) return { ...entry, title }
+  const { place, bring } = entry.outing
+  const outing = {
+    ...entry.outing,
+    place: place && restoreCase(place, note),
+    bring: bring.map((thing) => restoreCase(thing, note)),
+  }
+  return { ...entry, title, outing }
 }
 
 export function readNote(note: string, context: NoteContext): NoteEntry[] | null {

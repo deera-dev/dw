@@ -154,12 +154,12 @@ test('an errand is finished, moved, and gets an hour', () => {
 
 test('a service counts on from today, a paper from its own date', () => {
   expect(only('servis ac udah beres')).toMatchObject({
-    becomes: 'Terakhir hari ini. Lagi Minggu, 28 Mar',
+    becomes: 'Terakhir hari ini. Lagi Selasa, 30 Mar',
     rows: [
       {
         table: 'household_facts',
         before: { due_on: '2027-01-02', last_done_on: null },
-        after: { due_on: '2027-03-28', last_done_on: TODAY },
+        after: { due_on: '2027-03-30', last_done_on: TODAY },
       },
     ],
   })

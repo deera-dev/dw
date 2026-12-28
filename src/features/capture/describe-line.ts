@@ -55,13 +55,19 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         kind: text.reminders[entry.category],
         title: capitalize(entry.title),
         value: formatClock(entry.time),
-        detail:
+        detail: [
           entry.recurrence === 'sekali'
             ? formatDay(entry.date, context.today)
             : text.startingFrom(
                 messages.calendar.recurrences[entry.recurrence],
                 formatDay(entry.date, context.today),
               ),
+          entry.outing?.place && messages.calendar.outing.at(entry.outing.place),
+          entry.outing?.bring.length &&
+            messages.calendar.outing.things(entry.outing.bring.join(', ')),
+        ]
+          .filter(Boolean)
+          .join('. '),
       }
     case 'errand': {
       const { title, forName, date, time } = entry

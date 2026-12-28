@@ -206,6 +206,23 @@ export const messages = {
     alreadyPast: 'Waktu itu sudah lewat. Pilih waktu lain.',
     at: (clock: string) => `jam ${clock}`,
     howToTell: 'Dikabari',
+    outing: {
+      place: 'Di mana? Boleh kosong',
+      usualPlaces: 'Biasanya ke',
+      travel: 'Berapa lama jalan ke sana?',
+      minutes: (count: number) => {
+        if (count === 90) return '1,5 jam'
+        return count % 60 === 0 ? `${count / 60} jam` : `${count} menit`
+      },
+      bring: 'Bawa apa? Boleh kosong',
+      usualThings: 'Biasanya bawa',
+      leave: (time: string, place: string | null) =>
+        place ? `Berangkat jam ${time} ke ${place}` : `Berangkat jam ${time}`,
+      at: (place: string) => `Di ${place}`,
+      things: (names: string) => `Bawa ${names}`,
+      today: 'Siap-siap hari ini',
+      tomorrow: 'Siap-siap buat besok',
+    },
     atTheTime: 'Tepat jamnya',
     inDigest: 'Di ringkasan pagi dan malam',
     category: 'Kategori',

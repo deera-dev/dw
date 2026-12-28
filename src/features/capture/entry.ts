@@ -1,4 +1,5 @@
 import type { FactKind } from '@/shared/household-fact'
+import type { Outing } from '@/shared/outing'
 
 export type MoneyNote = {
   kind: 'money'
@@ -18,6 +19,7 @@ export type ReminderNote = {
   date: string
   time: string
   otherTime: string | null
+  outing?: Outing
 }
 
 export type ErrandNote = {

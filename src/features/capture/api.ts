@@ -19,7 +19,7 @@ const MORNING = '08:00'
 
 function reminderRow(
   id: string,
-  { title, category, recurrence, date, time }: ReminderNote,
+  { title, category, recurrence, date, time, outing }: ReminderNote,
   personId: string,
 ): TablesInsert<'reminders'> {
   return {
@@ -30,6 +30,11 @@ function reminderRow(
     start_at: toIso(date, time),
     is_urgent: true,
     created_by: personId,
+    ...(outing && {
+      place: outing.place,
+      travel_minutes: outing.travelMinutes,
+      bring: outing.bring,
+    }),
   }
 }
 

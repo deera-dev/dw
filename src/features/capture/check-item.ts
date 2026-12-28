@@ -1,4 +1,5 @@
 import { addDays, toDateKey, toIso } from '@/shared/local-date'
+import { MOST_THINGS } from '@/shared/outing'
 import { checkFact } from './check-fact'
 import { saysAmount, saysNumber } from './check-numbers'
 import { isBetween, isDay, isLabel } from './check-values'
@@ -79,7 +80,11 @@ export function checkItem(
       return { kind: 'money', direction, amount, label, accountName: account, date }
     }
     case 'reminder': {
-      const { quote: _quote, ...reminder } = item
+      const { quote: _quote, place: written, bring: things, ...reminder } = item
+      const place = isLabel(written) ? written.trim() : null
+      const bring = things.filter(isLabel).slice(0, MOST_THINGS)
+      const outing = { place, travelMinutes: null, bring }
+      const isGoing = place !== null || bring.length > 0
       const { title, recurrence, date, time, otherTime } = reminder
       const isSane =
         isLabel(title) &&
@@ -88,7 +93,7 @@ export function checkItem(
         (otherTime === null || CLOCK.test(otherTime))
       const isPast =
         recurrence === 'sekali' && isSane && new Date(toIso(date, time)) <= now
-      return isSane && !isPast ? reminder : null
+      return isSane && !isPast ? { ...reminder, ...(isGoing && { outing }) } : null
     }
     case 'errand':
       return checkErrand(item, now, people)
