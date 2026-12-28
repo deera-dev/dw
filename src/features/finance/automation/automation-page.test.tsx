@@ -63,6 +63,20 @@ test('chooses the account a bank writes about and tells what was not read', asyn
   )
 })
 
+test('forgets who was called somebody else', async () => {
+  const { user } = show({ known_parties: [{ match_key: 'kawan contoh', is_own: false }] })
+  await user.click(
+    await screen.findByRole('button', {
+      name: 'kawan contoh Orang lain, bukan pindah uang',
+    }),
+  )
+  await user.click(await screen.findByRole('button', { name: 'Hapus' }))
+  await user.click(screen.getByRole('button', { name: 'Hapus' }))
+  await waitFor(() =>
+    expect(recordedWrites).toMatchObject([{ table: 'known_parties', action: 'delete' }]),
+  )
+})
+
 test('forgets what was learned, after asking once more', async () => {
   const { user } = show()
   expect(

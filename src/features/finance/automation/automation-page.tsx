@@ -15,6 +15,7 @@ import { listRules, type MailOrigin } from './rules'
 import {
   useCategoryRules,
   useForgetRule,
+  useKnownParties,
   useMailOrigins,
   useTransferRules,
 } from './use-automation'
@@ -36,10 +37,11 @@ export function AutomationPage() {
   const { data: origins = [], isError, isSuccess } = useMailOrigins()
   const { data: transferRules = [] } = useTransferRules()
   const { data: categoryRules = [] } = useCategoryRules()
+  const { data: knownParties = [] } = useKnownParties()
   const forget = useForgetRule()
   const accountName = (id: string | null) =>
     accounts.find((account) => account.id === id)?.name
-  const rules = listRules(transferRules, categoryRules, accountName)
+  const rules = listRules(transferRules, categoryRules, knownParties, accountName)
   const origin = origins.find(({ id }) => id === overlay)
   const rule = rules.find(({ id }) => id === overlay)
 

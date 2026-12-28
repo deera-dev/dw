@@ -12,6 +12,7 @@ export type Database = {
           amount: number
           created_at: string
           description: string | null
+          fee_transaction_id: string | null
           from_account_id: string
           id: string
           recorded_by: string
@@ -22,6 +23,7 @@ export type Database = {
           amount: number
           created_at?: string
           description?: string | null
+          fee_transaction_id?: string | null
           from_account_id: string
           id?: string
           recorded_by?: string
@@ -32,6 +34,7 @@ export type Database = {
           amount?: number
           created_at?: string
           description?: string | null
+          fee_transaction_id?: string | null
           from_account_id?: string
           id?: string
           recorded_by?: string
@@ -323,6 +326,24 @@ export type Database = {
         }
         Relationships: []
       }
+      known_parties: {
+        Row: {
+          is_own: boolean
+          match_key: string
+          updated_at: string
+        }
+        Insert: {
+          is_own: boolean
+          match_key: string
+          updated_at?: string
+        }
+        Update: {
+          is_own?: boolean
+          match_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           arrived_at: string
@@ -456,6 +477,7 @@ export type Database = {
           direction: string
           id: string
           is_category_guessed: boolean
+          is_other_account_guessed: boolean
           matched_transaction_id: string | null
           merchant: string | null
           note: string | null
@@ -478,6 +500,7 @@ export type Database = {
           direction: string
           id?: string
           is_category_guessed?: boolean
+          is_other_account_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -500,6 +523,7 @@ export type Database = {
           direction?: string
           id?: string
           is_category_guessed?: boolean
+          is_other_account_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -1569,6 +1593,14 @@ export type Database = {
       }
     }
     Functions: {
+      mark_own_money: {
+        Args: { p_transaction_id: string }
+        Returns: undefined
+      }
+      correct_transfer: {
+        Args: { p_direction?: string; p_transfer_id: string }
+        Returns: undefined
+      }
       answer_purchase: {
         Args: { p_agreed: boolean; p_id: string }
         Returns: undefined
