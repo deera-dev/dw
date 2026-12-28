@@ -13,6 +13,8 @@ Dari urusan sehari-hari (`personal-messages.ts`, datanya dari `personal_facts()`
 
 Pindah uang antar akun sendiri tidak dihitung uang keluar, termasuk yang masih ditanyakan. Baris yang kosong tidak ditulis. Pagi yang kosong tidak dikirim.
 
+Barang yang mau habis disebut di kabar pagi, dan pertanyaan "masih ada?" di kabar malam. Datanya dari `automation_report()`.
+
 Tagihan dari email dan pos tagihan yang kata pertamanya sama dianggap satu, jadi disebut sekali.
 
 ## Uang yang kelewat
@@ -35,6 +37,7 @@ Bagian lain menambah kabarnya lewat `Addition` (`additions.ts`): baris buat pagi
 | Uang masuk dan belanja besar | begitu tercatat. Besar berarti mulai dari batas setuju berdua |
 | Tagihan | 09.00 di harinya dan sehari setelahnya, kalau belum dibayar |
 | Acara dari email | dua jam sebelum jamnya: kereta, tiket, janji dokter |
+| Mau order apa | setengah jam sebelum jam makan biasanya, tiga pilihan dari yang pernah dipesan. Tidak dikirim kalau menunya sudah dipilih |
 | Pos hampir habis | waktu terpakai 80%, dan waktu habis |
 | Olahraga | di jam biasanya, kalau sebulan terakhir pernah gerak dan hari ini belum. Tidak dikirim waktu sedang hamil |
 | Minum | 11.00 dan 15.00, cuma buat yang tiga hari terakhir masih mencatat minum |
