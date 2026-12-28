@@ -35,6 +35,8 @@ export const dinner = (id: string, menu: string, day: string): Tables<'meal_plan
   meal_type: 'malam',
   menu_description: menu,
   recipe_id: null,
+  filled_by_dw_at: null,
+  is_ordered: false,
 })
 
 export const thingToBuy = (id: string, title: string, isFromMenu = false): ListItem => ({
@@ -42,6 +44,7 @@ export const thingToBuy = (id: string, title: string, isFromMenu = false): ListI
   title,
   is_done: false,
   cleared_at: null,
+  filled_by_dw_at: null,
   isFromMenu,
 })
 

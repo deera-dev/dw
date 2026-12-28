@@ -61,3 +61,12 @@ export function describeActivity(entry: Tables<'activity_log'>): Activity {
     ? { title, detail: `${verb} ${thing}`, isShared }
     : { title: `${verb} ${thing}`, detail: '', isShared }
 }
+
+export function isFilledByDw({ payload }: Tables<'activity_log'>): boolean {
+  return (
+    typeof payload === 'object' &&
+    payload !== null &&
+    !Array.isArray(payload) &&
+    Boolean(payload.filled_by_dw_at)
+  )
+}

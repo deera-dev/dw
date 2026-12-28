@@ -8,10 +8,13 @@ import { thingOf, wordsOf } from './thing'
 
 type Meal = Pick<
   Tables<'meal_plans'>,
-  'meal_date' | 'meal_type' | 'recipe_id' | 'menu_description'
+  'meal_date' | 'meal_type' | 'recipe_id' | 'menu_description' | 'is_ordered'
 >
 type Recipe = Pick<Tables<'recipes'>, 'id' | 'name' | 'ingredients'>
-type Row = Pick<ShoppingItem, 'id' | 'title' | 'is_done' | 'cleared_at'>
+type Row = Pick<
+  ShoppingItem,
+  'id' | 'title' | 'is_done' | 'cleared_at' | 'filled_by_dw_at'
+>
 
 export type ListItem = Row & { isFromMenu: boolean }
 
@@ -32,18 +35,20 @@ const PANTRY = new Set(
    tepung cuka mentega margarin madu`.split(/\s+/),
 )
 
-export function mealsStillAhead<Planned extends Meal>(
+export function mealsToCook<Planned extends Meal>(
   meals: Planned[],
   now: Date,
 ): Planned[] {
   const today = toDateKey(now)
-  return meals.filter(({ meal_date: date, meal_type: type }) =>
-    date === today ? now.getHours() < (ENDS_AT[type] ?? END_OF_DAY) : date > today,
+  return meals.filter(
+    ({ meal_date: date, meal_type: type, is_ordered: isOrdered }) =>
+      !isOrdered &&
+      (date === today ? now.getHours() < (ENDS_AT[type] ?? END_OF_DAY) : date > today),
   )
 }
 
 export function menuIngredients(meals: Meal[], recipes: Recipe[], now: Date): string[] {
-  const planned = mealsStillAhead(meals, now).map((meal) => recipeOf(meal, recipes))
+  const planned = mealsToCook(meals, now).map((meal) => recipeOf(meal, recipes))
   const things = new Map<string, string>()
   for (const recipe of recipes) {
     if (!planned.includes(recipe)) continue
@@ -62,7 +67,7 @@ export function menusWithoutIngredients<Known extends Recipe>(
   now: Date,
 ): { menu: string; recipe: Known | undefined }[] {
   const menus = new Map(
-    mealsStillAhead(meals, now).map((meal) => {
+    mealsToCook(meals, now).map((meal) => {
       const menu = meal.menu_description.trim()
       return [menu.toLowerCase(), { menu, recipe: recipeOf(meal, recipes) }]
     }),
@@ -94,6 +99,7 @@ export function composeList({ rows, meals, recipes, prices, now }: Kitchen): Lis
         title,
         is_done: false,
         cleared_at: null,
+        filled_by_dw_at: null,
         isFromMenu: true,
       })),
   ]

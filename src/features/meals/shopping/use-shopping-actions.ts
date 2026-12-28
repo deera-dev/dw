@@ -3,10 +3,11 @@ import { queryKeys } from '@/shared/query-keys'
 import { useSave } from '@/shared/use-save'
 import { deleteShoppingItem, insertShoppingItems, updateShoppingItem } from './api'
 import { menuIngredients } from './list'
+import { answerStaple } from './staples/api'
 import { thingOf } from './thing'
 import { useMealsAhead, useShopping } from './use-shopping'
 
-const KEYS = [queryKeys.shoppingItems]
+const KEYS = [queryKeys.shoppingItems, queryKeys.staples]
 
 type Patch = Parameters<ChecklistActions['update']>[1]
 
@@ -36,6 +37,7 @@ export function useShoppingActions(): ChecklistActions {
   async function remove(id: string) {
     const item = itemOf(id)
     if (item?.isFromMenu) return insertShoppingItems([{ title: item.title, ...atHome() }])
+    if (item?.filled_by_dw_at) return answerStaple({ title: item.title, sign: 'still' })
     if (item && isOnTheMenu(item.title)) return updateShoppingItem(id, atHome())
     return deleteShoppingItem(id)
   }
