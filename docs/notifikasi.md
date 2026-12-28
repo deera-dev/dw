@@ -63,8 +63,8 @@ Yang lain (belanja, menu, catatan, pengingat, dan rencana baru) menunggu kabar p
 - Kejadian dihapus setelah dua hari, catatan terkirim setelah 60 hari.
 
 ## Memasang dari awal
-1. Jalankan `supabase/migrations/20261227200000_web_push.sql`, `20261227230000_all_notifications.sql`, `20261228100000_daily_letters.sql`, lalu `supabase/functions/send-web-push/schedule.sql`, di SQL Editor.
-2. Pasang fungsi `send-web-push` dengan `verify_jwt` mati. Fungsinya memeriksa sendiri teks rahasia yang dikirim jadwalnya. Pilihan ini bisa menyala lagi sendiri setiap fungsinya dipasang ulang.
+1. Jalankan `supabase/migrations/20261227200000_web_push.sql`, `20261227230000_all_notifications.sql`, `20261228100000_daily_letters.sql`, `20261228140000_personal_assistant.sql`, lalu `supabase/functions/send-web-push/schedule.sql`, di SQL Editor.
+2. Gabungkan isi foldernya jadi satu berkas dengan rolldown (ikut Vite), lalu pasang fungsi `send-web-push` dengan `verify_jwt` mati. Fungsinya memeriksa sendiri teks rahasia yang dikirim jadwalnya. Pilihan ini bisa menyala lagi sendiri setiap fungsinya dipasang ulang.
 
 Tidak ada kunci yang perlu dibuat atau disalin. Teks rahasianya dibuat database, dan pasangan kuncinya dibuat fungsi itu sendiri waktu pertama jalan.
 
