@@ -1206,6 +1206,7 @@ export type Database = {
           cleared_at: string | null
           created_at: string
           created_by: string
+          filled_by_dw_at: string | null
           id: string
           is_done: boolean
           title: string
@@ -1214,6 +1215,7 @@ export type Database = {
           cleared_at?: string | null
           created_at?: string
           created_by?: string
+          filled_by_dw_at?: string | null
           id?: string
           is_done?: boolean
           title: string
@@ -1222,6 +1224,7 @@ export type Database = {
           cleared_at?: string | null
           created_at?: string
           created_by?: string
+          filled_by_dw_at?: string | null
           id?: string
           is_done?: boolean
           title?: string
@@ -1576,6 +1579,10 @@ export type Database = {
         Args: { p_agreed: boolean; p_id: string }
         Returns: undefined
       }
+      answer_staple: {
+        Args: { p_sign: string; p_title: string }
+        Returns: undefined
+      }
       assign_category: {
         Args: { p_category: string; p_pocket_id: string }
         Returns: undefined
@@ -1707,6 +1714,10 @@ export type Database = {
         Args: { p_account_id: string; p_balance: number }
         Returns: undefined
       }
+      track_staple: {
+        Args: { p_is_tracked: boolean; p_title: string }
+        Returns: undefined
+      }
       undo_purchase: {
         Args: { p_id: string }
         Returns: undefined
@@ -1714,6 +1725,10 @@ export type Database = {
       set_menu_filling: {
         Args: { p_is_on: boolean }
         Returns: number
+      }
+      staples_overview: {
+        Args: { p_now?: string }
+        Returns: Json
       }
       swap_meal: {
         Args: { p_id: string; p_now?: string }

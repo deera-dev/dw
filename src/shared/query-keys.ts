@@ -22,6 +22,7 @@ export const queryKeys = {
   recipes: ['recipes'] as const,
   shoppingItems: ['shoppingItems'] as const,
   itemPrices: ['itemPrices'] as const,
+  staples: ['staples'] as const,
   todayReminders: ['todayReminders'] as const,
   occurrences: ['occurrences'] as const,
   reminders: ['reminders'] as const,

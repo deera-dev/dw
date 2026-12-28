@@ -11,7 +11,10 @@ type Meal = Pick<
   'meal_date' | 'meal_type' | 'recipe_id' | 'menu_description'
 >
 type Recipe = Pick<Tables<'recipes'>, 'id' | 'name' | 'ingredients'>
-type Row = Pick<ShoppingItem, 'id' | 'title' | 'is_done' | 'cleared_at'>
+type Row = Pick<
+  ShoppingItem,
+  'id' | 'title' | 'is_done' | 'cleared_at' | 'filled_by_dw_at'
+>
 
 export type ListItem = Row & { isFromMenu: boolean }
 
@@ -94,6 +97,7 @@ export function composeList({ rows, meals, recipes, prices, now }: Kitchen): Lis
         title,
         is_done: false,
         cleared_at: null,
+        filled_by_dw_at: null,
         isFromMenu: true,
       })),
   ]
