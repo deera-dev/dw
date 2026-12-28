@@ -1,4 +1,5 @@
 import { WaterPanel } from '@/features/health/water-panel'
+import { OrderIdeas } from '@/features/meals/order/order-ideas'
 import { StapleQuestion } from '@/features/meals/shopping/staples/staple-question'
 import { formatToday } from '@/shared/format'
 import { PageTitle } from '@/shared/ui/page-title'
@@ -18,6 +19,7 @@ export function HomePage() {
       <PageTitle title={formatToday(new Date())} />
       <div className="pb-8">
         <DayAhead />
+        <OrderIdeas onlyNearMeals />
         <StapleQuestion />
         <FeatureIntroduction />
         <div className="flex min-h-59 gap-3 px-gutter pt-3">

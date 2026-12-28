@@ -108,13 +108,28 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Kalau ada saldo yang belum diisi, saran pertama menunggu itu dulu. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
 
 ## Menu
-- Tiap jam 05.30 dan 19.30 WIB database mengisi menu yang masih kosong sampai tujuh hari ke depan (`fill_menu`, dijalankan `pg_cron`). Ini jalan walaupun DW tidak dibuka. Diamnya mereka berarti menunya dipakai.
+- Tiap jam 05.30 dan 19.30 WIB database mengisi menu yang masih kosong sampai tujuh hari ke depan (`fill_menu`, dijalankan `pg_cron` lewat `fill_in`). Ini jalan walaupun DW tidak dibuka. Diamnya mereka berarti menunya dipakai.
 - Isinya dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan tujuh hari. Waktu makannya ikut yang biasa diisi. Menu hari ini hanya diisi kalau waktu makannya belum lewat.
 - Yang diisi DW punya `filled_by_dw_at`. Begitu menunya ditulis atau diubah orang, tanda itu hilang dan DW tidak menyentuhnya lagi. Menulis menu di tempat yang diisi DW langsung menggantikannya, dari mana pun ditulisnya.
 - "Ganti" memilih masakan berikutnya (`swap_meal`). Menu yang dihapus dicatat di `skipped_meals`, jadi tidak diisi lagi.
 - "Jangan isi sendiri" mematikannya dan mengosongkan yang diisi DW mulai hari ini. "Isi sendiri lagi" menyalakan dan langsung mengisi (`set_menu_filling`).
 - Butuh paling sedikit tiga masakan yang dikenal. Kalau kurang, DW menawarkan masakan rumahan yang tinggal ditekan.
-- Menu yang diisi DW tidak mengirim notifikasi sendiri. Kabarnya ikut notifikasi pagi dan malam, bahannya dari `menu_automation`.
+- Menu yang diisi DW tidak mengirim notifikasi sendiri. Kabarnya ikut notifikasi pagi dan malam, bahannya dari `automation_report`.
+
+## Pilihan order
+- Mendekati jam makan, Beranda dan Menu menampilkan tiga pilihan (`order_ideas`). Asalnya struk Grab (`food_orders`) dan catatan uang yang kategorinya makan. Tidak ada tempat yang dikarang.
+- Yang dimakan dua hari terakhir tidak ditawarkan, begitu juga yang biasanya lebih mahal dari sisa uang makan. Kalau sisanya belum bisa dihitung, harganya tidak dipakai menyaring dan tidak disebut.
+- Kalau riwayatnya kurang dari tiga, sisanya diisi masakan yang mereka kenal.
+- "Order" menjadikannya menu dengan `is_ordered`, menyalin namanya, lalu membuka GrabFood lewat alamat yang dipakai Grab di situsnya sendiri. Grab tidak punya alamat resmi untuk langsung ke satu tempat. DW tidak memesan dan tidak membayar.
+- Menu yang diorder tidak masuk daftar belanja dan tidak dianggap masakan rumah.
+- "Bukan ini" menyembunyikan pilihan itu tujuh hari. Tiga kali dalam 60 hari berarti disembunyikan terus selama itu.
+
+## Barang rutin
+- DW belajar sendiri berapa hari satu barang habis: nilai tengah jarak dari dibeli sampai "Habis" ditekan, atau sampai dibeli lagi. Baru dipakai setelah ada dua jarak, sebelumnya layar menulis "DW masih belajar" dan tidak menyebut hari.
+- Dibeli itu artinya dicentang di daftar belanja, ada di struk, atau "Baru beli" ditekan. Barang yang dibeli di tiga hari berbeda ikut dipelajari tanpa dipilih.
+- Sehari sebelum perkiraan habis (dua hari kalau lebih dari sepuluh hari), barangnya masuk daftar belanja sendiri dan ditandai "Biasanya sekarang habis" (`fill_shopping`). Menghapusnya berarti masih ada, dan DW menunggu beberapa hari.
+- Selama masih belajar, DW sesekali bertanya "Galon masih ada?", satu barang sekali tanya dan paling cepat empat hari sekali untuk barang yang sama.
+- `thing_key` di database harus sama dengan `thingOf` di HP. Tesnya membandingkan keduanya.
 
 ## Resep
 - "Isi bahannya" meminta Claude mengisi bahan dan cara masak dari nama masakannya, buat dua orang (`recipe-help.ts`). Hasilnya dicek dulu, lihat `docs/keputusan/2026-12-27-resep-diisi-claude.md`.

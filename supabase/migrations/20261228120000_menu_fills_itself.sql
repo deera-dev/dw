@@ -1,4 +1,6 @@
-alter table public.meal_plans add column filled_by_dw_at timestamptz;
+alter table public.meal_plans
+  add column filled_by_dw_at timestamptz,
+  add column is_ordered boolean not null default false;
 
 create table public.automation_settings (
   id boolean primary key default true check (id),
@@ -123,7 +125,9 @@ as $$
       m.meal_date::date as day,
       m.meal_type
     from public.meal_plans m
-    where m.meal_date::date >= p_today - 56 and btrim(m.menu_description) <> ''
+    where m.meal_date::date >= p_today - 56
+      and btrim(m.menu_description) <> ''
+      and not m.is_ordered
   ),
   dishes as (
     select distinct on (lower(btrim(r.name)))

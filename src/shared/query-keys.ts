@@ -18,6 +18,7 @@ export const queryKeys = {
   accountTransfers: ['accountTransfers'] as const,
   todayMeals: ['todayMeals'] as const,
   mealPlans: ['mealPlans'] as const,
+  orderIdeas: ['orderIdeas'] as const,
   menuAutomation: ['menuAutomation'] as const,
   recipes: ['recipes'] as const,
   shoppingItems: ['shoppingItems'] as const,

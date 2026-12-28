@@ -46,6 +46,7 @@ test('plans a meal from a recipe', async () => {
           meal_type: 'malam',
           menu_description: 'Soto ayam',
           recipe_id: 'soto',
+          is_ordered: false,
           created_by: 'first',
         },
       ],

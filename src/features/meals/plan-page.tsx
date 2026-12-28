@@ -11,6 +11,7 @@ import { useOverlay } from '@/shared/use-overlay'
 import { FilledMenuPanel } from './filled/filled-menu-panel'
 import { MealForm } from './meal-form'
 import { MEAL_TYPES, type MealType } from './meal-types'
+import { OrderIdeas } from './order/order-ideas'
 import { useMealPlans } from './use-meals'
 import { WeekStrip } from './week-strip'
 
@@ -66,6 +67,7 @@ export function PlanPage() {
           ))}
         </ul>
       ) : null}
+      <OrderIdeas />
       <FilledMenuPanel />
       {openType ? (
         <Sheet

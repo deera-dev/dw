@@ -179,6 +179,21 @@ export const messages = {
       missing: 'Menu ini belum ada bahannya',
       unknown: 'Claude belum kenal masakan ini. Tulis bahannya sendiri ya.',
     },
+    order: {
+      title: {
+        siang: 'Mau order apa buat makan siang?',
+        malam: 'Mau order apa buat makan malam?',
+      },
+      room: (amount: string) => `Sisa uang makan ${amount}.`,
+      about: (amount: string) => `sekitar ${amount}`,
+      last: (day: string) => `terakhir ${day}`,
+      known: 'dari masakan yang kalian suka',
+      pick: 'Order',
+      pickOf: (name: string) => `Order ${name} di GrabFood`,
+      skip: 'Bukan ini',
+      skipOf: (name: string) => `Jangan ${name}`,
+      copied: 'Namanya ikut disalin, tinggal ditempel di pencarian GrabFood.',
+    },
     filled: {
       title: 'Menu diisi DW',
       source:
