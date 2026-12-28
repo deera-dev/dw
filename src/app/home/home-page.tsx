@@ -18,8 +18,8 @@ export function HomePage() {
     <>
       <PageTitle title={formatToday(new Date())} />
       <div className="pb-8">
-        <DayAhead />
         <OrderIdeas onlyNearMeals />
+        <DayAhead />
         <StapleQuestion />
         <FeatureIntroduction />
         <div className="flex min-h-59 gap-3 px-gutter pt-3">
