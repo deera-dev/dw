@@ -11,6 +11,7 @@ export type Moment = {
 
 const USUAL_ORDER: FeatureId[] = [
   'chat',
+  'errands',
   'shopping',
   'ask',
   'plan',

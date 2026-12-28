@@ -39,7 +39,7 @@ export function settleReading(line: NoteLine, settled: ReadingDoubt): NoteLine {
 export function findMissing(line: NoteLine, now: Date): Missing[] {
   const { entry, accountId, toAccountId, category, receipt } = line
   if (line.reading) return line.reading.doubts
-  if (entry.kind === 'reminder') {
+  if (entry.kind === 'reminder' || entry.kind === 'errand') {
     return entry.otherTime || findLineProblem(line, now) ? ['time'] : []
   }
   if (entry.kind !== 'money') return []

@@ -54,6 +54,14 @@ function insertRow(id: string, entry: RowEntry, personId: string) {
   switch (entry.kind) {
     case 'reminder':
       return supabase.from('reminders').insert(reminderRow(id, entry, personId))
+    case 'errand':
+      return supabase.from('errands').insert({
+        ...own,
+        title: entry.title,
+        assigned_to: entry.assignedTo,
+        due_on: entry.date,
+        due_time: entry.time,
+      })
     case 'water':
       return supabase.from('water_logs').insert({ ...own, amount_glasses: entry.glasses })
     case 'smoking':

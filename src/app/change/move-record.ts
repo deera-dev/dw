@@ -75,6 +75,14 @@ function rowsOf(
         rows: [{ table: 'travel_plans', id, before: { planned_date }, after }],
       }
     }
+    case 'errand': {
+      const { id, due_on, due_time } = record.row
+      const after = { due_on: moment.day, due_time: moment.time }
+      return {
+        note: null,
+        rows: [{ table: 'errands', id, before: { due_on, due_time }, after }],
+      }
+    }
     case 'shopping':
       return { note: null, rows: [] }
   }
@@ -88,7 +96,7 @@ export function moveRecord(
 ): Move | string {
   const today = toDateKey(now)
   const { kind, recurrence, time } = record
-  const day = record.day ?? wish.toDate
+  const day = record.day ?? wish.toDate ?? (wish.toTime && today)
   if (!day) return text.whenMissing
   if (kind === 'reminder' && (record.row.daily_times?.length ?? 0) > 1) {
     return text.manyTimes(record.title)

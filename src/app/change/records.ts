@@ -1,4 +1,6 @@
 import type { MealSlot } from '@/features/capture/read-change'
+import { type Errand, fetchErrands } from '@/features/errands/api'
+import { openErrands } from '@/features/errands/errand'
 import { fetchMealPlans } from '@/features/meals/api'
 import type { ListItem } from '@/features/meals/shopping/list'
 import { loadShoppingList } from '@/features/meals/shopping/load-list'
@@ -15,6 +17,7 @@ type Source =
   | { kind: 'meal'; row: Tables<'meal_plans'> }
   | { kind: 'shopping'; row: ListItem }
   | { kind: 'trip'; row: Tables<'travel_plans'> }
+  | { kind: 'errand'; row: Errand }
 
 export type Changeable = Source & {
   title: string
@@ -58,21 +61,23 @@ type Rows = {
   meals?: Tables<'meal_plans'>[]
   shopping?: ListItem[]
   trips?: Tables<'travel_plans'>[]
+  errands?: Errand[]
 }
 
 export async function loadChangeable(now: Date): Promise<Changeable[]> {
   const today = toDateKey(now)
-  const [reminders, meals, shopping, trips] = await Promise.all([
+  const [reminders, meals, shopping, trips, errands] = await Promise.all([
     fetchReminders(),
     fetchMealPlans(addDays(today, -DAYS_BACK), addDays(today, DAYS_AHEAD)),
     loadShoppingList(),
     fetchPlans(),
+    fetchErrands(),
   ])
-  return toChangeable({ reminders, meals, shopping, trips }, today)
+  return toChangeable({ reminders, meals, shopping, trips, errands }, today)
 }
 
 export function toChangeable(
-  { reminders = [], meals = [], shopping = [], trips = [] }: Rows,
+  { reminders = [], meals = [], shopping = [], trips = [], errands = [] }: Rows,
   today: string,
 ): Changeable[] {
   return [
@@ -103,5 +108,13 @@ export function toChangeable(
         day: row.planned_date,
         row,
       })),
+    ...openErrands(errands).map((row) => ({
+      ...once,
+      kind: 'errand' as const,
+      title: row.title,
+      day: row.due_on,
+      time: row.due_time?.slice(0, 5) ?? null,
+      row,
+    })),
   ]
 }

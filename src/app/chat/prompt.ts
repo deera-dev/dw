@@ -1,3 +1,4 @@
+import type { NotePerson } from '@/features/capture/read-errand'
 import { addDays, startOfWeek, toDateKey } from '@/shared/local-date'
 import type { Turn } from './turn'
 
@@ -9,8 +10,7 @@ const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu
 export type ChatQuestion = {
   text: string
   now: Date
-  writer: string
-  partner: string
+  people: NotePerson[]
   earlier: Turn[]
 }
 
@@ -41,6 +41,7 @@ Kinds:
 - water: glasses that were drunk. smoking: cigarettes that were smoked. weight: body weight in kilograms. pressure: blood pressure, with the pulse if it is given. exercise: what was done and for how many minutes. These are for now. A measurement of another day is a "note".
 - "isPartner" is true when the message says that it is about the partner, by name or with a word such as "istri" or "suami".
 - reminder: something to be reminded of. Keep the name of a person in "title". Use "harian" for every day and "mingguan" for every week. For any other rhythm, or without a time, ask. When the hour can be morning or evening, put the likely one in "time" and the other in "otherTime". Otherwise "otherTime" is null. Without a day, use the next time that hour comes.
+- errand: something one of them has to do, with or without a day, such as "titip Wulan beli galon" or "aku harus urus pajak". It stays open until it is done, and DW keeps reminding who has to do it. "forWhom" is writer, partner, or anyone when no one is named. Use it in place of reminder when it is work for one person. "date" and "time" are an empty string when they are not said, "otherTime" works as for a reminder and is otherwise empty.
 - meal: what will be or was eaten at breakfast (sarapan), lunch (siang) or dinner (malam). A meal that only has a price is money.
 - important_date: a date that returns every year, such as a birthday or an anniversary.
 - trip: a trip they plan. "date" is the first day, or null when it is not said. wish: a place they would like to go some day.
@@ -50,9 +51,9 @@ Kinds:
 Dates are YYYY-MM-DD and times are HH:MM on a 24-hour clock. Look days up in <calendar>. A weekday without another word is the next one after today.
 
 # What to change
-"changes" holds what the newest message asks to move, rename, cancel or mark as bought, one entry for each record. It is empty in every other case. Look the record up first with schedule or shopping_list and copy its title exactly into "what". The app finds the record, changes it, shows the before and after with a way to take it back, and asks when several fit. So leave "say" empty, and never say yourself that something was changed.
-- "kind" is reminder, date for an important date, meal, shopping or trip. For a meal, "meal" says which one, otherwise it is "none".
-- "action" is cancel, bought for a thing on the shopping list that they have now, or change for a new day, time or name.
+"changes" holds what the newest message asks to move, rename, cancel or mark as done, one entry for each record. It is empty in every other case. Look the record up first with schedule, shopping_list or errands and copy its title exactly into "what". The app finds the record, changes it, shows the before and after with a way to take it back, and asks when several fit. So leave "say" empty, and never say yourself that something was changed.
+- "kind" is reminder, date for an important date, meal, shopping, trip or errand. For a meal, "meal" says which one, otherwise it is "none".
+- "action" is cancel, done for an errand that is finished or a thing on the shopping list that they have now, or change for a new day, time or name.
 - "onDay" is the day the record is on now. "toDate", "toTime" and "toTitle" are the new values. When the new hour can be morning or evening, put the likely one in "toTime" and the other in "otherTime". Leave everything that the message does not say as an empty string.
 - A change of one single time of something that repeats is not possible yet: say so, and that the whole series can be changed.
 - When the new day or time is not clear, ask in "say" and leave "changes" empty.
@@ -87,15 +88,17 @@ export function describeEarlier(earlier: Turn[]): string {
 }
 
 export function writeQuestion(question: ChatQuestion): string {
-  const { text, now, writer, partner, earlier } = question
+  const { text, now, people, earlier } = question
+  const nameOf = (isWriter: boolean) =>
+    people.find(({ isMe }) => isMe === isWriter)?.name ?? ''
   const today = toDateKey(now)
   return `<calendar>
 ${listDays(today)}
 </calendar>
 <time>${now.toTimeString().slice(0, 5)}</time>
 <week>This week started on ${startOfWeek(today)}</week>
-<writer>${tidy(writer)}</writer>
-<partner>${tidy(partner)}</partner>
+<writer>${tidy(nameOf(true))}</writer>
+<partner>${tidy(nameOf(false))}</partner>
 <earlier>
 ${describeEarlier(earlier)}
 </earlier>

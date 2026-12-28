@@ -1,6 +1,8 @@
-import type { ChangeWish } from '@/features/capture/read-change'
+import type { ChangeableKind, ChangeWish } from '@/features/capture/read-change'
 import { resemblesText } from '@/shared/match-text'
 import type { Changeable } from './records'
+
+const CAN_BE_DONE: ChangeableKind[] = ['shopping', 'errand']
 
 const isNamed = (title: string, what: string) =>
   title.trim().toLowerCase() === what.trim().toLowerCase()
@@ -29,8 +31,9 @@ export function findChangeable(wish: ChangeWish, records: Changeable[]): Changea
       (!kind || record.kind === kind) &&
       (!meal || record.meal === meal) &&
       (!onDay || isOn(record, onDay)) &&
-      (action === 'bought' || action === 'cancel' || record.kind !== 'shopping') &&
-      (!isTimed || record.time !== null) &&
+      (action !== 'done' || CAN_BE_DONE.includes(record.kind)) &&
+      (action !== 'change' || record.kind !== 'shopping') &&
+      (!isTimed || record.time !== null || record.kind === 'errand') &&
       (!what || resemblesText(record.title, what)),
   )
   const exact = found.filter(({ title }) => isNamed(title, what))

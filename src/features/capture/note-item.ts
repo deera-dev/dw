@@ -44,6 +44,15 @@ export const noteItem = z.union([
     otherTime: time.nullable(),
   }),
   z.object({
+    kind: z.literal('errand'),
+    quote,
+    title: z.string(),
+    forWhom: z.enum(['writer', 'partner', 'anyone']),
+    date: z.string(),
+    time: z.string(),
+    otherTime: z.string(),
+  }),
+  z.object({
     kind: z.literal('meal'),
     quote,
     meal: z.enum(['sarapan', 'siang', 'malam']),

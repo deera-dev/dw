@@ -59,6 +59,7 @@ export function pictureOf({ receipt, reading }: NoteLine): string | null {
 export const TABLE_OF_KIND = {
   money: 'transactions',
   reminder: 'reminders',
+  errand: 'errands',
   water: 'water_logs',
   smoking: 'smoking_logs',
   weight: 'weight_logs',

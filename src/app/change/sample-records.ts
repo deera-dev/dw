@@ -1,3 +1,4 @@
+import type { Errand } from '@/features/errands/api'
 import type { ListItem } from '@/features/meals/shopping/list'
 import type { Tables } from '@/lib/database.types'
 import { toIso } from '@/shared/local-date'
@@ -11,6 +12,9 @@ export const reminder = (
 ): Tables<'reminders'> => ({
   id,
   title,
+  bring: [],
+  place: null,
+  travel_minutes: null,
   category: 'umum',
   created_at: toIso('2026-12-01'),
   created_by: 'first',
@@ -38,4 +42,16 @@ export const thingToBuy = (id: string, title: string, isFromMenu = false): ListI
   is_done: false,
   cleared_at: null,
   isFromMenu,
+})
+
+export const errand = (id: string, title: string, day: string | null = null): Errand => ({
+  id,
+  title,
+  assigned_to: 'first',
+  created_at: toIso('2026-12-01'),
+  created_by: 'second',
+  done_at: null,
+  done_by: null,
+  due_on: day,
+  due_time: null,
 })

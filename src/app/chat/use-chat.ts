@@ -87,12 +87,12 @@ export function useChat() {
     const changed = change && (await answerChange(change, turn, now))
     if (changed) return changed
     const accountNames = (await loadBooks()).accounts.map(({ name }) => name)
-    const clear = readNote(text, { now, accountNames })
+    const clear = readNote(text, { now, accountNames, people })
     if (clear) {
       const { reply, entries } = replyToEntries(clear)
       return file(reply, entries, turn)
     }
-    const context = { now, personId, queryClient }
+    const context = { now, personId, people, queryClient }
     const known = readKnownQuestion(text)
     const looked = known && (await answerKnown(known, context).catch(() => null))
     if (looked) return looked
@@ -100,8 +100,7 @@ export function useChat() {
     const question: ChatQuestion = {
       text,
       now,
-      writer: people.find(({ isMe }) => isMe)?.name ?? '',
-      partner: people.find(({ isMe }) => !isMe)?.name ?? '',
+      people,
       earlier: all.slice(
         0,
         all.findIndex(({ id }) => id === turn.id),

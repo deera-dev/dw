@@ -1,8 +1,9 @@
 import { addDays, toDateKey, toIso } from '@/shared/local-date'
 import { saysAmount, saysNumber } from './check-numbers'
-import type { BodyNote, NoteEntry } from './entry'
+import type { BodyNote, ErrandNote, NoteEntry } from './entry'
 import type { NoteItem } from './note-item'
 import { isPossible } from './read-body'
+import type { NotePerson } from './read-errand'
 
 const LONGEST_LABEL = 80
 const LONGEST_EXERCISE = 600
@@ -32,7 +33,37 @@ function saysBody(quote: string, body: BodyNote): boolean {
   return numbers.every((value) => value === null || saysNumber(quote, value))
 }
 
-export function checkItem(item: NoteItem, now: Date): NoteEntry | null {
+function checkErrand(
+  item: Extract<NoteItem, { kind: 'errand' }>,
+  now: Date,
+  people: NotePerson[],
+): ErrandNote | null {
+  const today = toDateKey(now)
+  const { title, forWhom } = item
+  const date = isBetween(item.date, today, addDays(today, YEAR)) ? item.date : null
+  const clock = (time: string) => (date && CLOCK.test(time) ? time : null)
+  const person = people.find(({ isMe }) => isMe === (forWhom === 'writer'))
+  const isKnown = forWhom === 'anyone' || person
+  const isUnclear = item.date !== '' && date === null
+  if (!isLabel(title) || !isKnown || isUnclear) return null
+  const time = clock(item.time)
+  if (date && time && new Date(toIso(date, time)) <= now) return null
+  return {
+    kind: 'errand',
+    title,
+    assignedTo: forWhom === 'anyone' ? null : (person?.id ?? null),
+    forName: forWhom === 'anyone' ? null : (person?.name ?? null),
+    date,
+    time,
+    otherTime: clock(item.otherTime),
+  }
+}
+
+export function checkItem(
+  item: NoteItem,
+  now: Date,
+  people: NotePerson[],
+): NoteEntry | null {
   const today = toDateKey(now)
   const lastDay = addDays(today, YEAR)
   switch (item.kind) {
@@ -71,6 +102,8 @@ export function checkItem(item: NoteItem, now: Date): NoteEntry | null {
         recurrence === 'sekali' && isSane && new Date(toIso(date, time)) <= now
       return isSane && !isPast ? reminder : null
     }
+    case 'errand':
+      return checkErrand(item, now, people)
     case 'meal': {
       const { quote: _quote, ...meal } = item
       const isNear = isBetween(meal.date, addDays(today, -7), addDays(today, 31))

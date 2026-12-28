@@ -62,6 +62,15 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
                 formatDay(entry.date, context.today),
               ),
       }
+    case 'errand': {
+      const { title, forName, date, time } = entry
+      return {
+        kind: text.errandFor(forName ?? messages.errands.anyone),
+        title: capitalize(title),
+        value: time ? formatClock(time) : '',
+        detail: date ? formatDay(date, context.today) : messages.errands.anyDay,
+      }
+    }
     case 'water':
       return {
         kind: text.water,

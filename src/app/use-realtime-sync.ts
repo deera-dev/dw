@@ -44,6 +44,8 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   locations: [queryKeys.locations],
   saved_places: [queryKeys.savedPlaces],
   notes: [queryKeys.notes],
+  errands: [queryKeys.errands],
+  household_facts: [queryKeys.householdFacts],
   activity_log: [queryKeys.activityLog],
   weight_logs: [queryKeys.weights],
   blood_pressure_logs: [queryKeys.pressures],

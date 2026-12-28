@@ -18,6 +18,12 @@ export function findLineProblem(
   if (entry.kind === 'pressure' && !isPossible(entry))
     return messages.health.pressureWrong
   if (entry.kind === 'weight' && !isPossible(entry)) return messages.health.weightWrong
+  if (entry.kind === 'errand') {
+    if (!entry.title.trim()) return messages.errands.titleMissing
+    const { date, time } = entry
+    const isLate = date && time && new Date(toIso(date, time)) <= now
+    return isLate ? messages.capture.timePassed : null
+  }
   if (entry.kind !== 'reminder') return null
   if (!entry.title.trim()) return messages.calendar.titleMissing
   const isPast = new Date(toIso(entry.date, entry.time)) <= now

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { readChange } from '@/features/capture/read-change'
 import { toChange } from './find-change'
 import { toChangeable } from './records'
-import { dinner, reminder, thingToBuy } from './sample-records'
+import { dinner, errand, reminder, thingToBuy } from './sample-records'
 
 const NOW = new Date('2026-12-30T14:00:00')
 const TODAY = '2026-12-30'
@@ -20,6 +20,7 @@ const records = toChangeable(
       reminder('trash', 'Buang sampah', '2026-12-28', '06:00', 'mingguan'),
     ],
     meals: [dinner('soup', 'Sop buntut', TODAY), dinner('satay', 'Sate ayam', TOMORROW)],
+    errands: [errand('water', 'Beli galon'), errand('tax', 'Urus pajak', TOMORROW)],
     shopping: [thingToBuy('eggs', 'Telur'), thingToBuy('menu:cabai', 'Cabai', true)],
   },
   TODAY,
@@ -28,7 +29,7 @@ const records = toChangeable(
 function change(words: string) {
   const wish = readChange(words, TODAY)
   if (!wish) throw new Error('not read')
-  return toChange(wish, records, NOW)
+  return toChange(wish, { records, now: NOW, personId: 'first' })
 }
 
 function only(words: string) {
@@ -78,7 +79,7 @@ test('several records are asked about', () => {
   const office = reminder('office', 'Arisan kantor', TOMORROW, '12:00')
   const clubs = toChangeable({ reminders: [neighbours, office] }, TODAY)
   const wish = readChange('batalin arisan', TODAY)
-  const found = wish && toChange(wish, clubs, NOW)
+  const found = wish && toChange(wish, { records: clubs, now: NOW, personId: 'first' })
   expect(found).toMatchObject({ done: null, choices: [{}, {}] })
 })
 
@@ -129,4 +130,16 @@ test('a time that has passed and an unknown name change nothing', () => {
   )
   expect(change('dokter jadi besok')).toBe('Kontrol dokter emang udah di waktu itu.')
   expect(change('batalin futsal')).toBeNull()
+})
+
+test('an errand is finished, moved, and gets an hour', () => {
+  expect(only('galon udah dibeli')).toMatchObject({
+    was: 'Kapan aja',
+    becomes: 'Udah beres',
+    rows: [{ table: 'errands', id: 'water', after: { done_by: 'first' } }],
+  })
+  expect(only('geser urus pajak ke Jumat')?.becomes).toBe('Jumat, 1 Jan')
+  expect(only('beli galon jadi jam 5 sore')?.rows).toMatchObject([
+    { before: { due_on: null }, after: { due_on: TODAY, due_time: '17:00' } },
+  ])
 })

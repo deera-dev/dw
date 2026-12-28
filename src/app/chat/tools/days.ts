@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { fetchErrands } from '@/features/errands/api'
 import { fetchMealPlans } from '@/features/meals/api'
 import { loadShoppingList } from '@/features/meals/shopping/load-list'
 import { fetchOccurrences } from '@/features/reminders/api'
 import { fetchPlans } from '@/features/travel/api'
-import { formatTime } from '@/shared/format'
+import { formatClock, formatTime } from '@/shared/format'
 import { addDays, daysBetween, toDateKey, toIso } from '@/shared/local-date'
 import { createTool, dayInput, describeDay } from './tool'
 
@@ -43,6 +44,26 @@ export const dayTools = [
             isDone: status !== PLANNED,
           })),
       }
+    },
+  }),
+  createTool({
+    name: 'errands',
+    description:
+      'What each of them still has to do, for whom it is, by when, and who asked for it. Also what was finished in the last seven days.',
+    input: z.object({}),
+    run: async (_input, { now, people }) => {
+      const nameOf = (id: string | null) =>
+        people.find((person) => person.id === id)?.name ?? 'anyone'
+      const errands = await fetchErrands()
+      if (errands.length === 0) return 'There are no errands.'
+      return errands.map((errand) => ({
+        title: errand.title,
+        forWhom: nameOf(errand.assigned_to),
+        askedBy: nameOf(errand.created_by),
+        day: errand.due_on ? describeDay(errand.due_on, now) : 'any day',
+        time: errand.due_time ? formatClock(errand.due_time) : null,
+        isDone: errand.done_at !== null,
+      }))
     },
   }),
   createTool({

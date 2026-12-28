@@ -18,6 +18,16 @@ export type ReminderNote = {
   otherTime: string | null
 }
 
+export type ErrandNote = {
+  kind: 'errand'
+  title: string
+  assignedTo: string | null
+  forName: string | null
+  date: string | null
+  time: string | null
+  otherTime: string | null
+}
+
 export type BodyNote =
   | { kind: 'water'; glasses: number }
   | { kind: 'smoking'; cigarettes: number }
@@ -34,4 +44,5 @@ export type PlanNote =
 export type FreeNote =
   { kind: 'note'; body: string } | { kind: 'shopping'; title: string }
 
-export type NoteEntry = MoneyNote | ReminderNote | BodyNote | PlanNote | FreeNote
+export type NoteEntry =
+  MoneyNote | ReminderNote | ErrandNote | BodyNote | PlanNote | FreeNote

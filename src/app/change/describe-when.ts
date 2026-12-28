@@ -11,7 +11,7 @@ export function describeWhen(
   today: string,
 ): string {
   if (kind === 'shopping') return messages.capture.shopping
-  if (!day) return messages.capture.noDate
+  if (!day) return kind === 'errand' ? messages.errands.anyDay : messages.capture.noDate
   const clock = time && messages.calendar.at(formatClock(time))
   const repeated = {
     sekali: formatDay(day, today),

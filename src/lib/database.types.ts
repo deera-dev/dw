@@ -255,6 +255,64 @@ export type Database = {
         }
         Relationships: []
       }
+      errands: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          created_by: string
+          done_at: string | null
+          done_by: string | null
+          due_on: string | null
+          due_time: string | null
+          id: string
+          title: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string
+          done_at?: string | null
+          done_by?: string | null
+          due_on?: string | null
+          due_time?: string | null
+          id?: string
+          title: string
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string
+          done_at?: string | null
+          done_by?: string | null
+          due_on?: string | null
+          due_time?: string | null
+          id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'errands_assigned_to_fkey'
+            columns: ['assigned_to']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'errands_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'errands_done_by_fkey'
+            columns: ['done_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       exercise_logs: {
         Row: {
           activity: string
@@ -280,6 +338,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'exercise_logs_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      household_facts: {
+        Row: {
+          created_at: string
+          created_by: string
+          detail: string | null
+          due_on: string | null
+          id: string
+          kind: string
+          last_done_on: string | null
+          remind_days: number
+          repeat_months: number | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          detail?: string | null
+          due_on?: string | null
+          id?: string
+          kind: string
+          last_done_on?: string | null
+          remind_days?: number
+          repeat_months?: number | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          detail?: string | null
+          due_on?: string | null
+          id?: string
+          kind?: string
+          last_done_on?: string | null
+          remind_days?: number
+          repeat_months?: number | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'household_facts_created_by_fkey'
             columns: ['created_by']
             isOneToOne: false
             referencedRelation: 'profiles'
@@ -1106,6 +1211,7 @@ export type Database = {
       }
       reminders: {
         Row: {
+          bring: string[]
           category: string
           created_at: string
           created_by: string
@@ -1114,11 +1220,14 @@ export type Database = {
           id: string
           is_active: boolean
           is_urgent: boolean
+          place: string | null
           recurrence: string
           start_at: string
           title: string
+          travel_minutes: number | null
         }
         Insert: {
+          bring?: string[]
           category?: string
           created_at?: string
           created_by: string
@@ -1127,11 +1236,14 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_urgent?: boolean
+          place?: string | null
           recurrence?: string
           start_at: string
           title: string
+          travel_minutes?: number | null
         }
         Update: {
+          bring?: string[]
           category?: string
           created_at?: string
           created_by?: string
@@ -1140,9 +1252,11 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_urgent?: boolean
+          place?: string | null
           recurrence?: string
           start_at?: string
           title?: string
+          travel_minutes?: number | null
         }
         Relationships: [
           {

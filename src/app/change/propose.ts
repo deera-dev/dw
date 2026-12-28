@@ -1,7 +1,7 @@
 import type { ChangeWish } from '@/features/capture/read-change'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
-import { cancelRecord, markBought } from './cancel-record'
+import { cancelRecord, finishErrand, markBought } from './cancel-record'
 import type { Proposal, RowChange } from './change'
 import { describeWhen } from './describe-when'
 import { moveRecord } from './move-record'
@@ -19,6 +19,15 @@ function renameRow(record: Changeable, title: string): RowChange | null {
       after: { menu_description: title, recipe_id: null },
     }
   }
+  if (record.kind === 'errand') {
+    const { row } = record
+    return {
+      table: 'errands',
+      id: row.id,
+      before: { title: row.title },
+      after: { title },
+    }
+  }
   if (record.kind !== 'reminder' && record.kind !== 'date') return null
   const { row } = record
   return {
@@ -29,11 +38,12 @@ function renameRow(record: Changeable, title: string): RowChange | null {
   }
 }
 
+export type ProposeContext = { records: Changeable[]; now: Date; personId: string }
+
 export function propose(
   wish: ChangeWish,
   record: Changeable,
-  records: Changeable[],
-  now: Date,
+  { records, now, personId }: ProposeContext,
 ): Proposal | string {
   const { action, toTitle } = wish
   const proposal = {
@@ -42,7 +52,11 @@ export function propose(
     was: describeWhen(record, toDateKey(now)),
     note: null,
   }
-  if (action === 'bought' && record.kind === 'shopping') {
+  if (action === 'done' && record.kind === 'errand') {
+    const rows = [finishErrand(record.row, personId)]
+    return { ...proposal, becomes: text.finished, rows }
+  }
+  if (action === 'done' && record.kind === 'shopping') {
     return { ...proposal, becomes: text.bought, rows: [markBought(record.row)] }
   }
   if (action !== 'change') {

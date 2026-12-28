@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import type { NotePerson } from '@/features/capture/read-errand'
 import { type Tool, toSchema } from '@/lib/ask-claude'
 import { formatDay } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
@@ -9,7 +10,12 @@ export const dayInput = z
   .describe('YYYY-MM-DD')
   .refine((written) => z.iso.date().safeParse(written).success)
 
-export type ToolContext = { now: Date; personId: string; queryClient: QueryClient }
+export type ToolContext = {
+  now: Date
+  personId: string
+  people: NotePerson[]
+  queryClient: QueryClient
+}
 
 export type ChatTool = {
   definition: Tool
