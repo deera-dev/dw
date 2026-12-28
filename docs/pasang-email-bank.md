@@ -37,5 +37,24 @@ Menurut Denny (27 Des 2026) tidak ada alamat `@deera.id` yang dipakai.
 2. Jangan nyalakan penerusan untuk semua email.
 3. Buat filter: **From** diisi alamat pengirim yang sama dengan `BANKS`, lalu **Forward it to** alamat DW.
 
+## 5. Tagihan, paket, dan tiket
+Memakai Worker, alamat, dan kunci yang sama. Alasannya di `docs/keputusan/2026-12-28-email-tagihan-dan-paket.md`.
+1. Jalankan `supabase/migrations/20261228160000_mail_items.sql` di **SQL Editor**.
+2. Tulis pengirimnya di satu berkas JSON di luar repo, lalu jalankan `MAIL_SENDERS_FILE=<berkas> pnpm build:bank-mail`. Daftarnya ikut di dalam `dist-bank-mail/worker.js`, jadi tidak ada pengaturan baru di Cloudflare. Variabel `SENDERS` di Worker mengalahkan daftar itu kalau diisi.
+3. Di Worker `dw-bank-mail`, tekan **Edit code**, ganti isinya dengan berkas itu, lalu **Deploy**.
+4. Di Gmail Denny dan Gmail Wulan, buat satu filter lagi untuk pengirim itu, diteruskan ke alamat DW yang sama.
+
+Isi berkas pengirim, huruf kecil semua:
+
+| `reads` | Untuk | Isian lain |
+|---|---|---|
+| `bill` | perusahaan yang menagih | `label` nama di DW, `names` kata yang muncul di struknya, `repeats` kalau cicilan |
+| `receipt` | toko atau aplikasi tempat tagihan dibayar | |
+| `renewal` | langganan yang diperpanjang sendiri | |
+| `notice` | kabar jatuh tempo tanpa tanggal | `label` |
+| `order` | toko online | `label` |
+| `booking` | tiket, penginapan, klinik. Boleh cuma domainnya | `label`, `kind`: `trip`, `event`, atau `appointment` |
+| `food` | struk pesan makanan | |
+
 ## Mematikan
 Hapus filter di Gmail. Untuk memutus saat itu juga, jalankan `select renew_mail_key();`, supaya kunci yang dipegang Worker tidak berlaku lagi.

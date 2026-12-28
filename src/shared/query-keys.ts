@@ -8,6 +8,7 @@ export const queryKeys = {
   moneyPlan: ['moneyPlan'] as const,
   automaticEntries: ['automatic-entries'],
   openMoneyEntries: ['openMoneyEntries'] as const,
+  mailItems: ['mailItems'] as const,
   mailOrigins: ['mailOrigins'] as const,
   transferRules: ['transferRules'] as const,
   categoryRules: ['categoryRules'] as const,

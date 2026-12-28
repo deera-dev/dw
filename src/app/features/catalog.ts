@@ -46,6 +46,7 @@ const ENTRIES: Record<keyof typeof text.groups, Entry[]> = {
     ['calendar', '/calendar', 'calendar'],
     ['reminders', '/calendar/reminders', 'bell'],
     ['dates', '/calendar/dates', 'cake'],
+    ['mail', '/mail', 'mail'],
   ],
   travel: [
     ['travel', '/travel', 'travel'],

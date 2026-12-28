@@ -96,6 +96,14 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Memilih akun lain di "Catat otomatis" memindahkan semua yang tercatat dari bank dan kotak surat itu.
 - Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".
 
+## Dari email
+- Tagihan, paket, tiket, dan janji dokter memakai Worker yang sama dengan email bank. Pembacanya di `workers/bank-mail/items`, simpannya lewat `record_mail_items`.
+- Setiap email mengubah catatan yang sama di `mail_items`. Yang bertanggal punya satu baris di `reminders`, dan pemicu menjaga keduanya sama. Menghapus salah satunya menghapus dua-duanya.
+- Tagihan yang lunas, paket yang tiba, dan pesanan yang batal ditutup oleh emailnya sendiri. "Sudah dibayar" dan "Sudah diterima" bisa ditekan kalau emailnya tidak datang.
+- Paket tidak jadi pengingat. Beranda cuma menulis uang tunai yang perlu disiapkan. Paket yang dua minggu tidak ada kabarnya tidak ditampilkan lagi.
+- Struk pesan makanan masuk ke `food_orders`: restoran dan menunya. Tidak ada alamat atau catatannya. Kalau tabelnya belum ada, struknya dilewati.
+- `mail_facts()` memberi notifikasi pagi dan malam yang belum ada di pengingat.
+
 ## Makan
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.

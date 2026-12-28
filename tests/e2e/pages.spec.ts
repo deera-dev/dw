@@ -36,6 +36,7 @@ const pages = [
   { name: 'calendar', path: '/calendar', content: 'Bayar internet' },
   { name: 'reminders', path: '/calendar/reminders', content: 'Vitamin' },
   { name: 'dates', path: '/calendar/dates', content: 'Hari jadi' },
+  { name: 'mail', path: '/mail', content: 'Perlu dijawab' },
   { name: 'health', path: '/health', content: 'Tensi' },
   { name: 'exercise', path: '/health/exercise', content: 'Pemanasan' },
   { name: 'pregnancy', path: '/health/pregnancy', content: 'Kontak darurat' },

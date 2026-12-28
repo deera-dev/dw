@@ -5,6 +5,7 @@ import {
   purchases,
 } from './sample-assistant'
 import { healthTables } from './sample-health'
+import { mailItems } from './sample-mail-items'
 import { mealTables } from './sample-meals'
 import {
   accounts,
@@ -111,6 +112,7 @@ export const tables: Record<string, unknown> = {
       placed_at: null,
     },
   ],
+  mail_items: mailItems,
   ...mealTables,
   ...shoppingTables,
   reminders: [
