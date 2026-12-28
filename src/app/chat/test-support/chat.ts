@@ -29,6 +29,7 @@ export const answer = (patch: Partial<ChatAnswer> = {}): ChatAnswer => ({
   say: ['Siap!'],
   rows: [],
   items: [],
+  changes: [],
   move: null,
   ...patch,
 })
