@@ -135,7 +135,7 @@ test('covers a pocket only from places that have enough', async () => {
 test('a pocket lists only its own transactions of the month', async () => {
   show(samplePlan(), '/money/plan/Makan')
   expect(
-    await screen.findByRole('button', { name: 'Belanja Rekening 412.000' }),
+    await screen.findByRole('button', { name: 'Belanja Rekening -412.000' }),
   ).toBeVisible()
   expect(screen.queryByRole('button', { name: /^Parkir/ })).toBeNull()
 })
