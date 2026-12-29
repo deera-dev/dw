@@ -29,8 +29,8 @@ export function reminderTemplates(reminders: Reminder[], now: Date): Template[] 
     .filter(isOver)
     .sort((a, b) => b.start_at.localeCompare(a.start_at))
     .map((reminder) => {
-      const { title, category, times, isUrgent } = valuesOf(reminder)
-      return { title, values: { title, category, times, isUrgent } }
+      const { date: _date, recurrence: _once, ...values } = valuesOf(reminder)
+      return { title: values.title, values }
     })
   const common = COMMON.map(({ title, recurrence }) => ({
     title,

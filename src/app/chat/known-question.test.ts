@@ -16,6 +16,19 @@ const known: [string, KnownQuestion][] = [
   ['Joji, bisa ngapain aja sih', { kind: 'features' }],
   ['DW ada fitur apa aja?', { kind: 'features' }],
   ['saldo BCA berapa', { kind: 'balance', account: 'bca' }],
+  ...(
+    [
+      ['Ukuran sepatu Wulan berapa?', 'ukuran sepatu wulan'],
+      ['kapan STNK motor habis?', 'stnk motor'],
+      ['paspor habis kapan', 'paspor'],
+      ['Kapan terakhir servis AC?', 'servis ac'],
+      ['vaksin Joji kapan lagi ya', 'vaksin joji'],
+    ] as const
+  ).map(([asked, words]): [string, KnownQuestion] => [
+    asked,
+    { kind: 'fact', words, isOpening: false },
+  ]),
+  ['Wulan ga suka apa?', { kind: 'fact', words: 'wulan nggak suka', isOpening: true }],
 ]
 
 test.each(known)('%s is known', (question, expected) => {

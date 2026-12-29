@@ -22,6 +22,8 @@ type Entry = [id: FeatureId, to: Address, icon: IconName]
 const ENTRIES: Record<keyof typeof text.groups, Entry[]> = {
   together: [
     ['chat', '/chat', 'chat'],
+    ['errands', '/errands', 'check'],
+    ['facts', '/facts', 'heart'],
     ['notes', '/notes', 'note'],
     ['documents', '/documents', 'card'],
   ],

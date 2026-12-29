@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { type Note, useDeleteNote, useUpdateNote } from '@/features/capture/notes'
+import { holdsSecret } from '@/shared/holds-secret'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
 import { Button } from '@/shared/ui/button'
@@ -19,6 +20,12 @@ export function NoteForm({ note, onClose }: { note: Note; onClose: () => void })
   const updateNote = useUpdateNote()
   const deleteNote = useDeleteNote()
 
+  function save() {
+    if (!body.trim()) return text.bodyMissing
+    if (holdsSecret(body)) return messages.capture.secret
+    return updateNote.mutateAsync({ id: note.id, body: body.trim() })
+  }
+
   function place() {
     const isAdded = addNoteToDraft(personId, {
       id: note.id,
@@ -30,11 +37,7 @@ export function NoteForm({ note, onClose }: { note: Note; onClose: () => void })
 
   return (
     <EntryForm
-      onSave={() =>
-        body.trim()
-          ? updateNote.mutateAsync({ id: note.id, body: body.trim() })
-          : text.bodyMissing
-      }
+      onSave={save}
       onClose={onClose}
       removal={{ question: text.remove, remove: () => deleteNote.mutateAsync(note.id) }}
     >

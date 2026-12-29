@@ -8,6 +8,7 @@ import { formatDay, formatRupiah, formatTime } from '@/shared/format'
 import { addDays, addMonths, startOfWeek, toDateKey, toIso } from '@/shared/local-date'
 import { resemblesText } from '@/shared/match-text'
 import { messages } from '@/shared/messages'
+import { answerFact } from './answer-fact'
 import type { KnownQuestion } from './known-question'
 import { loadBalances, loadTransactions } from './tools/records'
 import { compareSpending } from './tools/spending'
@@ -166,6 +167,7 @@ const answerers: Answerers = {
       `${open.map(({ title }) => title).join(', ')}.`,
     ])
   },
+  fact: answerFact,
   features: async () => ({ ...jejen([text.features]), showsFeatures: true }),
   balance: async ({ account }, context) => {
     const balances = await loadBalances(context)
