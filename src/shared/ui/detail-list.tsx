@@ -1,4 +1,6 @@
-export type Detail = { id: string; label: string; value: string }
+import type { ReactNode } from 'react'
+
+export type Detail = { id: string; label: string; value: ReactNode }
 
 export function DetailList({ details }: { details: Detail[] }) {
   return (
