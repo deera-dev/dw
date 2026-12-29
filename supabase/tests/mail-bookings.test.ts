@@ -90,9 +90,7 @@ test('an unclear day is asked once and the answer stays', async () => {
   expect(await reminders()).toHaveLength(1)
 })
 
-test('the place goes to the reminder once reminders can hold it, except for a visit', async () => {
-  await db.run('reset role')
-  await db.run('alter table reminders add column place text')
+test('the place goes to the reminder, except for a visit', async () => {
   const visit = { kind: 'appointment', title: 'Janji dokter', place: 'Klinik Contoh' }
   await deliver({
     items: [await ticket(), await ticket({ ...visit, ref: await digest('visit') })],
