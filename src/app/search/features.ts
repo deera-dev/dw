@@ -1,8 +1,15 @@
+import type { Direction } from '@/features/finance/signed-amount'
 import { messages } from '@/shared/messages'
 
 export type Place = { href: string; overlay?: string }
 
-export type Result = { id: string; title: string; detail: string; words: string } & Place
+export type Result = {
+  id: string
+  title: string
+  detail: string
+  words: string
+  money?: { direction: Direction; amount: number }
+} & Place
 
 const text = messages.search.features
 
@@ -17,6 +24,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   addDream: { href: '/travel/places', overlay: 'place-new' },
   addPlace: { href: '/map', overlay: 'saved-place-new' },
   addAccount: { href: '/money/accounts', overlay: 'account-new' },
+  addDocument: { href: '/documents', overlay: 'document-new' },
   addTransfer: { href: '/money', overlay: 'transfer-new' },
   askPurchase: { href: '/money/ask' },
   money: { href: '/money' },
@@ -39,6 +47,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   dreams: { href: '/travel/places' },
   map: { href: '/map' },
   notes: { href: '/notes' },
+  documents: { href: '/documents' },
   chat: { href: '/chat' },
   history: { href: '/history' },
   profile: { href: '/settings', overlay: 'profile' },
