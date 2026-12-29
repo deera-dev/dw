@@ -1,5 +1,6 @@
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { type FormEvent, useState } from 'react'
+import { SignedAmount } from '@/features/finance/signed-amount'
 import { Cat } from '@/shared/cats/cat'
 import { messages } from '@/shared/messages'
 import { Field } from '@/shared/ui/field'
@@ -34,6 +35,7 @@ function ResultGroup({
             key={result.id}
             title={result.title}
             detail={result.detail}
+            value={result.money ? <SignedAmount {...result.money} /> : null}
             onOpen={() => onOpen(result)}
           />
         ))}
