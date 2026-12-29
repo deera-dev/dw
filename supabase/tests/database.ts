@@ -24,6 +24,7 @@ export async function openDatabase(
   const loadSchema = (file: string) =>
     db.exec(readFileSync(resolve(FOLDER, 'tests', file), 'utf8'))
   await loadSchema('existing-schema.sql')
+  await loadSchema('storage-schema.sql')
   await db.query('insert into profiles (id, name) values ($1, $2), ($3, $4)', [
     DENNY,
     'denny',

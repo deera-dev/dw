@@ -43,6 +43,7 @@ const pages = [
   { name: 'travel-plan', path: '/travel/trip', content: 'Pesan penginapan' },
   { name: 'places', path: '/travel/places', content: 'Pantai contoh' },
   { name: 'notes', path: '/notes', content: 'Titip salam' },
+  { name: 'documents', path: '/documents', content: 'Buku nikah' },
   { name: 'map', path: '/map', content: 'Warung contoh' },
   { name: 'history', path: '/history', content: 'Menambah resep' },
   { name: 'settings', path: '/settings', content: 'Pilih yang dikabarin' },

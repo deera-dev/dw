@@ -1,3 +1,5 @@
 allowBuilds:
   core-js: false
   esbuild: false
+overrides:
+  "pdfjs-dist>@napi-rs/canvas": "-"
