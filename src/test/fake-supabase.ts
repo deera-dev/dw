@@ -11,6 +11,10 @@ export const recordedLogins: { email: string; password: string }[] = []
 
 type Refusal = { code: string; message: string }
 
+export const recordedFiles: { action: string; path: string; type?: string }[] = []
+
+let storedFiles: Record<string, Blob> = {}
+let refusesFiles = false
 let tables: Rows = {}
 let refusedCall: string | null = null
 let closedTable: string | null = null
@@ -32,12 +36,23 @@ export function setTables(next: Rows) {
   tables = next
   recordedWrites.length = 0
   recordedCalls.length = 0
+  recordedFiles.length = 0
+  storedFiles = {}
+  refusesFiles = false
   refusedCall = null
   closedTable = null
 }
 
 export function closeTable(name: string) {
   closedTable = name
+}
+
+export function setFiles(next: Record<string, Blob>) {
+  storedFiles = next
+}
+
+export function refuseFiles() {
+  refusesFiles = true
 }
 
 export function refuseNextCall(name: string) {
@@ -69,6 +84,7 @@ function createQuery(name: string, error: Refusal | null = null) {
     'like',
     'or',
     'range',
+    'filter',
   ]) {
     query[method] = () => query
   }
@@ -92,7 +108,25 @@ function createQuery(name: string, error: Refusal | null = null) {
 
 const channel = { on: () => channel, subscribe: () => channel }
 
+const files = {
+  download: async (path: string) => {
+    recordedFiles.push({ action: 'download', path })
+    const data = storedFiles[path]
+    return data ? { data, error: null } : { data: null, error: { message: 'missing' } }
+  },
+  upload: async (path: string, file: Blob) => {
+    if (refusesFiles) return { data: null, error: { message: 'Failed to fetch' } }
+    recordedFiles.push({ action: 'upload', path, type: file.type })
+    return { data: { path }, error: null }
+  },
+  remove: async (paths: string[]) => {
+    for (const path of paths) recordedFiles.push({ action: 'remove', path })
+    return { data: paths, error: null }
+  },
+}
+
 export const fakeSupabase = {
+  storage: { from: () => files },
   from: (name: string) => createQuery(name),
   rpc: (name: string, args?: unknown) => {
     if (name === refusedCall) {
