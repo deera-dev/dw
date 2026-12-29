@@ -28,7 +28,9 @@ beforeEach(() => {
 
 test('shows shared money without telling who spent it', async () => {
   renderApp('/money')
-  expect(await screen.findByRole('button', { name: 'Belanja BCA 412.000' })).toBeVisible()
+  expect(
+    await screen.findByRole('button', { name: 'Belanja BCA -412.000' }),
+  ).toBeVisible()
   expect(await screen.findByText('Rp412.000')).toBeVisible()
   expect(await screen.findByText('Rp588.000')).toBeVisible()
   expect(screen.queryByText(/Denny|Wulan/)).toBeNull()

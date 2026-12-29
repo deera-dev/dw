@@ -1,7 +1,7 @@
-import { formatNumber } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import { ListRow } from '@/shared/ui/list-row'
 import type { Transaction } from './account-balance'
+import { directionOf, SignedAmount } from './signed-amount'
 
 type TransactionRowProps = {
   transaction: Transaction
@@ -25,13 +25,16 @@ export function TransactionRow({
     isAutomatic && messages.automation.byItself,
   ].filter(Boolean)
 
-  const sign = transaction.type === 'pemasukan' ? '+' : ''
-
   return (
     <ListRow
       title={transaction.category}
       detail={details.join(' · ')}
-      value={`${sign}${formatNumber(transaction.amount)}`}
+      value={
+        <SignedAmount
+          direction={directionOf(transaction.type)}
+          amount={transaction.amount}
+        />
+      }
       onOpen={onOpen}
     />
   )
