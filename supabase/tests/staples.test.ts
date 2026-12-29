@@ -108,6 +108,15 @@ test('still at home takes it off the list and waits a few days', async () => {
   expect(await fill('23')).toBe(1)
 })
 
+test('taking it off the list anywhere means that it is still at home', async () => {
+  await bought('Galon', '01', '08', '15')
+  await fill('21')
+  await db.run('delete from shopping_items where cleared_at is null')
+  expect(await db.value("select sign from staple_signs where thing = 'galon'")).toBe(
+    'still',
+  )
+})
+
 test('one tap says it is out, another takes that back or says it was bought', async () => {
   await db.as(WULAN)
   await db.run("select answer_staple('Galon', 'out')")

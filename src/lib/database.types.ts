@@ -424,6 +424,89 @@ export type Database = {
           },
         ]
       }
+      mail_items: {
+        Row: {
+          amount: number | null
+          choices: string[] | null
+          created_at: string
+          customer: string | null
+          day: string | null
+          id: string
+          is_automatic: boolean
+          is_estimated: boolean
+          kind: string
+          label: string
+          part: number
+          pays_cash: boolean
+          period: string | null
+          place: string | null
+          ref: string | null
+          reminder_id: string | null
+          repeats: boolean
+          settled_at: string | null
+          starts_at: string | null
+          status: string
+          title: string | null
+          told_at: string
+        }
+        Insert: {
+          amount?: number | null
+          choices?: string[] | null
+          created_at?: string
+          customer?: string | null
+          day?: string | null
+          id?: string
+          is_automatic?: boolean
+          is_estimated?: boolean
+          kind: string
+          label: string
+          part?: number
+          pays_cash?: boolean
+          period?: string | null
+          place?: string | null
+          ref?: string | null
+          reminder_id?: string | null
+          repeats?: boolean
+          settled_at?: string | null
+          starts_at?: string | null
+          status: string
+          title?: string | null
+          told_at: string
+        }
+        Update: {
+          amount?: number | null
+          choices?: string[] | null
+          created_at?: string
+          customer?: string | null
+          day?: string | null
+          id?: string
+          is_automatic?: boolean
+          is_estimated?: boolean
+          kind?: string
+          label?: string
+          part?: number
+          pays_cash?: boolean
+          period?: string | null
+          place?: string | null
+          ref?: string | null
+          reminder_id?: string | null
+          repeats?: boolean
+          settled_at?: string | null
+          starts_at?: string | null
+          status?: string
+          title?: string | null
+          told_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'mail_items_reminder_id_fkey'
+            columns: ['reminder_id']
+            isOneToOne: false
+            referencedRelation: 'reminders'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       mail_origins: {
         Row: {
           account_id: string | null
@@ -1749,6 +1832,10 @@ export type Database = {
         Args: { p_now?: string }
         Returns: Json
       }
+      plan_automation: {
+        Args: { p_now?: string }
+        Returns: Json
+      }
       purchase_advice: {
         Args: { p_category: string; p_price: number; p_today?: string }
         Returns: Json
@@ -1825,6 +1912,10 @@ export type Database = {
         Args: { p_is_on: boolean }
         Returns: number
       }
+      set_plan_filling: {
+        Args: { p_is_on: boolean }
+        Returns: undefined
+      }
       skip_order_idea: {
         Args: { p_name: string }
         Returns: undefined
@@ -1853,8 +1944,16 @@ export type Database = {
         Args: { p_id: string; p_now?: string }
         Returns: string
       }
+      undo_money_plan: {
+        Args: never
+        Returns: undefined
+      }
       undo_money_entry: {
         Args: { p_entry_id: string }
+        Returns: undefined
+      }
+      use_money_draft: {
+        Args: { p_today?: string }
         Returns: undefined
       }
       wait_for_purchase: {

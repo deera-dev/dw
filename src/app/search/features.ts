@@ -40,6 +40,7 @@ const PLACES: Record<keyof typeof text, Place> = {
   calendar: { href: '/calendar' },
   reminders: { href: '/calendar/reminders' },
   dates: { href: '/calendar/dates' },
+  mail: { href: '/mail' },
   body: { href: '/health' },
   exercise: { href: '/health/exercise' },
   pregnancy: { href: '/health/pregnancy' },
