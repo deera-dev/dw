@@ -33,6 +33,7 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   pockets: PLAN_KEYS,
   pocket_categories: PLAN_KEYS,
   pocket_allocations: PLAN_KEYS,
+  mail_items: [queryKeys.mailItems],
   mail_origins: [queryKeys.mailOrigins],
   transfer_rules: [queryKeys.transferRules],
   category_rules: [queryKeys.categoryRules],

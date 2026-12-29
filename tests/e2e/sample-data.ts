@@ -7,6 +7,7 @@ import {
 } from './sample-assistant'
 import { documentTables } from './sample-documents'
 import { healthTables } from './sample-health'
+import { mailItems } from './sample-mail-items'
 import { mealTables } from './sample-meals'
 import {
   accounts,
@@ -113,6 +114,7 @@ export const tables: Record<string, unknown> = {
       placed_at: null,
     },
   ],
+  mail_items: mailItems,
   ...documentTables,
   ...mealTables,
   ...aheadTables,

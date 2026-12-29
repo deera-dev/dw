@@ -22,6 +22,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |
 | Uang sendiri, orang lain | `knownParty` | `known_parties` | nama di email bank yang pernah dijawab akun sendiri atau orang lain |
 | Email bank | `mailOrigin` | `mail_origins` | satu bank yang mengirim ke satu kotak surat, dan akun yang dimaksud |
+| Dari email | `mailItem` | `mail_items` | tagihan, paket, tiket, atau janji yang diisi DW dari email. `asking` artinya tanggalnya belum jelas |
 | Yang sudah hafal | `transferRule`, `categoryRule`, `knownParty` | `transfer_rules`, `category_rules`, `known_parties` | jawaban di "Perlu dicek" yang diingat untuk berikutnya |
 | Pos | `pocket` | `pockets` | jatah uang untuk satu keperluan. Jenisnya `spending`, `bill`, `goal` |
 | Kategori di pos | `pocketCategory` | `pocket_categories` | kategori transaksi yang mengurangi pos itu |

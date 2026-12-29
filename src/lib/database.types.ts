@@ -424,6 +424,89 @@ export type Database = {
           },
         ]
       }
+      mail_items: {
+        Row: {
+          amount: number | null
+          choices: string[] | null
+          created_at: string
+          customer: string | null
+          day: string | null
+          id: string
+          is_automatic: boolean
+          is_estimated: boolean
+          kind: string
+          label: string
+          part: number
+          pays_cash: boolean
+          period: string | null
+          place: string | null
+          ref: string | null
+          reminder_id: string | null
+          repeats: boolean
+          settled_at: string | null
+          starts_at: string | null
+          status: string
+          title: string | null
+          told_at: string
+        }
+        Insert: {
+          amount?: number | null
+          choices?: string[] | null
+          created_at?: string
+          customer?: string | null
+          day?: string | null
+          id?: string
+          is_automatic?: boolean
+          is_estimated?: boolean
+          kind: string
+          label: string
+          part?: number
+          pays_cash?: boolean
+          period?: string | null
+          place?: string | null
+          ref?: string | null
+          reminder_id?: string | null
+          repeats?: boolean
+          settled_at?: string | null
+          starts_at?: string | null
+          status: string
+          title?: string | null
+          told_at: string
+        }
+        Update: {
+          amount?: number | null
+          choices?: string[] | null
+          created_at?: string
+          customer?: string | null
+          day?: string | null
+          id?: string
+          is_automatic?: boolean
+          is_estimated?: boolean
+          kind?: string
+          label?: string
+          part?: number
+          pays_cash?: boolean
+          period?: string | null
+          place?: string | null
+          ref?: string | null
+          reminder_id?: string | null
+          repeats?: boolean
+          settled_at?: string | null
+          starts_at?: string | null
+          status?: string
+          title?: string | null
+          told_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'mail_items_reminder_id_fkey'
+            columns: ['reminder_id']
+            isOneToOne: false
+            referencedRelation: 'reminders'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       mail_origins: {
         Row: {
           account_id: string | null
