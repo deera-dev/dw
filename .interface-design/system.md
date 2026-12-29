@@ -42,7 +42,7 @@ Selalu gelap. Semua lewat token.
 - **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, menit olahraga, isi pos yang terpakai. Kalau tidak mewakili angka, jangan digambar.
 - Tanda orang di baris daftar: garis pendek 6 px di kiri, kalau barisnya punya satu orang.
 - Uang tidak pernah memakai warna orang, karena uangnya uang bersama. Tidak ada biru, merah muda, atau nama orang di layar uang.
-- **Transaksi hijau untuk uang masuk, merah untuk uang keluar** (Denny, 29 Desember 2026). Selalu lewat `SignedAmount`, yang menambah tanda `+` atau `-`, jadi artinya tidak bergantung warna saja. Pindah uang antar akun sendiri tetap netral dan tanpa tanda. Saldo, sisa pos, dan rencana juga netral.
+- **Transaksi hijau untuk uang masuk, merah untuk uang keluar** (Denny, 29 Desember 2026). Selalu lewat `SignedAmount`, yang menambah tanda `+` atau `-`, jadi artinya tidak bergantung warna saja. Pindah uang antar akun sendiri tetap netral dan tanpa tanda. Di obrolan dan kotak catatan sama (`LineAmount`), termasuk yang baru tersimpan. Saldo, sisa pos, dan rencana juga netral.
 - **Sudut:** kotak dan lembar 28 px (`rounded-panel`), isian 20 px (`rounded-control`), tombol dan pilihan `rounded-full`.
 - Tepi layar 20 px, antar kotak 12 px, jarak kelipatan 4.
 

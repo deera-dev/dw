@@ -1,5 +1,6 @@
 import { fetchPlan } from '@/features/finance/plan/api'
 import { isPaid } from '@/features/finance/plan/plan'
+import { directionOf } from '@/features/finance/signed-amount'
 import { dateOf } from '@/features/finance/transaction-list'
 import { fetchMealPlans } from '@/features/meals/api'
 import { loadShoppingList } from '@/features/meals/shopping/load-list'
@@ -134,6 +135,7 @@ const answerers: Answerers = {
         {
           label: newest.description || newest.category,
           value: formatRupiah(newest.amount),
+          flow: { direction: directionOf(newest.type), amount: newest.amount },
         },
       ],
     )

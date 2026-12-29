@@ -7,6 +7,7 @@ import {
   setTables,
 } from '@/test/fake-supabase'
 import { renderApp } from '@/test/render-app'
+import { said } from '@/test/said'
 import { reloadReceipts } from './receipt-store'
 import {
   answerWith,
@@ -30,7 +31,9 @@ test('the bank mail of the same payment does not count twice', async () => {
   answerWith({ ...coffee, account: null })
   await send('coffee')
   expect(
-    await screen.findByText('Warung Contoh, Rp20.000 sudah tercatat, jadi tidak dobel'),
+    await screen.findByText(
+      said('Warung Contoh, -Rp20.000 sudah tercatat, jadi tidak dobel'),
+    ),
   ).toBeVisible()
   expect(recordedMoney()[0]).toMatchObject({ account_id: 'bank' })
 })
@@ -76,7 +79,9 @@ test('several pictures end in one list and say which were not read', async () =>
   answerWith(lunch)
   await send('one', 'two', 'broken')
   expect(await screen.findByText('1 foto tidak bisa dibuka.')).toBeVisible()
-  expect(await screen.findAllByText('Tersimpan: Warung Contoh, Rp48.500')).toHaveLength(2)
+  expect(
+    await screen.findAllByText(said('Tersimpan: Warung Contoh, -Rp48.500')),
+  ).toHaveLength(2)
   expect(invoke).toHaveBeenCalledTimes(2)
 })
 
@@ -87,7 +92,9 @@ test('an answer that never comes says so, records nothing, and can be tried agai
   expect(recordedMoney()).toEqual([])
   answerWith(lunch)
   await user.click(screen.getByRole('button', { name: 'Coba lagi' }))
-  expect(await screen.findByText('Tersimpan: Warung Contoh, Rp48.500')).toBeVisible()
+  expect(
+    await screen.findByText(said('Tersimpan: Warung Contoh, -Rp48.500')),
+  ).toBeVisible()
   expect(screen.queryByText(/belum terbaca/)).toBeNull()
 })
 
@@ -139,7 +146,7 @@ test('the money stays saved when the prices are not', async () => {
   refuseNextCall('record_receipt_items')
   await send('lunch')
   expect(await screen.findByText('Harga barangnya belum tersimpan.')).toBeVisible()
-  expect(screen.getByText('Tersimpan: Warung Contoh, Rp48.500')).toBeVisible()
+  expect(screen.getByText(said('Tersimpan: Warung Contoh, -Rp48.500'))).toBeVisible()
   expect(recordedMoney()).toHaveLength(1)
 })
 
