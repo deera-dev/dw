@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { productionDatabaseUrl } from './config/database-url.ts'
+import { pdfFilesPlugin } from './config/pdf-files.ts'
 import { previewHeadersPlugin } from './config/security-headers.ts'
 import { startRecoveryPlugin } from './config/start-recovery.ts'
 import { parseEnv } from './src/lib/env.ts'
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       previewHeadersPlugin(env.VITE_SUPABASE_URL),
       startRecoveryPlugin(),
+      pdfFilesPlugin(),
     ],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     test: {

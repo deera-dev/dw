@@ -1,5 +1,6 @@
 import { expect, type Page, type Route, type TestInfo } from '@playwright/test'
 import { tables, user } from './sample-data'
+import { documentFiles } from './sample-documents'
 
 const SERVER = 'http://127.0.0.1:54321'
 const HEADERS = {
@@ -43,6 +44,15 @@ function answerTable(route: Route) {
   })
 }
 
+function answerFile(route: Route) {
+  const request = route.request()
+  if (request.method() !== 'GET') return route.fulfill({ headers: HEADERS, json: {} })
+  const path = new URL(request.url()).pathname.split('/documents/')[1] ?? ''
+  const file = documentFiles[path]
+  if (!file) return route.fulfill({ status: 404, headers: HEADERS, json: {} })
+  return route.fulfill({ ...file, headers: HEADERS })
+}
+
 export async function useSampleServer(page: Page) {
   await page.routeWebSocket(/\/realtime\//, () => undefined)
   await page.route(`${SERVER}/**`, (route) => {
@@ -52,6 +62,7 @@ export async function useSampleServer(page: Page) {
       return route.fulfill({ headers: HEADERS, json: createSession() })
     }
     if (request.url().includes('/rest/v1/')) return answerTable(route)
+    if (request.url().includes('/storage/v1/')) return answerFile(route)
     return route.fulfill({ status: 404, headers: HEADERS, json: {} })
   })
 }

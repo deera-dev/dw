@@ -200,6 +200,14 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Pencarian memakai token sesi dan hanya meminta `location`, supaya biayanya tetap di kelas termurah. Nama tempat diambil dari saran pencariannya.
 - Link pendek `maps.app.goo.gl` tidak bisa dibaca dari browser. Itu butuh server.
 
+## Dokumen
+- Menyimpan: berkas naik dulu, baru barisnya dicatat. Menghapus: barisnya dulu, baru berkasnya. Jadi yang tampil di daftar selalu punya berkas.
+- Berkas yang tertinggal karena internet putus dicari `stray_document_files` dan dibersihkan sehari kemudian, waktu ada dokumen yang disimpan.
+- Mengubah dokumen gagal kalau isinya sudah diubah dari HP lain, supaya halaman yang baru ditambah tidak ikut hilang.
+- Berkasnya baru diunduh waktu dokumennya dibuka, dan tidak disimpan di HP.
+- Dokumen tidak ikut salinan data di Pengaturan. Pakai **Kirim atau simpan** di dokumennya.
+- Alasannya di `docs/keputusan/2026-12-29-dokumen-penting.md`.
+
 ## Riwayat dan salinan data
 - Riwayat diisi trigger di database. Aplikasi hanya membaca.
 - Supabase memberi paling banyak 1.000 baris sekali minta. Hitungan saldo dan salinan data memakai `unwrapAll`, yang meminta lagi sampai habis.

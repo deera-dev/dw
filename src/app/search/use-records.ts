@@ -1,3 +1,5 @@
+import { fullTitle } from '@/features/documents/document'
+import { useDocuments } from '@/features/documents/use-documents'
 import type { Transaction } from '@/features/finance/account-balance'
 import { dateOf } from '@/features/finance/transaction-list'
 import { useAccounts, useAllTransactions } from '@/features/finance/use-finance'
@@ -9,6 +11,7 @@ import { usePlaces, usePlans } from '@/features/travel/use-travel'
 import { formatDate, formatDay, formatRupiah } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
 import type { messages } from '@/shared/messages'
+import { usePeople } from '@/shared/use-people'
 import { features, type Place, type Result } from './features'
 
 type Kind = keyof typeof messages.search.kinds
@@ -44,6 +47,8 @@ export function useRecords(): Group[] {
   const { data: plans = [] } = usePlans()
   const { data: dreams = [] } = usePlaces()
   const { data: places = [] } = useSavedPlaces()
+  const { data: documents = [] } = useDocuments()
+  const people = usePeople()
   const isDate = ({ category }: { category: string }) => category === IMPORTANT_DATE
 
   const groups: Group[] = [
@@ -104,6 +109,15 @@ export function useRecords(): Group[] {
       kind: 'places',
       results: places.map(({ id, name, notes }) =>
         toResult(id, name, [notes], { href: '/map', overlay: id }),
+      ),
+    },
+    {
+      kind: 'documents',
+      results: documents.map((document) =>
+        toResult(document.id, fullTitle(document, people), [], {
+          href: '/documents',
+          overlay: document.id,
+        }),
       ),
     },
   ]

@@ -258,6 +258,48 @@ export type Database = {
         }
         Relationships: []
       }
+      documents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          owner_id: string | null
+          paths: string[]
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          owner_id?: string | null
+          paths: string[]
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          owner_id?: string | null
+          paths?: string[]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'documents_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'documents_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       exercise_logs: {
         Row: {
           activity: string
@@ -1772,6 +1814,10 @@ export type Database = {
       staples_overview: {
         Args: { p_now?: string }
         Returns: Json
+      }
+      stray_document_files: {
+        Args: never
+        Returns: string[]
       }
       swap_meal: {
         Args: { p_id: string; p_now?: string }

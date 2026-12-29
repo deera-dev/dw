@@ -53,6 +53,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Persiapan | `checklistItem` | `travel_checklist_items` | |
 | Lokasi | `location` | `locations` | posisi terakhir, bukan jejak |
 | Tempat favorit | `savedPlace` | `saved_places` | |
+| Dokumen | `document` | `documents` | surat penting berupa foto atau PDF. Berkasnya di Storage `documents`, alamatnya di `paths`. Tanpa `owner_id` berarti milik berdua |
 | Riwayat | `activityLog` | `activity_log` | |
 | Profil | `profile` | `profiles` | |
 | Kotak catatan | `capture` | | tempat mencatat apa saja di Beranda |
