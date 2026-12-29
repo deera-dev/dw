@@ -72,7 +72,7 @@ test('divides the money of the month and shows what is left while typing', async
 
 test('a month that is not divided yet starts with the amounts of last month', async () => {
   const { user } = show(samplePlan({ isAllocated: false }))
-  await user.click(await screen.findByRole('button', { name: 'Bagi sendiri' }))
+  await user.click(await screen.findByRole('button', { name: 'Bagi uang' }))
   expect(await screen.findByLabelText('Makan')).toHaveValue('2.600.000')
 })
 
@@ -135,7 +135,7 @@ test('covers a pocket only from places that have enough', async () => {
 test('a pocket lists only its own transactions of the month', async () => {
   show(samplePlan(), '/money/plan/Makan')
   expect(
-    await screen.findByRole('button', { name: 'Belanja Rekening 412.000' }),
+    await screen.findByRole('button', { name: 'Belanja Rekening -412.000' }),
   ).toBeVisible()
   expect(screen.queryByRole('button', { name: /^Parkir/ })).toBeNull()
 })

@@ -21,7 +21,7 @@ DW adalah asisten pribadi Denny dan Wulan yang mencatat segalanya dan membantu t
 - `src/features/<feature>` satu folder per fitur. Fitur tidak saling impor.
 - `src/shared` komponen, format, `messages.ts`
 - `src/lib` klien Supabase, tipe hasil generate
-- `workers/bank-mail` Worker Cloudflare yang membaca email bank
+- `workers/bank-mail` Worker Cloudflare yang membaca email bank, dan di `items/` tagihan, paket, serta tiket
 - `tests/e2e` Playwright
 
 ## Bahasa

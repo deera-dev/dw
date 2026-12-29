@@ -27,6 +27,8 @@ Selalu gelap. Semua lewat token.
 | `action` | `#F4F3F6`, tulisan `on-action` `#101218` | tombol utama dan yang terpilih |
 | `line` | `#333849` | garis antar baris |
 | `danger` | `#FF9384` | tulisan salah dan Hapus |
+| `money-in` | `#6FDB9B` | jumlah uang masuk |
+| `money-out` | `#FF7F78` | jumlah uang keluar |
 
 - Tulisan putih di atas `denny` 6,0 banding 1, di atas `wulan` 5,6 banding 1.
 - Tombol utama putih, bukan biru atau merah muda, karena dua warna itu berarti orang.
@@ -39,7 +41,8 @@ Selalu gelap. Semua lewat token.
 - **Denny di kiri, Wulan di kanan**, tetap, di setiap perbandingan berdua. Dua bidang terpisah dengan jarak 12 px.
 - **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, menit olahraga, isi pos yang terpakai. Kalau tidak mewakili angka, jangan digambar.
 - Tanda orang di baris daftar: garis pendek 6 px di kiri, kalau barisnya punya satu orang.
-- Uang selalu netral, karena uangnya uang bersama. Tidak ada biru, merah muda, atau nama orang di layar uang.
+- Uang tidak pernah memakai warna orang, karena uangnya uang bersama. Tidak ada biru, merah muda, atau nama orang di layar uang.
+- **Transaksi hijau untuk uang masuk, merah untuk uang keluar** (Denny, 29 Desember 2026). Selalu lewat `SignedAmount`, yang menambah tanda `+` atau `-`, jadi artinya tidak bergantung warna saja. Pindah uang antar akun sendiri tetap netral dan tanpa tanda. Saldo, sisa pos, dan rencana juga netral.
 - **Sudut:** kotak dan lembar 28 px (`rounded-panel`), isian 20 px (`rounded-control`), tombol dan pilihan `rounded-full`.
 - Tepi layar 20 px, antar kotak 12 px, jarak kelipatan 4.
 

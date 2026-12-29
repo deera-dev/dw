@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { hasDate } from '@/shared/household-fact'
 import { toDateKey } from '@/shared/local-date'
@@ -119,6 +120,11 @@ export function FactsPage() {
           </div>
         </section>
       ) : null}
+      <div className="px-gutter pt-5">
+        <Link to="/documents" className="pill">
+          {text.toDocuments}
+        </Link>
+      </div>
       <PageAction>
         <Button onClick={() => start('')}>{text.add}</Button>
       </PageAction>

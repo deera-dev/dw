@@ -48,7 +48,7 @@ test('the largest amounts come first, each with its own day', async () => {
   await user.click(await screen.findByRole('radio', { name: 'Terbesar' }))
   await user.click(screen.getByRole('button', { name: 'Lihat hasilnya' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  expect(rows()[0]).toHaveAccessibleName(/^Bensin .*Rekening 70\.000$/)
+  expect(rows()[0]).toHaveAccessibleName(/^Bensin .*Rekening -70\.000$/)
 })
 
 test('offers to record the next one right after saving', async () => {

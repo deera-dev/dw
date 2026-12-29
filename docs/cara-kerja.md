@@ -110,16 +110,26 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Memilih akun lain di "Catat otomatis" memindahkan semua yang tercatat dari bank dan kotak surat itu.
 - Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".
 
+## Dari email
+- Tagihan, paket, tiket, dan janji dokter memakai Worker yang sama dengan email bank. Pembacanya di `workers/bank-mail/items`, simpannya lewat `record_mail_items`.
+- Setiap email mengubah catatan yang sama di `mail_items`. Yang bertanggal punya satu baris di `reminders`, dan pemicu menjaga keduanya sama. Menghapus salah satunya menghapus dua-duanya.
+- Tagihan yang lunas, paket yang tiba, dan pesanan yang batal ditutup oleh emailnya sendiri. "Sudah dibayar" dan "Sudah diterima" bisa ditekan kalau emailnya tidak datang.
+- Paket tidak jadi pengingat. Beranda cuma menulis uang tunai yang perlu disiapkan. Paket yang dua minggu tidak ada kabarnya tidak ditampilkan lagi.
+- Struk pesan makanan masuk ke `food_orders`: restoran dan menunya. Tidak ada alamat atau catatannya. Kalau tabelnya belum ada, struknya dilewati.
+- `mail_facts()` memberi notifikasi pagi dan malam yang belum ada di pengingat.
+
 ## Makan
 - Satu hari punya satu menu untuk sarapan, siang, dan malam. Menyimpan lagi mengganti yang lama.
 - Saran resep: favorit dapat nilai 50, ditambah jumlah hari sejak terakhir dimasak, paling banyak 30. Kalau sama, dipilih acak.
 
-## Saran pembagian uang
-- Muncul di Rencana kalau bulan ini belum dibagi. Dihitung di HP (`src/features/finance/plan/draft`), baru disimpan setelah "Pakai pembagian ini" ditekan.
-- Butuh catatan satu bulan penuh. Sebelum itu DW bilang mulai kapan sarannya ada, bukan menebak.
+## Pembagian uang otomatis
+- Tiap jam 05.30 dan 19.30 WIB database membagi uang bulan ini kalau belum ada yang membagi (`fill_money_plan`). Hitungannya di `draft_money_plan`, dan layar Rencana memakai hitungan yang sama. DW tidak pernah memindahkan uang sungguhan.
+- Hanya jalan kalau uangnya benar-benar cukup. Kalau kurang, DW menulis kurangnya berapa dan mencoba lagi sampai uangnya masuk.
+- Butuh catatan satu bulan penuh, dan untuk pembagian pertama saldo semua akun. Yang kurang disebut, tidak ditebak.
 - Tiap kategori diambil nilai tengah dari paling banyak tiga bulan terakhir. Kalau dibayar tepat sekali tiap bulan, tanggal dan jumlahnya mirip, dianggap tagihan beserta tanggalnya, kecuali "Lainnya". Kategori yang kecil-kecil digabung ke "Lainnya".
 - Pos yang sudah ada tetap memakai jatah bulan lalu, karena itu pilihan mereka. Biasanya habis berapa ditulis di bawahnya.
-- Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Kalau ada saldo yang belum diisi, saran pertama menunggu itu dulu. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
+- Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
+- Bulan yang dibagi DW tercatat di `plan_fills`. "Balikin" menghapus jatah bulan itu dan pos yang DW buat, dan DW tidak membagi bulan itu lagi. Begitu satu jatah diubah orang, tandanya hilang dan pembagiannya jadi milik mereka.
 
 ## Menu
 - Tiap jam 05.30 dan 19.30 WIB database mengisi menu yang masih kosong sampai tujuh hari ke depan (`fill_menu`, dijalankan `pg_cron` lewat `fill_in`). Ini jalan walaupun DW tidak dibuka. Diamnya mereka berarti menunya dipakai.
@@ -199,6 +209,16 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Kuncinya terlihat di browser, jadi wajib dibatasi ke alamat DW dan ke Maps JavaScript API serta Places API (New).
 - Pencarian memakai token sesi dan hanya meminta `location`, supaya biayanya tetap di kelas termurah. Nama tempat diambil dari saran pencariannya.
 - Link pendek `maps.app.goo.gl` tidak bisa dibaca dari browser. Itu butuh server.
+
+## Dokumen
+- Menyimpan: berkas naik dulu, baru barisnya dicatat. Menghapus: barisnya dulu, baru berkasnya. Jadi yang tampil di daftar selalu punya berkas.
+- Berkas yang tertinggal karena internet putus dicari `stray_document_files` dan dibersihkan sehari kemudian, waktu ada dokumen yang disimpan.
+- Mengubah dokumen gagal kalau isinya sudah diubah dari HP lain, supaya halaman yang baru ditambah tidak ikut hilang.
+- Waktu lima menitnya habis, dokumen yang sedang dilihat ditutup dan PIN ditanya lagi. Isian yang sedang diubah tetap ada di baliknya.
+- `delete` di dalam fungsi database wajib memakai `where`, karena Supabase menolak yang tanpa itu. Tes di sini tidak menangkapnya.
+- Berkasnya baru diunduh waktu dokumennya dibuka, dan tidak disimpan di HP.
+- Dokumen tidak ikut salinan data di Pengaturan. Pakai **Kirim atau simpan** di dokumennya.
+- Alasannya di `docs/keputusan/2026-12-29-dokumen-penting.md`.
 
 ## Riwayat dan salinan data
 - Riwayat diisi trigger di database. Aplikasi hanya membaca.

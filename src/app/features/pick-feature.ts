@@ -19,6 +19,7 @@ const USUAL_ORDER: FeatureId[] = [
   'exercise',
   'reminders',
   'dates',
+  'documents',
   'recipes',
   'meals',
   'summary',

@@ -27,7 +27,21 @@ function profile(id: string, name: string) {
 export const profiles = [profile('first', 'denny'), profile('second', 'wulan')]
 
 export const nothingPrepared: Record<string, unknown> = {
+  document_access: {
+    hasPin: true,
+    changedBy: 'first',
+    changedAt: '2026-12-01T03:00:00Z',
+    openSeconds: 300,
+    lockedSeconds: 0,
+  },
   menu_automation: { status: 'on', needed: 3 },
+  plan_automation: {
+    status: 'divided',
+    isOn: true,
+    isUndone: false,
+    hasManyQuestions: false,
+    filledAt: null,
+  },
   staples_overview: { staples: [], ask: null },
   order_ideas: {
     date: '2026-12-10',

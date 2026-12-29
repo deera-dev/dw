@@ -78,6 +78,6 @@ test('the number of a paper is refused', async () => {
   await user.click(await screen.findByRole('button', { name: 'Tambah hal penting' }))
   await user.type(screen.getByLabelText('Apa yang perlu diinget?'), 'Paspor A1234567')
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
-  expect(await screen.findByText(/nggak disimpan di DW/)).toBeVisible()
+  expect(await screen.findByText(/Nomornya nggak usah ditulis/)).toBeVisible()
   expect(recordedWrites).toEqual([])
 })

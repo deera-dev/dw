@@ -3,7 +3,12 @@ import { useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { queryKeys } from '@/shared/query-keys'
 
-const PLAN_KEYS = [queryKeys.moneyPlan, queryKeys.moneyTodo, queryKeys.purchaseAdvice]
+const PLAN_KEYS = [
+  queryKeys.moneyPlan,
+  queryKeys.planAutomation,
+  queryKeys.moneyTodo,
+  queryKeys.purchaseAdvice,
+]
 
 export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   transactions: [
@@ -14,7 +19,7 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
     queryKeys.currentMonthExpense,
     ...PLAN_KEYS,
   ],
-  accounts: [queryKeys.accounts, queryKeys.balance],
+  accounts: [queryKeys.accounts, queryKeys.balance, queryKeys.planAutomation],
   account_transfers: [queryKeys.accountTransfers],
   money_entries: [
     queryKeys.openMoneyEntries,
@@ -29,6 +34,7 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   pockets: PLAN_KEYS,
   pocket_categories: PLAN_KEYS,
   pocket_allocations: PLAN_KEYS,
+  mail_items: [queryKeys.mailItems],
   mail_origins: [queryKeys.mailOrigins],
   transfer_rules: [queryKeys.transferRules],
   category_rules: [queryKeys.categoryRules],
@@ -57,6 +63,7 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   notes: [queryKeys.notes],
   errands: [queryKeys.errands],
   household_facts: [queryKeys.householdFacts],
+  documents: [queryKeys.documents],
   activity_log: [queryKeys.activityLog],
   weight_logs: [queryKeys.weights],
   blood_pressure_logs: [queryKeys.pressures],

@@ -258,6 +258,48 @@ export type Database = {
         }
         Relationships: []
       }
+      documents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          owner_id: string | null
+          paths: string[]
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          owner_id?: string | null
+          paths: string[]
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          owner_id?: string | null
+          paths?: string[]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'documents_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'documents_owner_id_fkey'
+            columns: ['owner_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       errands: {
         Row: {
           assigned_to: string | null
@@ -483,6 +525,89 @@ export type Database = {
             columns: ['profile_id']
             isOneToOne: true
             referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      mail_items: {
+        Row: {
+          amount: number | null
+          choices: string[] | null
+          created_at: string
+          customer: string | null
+          day: string | null
+          id: string
+          is_automatic: boolean
+          is_estimated: boolean
+          kind: string
+          label: string
+          part: number
+          pays_cash: boolean
+          period: string | null
+          place: string | null
+          ref: string | null
+          reminder_id: string | null
+          repeats: boolean
+          settled_at: string | null
+          starts_at: string | null
+          status: string
+          title: string | null
+          told_at: string
+        }
+        Insert: {
+          amount?: number | null
+          choices?: string[] | null
+          created_at?: string
+          customer?: string | null
+          day?: string | null
+          id?: string
+          is_automatic?: boolean
+          is_estimated?: boolean
+          kind: string
+          label: string
+          part?: number
+          pays_cash?: boolean
+          period?: string | null
+          place?: string | null
+          ref?: string | null
+          reminder_id?: string | null
+          repeats?: boolean
+          settled_at?: string | null
+          starts_at?: string | null
+          status: string
+          title?: string | null
+          told_at: string
+        }
+        Update: {
+          amount?: number | null
+          choices?: string[] | null
+          created_at?: string
+          customer?: string | null
+          day?: string | null
+          id?: string
+          is_automatic?: boolean
+          is_estimated?: boolean
+          kind?: string
+          label?: string
+          part?: number
+          pays_cash?: boolean
+          period?: string | null
+          place?: string | null
+          ref?: string | null
+          reminder_id?: string | null
+          repeats?: boolean
+          settled_at?: string | null
+          starts_at?: string | null
+          status?: string
+          title?: string | null
+          told_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'mail_items_reminder_id_fkey'
+            columns: ['reminder_id']
+            isOneToOne: false
+            referencedRelation: 'reminders'
             referencedColumns: ['id']
           },
         ]
@@ -1821,6 +1946,10 @@ export type Database = {
         Args: { p_now?: string }
         Returns: Json
       }
+      plan_automation: {
+        Args: { p_now?: string }
+        Returns: Json
+      }
       purchase_advice: {
         Args: { p_category: string; p_price: number; p_today?: string }
         Returns: Json
@@ -1897,6 +2026,10 @@ export type Database = {
         Args: { p_is_on: boolean }
         Returns: number
       }
+      set_plan_filling: {
+        Args: { p_is_on: boolean }
+        Returns: undefined
+      }
       skip_order_idea: {
         Args: { p_name: string }
         Returns: undefined
@@ -1905,12 +2038,36 @@ export type Database = {
         Args: { p_now?: string }
         Returns: Json
       }
+      document_access: {
+        Args: never
+        Returns: Json
+      }
+      set_document_pin: {
+        Args: { p_current?: string; p_new: string }
+        Returns: string
+      }
+      stray_document_files: {
+        Args: never
+        Returns: string[]
+      }
+      unlock_documents: {
+        Args: { p_pin: string }
+        Returns: string
+      }
       swap_meal: {
         Args: { p_id: string; p_now?: string }
         Returns: string
       }
+      undo_money_plan: {
+        Args: never
+        Returns: undefined
+      }
       undo_money_entry: {
         Args: { p_entry_id: string }
+        Returns: undefined
+      }
+      use_money_draft: {
+        Args: { p_today?: string }
         Returns: undefined
       }
       wait_for_purchase: {

@@ -31,7 +31,7 @@ test('the same thing is updated instead of kept twice, and can be taken back', a
 
 test('a secret is neither shown, kept, nor sent', async () => {
   await ask('nomor ktp contoh 3171234567890001')
-  expect(await screen.findByText(/nggak nyimpen/)).toBeVisible()
+  expect(await screen.findByText(/nggak dicatat/)).toBeVisible()
   expect(screen.queryByText(/3171/)).toBeNull()
   expect(JSON.stringify(localStorage)).not.toContain('3171')
   expect(invoke).not.toHaveBeenCalled()

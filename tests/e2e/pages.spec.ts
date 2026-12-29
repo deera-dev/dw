@@ -42,6 +42,7 @@ const pages = [
   { name: 'calendar', path: '/calendar', content: 'Bayar internet' },
   { name: 'reminders', path: '/calendar/reminders', content: 'Vitamin' },
   { name: 'dates', path: '/calendar/dates', content: 'Hari jadi' },
+  { name: 'mail', path: '/mail', content: 'Perlu dijawab' },
   { name: 'health', path: '/health', content: 'Tensi' },
   { name: 'exercise', path: '/health/exercise', content: 'Pemanasan' },
   { name: 'pregnancy', path: '/health/pregnancy', content: 'Kontak darurat' },
@@ -51,6 +52,7 @@ const pages = [
   { name: 'notes', path: '/notes', content: 'Titip salam' },
   { name: 'errands', path: '/errands', content: 'Beli galon' },
   { name: 'facts', path: '/facts', content: 'STNK motor' },
+  { name: 'documents', path: '/documents', content: 'Buku nikah' },
   { name: 'map', path: '/map', content: 'Warung contoh' },
   { name: 'history', path: '/history', content: 'Menambah resep' },
   { name: 'settings', path: '/settings', content: 'Pilih yang dikabarin' },
@@ -122,7 +124,7 @@ test('the back button closes the form first, then the page', async ({
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Uang' })).toBeVisible()
   await page.goBack()
-  await expect(page.getByText('Sisa uang')).toBeVisible()
+  await expect(page.getByText('Sisa uang', { exact: true })).toBeVisible()
 })
 
 test('one search finds a record from any page', async ({ page }) => {
@@ -159,7 +161,7 @@ test('an entry from the first page comes back to it', async ({ page }, testInfo)
   await page.getByLabel('Bawah (diastol)', { exact: true }).fill('76')
   await page.getByRole('button', { name: 'Simpan', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Catat lagi' })).toBeVisible()
-  await expect(page.getByText('Sisa uang')).toBeVisible()
+  await expect(page.getByText('Sisa uang', { exact: true })).toBeVisible()
   await expectLargeTargets(page)
   await expectToFit(page, testInfo, 'saved-notice')
 })

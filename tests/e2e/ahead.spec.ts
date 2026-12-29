@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 for (const [name, path, text] of [
   ['home', '/', 'Mau order apa buat makan siang?'],
   ['menu', '/meals', 'Menu diisi DW'],
+  ['plan', '/money/plan', 'Uangnya udah dibagi DW'],
   ['shopping', '/meals/shopping', 'Barang rutin'],
 ] as const) {
   test(`what DW prepared fits on ${name}`, async ({ page }, testInfo) => {

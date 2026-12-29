@@ -79,3 +79,21 @@ test.each(features.filter(({ overlay }) => overlay))(
     expect(await screen.findByRole('dialog')).toBeVisible()
   },
 )
+
+test('money in and out keep their colours in the results', async () => {
+  const transaction = {
+    transaction_date: '2026-12-10',
+    description: 'Contoh lentera',
+    account_id: null,
+  }
+  setTables({
+    profiles,
+    transactions: [
+      { ...transaction, id: 'in', type: 'pemasukan', category: 'Gaji', amount: 90_000 },
+      { ...transaction, id: 'out', type: 'pengeluaran', category: 'Jajan', amount: 8000 },
+    ],
+  })
+  await searchFor('lentera')
+  expect(await screen.findByText('+90.000')).toHaveClass('text-money-in')
+  expect(screen.getByText('-8.000')).toHaveClass('text-money-out')
+})

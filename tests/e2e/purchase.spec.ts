@@ -22,5 +22,5 @@ test('a wish in the note box is answered and can still be bought', async ({
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByText(/^Tunggu 1\s/)).toBeVisible()
   await page.goBack()
-  await expect(page.getByText('Sisa uang')).toBeVisible()
+  await expect(page.getByText('Sisa uang', { exact: true })).toBeVisible()
 })

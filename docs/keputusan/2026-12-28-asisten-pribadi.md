@@ -12,7 +12,7 @@
 
 **Tugas beda dari pengingat.** Pengingat bunyi sekali lalu selesai. Tugas punya orang yang mengerjakan dan tetap ada sampai beres, jadi yang menitip tidak perlu menagih sendiri.
 
-**Yang rahasia tidak masuk DW sama sekali.** DW cukup tahu surat apa dan kapan habisnya. Nomornya tidak menambah bantuan apa pun, tapi merugikan kalau bocor.
+**Nomor rahasia tidak masuk DW sebagai teks.** (Fotonya boleh sejak 29 Desember 2026, di halaman Dokumen dengan PIN, lihat `2026-12-29-dokumen-penting.md`.) DW cukup tahu surat apa dan kapan habisnya. Nomornya tidak menambah bantuan apa pun, tapi merugikan kalau bocor.
 
 **Lama jalan ditanya, bukan dihitung.** Menghitungnya butuh layanan peta berbayar, dan jawaban mereka soal jalan langganan lebih benar daripada tebakan peta.
 
