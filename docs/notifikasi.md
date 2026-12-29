@@ -15,6 +15,8 @@ Kemungkinan hujan (`weather.ts`) disebut satu baris: pagi buat sisa hari sampai 
 
 Pindah uang antar akun sendiri tidak dihitung uang keluar, termasuk yang masih ditanyakan. Baris yang kosong tidak ditulis. Pagi yang kosong tidak dikirim.
 
+Pembagian uang bulanan disebut sekali di pagi setelah DW membaginya. Kalau saldo atau uangnya kurang, disebut tiap Senin.
+
 Barang yang mau habis disebut di kabar pagi, dan pertanyaan "masih ada?" di kabar malam. Datanya dari `automation_report()`.
 
 Tagihan dari email dan pos tagihan yang kata pertamanya sama dianggap satu, jadi disebut sekali.
