@@ -46,6 +46,8 @@ export const queryKeys = {
   pushDevice: ['pushDevice'] as const,
   notes: ['notes'] as const,
   documents: ['documents'] as const,
+  documentAccess: ['documentAccess'] as const,
+  documentFiles: ['documentFile'] as const,
   documentFile: (path: string) => ['documentFile', path] as const,
   activityLog: ['activityLog'] as const,
 }

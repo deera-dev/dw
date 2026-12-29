@@ -1,45 +1,37 @@
 import { randomUUID } from 'node:crypto'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { DENNY, STRANGER, WULAN } from './database'
+import {
+  asOwner,
+  count,
+  PIN,
+  pathIn,
+  putDocument,
+  putFile,
+  signInAs,
+  startWithPin,
+  unlock,
+  withoutLogin,
+} from './document-steps'
 import { db, openTestDatabase } from './money-plan-steps'
 
 openTestDatabase()
 
+beforeEach(async () => {
+  await startWithPin()
+  await unlock(PIN)
+})
+
 const LOOSE_RULE = `create policy loose on storage.objects
   for all to anon, authenticated using (true) with check (true)`
-
-const pathIn = (id: string, extension = 'jpg') => `${id}/${randomUUID()}.${extension}`
-
-const putFile = (path: string, bucket = 'documents') =>
-  db.run('insert into storage.objects (bucket_id, name) values ($1, $2)', [bucket, path])
-
-const putDocument = (id: string, title: string, paths: string[]) =>
-  db.run('insert into documents (id, title, paths) values ($1, $2, $3)', [
-    id,
-    title,
-    paths,
-  ])
-
-const count = (table: string) => db.value<number>(`select count(*)::int from ${table}`)
-
-async function asOwner(sql: string) {
-  await db.run('reset role')
-  await db.run(sql)
-  await db.as(DENNY)
-}
-
-async function withoutLogin() {
-  await db.run('reset role')
-  await db.run("set local request.user_id = ''")
-  await db.run('set local role anon')
-}
 
 test('both of us see a document and its file', async () => {
   const id = randomUUID()
   const path = pathIn(id)
   await putFile(path)
   await putDocument(id, 'KTP', [path])
-  await db.as(WULAN)
+  await signInAs(WULAN, 'her-phone')
+  await unlock(PIN)
   expect(await count('documents')).toBe(1)
   expect(await count('storage.objects')).toBe(1)
 })
@@ -56,10 +48,11 @@ test('the files are private and only pictures or PDF', async () => {
 })
 
 test.each([
-  ['another account', () => db.as(STRANGER)],
+  ['another account', () => signInAs(STRANGER)],
   ['someone without a login', withoutLogin],
 ])('%s sees no file and adds none, even under a loose rule', async (_who, enter) => {
   await asOwner(LOOSE_RULE)
+  await signInAs(DENNY)
   await putFile(pathIn(randomUUID()))
   await enter()
   expect(await count('storage.objects')).toBe(0)
@@ -69,7 +62,7 @@ test.each([
 test('another account sees no document', async () => {
   const id = randomUUID()
   await putDocument(id, 'KTP', [pathIn(id)])
-  await db.as(STRANGER)
+  await signInAs(STRANGER)
   expect(await count('documents')).toBe(0)
 })
 
@@ -122,5 +115,30 @@ test('only day-old files without a document count as strays', async () => {
   await asOwner(`insert into storage.objects (bucket_id, name, created_at) values
     ('documents', '${kept}', now() - interval '2 days'),
     ('documents', '${stray}', now() - interval '2 days')`)
+  await signInAs(DENNY)
   expect(await db.value('select stray_document_files()')).toEqual([stray])
+})
+
+test('without the PIN the files stay shut, but a new one can be added', async () => {
+  const id = randomUUID()
+  const path = pathIn(id)
+  await signInAs(DENNY, 'another-phone')
+  await putFile(path)
+  await putDocument(id, 'KTP', [path])
+  expect(await count('documents')).toBe(1)
+  expect(await count('storage.objects')).toBe(0)
+})
+
+test('without the PIN nothing is changed or deleted', async () => {
+  const id = randomUUID()
+  const path = pathIn(id)
+  await putFile(path)
+  await putDocument(id, 'KTP', [path])
+  await signInAs(DENNY, 'another-phone')
+  await db.run("update documents set title = 'SIM'")
+  await db.run('delete from documents')
+  await db.run('delete from storage.objects')
+  await signInAs(DENNY)
+  expect(await db.value('select title from documents')).toBe('KTP')
+  expect(await count('storage.objects')).toBe(1)
 })

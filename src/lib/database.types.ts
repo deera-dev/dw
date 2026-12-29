@@ -1815,9 +1815,21 @@ export type Database = {
         Args: { p_now?: string }
         Returns: Json
       }
+      document_access: {
+        Args: never
+        Returns: Json
+      }
+      set_document_pin: {
+        Args: { p_current?: string; p_new: string }
+        Returns: string
+      }
       stray_document_files: {
         Args: never
         Returns: string[]
+      }
+      unlock_documents: {
+        Args: { p_pin: string }
+        Returns: string
       }
       swap_meal: {
         Args: { p_id: string; p_now?: string }

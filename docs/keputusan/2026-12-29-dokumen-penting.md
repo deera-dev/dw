@@ -5,10 +5,17 @@
 Ini mengubah satu hal dari keputusan sebelumnya, "yang rahasia tidak masuk DW sama sekali". Fotonya sekarang boleh, tapi cuma di tempat khusus ini. Nomornya tetap tidak ditulis sebagai teks, karena teks ikut ke pencarian, kabar, dan obrolan.
 
 **Penjagaannya ada di database, bukan di layar.**
-- Berkasnya di tempat simpan `documents` yang tertutup di Supabase Storage. Cuma akun yang ada di `profiles` yang bisa membuka, menambah, dan menghapus.
+- Berkasnya di tempat simpan `documents` yang tertutup di Supabase Storage. Cuma akun yang ada di `profiles` yang bisa menambah, dan membuka atau menghapus butuh PIN.
 - Satu aturan pembatas (`documents_household_only`) tetap berlaku walaupun suatu hari ada aturan lain yang terlalu longgar.
 - Berkas yang sudah masuk tidak bisa ditimpa. Mengganti foto berarti menambah yang baru lalu melepas yang lama.
-- Semua lewat `can_open_documents()`, jadi kunci tambahan cukup dipasang di satu fungsi itu.
+- Membuka, mengubah, dan menghapus semuanya lewat satu fungsi, `can_open_documents()`.
+
+**Satu PIN buat berdua.** Denny: "wajib pakai pin angka kalau mau lihat" dan "pinnya buat kita berdua aja, jadi cukup 1 pin".
+- PIN diperiksa di database, bukan di layar. HP yang kebuka tanpa PIN tetap ditolak waktu meminta berkasnya. Yang disimpan cuma hasil acaknya (bcrypt), dan tidak ada yang bisa membacanya dari aplikasi.
+- Sekali benar, dokumen kebuka lima menit, cuma di HP itu. Menambah dokumen baru tidak butuh PIN, karena tidak memperlihatkan apa-apa.
+- Salah lima kali harus menunggu 5 menit, lalu 10, 20, 40, dan paling lama satu jam. Hitungannya per orang, jadi HP Denny yang dicoba-coba orang tidak mengunci Wulan.
+- Mengganti PIN butuh PIN yang lama. Begitu diganti, HP yang lain harus memasukkan PIN baru untuk membuka dokumen berikutnya, dan di sana tertulis siapa yang membuat PIN-nya dan kapan.
+- Lupa PIN: isi kata sandi DW, lalu buat yang baru. Database cuma menerimanya dalam lima menit setelah masuk dengan kata sandi. Artinya siapa pun yang tahu kata sandi DW bisa mengganti PIN-nya.
 
 **Tidak ada tautan ke berkasnya.** DW mengunduhnya dengan login orang itu, menampilkannya dari memori, dan tidak menyimpannya di HP. Begitu lembarnya ditutup, hilang. Waktu DW pindah ke latar belakang, isinya disembunyikan supaya tidak terlihat di daftar aplikasi.
 

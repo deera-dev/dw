@@ -67,6 +67,12 @@ export async function useSampleServer(page: Page) {
   })
 }
 
+export function answerWith(page: Page, name: string, value: unknown) {
+  return page.route(`${SERVER}/rest/v1/rpc/${name}`, (route) =>
+    route.fulfill({ headers: HEADERS, json: value }),
+  )
+}
+
 export async function signIn(page: Page) {
   await page.goto('/')
   await page.getByText('Denny', { exact: true }).click()

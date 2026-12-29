@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { expectLargeTargets, expectToFit, signIn, useSampleServer } from './helpers'
+import {
+  answerWith,
+  expectLargeTargets,
+  expectToFit,
+  signIn,
+  useSampleServer,
+} from './helpers'
+import { shutDocuments } from './sample-documents'
 
 test.beforeEach(async ({ page }) => {
   await useSampleServer(page)
@@ -72,4 +79,29 @@ test('the back button closes the document, then the page', async ({ page }) => {
   await page.goBack()
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Dokumen', level: 1 })).toBeVisible()
+})
+
+test('the PIN stands in front of a document', async ({ page }, testInfo) => {
+  await answerWith(page, 'document_access', shutDocuments)
+  await answerWith(page, 'unlock_documents', 'wrong')
+  await page.reload()
+  await page.getByRole('button', { name: 'KTP 2 foto' }).click()
+  const field = page.getByLabel('PIN dokumen')
+  await expect(field).toBeFocused()
+  await field.pressSequentially('274951')
+  await expect(page.getByText('PIN salah.')).toBeVisible()
+  await expect(field).toHaveValue('')
+  await field.pressSequentially('2749')
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'document-pin')
+  await page.getByRole('button', { name: 'Lupa PIN' }).click()
+  await expect(page.getByLabel('Kata sandi DW')).toBeVisible()
+  await expectToFit(page, testInfo, 'document-pin-forgotten')
+})
+
+test('the PIN is changed from the documents page', async ({ page }, testInfo) => {
+  await page.getByRole('button', { name: 'Ganti PIN' }).click()
+  await expect(page.getByLabel('PIN sekarang')).toBeVisible()
+  await expectLargeTargets(page)
+  await expectToFit(page, testInfo, 'document-pin-change')
 })

@@ -34,7 +34,18 @@ const document = (id: string, title: string, owner: string | null, paths: string
   created_at: '2026-12-01T03:00:00Z',
 })
 
+const access = {
+  hasPin: true,
+  changedBy: 'second',
+  changedAt: '2026-12-29T03:00:00Z',
+  openSeconds: 300,
+  lockedSeconds: 0,
+}
+
+export const shutDocuments = { ...access, openSeconds: 0 }
+
 export const documentTables = {
+  document_access: access,
   documents: [
     document('card', 'KTP', 'first', ['card/front.jpg', 'card/back.jpg']),
     document('licence', 'SIM', 'first', ['card/front.jpg']),

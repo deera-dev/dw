@@ -54,6 +54,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Lokasi | `location` | `locations` | posisi terakhir, bukan jejak |
 | Tempat favorit | `savedPlace` | `saved_places` | |
 | Dokumen | `document` | `documents` | surat penting berupa foto atau PDF. Berkasnya di Storage `documents`, alamatnya di `paths`. Tanpa `owner_id` berarti milik berdua |
+| PIN dokumen | `documentPin` | `document_pin` | satu untuk berdua. HP yang sedang kebuka ada di `document_unlocks`, salah ketik dihitung di `document_pin_tries` |
 | Riwayat | `activityLog` | `activity_log` | |
 | Profil | `profile` | `profiles` | |
 | Kotak catatan | `capture` | | tempat mencatat apa saja di Beranda |

@@ -1,6 +1,7 @@
 import type { TablesInsert, TablesUpdate } from '@/lib/database.types'
 import { unwrap } from '@/lib/request'
 import { supabase } from '@/lib/supabase'
+import { messages } from '@/shared/messages'
 import type { HouseholdDocument } from './document'
 
 const files = () => supabase.storage.from('documents')
@@ -27,7 +28,7 @@ export async function uploadFile(documentId: string, file: Blob): Promise<string
 }
 
 export function insertDocument(input: TablesInsert<'documents'>) {
-  return unwrap(supabase.from('documents').upsert(input))
+  return unwrap(supabase.from('documents').upsert(input, { ignoreDuplicates: true }))
 }
 
 export async function updateDocument(
@@ -56,6 +57,7 @@ export async function clearStrayFiles() {
 }
 
 export async function deleteDocument({ id, paths }: HouseholdDocument) {
-  await unwrap(supabase.from('documents').delete().eq('id', id))
+  const gone = await unwrap(supabase.from('documents').delete().eq('id', id).select('id'))
+  if (gone.length === 0) return messages.documents.pinNeeded
   await removeFiles(paths).catch(() => undefined)
 }

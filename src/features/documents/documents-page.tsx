@@ -13,16 +13,21 @@ import { usePeople } from '@/shared/use-people'
 import { describeFiles, fullTitle, type HouseholdDocument } from './document'
 import { DocumentForm } from './document-form'
 import { DocumentViewer } from './document-viewer'
+import { NewPinForm } from './pin/new-pin-form'
+import { PinGate } from './pin/pin-gate'
+import { useAccess } from './pin/use-pin'
 import { useDocuments } from './use-documents'
 
 const text = messages.documents
 const NEW_DOCUMENT = 'document-new'
 const EDITING = 'edit '
+const PIN = 'pin'
 
 export function DocumentsPage() {
   const { overlay, open, swap, close } = useOverlay()
   const people = usePeople()
   const { data: documents, isError } = useDocuments()
+  const { data: access } = useAccess()
   const { field, found, isSearching } = useListSearch(documents, {
     id: 'documents',
     label: text.search,
@@ -47,6 +52,8 @@ export function DocumentsPage() {
       rows: found?.filter(({ owner_id }) => owner_id === group.id) ?? [],
     }))
     .filter(({ rows }) => rows.length > 0)
+
+  const pinTitle = access?.hasPin ? text.pin.change : text.pin.create
 
   return (
     <>
@@ -82,15 +89,26 @@ export function DocumentsPage() {
       {documents ? (
         <p className="px-gutter pt-5 text-muted">{text.keepOriginals}</p>
       ) : null}
+      {access ? (
+        <div className="px-gutter pt-4">
+          <button type="button" className="pill" onClick={() => open(PIN)}>
+            {pinTitle}
+          </button>
+        </div>
+      ) : null}
       <PageAction>
         <Button onClick={() => open(NEW_DOCUMENT)}>{text.add}</Button>
       </PageAction>
-      <Sheet
-        title={chosen ? text.edit : text.add}
-        open={overlay === NEW_DOCUMENT || (isEditing && Boolean(chosen))}
-        onClose={close}
-      >
-        <DocumentForm edited={chosen} onClose={close} />
+      <Sheet title={text.add} open={overlay === NEW_DOCUMENT} onClose={close}>
+        <DocumentForm edited={undefined} onClose={close} />
+      </Sheet>
+      <Sheet title={text.edit} open={isEditing && Boolean(chosen)} onClose={close}>
+        <PinGate keepsDraft>
+          <DocumentForm edited={chosen} onClose={close} />
+        </PinGate>
+      </Sheet>
+      <Sheet title={pinTitle} open={overlay === PIN} onClose={close}>
+        <NewPinForm proof={access?.hasPin ? 'pin' : 'none'} onDone={close} />
       </Sheet>
       <Sheet
         title={chosen ? fullTitle(chosen, people) : text.title}
@@ -98,11 +116,13 @@ export function DocumentsPage() {
         onClose={close}
       >
         {chosen ? (
-          <DocumentViewer
-            title={fullTitle(chosen, people)}
-            paths={chosen.paths}
-            onEdit={() => swap(`${EDITING}${chosen.id}`)}
-          />
+          <PinGate>
+            <DocumentViewer
+              title={fullTitle(chosen, people)}
+              paths={chosen.paths}
+              onEdit={() => swap(`${EDITING}${chosen.id}`)}
+            />
+          </PinGate>
         ) : null}
       </Sheet>
     </>
