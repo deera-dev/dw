@@ -6,35 +6,38 @@ import { renderApp } from '@/test/render-app'
 import type { MoneyPlan } from '../plan'
 import { samplePlan, samplePocket } from '../sample-plan'
 
-const row = (day: string, category: string, amount: number) => ({
-  id: `${day} ${category}`,
-  account_id: 'bank',
-  amount,
-  category,
-  description: null,
-  type: 'pengeluaran',
-  recorded_by: 'first',
-  transaction_date: day,
-  created_at: `${day}T08:00:00+07:00`,
-})
+const settings = { isOn: true, isUndone: false, hasManyQuestions: false, filledAt: null }
 
-function show(plan: MoneyPlan | null, transactions: unknown[], patch = {}) {
-  setTables({
-    profiles,
-    transactions,
-    accounts: [
-      {
-        id: 'bank',
-        name: 'Rekening',
-        type: 'bank',
-        initial_balance: 3_000_000,
-        ...patch,
-      },
-    ],
-    account_transfers: [],
-    money_plan: plan,
-    save_pocket: 'created',
-  })
+const draft = {
+  ...settings,
+  status: 'ready',
+  moneyNow: null,
+  months: 3,
+  left: 600_000,
+  pockets: [
+    {
+      pocketId: 'Belanja',
+      name: 'Belanja',
+      kind: 'spending',
+      dueDay: null,
+      amount: 1_000_000,
+      usual: 900_000,
+    },
+    {
+      pocketId: null,
+      name: 'Internet',
+      kind: 'bill',
+      dueDay: 5,
+      amount: 375_000,
+      usual: 375_000,
+    },
+  ],
+}
+
+const undivided = samplePlan({ isAllocated: false, pockets: [samplePocket('Belanja')] })
+
+function show(plan: MoneyPlan | null, automation: unknown) {
+  setTables({ profiles, money_plan: plan, plan_automation: automation })
   return renderApp('/money/plan')
 }
 
@@ -50,49 +53,54 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-test('one tap divides a new month, with a pocket for what had none', async () => {
-  const plan = samplePlan({
-    isAllocated: false,
-    pockets: [samplePocket('Belanja', { previousAllocated: 1_000_000 })],
-  })
-  const { user } = show(plan, [
-    row('2026-11-02', 'Belanja', 900_000),
-    row('2026-11-05', 'Internet', 375_000),
-    row('2026-11-06', 'Internet', 20_000),
-  ])
-  await user.click(await screen.findByRole('button', { name: 'Pakai pembagian ini' }))
-  await waitFor(() => expect(callsOf('save_allocations')).toHaveLength(1))
-  expect(callsOf('save_pocket')).toMatchObject([
-    { p_id: null, p_name: 'Internet', p_categories: ['Internet'] },
-  ])
-  expect(callsOf('save_allocations')).toEqual([
-    { p_month: '2026-12-01', p_amounts: { Belanja: 1_000_000, created: 400_000 } },
-  ])
-  expect(callsOf('save_budget_settings')).toEqual([])
-})
-
-test('the first draft shows the money it divides', async () => {
-  show(null, [row('2026-11-02', 'Belanja', 900_000)])
+test('a draft applies by itself, or sooner with one tap', async () => {
+  const { user } = show(undivided, draft)
   expect(
-    await screen.findByText('Uang sekarang Rp2.100.000, dari saldo akun.'),
+    await screen.findByText('Kalau nggak diubah, DW pakai ini sendiri.'),
   ).toBeVisible()
-  expect(screen.getByText('Sisa Rp1.200.000 belum dibagi.')).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Bagi sendiri' })).toBeVisible()
+  expect(screen.getByText('Tagihan, sekitar tanggal 5')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Pakai pembagian ini' }))
+  await waitFor(() =>
+    expect(callsOf('use_money_draft')).toEqual([{ p_today: '2026-12-10' }]),
+  )
 })
 
-test('asks for a balance that DW does not know before the first draft', async () => {
-  show(null, [row('2026-11-02', 'Belanja', 900_000)], { is_balance_known: false })
-  expect(await screen.findByText(/^Isi dulu saldo Rekening di Akun/)).toBeVisible()
+test('what DW divided is marked and taken back with one tap', async () => {
+  const { user } = show(samplePlan(), {
+    ...settings,
+    status: 'divided',
+    filledAt: '2026-12-10T05:30:00+07:00',
+  })
+  expect(await screen.findByText('Uangnya udah dibagi DW')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Balikin' }))
+  await waitFor(() => expect(callsOf('undo_money_plan')).toHaveLength(1))
+})
+
+test('dividing by itself can be switched off and on', async () => {
+  const { user } = show(undivided, { ...draft, isOn: false })
+  await user.click(await screen.findByRole('button', { name: 'Bagi otomatis lagi' }))
+  await waitFor(() => expect(callsOf('set_plan_filling')).toEqual([{ p_is_on: true }]))
+})
+
+test('too little money is said, and DW waits for more', async () => {
+  show(null, { ...draft, status: 'short', moneyNow: 100_000, left: -1_275_000 })
+  expect(
+    await screen.findByText('Uang sekarang Rp100.000, dari saldo akun.'),
+  ).toBeVisible()
+  expect(screen.getByText('DW bagi sendiri begitu uangnya cukup.')).toBeVisible()
+  expect(
+    screen.getByText('Kurang Rp1.275.000 dari uang yang ada sekarang.'),
+  ).toBeVisible()
+})
+
+test.each([
+  [
+    { status: 'needs_balance', withoutBalance: ['Rekening'] },
+    /^Isi dulu saldo Rekening di Akun/,
+  ],
+  [{ status: 'waiting', readyOn: '2027-02-01' }, /^Mulai .*1 Feb/],
+])('says what is missing before the first plan', async (patch, words) => {
+  show(null, { ...settings, ...patch })
+  expect(await screen.findByText(words)).toBeVisible()
   expect(screen.queryByRole('button', { name: 'Pakai pembagian ini' })).toBeNull()
-})
-
-test('a later month is drafted even when a balance is unknown', async () => {
-  const plan = samplePlan({ isAllocated: false })
-  show(plan, [], { is_balance_known: false })
-  expect(await screen.findByRole('button', { name: 'Pakai pembagian ini' })).toBeVisible()
-})
-
-test('with too few records it says when the draft comes', async () => {
-  show(null, [row('2026-12-08', 'Belanja', 900_000)])
-  expect(await screen.findByText(/^Mulai .*1 Feb/)).toBeVisible()
 })

@@ -13,6 +13,7 @@ export const queryKeys = {
   categoryRules: ['categoryRules'] as const,
   knownParties: ['knownParties'] as const,
   purchaseAdvice: ['purchaseAdvice'] as const,
+  planAutomation: ['planAutomation'] as const,
   moneyTodo: ['moneyTodo'] as const,
   purchases: ['purchases'] as const,
   assistantSettings: ['assistantSettings'] as const,
