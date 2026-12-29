@@ -1,6 +1,7 @@
 import { fullTitle } from '@/features/documents/document'
 import { useDocuments } from '@/features/documents/use-documents'
 import type { Transaction } from '@/features/finance/account-balance'
+import { directionOf } from '@/features/finance/signed-amount'
 import { dateOf } from '@/features/finance/transaction-list'
 import { useAccounts, useAllTransactions } from '@/features/finance/use-finance'
 import { usePlaces as useSavedPlaces } from '@/features/map/use-map'
@@ -28,14 +29,18 @@ function toResult(
 }
 
 function fromTransaction(transaction: Transaction, today: string): Result {
-  const { id, category, description, amount } = transaction
+  const { id, category, description, amount, type } = transaction
   const result = toResult(
     id,
     category,
-    [formatRupiah(amount), formatDay(dateOf(transaction), today), description],
+    [formatDay(dateOf(transaction), today), description],
     { href: '/money', overlay: id },
   )
-  return { ...result, words: `${result.words} ${amount}` }
+  return {
+    ...result,
+    words: `${result.words} ${formatRupiah(amount)} ${amount}`,
+    money: { direction: directionOf(type), amount },
+  }
 }
 
 export function useRecords(): Group[] {
