@@ -1,4 +1,4 @@
-import { dateKey } from './sample-time'
+import { dateKey, now } from './sample-time'
 
 export const mealTables = {
   recipes: [
@@ -33,6 +33,15 @@ export const mealTables = {
       meal_type: 'malam',
       menu_description: 'Rendang',
       recipe_id: 'r4',
+      filled_by_dw_at: now.toISOString(),
+    },
+    {
+      id: 'p4',
+      meal_date: dateKey(-2),
+      meal_type: 'malam',
+      menu_description: 'Tempe goreng',
+      recipe_id: 'r2',
+      filled_by_dw_at: now.toISOString(),
     },
   ],
 }

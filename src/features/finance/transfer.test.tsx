@@ -35,9 +35,10 @@ test('a transfer is listed but not counted as spending', async () => {
   renderApp('/money')
   expect(
     await screen.findByRole('button', {
-      name: 'Pindah uang Rekening ke Dompet 200.000',
+      name: 'Dari Rekening ke Dompet Pindah uang, bukan uang masuk atau keluar 200.000',
     }),
   ).toBeVisible()
+  expect(screen.getByText('200.000').className).not.toContain('text-money')
   expect((await screen.findAllByText('Rp0')).length).toBeGreaterThan(0)
 })
 

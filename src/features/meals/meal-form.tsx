@@ -56,6 +56,7 @@ export function MealForm({ date, type, plan, onClose }: MealFormProps) {
         meal_type: type,
         menu_description: menu.trim(),
         recipe_id: recipeId,
+        is_ordered: false,
         created_by: userId,
       },
     ])

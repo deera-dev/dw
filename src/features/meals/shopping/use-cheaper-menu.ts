@@ -4,7 +4,7 @@ import { useSave } from '@/shared/use-save'
 import { saveMealPlans } from '../api'
 import { deleteShoppingItems } from './api'
 import { type CheaperSwap, findCheaperSwaps } from './cheaper-swaps'
-import { mealsStillAhead } from './list'
+import { mealsToCook } from './list'
 import { useItemPrices, useMealsAhead, useShopping } from './use-shopping'
 
 export function useCheaperSwaps(): CheaperSwap[] {
@@ -12,7 +12,7 @@ export function useCheaperSwaps(): CheaperSwap[] {
   const { items = [], justBought = [] } = useShopping()
   const prices = useItemPrices()
   return findCheaperSwaps({
-    meals: mealsStillAhead(meals, now),
+    meals: mealsToCook(meals, now),
     recipes,
     items: [...items, ...justBought],
     prices,

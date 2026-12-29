@@ -6,6 +6,7 @@ import { LoadError } from '@/shared/ui/load-error'
 import { SectionTitle } from '@/shared/ui/section-title'
 import { computeFinanceInsight } from './insights'
 import { MonthInsight } from './month-insight'
+import { SignedAmount } from './signed-amount'
 import {
   useCurrentBalance,
   useCurrentMonthExpense,
@@ -14,8 +15,8 @@ import {
 
 type SummaryRow = Tables<'v_monthly_summary'>
 
-function totalOf(rows: SummaryRow[]): string {
-  return formatRupiah(rows.reduce((sum, row) => sum + (row.total ?? 0), 0))
+function totalOf(rows: SummaryRow[]): number {
+  return rows.reduce((sum, row) => sum + (row.total ?? 0), 0)
 }
 
 function MonthSection({ month, rows }: { month: string; rows: SummaryRow[] }) {
@@ -30,8 +31,18 @@ function MonthSection({ month, rows }: { month: string; rows: SummaryRow[] }) {
       <div className="panel py-2">
         <DetailList
           details={[
-            { id: 'income', label: messages.money.income, value: totalOf(income) },
-            { id: 'expense', label: messages.money.expense, value: totalOf(expense) },
+            {
+              id: 'income',
+              label: messages.money.income,
+              value: <SignedAmount direction="in" amount={totalOf(income)} hasCurrency />,
+            },
+            {
+              id: 'expense',
+              label: messages.money.expense,
+              value: (
+                <SignedAmount direction="out" amount={totalOf(expense)} hasCurrency />
+              ),
+            },
           ]}
         />
         {expense.length > 0 ? (

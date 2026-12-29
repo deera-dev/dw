@@ -66,7 +66,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - `source_key` membuat kabar yang sama tidak tercatat dua kali, juga waktu dikirim ulang.
 - Kabar digabung dengan transaksi yang sudah ada kalau arah, jumlah, dan akunnya sama. Dua email dibandingkan jamnya, paling jauh satu jam. Dengan yang diketik cukup harinya.
 - Dua kabar dari sumber yang sama tidak pernah digabung, jadi dua kali parkir tetap dua.
-- Uang keluar dan masuk di dua akun sendiri dengan jumlah sama dalam 15 menit jadi satu pindah uang. Lebih jauh dari itu, atau beda sampai 10.000, ditanyakan dulu. Selisihnya dicatat sebagai "Biaya admin".
+- Uang yang muter di Denny dan Wulan (dua orang, bank, dan dompet digitalnya) selalu jadi pindah uang, juga kalau emailnya cuma satu. Lihat "Uang sendiri atau orang lain".
 - Tanpa kategori, uangnya tetap terhitung keluar dengan kategori "Belum dipilih". Kemungkinan dobel belum dihitung sampai dijawab.
 - Toko dikenali dari namanya tanpa angka. Kalau tidak ada nama toko, dari kata di catatannya.
 - Membatalkan hanya menghapus yang dibuat catatan itu. Transaksi yang diketik sendiri tidak ikut terhapus.
@@ -82,8 +82,22 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Uang jalan-jalan diambil dari pos yang memuat kategori "Jalan-Jalan", kategori yang juga dipakai waktu rencananya selesai. Semua rencana memakai pos yang sama. Yang disarankan tiap bulan = kurangnya dibagi berapa kali lagi uang dibagi sebelum berangkat.
 - Tanggal penting tampil di Beranda sejak 30 hari sebelumnya, jalan-jalan dan kontrol dokter sejak 14 hari. Paling banyak tiga. Dari tanggal penting ada tombol ke "Boleh beli?" buat kadonya.
 
+## Uang sendiri atau orang lain
+- Yang menentukan nama, bukan jumlah (`own_money_sign`). Nama lengkap Denny dan Wulan ada di `known_parties`, bukan di repo. Nama yang disensor dicocokkan dari huruf awal dan panjang tiap katanya (`name_fits`).
+- Nama depannya cocok tapi lengkapnya belum dikenal: ditanyakan sekali di "Perlu dicek", dan belum dihitung sampai dijawab. Satu jawaban membereskan semua yang menunggu dengan nama itu.
+- Kategori yang pernah dipilih tidak mengalahkan nama sendiri, juga tidak mengalahkan perusahaan dompet digital yang emailnya tanpa nama orang.
+- Nama orang lain jadi uang keluar atau masuk biasa. Nama sendiri sebagai pelanggan di tagihan (toko atau cicilan) tetap uang keluar.
+- Isi saldo dompet digital atas nama sendiri bukan uang keluar. Yang keluar adalah waktu dompetnya dipakai. Dompet yang tidak mengirim email berarti belanjanya perlu dicatat dari foto atau kotak catatan.
+- Akun satunya dicari dari nama bank di email, lalu nama orangnya. Kalau belum ada, dibuatkan, dan dihapus lagi kalau ternyata tidak terpakai (`own_account_for`, `tidy_after_transfer`). Kalau diganti di lembarnya, DW ingat.
+- Email kedua dari pindah yang sama masuk ke catatan yang sama, siapa pun yang datang duluan (`other_half_of`). Yang dipilih yang paling dekat waktunya, dengan selisih yang masuk akal sebagai biaya (`pair_distance`). Biayanya dicatat sebagai "Biaya admin" dan ikut terhapus kalau pindahnya dihapus.
+- Uang yang cuma lewat dompet digital, dari satu bank ke bank lain, jadi satu pindah antar bank.
+- Dua nama orang lain dengan jumlah sama dalam 15 menit ditanyakan sekali. Cuma satu sisi yang dihitung sampai dijawab.
+- Dua email dari bank yang sama dengan jumlah, arah, nama, dan detik yang sama dihitung satu.
+
 ## Pindah uang
 - Mengubah saldo dua akun, tidak mengubah jumlah semua akun.
+- Yang salah dibetulkan dari lembarnya dengan satu tombol. `correct_transfer` mengembalikan uang masuk dan keluarnya, `mark_own_money` membuat uang keluar atau masuk jadi pindah uang. Dua-duanya mengingat namanya.
+- Pindah uang yang tidak berasal dari email tidak punya transaksi asal, jadi tombolnya dua: uang masuk atau uang keluar.
 - Aplikasi Android lama tidak mengenalnya. Di sana saldo per akun bisa beda, tapi pengeluaran dan jumlah semuanya tetap benar.
 
 ## Email bank
@@ -92,7 +106,7 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Email pertama dari sebuah bank memakai akun yang namanya memuat bank itu. Kalau belum ada, `mail_account_for` membuatnya. Kalau ada dua yang cocok, ditanyakan sekali di "Perlu dicek".
 - Akun buatan DW saldonya belum diketahui. Layar menulis "Saldo belum diisi", bukan 0, dan akun itu tidak ikut dijumlah. `set_account_balance` menerima saldo sekarang, lalu menghitung mundur saldo awalnya.
 - Kategorinya berurutan: yang pernah dipilih untuk toko itu, kategori yang namanya ada di nama toko, daftar kata di `guess_category`, lalu "Lainnya". Mengganti kategori transaksinya mengajari DW untuk toko itu.
-- Yang masih ditanyakan: mungkin tercatat dua kali, mungkin uang sendiri yang pindah (`may_be_own_money`), dan email tanpa nama penerima.
+- Yang masih ditanyakan: mungkin tercatat dua kali, mungkin uang sendiri yang pindah (`own_money_sign`), dan email tanpa nama penerima.
 - Memilih akun lain di "Catat otomatis" memindahkan semua yang tercatat dari bank dan kotak surat itu.
 - Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".
 
@@ -116,8 +130,28 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Uang sekarang diambil dari saldo akun, tanpa akun tabungan dan saham. Kalau ada saldo yang belum diisi, saran pertama menunggu itu dulu. Awal bulannya ikut tanggal gajian kalau tanggalnya tetap.
 
 ## Menu
-- "Saran menu" mengisi tujuh hari ke depan yang masih kosong, dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan. Waktu makannya ikut yang biasa diisi.
-- Sarannya baru jadi menu setelah "Pakai menu ini" ditekan. Butuh paling sedikit tiga pilihan masakan.
+- Tiap jam 05.30 dan 19.30 WIB database mengisi menu yang masih kosong sampai tujuh hari ke depan (`fill_menu`, dijalankan `pg_cron` lewat `fill_in`). Ini jalan walaupun DW tidak dibuka. Diamnya mereka berarti menunya dipakai.
+- Isinya dari resep dan menu yang pernah ditulis 56 hari terakhir. Yang paling lama tidak dimakan didahulukan, favorit dapat tambahan tujuh hari. Waktu makannya ikut yang biasa diisi. Menu hari ini hanya diisi kalau waktu makannya belum lewat.
+- Yang diisi DW punya `filled_by_dw_at`. Begitu menunya ditulis atau diubah orang, tanda itu hilang dan DW tidak menyentuhnya lagi. Menulis menu di tempat yang diisi DW langsung menggantikannya, dari mana pun ditulisnya.
+- "Ganti" memilih masakan berikutnya (`swap_meal`). Menu yang dihapus dicatat di `skipped_meals`, jadi tidak diisi lagi.
+- "Jangan isi sendiri" mematikannya dan mengosongkan yang diisi DW mulai hari ini. "Isi sendiri lagi" menyalakan dan langsung mengisi (`set_menu_filling`).
+- Butuh paling sedikit tiga masakan yang dikenal. Kalau kurang, DW menawarkan masakan rumahan yang tinggal ditekan.
+- Menu yang diisi DW tidak mengirim notifikasi sendiri. Kabarnya ikut notifikasi pagi dan malam, bahannya dari `automation_report`.
+
+## Pilihan order
+- Mendekati jam makan, Beranda dan Menu menampilkan tiga pilihan (`order_ideas`). Asalnya struk Grab (`food_orders`) dan catatan uang yang kategorinya makan. Tidak ada tempat yang dikarang.
+- Yang dimakan dua hari terakhir tidak ditawarkan, begitu juga yang biasanya lebih mahal dari sisa uang makan. Kalau sisanya belum bisa dihitung, harganya tidak dipakai menyaring dan tidak disebut.
+- Kalau riwayatnya kurang dari tiga, sisanya diisi masakan yang mereka kenal.
+- "Order" menjadikannya menu dengan `is_ordered`, menyalin namanya, lalu membuka GrabFood lewat alamat yang dipakai Grab di situsnya sendiri. Grab tidak punya alamat resmi untuk langsung ke satu tempat. DW tidak memesan dan tidak membayar.
+- Menu yang diorder tidak masuk daftar belanja dan tidak dianggap masakan rumah.
+- "Bukan ini" menyembunyikan pilihan itu tujuh hari. Tiga kali dalam 60 hari berarti disembunyikan terus selama itu.
+
+## Barang rutin
+- DW belajar sendiri berapa hari satu barang habis: nilai tengah jarak dari dibeli sampai "Habis" ditekan, atau sampai dibeli lagi. Baru dipakai setelah ada dua jarak, sebelumnya layar menulis "DW masih belajar" dan tidak menyebut hari.
+- Dibeli itu artinya dicentang di daftar belanja, ada di struk, atau "Baru beli" ditekan. Barang yang dibeli di tiga hari berbeda ikut dipelajari tanpa dipilih.
+- Sehari sebelum perkiraan habis (dua hari kalau lebih dari sepuluh hari), barangnya masuk daftar belanja sendiri dan ditandai "Biasanya sekarang habis" (`fill_shopping`). Menghapusnya berarti masih ada, dan DW menunggu beberapa hari.
+- Selama masih belajar, DW sesekali bertanya "Galon masih ada?", satu barang sekali tanya dan paling cepat empat hari sekali untuk barang yang sama.
+- `thing_key` di database harus sama dengan `thingOf` di HP. Tesnya membandingkan keduanya.
 
 ## Resep
 - "Isi bahannya" meminta Claude mengisi bahan dan cara masak dari nama masakannya, buat dua orang (`recipe-help.ts`). Hasilnya dicek dulu, lihat `docs/keputusan/2026-12-27-resep-diisi-claude.md`.

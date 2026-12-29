@@ -8,6 +8,7 @@ import type { Transaction } from './account-balance'
 import { AccountPicker } from './account-picker'
 import { AutomaticNote } from './automation/automatic-note'
 import { CategoryField } from './category-field'
+import { OwnMoneyButton } from './own-money-button'
 import { useCategorySuggestions } from './use-category-suggestions'
 import { type TransactionType, useTransactionForm } from './use-transaction-form'
 
@@ -44,7 +45,12 @@ export function TransactionForm({ edited, onClose, onTransfer }: TransactionForm
         }
       }
     >
-      {edited ? <AutomaticNote recordId={edited.id} /> : null}
+      {edited ? (
+        <>
+          <AutomaticNote recordId={edited.id} />
+          <OwnMoneyButton transactionId={edited.id} onClose={onClose} />
+        </>
+      ) : null}
       <Choices
         label={messages.money.kind}
         options={TYPES.filter(({ value }) => value !== 'transfer' || onTransfer)}

@@ -25,3 +25,15 @@ function profile(id: string, name: string) {
 }
 
 export const profiles = [profile('first', 'denny'), profile('second', 'wulan')]
+
+export const nothingPrepared: Record<string, unknown> = {
+  menu_automation: { status: 'on', needed: 3 },
+  staples_overview: { staples: [], ask: null },
+  order_ideas: {
+    date: '2026-12-10',
+    meal: 'siang',
+    isChosen: false,
+    room: null,
+    ideas: [],
+  },
+}

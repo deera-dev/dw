@@ -12,6 +12,7 @@ export type Database = {
           amount: number
           created_at: string
           description: string | null
+          fee_transaction_id: string | null
           from_account_id: string
           id: string
           recorded_by: string
@@ -22,6 +23,7 @@ export type Database = {
           amount: number
           created_at?: string
           description?: string | null
+          fee_transaction_id?: string | null
           from_account_id: string
           id?: string
           recorded_by?: string
@@ -32,6 +34,7 @@ export type Database = {
           amount?: number
           created_at?: string
           description?: string | null
+          fee_transaction_id?: string | null
           from_account_id?: string
           id?: string
           recorded_by?: string
@@ -323,6 +326,24 @@ export type Database = {
         }
         Relationships: []
       }
+      known_parties: {
+        Row: {
+          is_own: boolean
+          match_key: string
+          updated_at: string
+        }
+        Insert: {
+          is_own: boolean
+          match_key: string
+          updated_at?: string
+        }
+        Update: {
+          is_own?: boolean
+          match_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           arrived_at: string
@@ -489,7 +510,9 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
+          filled_by_dw_at: string | null
           id: string
+          is_ordered: boolean
           meal_date: string
           meal_type: string
           menu_description: string
@@ -498,7 +521,9 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by: string
+          filled_by_dw_at?: string | null
           id?: string
+          is_ordered?: boolean
           meal_date: string
           meal_type: string
           menu_description: string
@@ -507,7 +532,9 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
+          filled_by_dw_at?: string | null
           id?: string
+          is_ordered?: boolean
           meal_date?: string
           meal_type?: string
           menu_description?: string
@@ -539,6 +566,7 @@ export type Database = {
           direction: string
           id: string
           is_category_guessed: boolean
+          is_other_account_guessed: boolean
           matched_transaction_id: string | null
           merchant: string | null
           note: string | null
@@ -561,6 +589,7 @@ export type Database = {
           direction: string
           id?: string
           is_category_guessed?: boolean
+          is_other_account_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -583,6 +612,7 @@ export type Database = {
           direction?: string
           id?: string
           is_category_guessed?: boolean
+          is_other_account_guessed?: boolean
           matched_transaction_id?: string | null
           merchant?: string | null
           note?: string | null
@@ -1286,6 +1316,7 @@ export type Database = {
           cleared_at: string | null
           created_at: string
           created_by: string
+          filled_by_dw_at: string | null
           id: string
           is_done: boolean
           title: string
@@ -1294,6 +1325,7 @@ export type Database = {
           cleared_at?: string | null
           created_at?: string
           created_by?: string
+          filled_by_dw_at?: string | null
           id?: string
           is_done?: boolean
           title: string
@@ -1302,6 +1334,7 @@ export type Database = {
           cleared_at?: string | null
           created_at?: string
           created_by?: string
+          filled_by_dw_at?: string | null
           id?: string
           is_done?: boolean
           title?: string
@@ -1652,8 +1685,20 @@ export type Database = {
       }
     }
     Functions: {
+      mark_own_money: {
+        Args: { p_transaction_id: string }
+        Returns: undefined
+      }
+      correct_transfer: {
+        Args: { p_direction?: string; p_transfer_id: string }
+        Returns: undefined
+      }
       answer_purchase: {
         Args: { p_agreed: boolean; p_id: string }
+        Returns: undefined
+      }
+      answer_staple: {
+        Args: { p_sign: string; p_title: string }
         Returns: undefined
       }
       assign_category: {
@@ -1688,6 +1733,10 @@ export type Database = {
           title: string
         }[]
       }
+      menu_automation: {
+        Args: { p_now?: string }
+        Returns: Json
+      }
       money_plan: {
         Args: { p_month?: string; p_today?: string }
         Returns: Json
@@ -1718,6 +1767,10 @@ export type Database = {
           p_to: string | null
         }
         Returns: undefined
+      }
+      order_ideas: {
+        Args: { p_now?: string }
+        Returns: Json
       }
       purchase_advice: {
         Args: { p_category: string; p_price: number; p_today?: string }
@@ -1783,9 +1836,29 @@ export type Database = {
         Args: { p_account_id: string; p_balance: number }
         Returns: undefined
       }
+      track_staple: {
+        Args: { p_is_tracked: boolean; p_title: string }
+        Returns: undefined
+      }
       undo_purchase: {
         Args: { p_id: string }
         Returns: undefined
+      }
+      set_menu_filling: {
+        Args: { p_is_on: boolean }
+        Returns: number
+      }
+      skip_order_idea: {
+        Args: { p_name: string }
+        Returns: undefined
+      }
+      staples_overview: {
+        Args: { p_now?: string }
+        Returns: Json
+      }
+      swap_meal: {
+        Args: { p_id: string; p_now?: string }
+        Returns: string
       }
       undo_money_entry: {
         Args: { p_entry_id: string }

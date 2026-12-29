@@ -1,8 +1,15 @@
+import type { Direction } from '@/features/finance/signed-amount'
 import { messages } from '@/shared/messages'
 
 export type Place = { href: string; overlay?: string }
 
-export type Result = { id: string; title: string; detail: string; words: string } & Place
+export type Result = {
+  id: string
+  title: string
+  detail: string
+  words: string
+  money?: { direction: Direction; amount: number }
+} & Place
 
 const text = messages.search.features
 

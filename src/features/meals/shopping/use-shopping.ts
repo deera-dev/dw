@@ -9,7 +9,7 @@ import { composeList } from './list'
 import { DAYS_AHEAD } from './load-list'
 import { fetchItemPrices } from './prices-api'
 
-const KEYS = [queryKeys.shoppingItems]
+const KEYS = [queryKeys.shoppingItems, queryKeys.staples]
 const DAYS_SHOWN = 3
 
 export function useItemPrices() {
