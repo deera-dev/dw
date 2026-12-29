@@ -4,7 +4,7 @@ import { recordedWrites, setSignedIn, setTables } from '@/test/fake-supabase'
 import { profiles, session } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
 import { SWITCHES } from '../../../supabase/functions/send-web-push/message'
-import { JEJEN_KINDS, JOJI_KINDS } from './push-preferences'
+import { DIRECT_KINDS, LETTER_KINDS } from './push-preferences'
 
 beforeEach(() => {
   setTables({ profiles })
@@ -15,7 +15,7 @@ const lastWrite = () => recordedWrites.at(-1)?.value
 const mine = { profile_id: session.user.id }
 
 test('has a switch for everything the server sends', () => {
-  expect([...JOJI_KINDS, ...JEJEN_KINDS].sort()).toEqual([...SWITCHES].sort())
+  expect([...DIRECT_KINDS, ...LETTER_KINDS].sort()).toEqual([...SWITCHES].sort())
 })
 
 test('everything is on until one is switched off', async () => {
@@ -45,6 +45,10 @@ test('switches one back on, and moves the quiet hours', async () => {
   await waitFor(() => expect(lastWrite()).toEqual({ ...mine, muted: ['water'] }))
   const from = screen.getByLabelText('Mulai')
   expect(from).toHaveValue('21:00')
+  expect(screen.getByRole('link', { name: /Open-Meteo/ })).toHaveAttribute(
+    'href',
+    'https://open-meteo.com/',
+  )
   await user.clear(from)
   await user.type(from, '22:30')
   await user.tab()

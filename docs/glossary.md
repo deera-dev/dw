@@ -17,6 +17,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Semua akun | `totalBalance` | | jumlah saldo semua akun, termasuk saldo awal |
 | Pindah uang | `transfer` | `account_transfers` | antar akun sendiri. Bukan uang masuk atau keluar |
 | Catatan uang | `moneyEntry` | `money_entries` | satu kabar tentang uang, dari kotak catatan, email, atau notifikasi. Bisa jadi transaksi, pindah uang, atau digabung |
+| Sudah dicek hari ini | `dayCheck` | `money_day_checks` | jawaban "Ada uang yang kelewat?" untuk satu hari, berlaku buat berdua |
 | Perlu dicek | `needsReview` | `money_entries.status` | `reason`: `category`, `account`, `possible_double`, `possible_transfer` |
 | Aturan kategori | `categoryRule` | `category_rules` | toko atau kata yang selalu masuk satu kategori |
 | Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |
@@ -59,6 +60,9 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | PIN dokumen | `documentPin` | `document_pin` | satu untuk berdua. HP yang sedang kebuka ada di `document_unlocks`, salah ketik dihitung di `document_pin_tries` |
 | Riwayat | `activityLog` | `activity_log` | |
 | Profil | `profile` | `profiles` | |
+| Tugas, titipan | `errand` | `errands` | yang harus dikerjakan Denny, Wulan, atau siapa aja, sampai ditandai beres |
+| Hal penting | `householdFact` | `household_facts` | surat, servis, vaksin, ukuran, dan kesukaan. Tanpa nomor apa pun |
+| Jadwal yang didatangi | `outing` | `reminders.place`, `travel_minutes`, `bring` | tempat, lama jalan, dan bawaan sebuah pengingat |
 | Kotak catatan | `capture` | | tempat mencatat apa saja di Beranda |
 | Perubahan dari obrolan | `recordChange` | | satu catatan lama yang diubah, dibatalkan, atau dicoret lewat tulisan |
 | Catatan yang terbaca | `noteEntry` | | satu kalimat bisa berisi beberapa |

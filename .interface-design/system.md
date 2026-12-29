@@ -95,6 +95,9 @@ Denny, 27 Desember 2026: "pokoknya diaplikasi ini minimalkan catat atau ketik ma
 - Cari ada di kanan atas setiap halaman (`PageTitle` dan `BackTitle`), menemukan semua catatan dan fitur.
 - Yang menempel di atas tab memakai `above-tabs`. Jangan menulis jaraknya sendiri.
 
+## Notifikasi
+DW yang mendatangi. Kabar 07.00 dan 20.00 harus selesai dibaca di layar kunci, dan ketukan pada pertanyaan membuka satu pertanyaan dengan jawabannya sebagai tombol besar, bukan daftar. Hal baru cuma boleh bunyi sendiri kalau butuh reaksi cepat. Rinciannya di `docs/notifikasi.md`.
+
 ## Beranda
 Judulnya hari dan tanggal, tanpa sapaan. Bagian atasnya ikut jam (`src/app/home/day-ahead.tsx`), bagian bawahnya tetap: minum, uang, catat cepat, berat badan, lalu kotak catatan yang menempel di bawah.
 

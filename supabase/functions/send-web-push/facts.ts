@@ -11,6 +11,7 @@ export type PushPerson = {
   quietFrom: string
   quietTo: string
   hidesAmounts: boolean
+  tracksWater: boolean
   needsWater: boolean
   lastDrinkAt: string | null
   needsExercise: boolean
@@ -35,12 +36,14 @@ export type EventKind =
 export type PushEvent = {
   id: number
   kind: EventKind
+  ref: string
   actor: string | null
   actorName: string | null
   at: string
   title?: string | null
   amount?: number
   direction?: string
+  reason?: string
 }
 
 export type PushPocket = {
@@ -51,7 +54,10 @@ export type PushPocket = {
   planned: number
   spent: number
   dueOn: string | null
+  isUsedToday: boolean
 }
+
+export type PushMeal = { date: string; type: string; title: string }
 
 export type Occurrence = {
   reminder_id: string
@@ -65,5 +71,9 @@ export type Facts = {
   people: PushPerson[]
   events: PushEvent[]
   pockets: PushPocket[]
-  meals: { type: string; title: string }[]
+  meals: PushMeal[]
+  today: { spent: number; received: number; count: number; isChecked: boolean }
+  largeAmount: number | null
+  reviewsLeft: number
+  shoppingLeft: number
 }
