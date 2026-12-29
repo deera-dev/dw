@@ -1,4 +1,5 @@
 import { createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
+import { DocumentsPage } from '@/features/documents/documents-page'
 import { BodyPage } from '@/features/health/body/body-page'
 import { ExercisePage } from '@/features/health/exercise/exercise-page'
 import { HealthLayout } from '@/features/health/health-layout'
@@ -132,6 +133,11 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/chat', component: ChatPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/notes', component: NotesPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/mail', component: MailPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/documents',
+    component: DocumentsPage,
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: '/map', component: MapPage }),
   createRoute({
     getParentRoute: () => rootRoute,

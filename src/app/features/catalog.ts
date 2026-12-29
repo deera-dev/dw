@@ -23,6 +23,7 @@ const ENTRIES: Record<keyof typeof text.groups, Entry[]> = {
   together: [
     ['chat', '/chat', 'chat'],
     ['notes', '/notes', 'note'],
+    ['documents', '/documents', 'card'],
   ],
   money: [
     ['money', '/money', 'money'],

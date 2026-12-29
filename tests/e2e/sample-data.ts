@@ -5,6 +5,7 @@ import {
   purchaseAdvice,
   purchases,
 } from './sample-assistant'
+import { documentTables } from './sample-documents'
 import { healthTables } from './sample-health'
 import { mailItems } from './sample-mail-items'
 import { mealTables } from './sample-meals'
@@ -114,6 +115,7 @@ export const tables: Record<string, unknown> = {
     },
   ],
   mail_items: mailItems,
+  ...documentTables,
   ...mealTables,
   ...aheadTables,
   ...shoppingTables,
