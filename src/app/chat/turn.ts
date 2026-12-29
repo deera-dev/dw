@@ -1,4 +1,5 @@
 import type { NoteLine } from '@/features/capture/note-line'
+import type { Direction } from '@/features/finance/signed-amount'
 import { type CatName, moodFor } from '@/shared/cats/moods'
 import type { RecordChange } from '../change/change'
 
@@ -6,7 +7,11 @@ export const CATS = ['joji', 'jejen'] as const
 export const MOODS = ['calm', 'happy', 'thinking', 'stern', 'hissing', 'playful'] as const
 
 export type Mood = (typeof MOODS)[number]
-export type Row = { label: string; value: string }
+export type Row = {
+  label: string
+  value: string
+  flow?: { direction: Direction; amount: number }
+}
 export type PurchaseWish = { name: string; price: number }
 
 export type PocketMove = {

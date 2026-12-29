@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { said } from '@/test/said'
 import {
   answerWith,
   invoke,
@@ -17,7 +18,9 @@ beforeEach(startReceipts)
 test('a receipt that is clear is saved at once', async () => {
   answerWith(lunch)
   await send('lunch')
-  expect(await screen.findByText('Tersimpan: Warung Contoh, Rp48.500')).toBeVisible()
+  expect(
+    await screen.findByText(said('Tersimpan: Warung Contoh, -Rp48.500')),
+  ).toBeVisible()
   expect(screen.getByText('Hari ini, BCA, Makan')).toBeVisible()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(recordedMoney()).toEqual([
@@ -71,7 +74,9 @@ test('an amount that is not clear is asked with one tap', async () => {
   expect(within(sheet).getByRole('button', { name: 'Rp48.500' })).toBeVisible()
   expect(recordedMoney()).toEqual([])
   await user.click(within(sheet).getByRole('button', { name: 'Rp44.000' }))
-  expect(await screen.findByText('Tersimpan: Warung Contoh, Rp44.000')).toBeVisible()
+  expect(
+    await screen.findByText(said('Tersimpan: Warung Contoh, -Rp44.000')),
+  ).toBeVisible()
   expect(recordedMoney()).toHaveLength(1)
 })
 
@@ -121,7 +126,9 @@ test('a screenshot of money that came in is saved as money in', async () => {
   const user = await send('incoming')
   const sheet = await screen.findByRole('dialog', { name: 'Tinggal ini' })
   await user.click(within(sheet).getByRole('button', { name: 'Lainnya' }))
-  expect(await screen.findByText('Tersimpan: Budi Contoh, Rp500.000')).toBeVisible()
+  expect(
+    await screen.findByText(said('Tersimpan: Budi Contoh, +Rp500.000')),
+  ).toBeVisible()
   expect(recordedMoney()).toEqual([
     expect.objectContaining({ direction: 'in', amount: 500_000, account_id: 'bank' }),
   ])

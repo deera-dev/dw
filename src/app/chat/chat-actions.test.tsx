@@ -35,7 +35,7 @@ test('money from the box on the home page only asks what is missing', async () =
   )
   const user = await ask(`${quote} tadi seru banget`, '/')
   await screen.findByText('Ada yang belum jelas. Pencet yang bener, ya.')
-  expect(screen.getByText('Rp150.000')).toBeVisible()
+  expect(screen.getByText('-Rp150.000')).toBeVisible()
   const recorded = () => recordedCalls.filter(({ name }) => name === 'record_money_entry')
   expect(recorded()).toHaveLength(0)
   await user.click(screen.getByRole('button', { name: 'Makan' }))

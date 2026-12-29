@@ -7,6 +7,7 @@ import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
 import { usePeople } from '@/shared/use-people'
+import { LineAmount } from './line-amount'
 import { NoticeStrip } from './notice-strip'
 
 const MOST_SHOWN = 3
@@ -17,7 +18,7 @@ function ownerOf(people: Person[], { reading }: NoteLine): Person | undefined {
   return people.find(({ id, isMe }) => (reading?.ownerId ? id === reading.ownerId : isMe))
 }
 
-type Saved = { id: string; said: string; detail: string }
+type Saved = { id: string; line: NoteLine; said: string; detail: string }
 
 function useSavedLines(lines: NoteLine[]): Saved[] {
   const { data: accounts = [] } = useAccounts()
@@ -37,9 +38,10 @@ function useSavedLines(lines: NoteLine[]): Saved[] {
     if (line.reading) {
       const owner = ownerOf(people, line)?.name ?? ''
       return line.reading.isNoted
-        ? { id, said: text.readings.noted(name, value, owner), detail: '' }
+        ? { id, line, said: text.readings.noted(name, value, owner), detail: '' }
         : {
             id,
+            line,
             said: text.savedLine(name, value),
             detail: [formatMoment(line.reading.takenAt, today), owner, detail]
               .filter(Boolean)
@@ -47,13 +49,13 @@ function useSavedLines(lines: NoteLine[]): Saved[] {
           }
     }
     if (record?.status === 'merged') {
-      return { id, said: text.alreadyThere(name, value), detail: '' }
+      return { id, line, said: text.alreadyThere(name, value), detail: '' }
     }
     if (record?.status === 'needs_review') {
-      return { id, said: text.inMoney(name, value), detail: '' }
+      return { id, line, said: text.inMoney(name, value), detail: '' }
     }
     const said = value ? text.savedLine(name, value) : `${text.saved}: ${name}`
-    return { id, said, detail }
+    return { id, line, said, detail }
   })
 }
 
@@ -89,9 +91,11 @@ export function SavedStrip({ lines, busy, onChange, onUndo, onSwap }: SavedStrip
         { label: text.undo, run: onUndo, disabled: busy },
       ]}
     >
-      {saved.slice(0, MOST_SHOWN).map(({ id, said, detail }) => (
+      {saved.slice(0, MOST_SHOWN).map(({ id, line, said, detail }) => (
         <span key={id} className="block">
-          <span className="block font-bold">{said}</span>
+          <span className="block font-bold">
+            <LineAmount line={line} words={said} />
+          </span>
           {detail ? <span className="block text-muted text-sm">{detail}</span> : null}
         </span>
       ))}
