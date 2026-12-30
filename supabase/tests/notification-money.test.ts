@@ -35,10 +35,10 @@ test('a bank mail that is clear is told to both', async () => {
 })
 
 test('a bank mail about a large amount or an income is told at once', async () => {
-  await arrive({ merchant: 'KIPAS CONTOH', amount: 600_000 })
+  await arrive({ merchant: 'TOKO KIPAS CONTOH', amount: 600_000 })
   await arrive({ merchant: 'GAJI CONTOH', amount: 70_000, direction: 'in' })
   const notices = [
-    'Kabar uang: Uang keluar Rp600.000: KIPAS CONTOH\nUang masuk Rp70.000: GAJI CONTOH',
+    'Kabar uang: Uang keluar Rp600.000: TOKO KIPAS CONTOH\nUang masuk Rp70.000: GAJI CONTOH',
   ]
   expect(await tellBoth()).toEqual([notices, notices])
 })
@@ -47,6 +47,12 @@ test('a bank mail that is not clear only asks', async () => {
   await arrive({ merchant: null })
   expect(await newest()).toMatchObject({ status: 'needs_review', reason: 'category' })
   const notices = ['Yang ini masuk ke mana?: Rp50.000']
+  expect(await tellBoth()).toEqual([notices, notices])
+})
+
+test('a large amount to a name that may be a person asks where it went', async () => {
+  await arrive({ merchant: 'KIPAS CONTOH', amount: 600_000 })
+  const notices = ['Yang ini masuk ke mana?: KIPAS CONTOH, Rp600.000']
   expect(await tellBoth()).toEqual([notices, notices])
 })
 
