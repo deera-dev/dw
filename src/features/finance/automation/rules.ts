@@ -3,20 +3,27 @@ import { messages } from '@/shared/messages'
 
 export type MailOrigin = Tables<'mail_origins'>
 
+export type ShopCategory = Pick<Tables<'shop_categories'>, 'match_key' | 'category'>
+
 export type Rule = {
   id: string
-  table: 'transfer_rules' | 'category_rules' | 'known_parties'
+  table: 'transfer_rules' | 'category_rules' | 'known_parties' | 'shop_categories'
   name: string
   result: string
 }
 
+type Learned = {
+  transferRules: Tables<'transfer_rules'>[]
+  categoryRules: Tables<'category_rules'>[]
+  knownParties: Tables<'known_parties'>[]
+  shopCategories: ShopCategory[]
+}
+
 export function listRules(
-  transferRules: Tables<'transfer_rules'>[],
-  categoryRules: Tables<'category_rules'>[],
-  knownParties: Tables<'known_parties'>[],
+  { transferRules, categoryRules, knownParties, shopCategories }: Learned,
   accountName: (id: string) => string | undefined,
 ): Rule[] {
-  const { fromAccount, toAccount, ownParty, otherParty } = messages.automation
+  const { fromAccount, toAccount, ownParty, otherParty, guessedAs } = messages.automation
   const transfers = transferRules.map(({ id, match_key, direction, account_id }) => ({
     id,
     table: 'transfer_rules' as const,
@@ -35,7 +42,16 @@ export function listRules(
     name: match_key,
     result: is_own ? ownParty : otherParty,
   }))
-  return [...transfers, ...categories, ...parties].sort((a, b) =>
+  const chosen = new Set(categoryRules.map(({ match_key }) => match_key))
+  const guesses = shopCategories
+    .filter(({ match_key }) => !chosen.has(match_key))
+    .map(({ match_key, category }) => ({
+      id: match_key,
+      table: 'shop_categories' as const,
+      name: match_key,
+      result: guessedAs(category ?? ''),
+    }))
+  return [...transfers, ...categories, ...parties, ...guesses].sort((a, b) =>
     a.name.localeCompare(b.name),
   )
 }

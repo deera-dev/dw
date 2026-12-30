@@ -17,6 +17,7 @@ import {
   useForgetRule,
   useKnownParties,
   useMailOrigins,
+  useShopCategories,
   useTransferRules,
 } from './use-automation'
 
@@ -38,10 +39,14 @@ export function AutomationPage() {
   const { data: transferRules = [] } = useTransferRules()
   const { data: categoryRules = [] } = useCategoryRules()
   const { data: knownParties = [] } = useKnownParties()
+  const { data: shopCategories = [] } = useShopCategories()
   const forget = useForgetRule()
   const accountName = (id: string | null) =>
     accounts.find((account) => account.id === id)?.name
-  const rules = listRules(transferRules, categoryRules, knownParties, accountName)
+  const rules = listRules(
+    { transferRules, categoryRules, knownParties, shopCategories },
+    accountName,
+  )
   const origin = origins.find(({ id }) => id === overlay)
   const rule = rules.find(({ id }) => id === overlay)
 
@@ -86,6 +91,9 @@ export function AutomationPage() {
       <Sheet title={rule?.result ?? ''} open={Boolean(rule)} onClose={close}>
         {rule ? (
           <>
+            {rule.table === 'shop_categories' ? (
+              <p className="text-muted">{automation.guessedHint}</p>
+            ) : null}
             <FormMessage problem={forget.isError ? messages.errors.notRemoved : null} />
             <RemoveButton
               question={automation.forget(rule.name)}

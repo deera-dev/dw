@@ -52,7 +52,7 @@ describe('a mail from the bank', () => {
     await arrive({ merchant: 'ISI SALDO CONTOH 12' })
     await review({ entry_id: (await newest()).id } as never, 'separate')
     await arrive({ merchant: 'ISI SALDO CONTOH 99', amount: 70_000 })
-    expect(await newest()).toMatchObject({ status: 'recorded' })
+    expect(await newest()).toMatchObject({ reason: 'category' })
     expect((await saved()).map(({ amount }) => amount).sort()).toEqual([50_000, 70_000])
   })
 

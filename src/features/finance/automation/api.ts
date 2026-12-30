@@ -43,6 +43,16 @@ export function fetchKnownParties() {
   return unwrap(supabase.from('known_parties').select('*').order('match_key'))
 }
 
+export function fetchShopCategories() {
+  return unwrap(
+    supabase
+      .from('shop_categories')
+      .select('match_key, category')
+      .eq('status', 'answered')
+      .order('match_key'),
+  )
+}
+
 export function chooseMailAccount(values: { id: string; accountId: string }) {
   return unwrap(
     supabase
@@ -53,6 +63,9 @@ export function chooseMailAccount(values: { id: string; accountId: string }) {
 }
 
 export function forgetRule({ id, table }: Pick<Rule, 'id' | 'table'>) {
+  if (table === 'shop_categories') {
+    return unwrap(supabase.rpc('undo_shop_category', { p_match_key: id }))
+  }
   return table === 'known_parties'
     ? unwrap(supabase.from(table).delete().eq('match_key', id))
     : unwrap(supabase.from(table).delete().eq('id', id))

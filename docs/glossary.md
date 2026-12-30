@@ -20,6 +20,7 @@ Satu istilah punya satu nama Inggris. Nama tabel mengikuti database yang sekaran
 | Sudah dicek hari ini | `dayCheck` | `money_day_checks` | jawaban "Ada uang yang kelewat?" untuk satu hari, berlaku buat berdua |
 | Perlu dicek | `needsReview` | `money_entries.status` | `reason`: `category`, `account`, `possible_double`, `possible_transfer` |
 | Aturan kategori | `categoryRule` | `category_rules` | toko atau kata yang selalu masuk satu kategori |
+| Tebakan kategori | `shopCategory` | `shop_categories` | kategori yang ditebak Claude untuk satu toko. `status`: `waiting`, `sent`, `answered`, `unknown`, `declined` |
 | Rencana uang | `moneyPlan` | `budget_settings` | dihitung fungsi `money_plan` |
 | Uang sendiri, orang lain | `knownParty` | `known_parties` | nama di email bank yang pernah dijawab akun sendiri atau orang lain |
 | Email bank | `mailOrigin` | `mail_origins` | satu bank yang mengirim ke satu kotak surat, dan akun yang dimaksud |

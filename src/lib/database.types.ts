@@ -1485,6 +1485,36 @@ export type Database = {
           },
         ]
       }
+      shop_categories: {
+        Row: {
+          category: string | null
+          created_at: string
+          match_key: string
+          sent_at: string | null
+          shop_name: string
+          status: string
+          tries: number
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          match_key: string
+          sent_at?: string | null
+          shop_name: string
+          status?: string
+          tries?: number
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          match_key?: string
+          sent_at?: string | null
+          shop_name?: string
+          status?: string
+          tries?: number
+        }
+        Relationships: []
+      }
       shopping_items: {
         Row: {
           cleared_at: string | null
@@ -2016,6 +2046,10 @@ export type Database = {
       }
       track_staple: {
         Args: { p_is_tracked: boolean; p_title: string }
+        Returns: undefined
+      }
+      undo_shop_category: {
+        Args: { p_match_key: string }
         Returns: undefined
       }
       undo_purchase: {

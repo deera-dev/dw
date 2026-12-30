@@ -105,7 +105,11 @@ Kode tidak memakai komentar. Alasan yang perlu diketahui sebelum mengubah sesuat
 - Worker membaca email, membuang isinya, lalu mengirim jumlah, toko, dan jamnya ke `record_bank_mail`. Setelah itu lewat jalur yang sama dengan catatan lain.
 - Email pertama dari sebuah bank memakai akun yang namanya memuat bank itu. Kalau belum ada, `mail_account_for` membuatnya. Kalau ada dua yang cocok, ditanyakan sekali di "Perlu dicek".
 - Akun buatan DW saldonya belum diketahui. Layar menulis "Saldo belum diisi", bukan 0, dan akun itu tidak ikut dijumlah. `set_account_balance` menerima saldo sekarang, lalu menghitung mundur saldo awalnya.
-- Kategorinya berurutan: yang pernah dipilih untuk toko itu, kategori yang namanya ada di nama toko, daftar kata di `guess_category`, lalu "Lainnya". Mengganti kategori transaksinya mengajari DW untuk toko itu.
+- Kategorinya berurutan: yang pernah dipilih untuk toko itu, kategori yang namanya ada di nama toko, daftar kata di `guess_category`, lalu tebakan Claude. Mengganti kategori transaksinya mengajari DW untuk toko itu.
+- Toko yang tidak dikenal tersimpan dulu sebagai "Lainnya" dan masuk `shop_categories`. Fungsi `sort-shops` menanyakannya ke Claude sekali, lalu semua transaksi toko itu ikut berubah. Kalau Claude tidak yakin, atau tiga kali gagal, ditanyakan di "Perlu dicek".
+- Yang dikirim ke Claude hanya nama toko tanpa angka dan daftar kategori. `shop_name_of` hanya meloloskan nama yang punya tanda usaha (misalnya studio, nama kota, PT) dan tidak memuat nama orang. Sisanya, termasuk transfer ke orang, ditanyakan sekali dan diingat.
+- Kategori baru hanya dari daftar `usual_categories`, supaya tidak menumpuk. Waktu pertama dipakai, `join_pocket` memasukkannya ke pos yang sudah memuat kategori sejenis. Kalau tidak ada, tetap di "Belum masuk pos".
+- Tebakan yang dihapus di "Catat otomatis" kembali ke "Lainnya" dan tidak ditebak lagi. Yang pernah mereka pilih sendiri tidak pernah diubah.
 - Yang masih ditanyakan: mungkin tercatat dua kali, mungkin uang sendiri yang pindah (`own_money_sign`), dan email tanpa nama penerima.
 - Memilih akun lain di "Catat otomatis" memindahkan semua yang tercatat dari bank dan kotak surat itu.
 - Yang sudah dihafal bisa dilihat dan dilupakan di Akun, "Catat otomatis".

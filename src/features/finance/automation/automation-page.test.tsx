@@ -1,6 +1,11 @@
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, test } from 'vitest'
-import { recordedWrites, setSignedIn, setTables } from '@/test/fake-supabase'
+import {
+  recordedCalls,
+  recordedWrites,
+  setSignedIn,
+  setTables,
+} from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
 
@@ -89,5 +94,26 @@ test('forgets what was learned, after asking once more', async () => {
   await user.click(screen.getByRole('button', { name: 'Hapus' }))
   await waitFor(() =>
     expect(recordedWrites).toMatchObject([{ table: 'category_rules', action: 'delete' }]),
+  )
+})
+
+test('undoes a category that DW guessed for a shop', async () => {
+  const { user } = show({
+    shop_categories: [
+      { match_key: 'seribu lentera', category: 'Hiburan', status: 'answered' },
+      { match_key: 'toko sinar', category: 'Hiburan', status: 'answered' },
+    ],
+  })
+  const guess = { name: 'seribu lentera Hiburan, tebakan DW' }
+  await user.click(await screen.findByRole('button', guess))
+  expect(screen.queryByRole('button', { name: /^toko sinar Hiburan/ })).toBeNull()
+  expect(await screen.findByText(/kembali ke Lainnya/)).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Hapus' }))
+  await user.click(screen.getByRole('button', { name: 'Hapus' }))
+  await waitFor(() =>
+    expect(recordedCalls).toContainEqual({
+      name: 'undo_shop_category',
+      args: { p_match_key: 'seribu lentera' },
+    }),
   )
 })

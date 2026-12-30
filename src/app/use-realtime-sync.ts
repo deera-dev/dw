@@ -39,6 +39,7 @@ export const KEYS_BY_TABLE: Record<string, QueryKey[]> = {
   transfer_rules: [queryKeys.transferRules],
   category_rules: [queryKeys.categoryRules],
   known_parties: [queryKeys.knownParties],
+  shop_categories: [queryKeys.shopCategories],
   profiles: [queryKeys.profiles],
   meal_plans: [
     queryKeys.mealPlans,

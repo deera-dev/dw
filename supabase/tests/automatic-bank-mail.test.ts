@@ -104,7 +104,7 @@ describe('what may be their own money', () => {
   test('is saved once they say that it was somebody else', async () => {
     await arrive({ merchant: 'WULAN CONTOH' })
     await db.run("select review_money_entry($1, 'separate')", [(await newest()).id])
-    expect(await newest()).toMatchObject({ status: 'recorded', category: 'Lainnya' })
+    expect(await newest()).toMatchObject({ reason: 'category', category: null })
     await arrive({ merchant: 'WULAN CONTOH', amount: 70_000 })
     expect(await saved()).toHaveLength(2)
   })

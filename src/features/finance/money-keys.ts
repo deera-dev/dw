@@ -15,4 +15,5 @@ export const MONEY_KEYS = [
   queryKeys.transferRules,
   queryKeys.categoryRules,
   queryKeys.knownParties,
+  queryKeys.shopCategories,
 ]

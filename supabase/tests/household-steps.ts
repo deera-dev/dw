@@ -69,7 +69,7 @@ export const balances = () =>
 
 export const waiting = () =>
   db.value<number>(
-    "select count(*)::int from money_entries where status = 'needs_review'",
+    "select count(*)::int from money_entries where reason like 'possible%'",
   )
 
 export async function addAccounts(...names: string[]) {
