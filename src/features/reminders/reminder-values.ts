@@ -2,6 +2,7 @@ import type { Tables, TablesInsert } from '@/lib/database.types'
 import { formatClock, formatTime } from '@/shared/format'
 import { toDateKey, toIso } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
+import { readThings } from '@/shared/outing'
 
 export type Reminder = Tables<'reminders'>
 
@@ -28,6 +29,9 @@ export type ReminderValues = {
   date: string
   times: TimeEntry[]
   isUrgent: boolean
+  place: string
+  travel: number | null
+  bring: string
 }
 
 function toClock(date: Date): string {
@@ -48,6 +52,9 @@ export function emptyValues(now: Date): ReminderValues {
     date: toDateKey(nextHour),
     times: toEntries([toClock(nextHour)]),
     isUrgent: true,
+    place: '',
+    travel: null,
+    bring: '',
   }
 }
 
@@ -61,6 +68,9 @@ export function valuesOf(reminder: Reminder): ReminderValues {
     date: toDateKey(start),
     times: toEntries(dailyTimes.length > 0 ? dailyTimes : [toClock(start)]),
     isUrgent: reminder.is_urgent,
+    place: reminder.place ?? '',
+    travel: reminder.travel_minutes ?? null,
+    bring: reminder.bring?.join(', ') ?? '',
   }
 }
 
@@ -75,6 +85,7 @@ export function toRow(
   values: ReminderValues,
 ): Omit<TablesInsert<'reminders'>, 'created_by'> {
   const isDaily = values.recurrence === 'harian'
+  const place = values.place.trim()
   const clocks = values.times.map(({ clock }) => clock)
   const times = isDaily ? [...new Set(clocks)].sort() : clocks.slice(0, 1)
   return {
@@ -84,6 +95,9 @@ export function toRow(
     start_at: toIso(values.date, times[0]),
     daily_times: isDaily && times.length > 1 ? times : null,
     is_urgent: values.isUrgent,
+    place: place || null,
+    travel_minutes: place ? values.travel : null,
+    bring: readThings(values.bring),
   }
 }
 

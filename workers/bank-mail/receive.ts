@@ -1,14 +1,15 @@
-import PostalMime from 'postal-mime'
+import PostalMime, { type Email } from 'postal-mime'
+import { saveItems } from './items/save-items'
+import type { Settings } from './items/settings'
+import { type Database, hash, post } from './post'
 import { readMail } from './read-mail'
-import { type Banks, bankOf, isForwardingConfirmation } from './sender'
+import { type Banks, bankOf, isForwardingConfirmation, senderOf } from './sender'
 import { readReceipt } from './shop-receipt'
 
-type Env = {
-  SUPABASE_URL: string
-  SUPABASE_KEY: string
-  MAIL_KEY: string
+type Env = Database & {
   CONFIRM_TO: string
   BANKS: string
+  SENDERS: string
 }
 
 type IncomingMail = {
@@ -18,35 +19,8 @@ type IncomingMail = {
 }
 
 const LARGEST_MAIL = 1_000_000
-const TRIES = 3
 
-async function hash(text: string): Promise<string> {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return [...new Uint8Array(bytes)]
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('')
-}
-
-async function save(env: Env, mail: Record<string, unknown>) {
-  for (let attempt = 1; attempt <= TRIES; attempt += 1) {
-    const answer = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/record_bank_mail`, {
-      method: 'POST',
-      headers: { apikey: env.SUPABASE_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_key: env.MAIL_KEY, p_mail: mail }),
-    }).catch(() => null)
-    if (answer?.ok) return
-    if (answer && answer.status < 500) break
-  }
-  throw new Error('mail_not_saved')
-}
-
-export async function receive(message: IncomingMail, env: Env) {
-  if (message.rawSize > LARGEST_MAIL) return
-  const mail = await PostalMime.parse(message.raw)
-  if (isForwardingConfirmation(mail)) {
-    await message.forward(env.CONFIRM_TO)
-    return
-  }
+async function saveMoney(env: Env, mail: Email) {
   const sender = bankOf(mail, JSON.parse(env.BANKS) as Banks)
   const mailbox = mail.to?.length === 1 ? mail.to[0]?.address?.toLowerCase() : null
   if (!sender || !mailbox || !mail.messageId) return
@@ -54,7 +28,7 @@ export async function receive(message: IncomingMail, env: Env) {
   const reading = isBank ? readMail(mail) : readReceipt(mail, sender.paidWith)
   if (reading === 'code' || reading === 'other') return
   const order = typeof reading === 'object' && 'order' in reading ? reading.order : null
-  await save(env, {
+  await post(env, 'record_bank_mail', {
     bank: isBank ? sender : sender.paidWith,
     mailbox: await hash(mailbox),
     message: await hash(order ? `order ${order}` : mail.messageId),
@@ -68,4 +42,17 @@ export async function receive(message: IncomingMail, env: Env) {
           occurred_at: reading.occurredAt,
         }),
   })
+}
+
+export async function receive(message: IncomingMail, env: Env) {
+  if (message.rawSize > LARGEST_MAIL) return
+  const mail = await PostalMime.parse(message.raw)
+  if (isForwardingConfirmation(mail)) {
+    await message.forward(env.CONFIRM_TO)
+    return
+  }
+  const sender = senderOf(mail)
+  if (!sender) return
+  await saveMoney(env, mail)
+  await saveItems(env, mail, sender, JSON.parse(env.SENDERS) as Settings)
 }

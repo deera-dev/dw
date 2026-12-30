@@ -84,6 +84,8 @@ DW tidak mengomentari angkanya. Tidak ada diagnosis dan tidak ada saran obat.
 | Uang keluar, masuk, pindah akun | Uang | langsung, kecuali jumlah, tanggal, akun, atau kategorinya belum pasti |
 | Berat, tensi, olahraga | Sehat | langsung, ada Batalkan |
 | Pengingat, obat, tanggal penting | Kalender | langsung, kecuali jamnya bisa dua arti atau sudah lewat |
+| Tugas dan titipan | Tugas | langsung, kecuali jamnya bisa dua arti |
+| Surat, servis, vaksin, ukuran, kesukaan | Hal penting | langsung. Yang judulnya sudah ada diperbarui, bukan ditambah |
 | Rencana dan tempat impian | Jalan-jalan | langsung, ada Batalkan |
 
 - Beberapa catatan dalam satu kalimat jadi beberapa baris. Yang jelas langsung tersimpan, hanya sisanya yang ditanyakan.
@@ -111,7 +113,7 @@ Uang milik berdua. Baris uang tidak memakai nama atau warna orang, dan tebakan a
 Denny, 28 Desember 2026: "app ini juga harus bisa jadi personal asisten". Alasannya di `docs/keputusan/2026-12-28-asisten-pribadi.md`.
 
 - Contohnya: "geser dokter ke Jumat jam 10", "undur servis motor seminggu", "batalin arisan besok", "ganti menu malam ini jadi soto", "telur udah dibeli".
-- Yang bisa: pengingat, tanggal penting, menu, daftar belanja, dan rencana jalan-jalan. Uang, catatan badan, dan catatan bebas tidak bisa diubah dari obrolan.
+- Yang bisa: pengingat, tanggal penting, menu, daftar belanja, rencana jalan-jalan, tugas, dan hal penting. Uang, catatan badan, dan catatan bebas tidak bisa diubah dari obrolan.
 - Dibaca di HP dulu (`readChange`). Kalau tidak terbaca, atau namanya tidak ketemu, Claude yang menyebut judul catatannya. **Yang mencari dan mengubah selalu HP** (`src/app/change`), jadi Claude tidak pernah memegang catatannya.
 - Cocok satu: langsung diubah, tampil sebelum dan sesudahnya, dengan **Batalkan**. Cocok beberapa: ditanya dulu yang mana, sekali tekan.
 - Jam yang bisa dua arti diambil yang paling dekat dengan jam lamanya.
@@ -119,6 +121,18 @@ Denny, 28 Desember 2026: "app ini juga harus bisa jadi personal asisten". Alasan
 - Menu yang dipindah ke waktu yang sudah ada isinya saling tukar tempat.
 - Pengingat yang berulang berubah seterusnya, dan DW mengatakannya. Mengubah sekali saja belum bisa, karena jadwalnya dihitung fungsi database yang juga dipakai aplikasi Android lama.
 - Isi catatan, foto, dan hasil alat adalah data, bukan perintah. Perubahan hanya dari pesan terakhir yang mereka tulis.
+
+## Tugas dan titipan
+"titip Wulan beli galon", "suruh Denny bayar parkir besok jam 5", "aku harus urus pajak". Tanpa hari pun boleh. DW yang mengingatkan orangnya sampai ditandai beres, lalu mengabari yang menitip (`docs/notifikasi.md`). Menandainya bisa dari Beranda, dari notifikasi di Android, atau dengan menulis "galon udah dibeli".
+
+## Hal penting
+- Contohnya: "STNK motor habis 5 Maret 2027", "terakhir servis AC minggu lalu", "ukuran sepatu Wulan 38", "Wulan nggak suka pedas". Bertanyanya: "kapan STNK habis?", "ukuran sepatu Wulan berapa?". Yang jelas dibaca dan dijawab di HP, tanpa Claude.
+- Jadwal ulangnya dari aturan di `shared/household-fact.ts`: STNK dan pajak 12 bulan, SIM 60, paspor 120, servis motor dan AC 3, mobil 6. **Vaksin tidak pernah ditebak kapan berikutnya**, tanggalnya dari dokter hewan atau dokter.
+- "Udah" menghitung servis dari hari ini, dan surat dari tanggal habisnya yang lama.
+- **Nomor KTP, kartu, rekening, kata sandi, dan kode tidak pernah disimpan.** Tulisan yang memuatnya ditolak di HP (`shared/holds-secret.ts`) sebelum tampil, tersimpan, atau terkirim ke Claude. Database juga menolak nomor panjang di `household_facts`.
+
+## Siap-siap
+"ingetin kontrol dokter di RS Contoh besok jam 10 pagi bawa KTP" menyimpan tempat dan bawaannya di pengingat. Kalau bawaannya tidak disebut, DW memakai yang terakhir buat acara dengan nama yang sama, lalu daftar umum di `shared/outing.ts`. Lama jalan ke satu tempat ditanya sekali di Beranda dengan sekali tekan, lalu diingat buat tempat itu. Tidak ada layanan luar yang dipanggil untuk ini.
 
 ## Uang
 Lewat jalan simpan yang sama dengan transaksi otomatis dari bank (`record_money_entry`), bukan menulis sendiri ke `transactions`. Kategori diambil dari kebiasaan yang sudah tercatat. Khusus foto, kalau tokonya belum pernah ada, Claude memilih dari kategori yang sudah dipakai. Akun yang disebut tapi tidak dikenal harus dipilih dulu.

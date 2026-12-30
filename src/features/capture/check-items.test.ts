@@ -23,6 +23,8 @@ const reminder = {
   date: '2026-12-30',
   time: '19:00',
   otherTime: null,
+  place: '',
+  bring: [],
 } as const satisfies NoteItem
 
 const check = (note: string, ...items: NoteItem[]) => checkItems(note, items, now)

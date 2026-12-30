@@ -1,4 +1,4 @@
-import { addDays, toDateKey } from './local-date'
+import { addDays, daysBetween, toDateKey } from './local-date'
 
 export function formatNumber(value: number): string {
   const digits = String(Math.abs(Math.round(value)))
@@ -6,6 +6,7 @@ export function formatNumber(value: number): string {
   return value <= -0.5 ? `-${grouped}` : grouped
 }
 
+const NEAR_DAYS = 120
 const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 const SHORT_MONTHS = 'Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des'.split(' ')
 const MONTHS =
@@ -27,6 +28,18 @@ export function formatDay(dateKey: string, todayKey: string): string {
   if (dateKey === addDays(todayKey, 1)) return 'Besok'
   const date = new Date(`${dateKey}T00:00:00`)
   return `${DAYS[date.getDay()]}, ${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`
+}
+
+export function formatFarDay(dateKey: string, todayKey: string): string {
+  const spoken = formatDay(dateKey, todayKey)
+  const [year] = dateKey.split('-')
+  const isNear = Math.abs(daysBetween(todayKey, dateKey)) < NEAR_DAYS
+  return isNear || year === todayKey.slice(0, 4) ? spoken : `${spoken} ${year}`
+}
+
+export function formatWithin(dateKey: string, todayKey: string): string {
+  const spoken = formatFarDay(dateKey, todayKey)
+  return spoken.includes(',') ? spoken : spoken.toLowerCase()
 }
 
 export function formatToday(now: Date): string {

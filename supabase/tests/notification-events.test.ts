@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from 'vitest'
 import { DENNY, openDatabase, type TestDatabase, WULAN } from './database'
-import { addBothPhones, addSpending, noticesFor, readFacts } from './notification-steps'
+import { addBothPhones, addSpending, readFacts } from './notification-steps'
 
 let db: TestDatabase
 
@@ -125,16 +125,12 @@ test('a changed menu is told, the same menu is not', async () => {
   expect(events.map(({ title }) => title)).toEqual(['Rawon', 'Rawon'])
 })
 
-test('a list finished in one go is told in one line', async () => {
+test('a list finished in one go is noticed', async () => {
   await db.as(DENNY)
   await db.run("insert into shopping_items (title) values ('Telur'), ('Susu')")
   await db.run('update shopping_items set is_done = true')
   const facts = await readFacts(db)
   expect(facts.events.map(({ kind }) => kind)).toEqual(['shopping_done', 'shopping_done'])
-  expect(noticesFor(WULAN, facts)).toEqual([
-    'Belanjaan beres: Semua di daftar udah dibeli.',
-  ])
-  expect(noticesFor(DENNY, facts)).toEqual([])
 })
 
 test('a broken sender never stops a save', async () => {

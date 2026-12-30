@@ -26,7 +26,7 @@ async function prepare(balance = 5_000_000) {
 
 async function fill(now = NOW) {
   await db.run('reset role')
-  await db.run("set local request.user_id = ''")
+  await db.run("set local request.jwt.claim.sub = ''")
   const filled = await db.value<boolean>('select fill_money_plan($1)', [now])
   await db.as(DENNY)
   return filled

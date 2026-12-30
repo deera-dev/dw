@@ -49,7 +49,7 @@ export async function openDatabase(
     },
     as: async (userId) => {
       await db.exec(
-        `reset role; set local request.user_id = '${userId}'; set local role authenticated`,
+        `reset role; set local request.jwt.claim.sub = '${userId}'; set local role authenticated`,
       )
     },
     close: () => db.close(),

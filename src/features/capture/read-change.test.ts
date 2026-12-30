@@ -41,7 +41,8 @@ const clear: [string, Partial<ChangeWish>][] = [
     'hapus telur dari daftar belanja',
     { action: 'cancel', what: 'telur', kind: 'shopping' },
   ],
-  ['telur udah dibeli', { action: 'bought', what: 'telur', kind: 'shopping' }],
+  ['telur udah dibeli', { action: 'done', what: 'telur' }],
+  ['titipan galon udah beres', { action: 'done', what: 'galon', kind: 'errand' }],
   ['batalin liburan ke Bandung', { action: 'cancel', what: 'bandung', kind: 'trip' }],
   [
     'ganti menu malam ini jadi soto ayam',

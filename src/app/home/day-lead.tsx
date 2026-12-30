@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { useDayCheck } from '@/features/finance/day-check/use-day-check'
 import { spentOn } from '@/features/finance/spent-on'
 import { useAllTransactions } from '@/features/finance/use-finance'
 import { useTodayMeals } from '@/features/meals/use-meals'
@@ -44,14 +45,15 @@ function MealLead({ part }: { part: DayPart }) {
 
 function SpentLead({ now }: { now: Date }) {
   const { data: transactions } = useAllTransactions()
+  const { data: check } = useDayCheck(toDateKey(now))
   if (!transactions) return null
   const { amount, count } = spentOn(transactions, toDateKey(now))
   return (
-    <Link to="/money" className={PANEL}>
+    <Link to={check ? '/money' : '/money/missed'} className={PANEL}>
       <Lead
         label={text.spentToday}
         value={count > 0 ? formatRupiah(amount) : text.nothingSpent}
-        note={text.anythingMissed}
+        note={check ? text.allChecked : text.anythingMissed}
       />
     </Link>
   )

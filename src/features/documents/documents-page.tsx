@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { messages } from '@/shared/messages'
 import { BackTitle } from '@/shared/ui/back-title'
 import { Button } from '@/shared/ui/button'
@@ -89,13 +90,16 @@ export function DocumentsPage() {
       {documents ? (
         <p className="px-gutter pt-5 text-muted">{text.keepOriginals}</p>
       ) : null}
-      {access ? (
-        <div className="px-gutter pt-4">
+      <div className="flex flex-wrap gap-2 px-gutter pt-4">
+        {access ? (
           <button type="button" className="pill" onClick={() => open(PIN)}>
             {pinTitle}
           </button>
-        </div>
-      ) : null}
+        ) : null}
+        <Link to="/facts" className="pill">
+          {text.toFacts}
+        </Link>
+      </div>
       <PageAction>
         <Button onClick={() => open(NEW_DOCUMENT)}>{text.add}</Button>
       </PageAction>

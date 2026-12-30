@@ -6,6 +6,7 @@ import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import type { Person } from '@/shared/people'
 import { personFill } from '@/shared/person-classes'
+import { LineAmount } from './line-amount'
 
 type LineRowProps = {
   line: NoteLine
@@ -52,7 +53,9 @@ export function LineRow(props: LineRowProps) {
           <h3 className="min-w-0 break-words font-bold text-lg">
             {line.reading ? formatMoment(line.reading.takenAt, today) : title}
           </h3>
-          <p className="shrink-0 font-extrabold text-xl">{value}</p>
+          <p className="shrink-0 font-extrabold text-xl">
+            <LineAmount line={line} words={value} />
+          </p>
         </div>
         {detail ? <p className="text-muted">{detail}</p> : null}
         {children}

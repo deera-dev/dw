@@ -6,7 +6,7 @@ const LONGEST_TITLE = 80
 const CLOCK = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 
 export const changeItem = z.object({
-  action: z.enum(['change', 'cancel', 'bought']),
+  action: z.enum(['change', 'cancel', 'done']),
   kind: z.enum(CHANGEABLE),
   what: z.string(),
   meal: z.enum(['sarapan', 'siang', 'malam', 'none']),

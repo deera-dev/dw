@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { holdsSecret } from '@/shared/holds-secret'
 
 export const LONGEST_NOTE = 500
 
@@ -24,7 +25,8 @@ export function readDraft(personId: string): Draft {
 
 export function keepDraft(personId: string, draft: Draft) {
   try {
-    if (draft.text) localStorage.setItem(keyOf(personId), JSON.stringify(draft))
+    if (draft.text && !holdsSecret(draft.text))
+      localStorage.setItem(keyOf(personId), JSON.stringify(draft))
     else localStorage.removeItem(keyOf(personId))
   } catch {
     return

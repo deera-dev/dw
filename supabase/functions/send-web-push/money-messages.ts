@@ -3,7 +3,7 @@ import type { PushPocket } from './facts.ts'
 import { inDays, type Planned } from './planned.ts'
 
 const NEARLY_SPENT = 0.8
-const BILL_DAYS = [3, 0]
+const BILL_DAYS = [0, -1]
 
 function planBill(now: Date, pocket: PushPocket): Planned[] {
   if (pocket.spent > 0 || !pocket.dueOn) return []
@@ -14,10 +14,12 @@ function planBill(now: Date, pocket: PushPocket): Planned[] {
       key: `bill:${pocket.id}:${pocket.dueOn}:${days}`,
       switch: 'bills',
       who: 'joji',
-      title: `${pocket.name} jatuh tempo ${inDays(days)}`,
-      body: 'Kalau udah dibayar, tandain di Rencana.',
-      url: '/money/plan',
-      hour: 8,
+      title: `${pocket.name} udah dibayar?`,
+      body: `Jatuh temponya ${inDays(days)}.`,
+      url: `/money/question?bill=${pocket.id}`,
+      isQuestion: true,
+      isLasting: true,
+      hour: 9,
       until: 20,
     },
   ]
@@ -34,6 +36,7 @@ function planPocket({ id, month, name, planned, spent }: PushPocket): Planned[] 
       title: isFull ? `Hsss, uang ${name} habis` : `Uang ${name} tinggal dikit`,
       body: isFull ? 'Bisa ditutup dari pos lain.' : 'Sisanya ada di Rencana.',
       url: `/money/plan/${id}`,
+      isLasting: true,
       hour: 0,
       until: 24,
     },

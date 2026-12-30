@@ -121,6 +121,8 @@ const QUIET: Record<string, ReactNode> = {
   '/health': <CatSpot who="jejen" subject="health" mood="calm" />,
   '/health/pregnancy': <CatSpot who="jejen" subject="health" mood="calm" />,
   '/menu': <CatSpot who="jejen" subject="menu" mood="curious" />,
+  '/errands': <CatSpot who="jejen" subject="menu" mood="curious" />,
+  '/facts': <CatSpot who="jejen" subject="menu" mood="thinking" />,
   '/notes': <CatSpot who="jejen" subject="menu" mood="thinking" />,
   '/documents': <CatSpot who="jejen" subject="menu" mood="calm" />,
   '/map': <CatSpot who="jejen" subject="menu" mood="curious" />,

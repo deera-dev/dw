@@ -6,18 +6,21 @@ import { SectionTitle } from '@/shared/ui/section-title'
 import { useNow } from '@/shared/use-now'
 import { DayLead } from './day-lead'
 import { type DayPart, dayPartOf } from './day-part'
+import { ErrandsNow } from './errands-now'
+import { FactsNow } from './facts-now'
+import { OutingsNow } from './outings-now'
 import { Today } from './today'
 import { Tomorrow } from './tomorrow'
 
 const MOST_TODOS = 3
 
-type Section = 'lead' | 'today' | 'tomorrow' | 'todo'
+type Section = 'lead' | 'errands' | 'today' | 'tomorrow' | 'todo'
 
 const ORDER: Record<DayPart, Section[]> = {
-  morning: ['todo', 'today'],
-  midday: ['lead', 'today', 'todo'],
-  afternoon: ['lead', 'today', 'todo'],
-  evening: ['lead', 'today', 'tomorrow', 'todo'],
+  morning: ['todo', 'errands', 'today'],
+  midday: ['lead', 'errands', 'today', 'todo'],
+  afternoon: ['lead', 'errands', 'today', 'todo'],
+  evening: ['lead', 'errands', 'today', 'tomorrow', 'todo'],
 }
 
 export function DayAhead() {
@@ -27,6 +30,13 @@ export function DayAhead() {
   const isBelowTodos = part === 'morning' && todos.length > 0
   const sections: Record<Section, ReactNode> = {
     lead: <DayLead now={now} />,
+    errands: (
+      <>
+        <OutingsNow now={now} />
+        <ErrandsNow now={now} />
+        <FactsNow now={now} />
+      </>
+    ),
     today: (
       <>
         {isBelowTodos ? (

@@ -9,3 +9,11 @@
 3. Kalau yang cocok lebih dari satu, ditanya dulu.
 
 **Uang dan catatan badan tetap tidak bisa diubah dari obrolan.** Salah ubah di sana susah ketahuan, dan hitungannya dipakai banyak layar.
+
+**Tugas beda dari pengingat.** Pengingat bunyi sekali lalu selesai. Tugas punya orang yang mengerjakan dan tetap ada sampai beres, jadi yang menitip tidak perlu menagih sendiri.
+
+**Nomor rahasia tidak masuk DW sebagai teks.** (Fotonya boleh sejak 29 Desember 2026, di halaman Dokumen dengan PIN, lihat `2026-12-29-dokumen-penting.md`.) DW cukup tahu surat apa dan kapan habisnya. Nomornya tidak menambah bantuan apa pun, tapi merugikan kalau bocor.
+
+**Lama jalan ditanya, bukan dihitung.** Menghitungnya butuh layanan peta berbayar, dan jawaban mereka soal jalan langganan lebih benar daripada tebakan peta.
+
+**Perkiraan hujan dari Open-Meteo.** Denny, 28 Desember 2026: "boleh pakai open meteo". Aturannya di `docs/notifikasi.md`.

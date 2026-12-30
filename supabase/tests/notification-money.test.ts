@@ -25,7 +25,21 @@ async function tellBoth() {
 test('a bank mail that is clear is told to both', async () => {
   await arrive({ merchant: 'KOPI CONTOH' })
   expect(await newest()).toMatchObject({ status: 'recorded' })
-  const notices = ['Uang keluar Rp50.000: KOPI CONTOH']
+  expect(await tellBoth()).toEqual([[], []])
+  expect((await readFacts(db)).today).toEqual({
+    spent: 50_000,
+    received: 0,
+    count: 1,
+    isChecked: false,
+  })
+})
+
+test('a bank mail about a large amount or an income is told at once', async () => {
+  await arrive({ merchant: 'KIPAS CONTOH', amount: 600_000 })
+  await arrive({ merchant: 'GAJI CONTOH', amount: 70_000, direction: 'in' })
+  const notices = [
+    'Kabar uang: Uang keluar Rp600.000: KIPAS CONTOH\nUang masuk Rp70.000: GAJI CONTOH',
+  ]
   expect(await tellBoth()).toEqual([notices, notices])
 })
 
@@ -45,11 +59,11 @@ test('a possible double asks, and is quiet once it is answered', async () => {
   )
   expect(doubtful).toMatchObject({ reason: 'possible_double' })
   const [, wulan] = await tellBoth()
-  expect(wulan?.[0]).toContain('Yang ini masuk ke mana?')
+  expect(wulan?.[0]).toContain('Ini udah kecatat belum?')
   await db.as(WULAN)
   await db.run("select review_money_entry($1, 'same')", [doubtful.id])
   const [, after] = await tellBoth()
-  expect(after).toEqual(['Uang keluar Rp50.000: KOPI CONTOH'])
+  expect(after).toEqual([])
 })
 
 test('a possible transfer asks once and does not call it income', async () => {
@@ -57,9 +71,9 @@ test('a possible transfer asks once and does not call it income', async () => {
   await arrive({ merchant: 'KAWAN CONTOH', direction: 'in' }, 'second')
   expect(await newest()).toMatchObject({ reason: 'possible_transfer' })
   const [denny] = await tellBoth()
-  expect(denny).toHaveLength(1)
-  expect(denny?.[0]).toContain('Yang ini masuk ke mana?: KAWAN CONTOH, Rp50.000')
-  expect(denny?.[0]).not.toContain('Uang masuk')
+  expect(denny).toContain('Ini pindah uang sendiri?: KAWAN CONTOH, Rp50.000')
+  expect(denny?.join(' ')).not.toContain('Uang masuk')
+  expect((await readFacts(db)).today.received).toBe(0)
 })
 
 test('what one of them writes is told to the other', async () => {
@@ -68,17 +82,23 @@ test('what one of them writes is told to the other', async () => {
     source: 'manual',
     note: 'Makan',
     category: 'Makan',
+    amount: 600_000,
     occurred_at: new Date(),
   })
-  expect(await tellBoth()).toEqual([[], ['Uang keluar Rp50.000: Makan']])
+  expect(await tellBoth()).toEqual([[], ['Uang keluar Rp600.000: Makan']])
 })
 
-test('money between their own accounts is told as moved', async () => {
+test('money between their own accounts is not spending', async () => {
   const mail = { merchant: 'WULAN CONTOH' }
   await arrive(mail, 'first')
   await arrive({ ...mail, merchant: 'DENNY CONTOH', direction: 'in' }, 'second')
-  const notices = ['Pindah uang Rp50.000: Bank ke Dompet']
-  expect(await tellBoth()).toEqual([notices, notices])
+  expect(await tellBoth()).toEqual([[], []])
+  expect((await readFacts(db)).today).toEqual({
+    spent: 0,
+    received: 0,
+    count: 0,
+    isChecked: false,
+  })
 })
 
 const noon = (date: string) => new Date(`${date}T12:00:00+07:00`)
@@ -112,7 +132,7 @@ test('a pocket is told when it is nearly spent and when it is empty', async () =
   expect(await titles()).toEqual(['Hsss, uang Jajan habis: Bisa ditutup dari pos lain.'])
 })
 
-test('a bill is told three days before, also into the next month, until it is paid', async () => {
+test('a bill is asked about on its day, and known three days before', async () => {
   await start({ firstMonth: '2026-12-01' })
   await addPocket('Listrik', { kind: 'bill', dueDay: 2 })
   const titles = async (date: string) => {
@@ -120,8 +140,11 @@ test('a bill is told three days before, also into the next month, until it is pa
     return noticesFor(WULAN, facts, noon(date)).map((notice) => notice.split(':')[0])
   }
   expect(await titles('2026-12-29')).toEqual([])
-  expect(await titles('2026-12-30')).toEqual(['Listrik jatuh tempo 3 hari lagi'])
-  expect(await titles('2027-01-02')).toEqual(['Listrik jatuh tempo hari ini'])
+  expect(await titles('2027-01-02')).toEqual(['Listrik udah dibayar?'])
+  expect(await titles('2027-01-03')).toEqual(['Listrik udah dibayar?'])
+  expect((await readPockets('2026-12-30')).pockets).toContainEqual(
+    expect.objectContaining({ name: 'Listrik', dueOn: '2027-01-02', spent: 0 }),
+  )
   await db.as(DENNY)
   await send({
     source: 'manual',

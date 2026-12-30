@@ -32,7 +32,7 @@ export async function replyToAnswer(
   loadPlan: () => Promise<MoneyPlan | null>,
 ): Promise<Reading> {
   const { who, mood, items } = answer
-  const entries = checkItems(question.text, items, question.now)
+  const entries = checkItems(question.text, items, question.now, question.people)
   const say = answer.say.map((words) => words.trim()).filter(Boolean)
   const rows = answer.rows.slice(0, MOST_ROWS)
   const said = [...say, ...rows.flatMap(({ label, value }) => [label, value])]

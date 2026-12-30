@@ -7,6 +7,7 @@ import {
 } from './sample-assistant'
 import { documentTables } from './sample-documents'
 import { healthTables } from './sample-health'
+import { mailItems } from './sample-mail-items'
 import { mealTables } from './sample-meals'
 import {
   accounts,
@@ -17,6 +18,7 @@ import {
   transferRules,
 } from './sample-money-entries'
 import { moneyPlan } from './sample-money-plan'
+import { errands, householdFacts, outing } from './sample-personal'
 import { shoppingTables } from './sample-shopping'
 import { dateKey, daysAgo, month, now } from './sample-time'
 import { travelTables } from './sample-travel'
@@ -113,11 +115,15 @@ export const tables: Record<string, unknown> = {
       placed_at: null,
     },
   ],
+  mail_items: mailItems,
   ...documentTables,
   ...mealTables,
   ...aheadTables,
   ...shoppingTables,
+  errands,
+  household_facts: householdFacts,
   reminders: [
+    outing,
     {
       id: 'vitamin',
       title: 'Vitamin',
@@ -146,11 +152,16 @@ export const tables: Record<string, unknown> = {
       is_urgent: false,
     },
   ],
-  f_upcoming_reminders: [0, 1, 1, 3, 5].map((days, index) => ({
-    reminder_id: index % 2 === 0 ? 'internet' : 'vitamin',
-    title: index % 2 === 0 ? 'Bayar internet' : 'Vitamin',
-    occurs_at: new Date(now.getTime() + days * 86_400_000 + index * 60_000).toISOString(),
-  })),
+  f_upcoming_reminders: [
+    { reminder_id: outing.id, title: outing.title, occurs_at: outing.start_at },
+    ...[0, 1, 1, 3, 5].map((days, index) => ({
+      reminder_id: index % 2 === 0 ? 'internet' : 'vitamin',
+      title: index % 2 === 0 ? 'Bayar internet' : 'Vitamin',
+      occurs_at: new Date(
+        now.getTime() + days * 86_400_000 + index * 60_000,
+      ).toISOString(),
+    })),
+  ],
   v_today_meals: [
     { id: 'm1', meal_type: 'siang', menu_description: 'Soto ayam' },
     { id: 'm2', meal_type: 'malam', menu_description: 'Sayur asem, tempe goreng' },

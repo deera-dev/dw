@@ -4,6 +4,7 @@ import { toDateKey } from '@/shared/local-date'
 import { recordedCalls, setSignedIn, setTables } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
+import { said } from '@/test/said'
 import { invoke, startStandIn } from '@/test/stand-in-claude'
 
 const today = toDateKey(new Date())
@@ -41,7 +42,7 @@ const recordedMoney = () =>
 
 test('a first salary is saved at once, without Claude', async () => {
   await write('gaji masuk 5 juta ke BCA')
-  expect(await screen.findByText('Tersimpan: Gaji, Rp5.000.000')).toBeVisible()
+  expect(await screen.findByText(said('Tersimpan: Gaji, +Rp5.000.000'))).toBeVisible()
   expect(recordedMoney()).toEqual([
     expect.objectContaining({
       direction: 'in',
@@ -58,7 +59,9 @@ test('money from somebody only asks its category, without Claude', async () => {
   const sheet = await screen.findByRole('dialog', { name: 'Tinggal ini' })
   expect(within(sheet).queryByText('Masuk ke mana?')).toBeNull()
   await user.click(within(sheet).getByRole('button', { name: 'Lainnya' }))
-  expect(await screen.findByText('Tersimpan: Uang dari budi, Rp500.000')).toBeVisible()
+  expect(
+    await screen.findByText(said('Tersimpan: Uang dari budi, +Rp500.000')),
+  ).toBeVisible()
   expect(recordedMoney()[0]).toMatchObject({ direction: 'in', account_id: 'blu' })
   expect(invoke).not.toHaveBeenCalled()
 })

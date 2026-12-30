@@ -1,10 +1,13 @@
 import { createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
 import { DocumentsPage } from '@/features/documents/documents-page'
+import { ErrandsPage } from '@/features/errands/errands-page'
+import { FactsPage } from '@/features/facts/facts-page'
 import { BodyPage } from '@/features/health/body/body-page'
 import { ExercisePage } from '@/features/health/exercise/exercise-page'
 import { HealthLayout } from '@/features/health/health-layout'
 import { PregnancyPage } from '@/features/health/pregnancy/pregnancy-page'
 import { HistoryPage } from '@/features/history/history-page'
+import { MailPage } from '@/features/mail/mail-page'
 import { MapPage } from '@/features/map/map-page'
 import { MealsLayout } from '@/features/meals/meals-layout'
 import { PlanPage } from '@/features/meals/plan-page'
@@ -131,6 +134,17 @@ const routeTree = rootRoute.addChildren([
   }),
   createRoute({ getParentRoute: () => rootRoute, path: '/chat', component: ChatPage }),
   createRoute({ getParentRoute: () => rootRoute, path: '/notes', component: NotesPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/errands',
+    component: ErrandsPage,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/facts',
+    component: FactsPage,
+  }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/mail', component: MailPage }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: '/documents',

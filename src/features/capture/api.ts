@@ -6,9 +6,10 @@ import type { Measure } from './check-display'
 import type { NoteEntry, ReminderNote } from './entry'
 import { type NoteLine, type Reading, TABLE_OF_KIND } from './note-line'
 import { recordMoney, undoMoney } from './record-money'
+import { saveFact, undoFact } from './save-fact'
 import { writeMeasure } from './write-measure'
 
-type RowEntry = Exclude<NoteEntry, { kind: 'money' }>
+type RowEntry = Exclude<NoteEntry, { kind: 'money' | 'fact' }>
 type EntryOf<Kind extends NoteEntry['kind']> = Extract<NoteEntry, { kind: Kind }>
 
 const ALREADY_THERE = '23505'
@@ -18,7 +19,7 @@ const MORNING = '08:00'
 
 function reminderRow(
   id: string,
-  { title, category, recurrence, date, time }: ReminderNote,
+  { title, category, recurrence, date, time, outing }: ReminderNote,
   personId: string,
 ): TablesInsert<'reminders'> {
   return {
@@ -29,6 +30,11 @@ function reminderRow(
     start_at: toIso(date, time),
     is_urgent: true,
     created_by: personId,
+    ...(outing && {
+      place: outing.place,
+      travel_minutes: outing.travelMinutes,
+      bring: outing.bring,
+    }),
   }
 }
 
@@ -54,6 +60,14 @@ function insertRow(id: string, entry: RowEntry, personId: string) {
   switch (entry.kind) {
     case 'reminder':
       return supabase.from('reminders').insert(reminderRow(id, entry, personId))
+    case 'errand':
+      return supabase.from('errands').insert({
+        ...own,
+        title: entry.title,
+        assigned_to: entry.assignedTo,
+        due_on: entry.date,
+        due_time: entry.time,
+      })
     case 'water':
       return supabase.from('water_logs').insert({ ...own, amount_glasses: entry.glasses })
     case 'smoking':
@@ -131,6 +145,7 @@ export async function saveLine(
 ): Promise<NoteLine | 'taken'> {
   const { id, entry } = line
   if (entry.kind === 'money') return { ...line, record: await recordMoney(line, entry) }
+  if (entry.kind === 'fact') return saveFact(line, entry, personId)
   const { reading } = line
   if (reading && (entry.kind === 'pressure' || entry.kind === 'weight')) {
     return saveReading(line, entry, reading, personId)
@@ -145,6 +160,7 @@ export async function undoLine(line: NoteLine) {
   const { id, entry } = line
   const table = line.reading?.isNoted ? 'notes' : TABLE_OF_KIND[entry.kind]
   if (table === 'transactions') return undoMoney(line)
+  if (table === 'household_facts') return undoFact(line)
   if (table === 'reminders') {
     await unwrap(supabase.from(table).update({ is_active: false }).eq('id', id))
     return

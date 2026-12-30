@@ -5,15 +5,21 @@ import { CheckRow } from '@/shared/ui/check-row'
 import { Field } from '@/shared/ui/field'
 import { FormMessage } from '@/shared/ui/form-message'
 import { SectionTitle } from '@/shared/ui/section-title'
+import { SourceCredit } from '@/shared/ui/source-credit'
 import {
-  JEJEN_KINDS,
-  JOJI_KINDS,
+  DIRECT_KINDS,
+  LETTER_KINDS,
   type PushKind,
   usePushPreferences,
   useSavePushPreferences,
 } from './push-preferences'
 
 const text = messages.settings
+
+const WEATHER_SOURCES = [
+  { name: 'Weather data by Open-Meteo.com', address: 'https://open-meteo.com/' },
+  { name: 'CC BY 4.0', address: 'https://creativecommons.org/licenses/by/4.0/' },
+]
 
 export function NotificationsPage() {
   const { data: preferences, error } = usePushPreferences()
@@ -52,8 +58,8 @@ export function NotificationsPage() {
       {preferences ? (
         <>
           {[
-            { title: text.fromJoji, kinds: JOJI_KINDS },
-            { title: text.fromJejen, kinds: JEJEN_KINDS },
+            { title: text.rightAway, kinds: DIRECT_KINDS },
+            { title: text.inLetters, kinds: LETTER_KINDS },
           ].map(({ title, kinds }) => (
             <section key={title}>
               <div className="px-gutter">
@@ -93,6 +99,7 @@ export function NotificationsPage() {
               />
             </ul>
           </section>
+          <SourceCredit label={text.weatherSource} sources={WEATHER_SOURCES} />
         </>
       ) : null}
     </div>

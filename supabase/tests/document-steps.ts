@@ -56,7 +56,7 @@ export async function asOwner(sql: string) {
 
 export async function withoutLogin() {
   await db.run('reset role')
-  await db.run("set local request.user_id = ''")
+  await db.run("set local request.jwt.claim.sub = ''")
   await db.value("select set_config('request.jwt.claims', '', true)")
   await db.run('set local role anon')
 }

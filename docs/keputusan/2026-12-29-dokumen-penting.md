@@ -27,4 +27,4 @@ Ini mengubah satu hal dari keputusan sebelumnya, "yang rahasia tidak masuk DW sa
 
 **PDF digambar dengan `pdfjs-dist`** (Mozilla, Apache 2.0). iPhone cuma menampilkan halaman pertama kalau PDF ditempel langsung di halaman, dan Android tidak selalu bisa. Pustakanya baru diunduh waktu PDF pertama dibuka.
 
-**Tanggal habis tidak disimpan di sini.** Tempatnya di Hal penting, supaya pengingatnya cuma satu. Setelah Hal penting terpasang, dokumen bisa menawarkan untuk membuatkannya.
+**Tanggal habis tidak disimpan di sini.** Tempatnya di Hal penting, supaya pengingatnya cuma satu. Dua halaman itu saling menautkan: Dokumen buat fotonya, Hal penting buat kapan habisnya.

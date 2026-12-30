@@ -1,14 +1,23 @@
 import { addDays } from '@/shared/local-date'
 import { readDay } from './read-day'
 import { readTime } from './read-time'
+import { restoreCase } from './restore-case'
 
-export const CHANGEABLE = ['reminder', 'date', 'meal', 'shopping', 'trip'] as const
+export const CHANGEABLE = [
+  'reminder',
+  'date',
+  'meal',
+  'shopping',
+  'trip',
+  'errand',
+  'fact',
+] as const
 
 export type ChangeableKind = (typeof CHANGEABLE)[number]
 export type MealSlot = 'sarapan' | 'siang' | 'malam'
 
 export type ChangeWish = {
-  action: 'change' | 'cancel' | 'bought'
+  action: 'change' | 'cancel' | 'done'
   what: string
   kind: ChangeableKind | null
   meal: MealSlot | null
@@ -30,7 +39,8 @@ const SHIFT =
 const CANCEL =
   /^(?:batal(?:in|kan)|hapus(?:in)?|cancel|coret|(?:nggak|gak|ga) jadi) (.+)$/
 const IS_OFF = /^(.+?) (?:batal|(?:nggak|gak|ga) jadi)$/
-const BOUGHT = /^(.+?) (?:udah|sudah) (?:di ?beli|kebeli)$/
+const DONE =
+  /^(.+?) (?:udah|sudah) (?:di ?beli|kebeli|beres|selesai|kelar|di ?kerjain|di ?kerjakan)$/
 const MENU =
   /^(?:ganti|ubah) (?:menu )?(?:makan )?(sarapan|siang|malam)(?: (ini|besok|lusa|hari ini))? (?:jadi|pakai|sama) (.+)$/
 const NEXT_WEEK = /^(?:ke )?minggu depan$/
@@ -40,6 +50,7 @@ const KIND_WORDS: [ChangeableKind, RegExp][] = [
   ['shopping', /\b(?:dari |di )?(?:daftar )?belanja(?:an)?\b/],
   ['trip', /\b(?:rencana )?(?:jalan-jalan|jalan jalan|liburan|trip)(?: ke)?\b/],
   ['date', /\btanggal penting\b/],
+  ['errand', /\b(?:tugas|titipan)\b/],
   ['reminder', /\b(?:pengingat|jadwal|acara|agenda)\b/],
 ]
 const MEAL_WORDS = /\b(?:menu )?(?:makan )?(sarapan|siang|malam)\b/
@@ -132,12 +143,13 @@ function readMove(text: string, today: string): ChangeWish | null {
 export function readChange(message: string, today: string): ChangeWish | null {
   const text = tidy(message.toLowerCase().replace(/[.!?]+$/, '')).replace(POLITE, '')
   const changed = readMenu(text, today) ?? readShift(text, today) ?? readMove(text, today)
-  if (changed) return changed
-  const [, bought] = BOUGHT.exec(text) ?? []
+  if (changed) {
+    const { toTitle } = changed
+    return { ...changed, toTitle: toTitle && restoreCase(toTitle, message) }
+  }
+  const [, done] = DONE.exec(text) ?? []
   const [, off] = CANCEL.exec(text) ?? IS_OFF.exec(text) ?? []
-  const target = readTarget(bought ?? off ?? '', today)
+  const target = readTarget(done ?? off ?? '', today)
   if (!target) return null
-  return bought
-    ? { ...NOTHING, ...target, action: 'bought', kind: 'shopping' }
-    : { ...NOTHING, ...target, action: 'cancel' }
+  return { ...NOTHING, ...target, action: done ? 'done' : 'cancel' }
 }

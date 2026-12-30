@@ -7,6 +7,8 @@ const env = {
   SUPABASE_KEY: 'public-key',
   MAIL_KEY: 'mail-key',
   CONFIRM_TO: 'orang@example.com',
+  SENDERS:
+    '{"tagihan@net.example":{"reads":"bill","label":"Internet Contoh"},"toko@bank.example":{"reads":"food"}}',
   BANKS:
     '{"contoh@bank.example":"Bank Contoh","toko@bank.example":{"paidWith":"Bank Contoh"}}',
 }
@@ -104,6 +106,58 @@ test('leaves out a shop receipt paid in another way', async () => {
   const from = 'Toko Contoh <toko@bank.example>'
   await deliver({ from, html: receipt('Dompet Lain') })
   await deliver({ from, html: '<p>Diskon sampai Rp50.000!</p>' })
+  expect(request).not.toHaveBeenCalled()
+})
+
+test('sends a bill as facts and hashes, never its text or its links', async () => {
+  const html = table({
+    'Nomor Pelanggan': '0011223',
+    'Tanggal Jatuh Tempo': '21 Desember 2026',
+    'Total Tagihan': 'Rp250.000',
+    Bayar: 'https://bayar.example/0011223',
+  })
+  await deliver({ from: 'tagihan@net.example', subject: 'Tagihan Baru', html })
+  expect(request.mock.calls.map(([url]) => String(url).split('/').at(-1))).toEqual([
+    'record_mail_items',
+  ])
+  expect(sent().p_mail).toMatchObject({
+    told_at: '2026-12-27T05:15:00.000Z',
+    food: null,
+    items: [
+      {
+        kind: 'bill',
+        state: 'open',
+        label: 'Internet Contoh',
+        day: '2026-12-21',
+        amount: 250_000,
+        ref: null,
+        customer: expect.stringMatching(/^[\da-f]{64}$/),
+      },
+    ],
+  })
+  expect(JSON.stringify(sent())).not.toMatch(/0011223|bayar\.example/)
+})
+
+test('a food receipt gives its money and its dishes, each to its own place', async () => {
+  const html = receipt('Bank Contoh').replace(
+    '<p>Detail',
+    '<p>2x nasi contoh</p><p>Rp 25.000</p><p>Detail',
+  )
+  await deliver({ from: 'Toko Contoh <toko@bank.example>', html })
+  const [money, food] = request.mock.calls.map(([, options]) =>
+    JSON.parse(String(options?.body)),
+  )
+  expect(money.p_mail).toMatchObject({ amount: 25_000 })
+  expect(food.p_mail).toMatchObject({
+    items: [],
+    food: { shop: 'Warung Contoh', dishes: ['nasi contoh'], total: 25_000 },
+  })
+})
+
+test('a mail that fails the sender check is not read at all', async () => {
+  const results = 'mx.cloudflare.net; dmarc=fail header.from=net.example'
+  const html = table({ 'Jatuh Tempo': '21 Desember 2026' })
+  await deliver({ from: 'tagihan@net.example', subject: 'Tagihan Baru', results, html })
   expect(request).not.toHaveBeenCalled()
 })
 

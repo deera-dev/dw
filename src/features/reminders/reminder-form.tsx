@@ -6,6 +6,7 @@ import { Choices } from '@/shared/ui/choices'
 import { EntryForm } from '@/shared/ui/entry-form'
 import { Field } from '@/shared/ui/field'
 import { QuickPicks } from '@/shared/ui/quick-picks'
+import { OutingFields } from './outing-fields'
 import {
   CATEGORIES,
   emptyValues,
@@ -106,6 +107,9 @@ export function ReminderForm({ edited, date, onClose }: ReminderFormProps) {
         canAdd={isDaily}
         onChange={(times) => change({ times })}
       />
+      {isDaily ? null : (
+        <OutingFields values={values} reminders={reminders} onChange={change} />
+      )}
       <Choices
         label={messages.calendar.howToTell}
         options={[

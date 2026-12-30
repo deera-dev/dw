@@ -24,7 +24,7 @@ const plan = (day: string, menu: string, type = 'malam') =>
 
 async function fill(now = EVENING) {
   await db.run('reset role')
-  await db.run("set local request.user_id = ''")
+  await db.run("set local request.jwt.claim.sub = ''")
   const filled = await db.value<number>('select fill_menu($1)', [now])
   await db.as(DENNY)
   return filled
