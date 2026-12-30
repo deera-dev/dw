@@ -4,6 +4,7 @@ import {
   formatDay,
   formatDecimal,
   formatRupiah,
+  formatWithin,
 } from '@/shared/format'
 import { messages } from '@/shared/messages'
 import type { NoteEntry } from './entry'
@@ -54,14 +55,42 @@ export function describeLine(entry: NoteEntry, context: Context): LineText {
         kind: text.reminders[entry.category],
         title: capitalize(entry.title),
         value: formatClock(entry.time),
-        detail:
+        detail: [
           entry.recurrence === 'sekali'
             ? formatDay(entry.date, context.today)
             : text.startingFrom(
                 messages.calendar.recurrences[entry.recurrence],
                 formatDay(entry.date, context.today),
               ),
+          entry.outing?.place && messages.calendar.outing.at(entry.outing.place),
+          entry.outing?.bring.length &&
+            messages.calendar.outing.things(entry.outing.bring.join(', ')),
+        ]
+          .filter(Boolean)
+          .join('. '),
       }
+    case 'errand': {
+      const { title, forName, date, time } = entry
+      return {
+        kind: text.errandFor(forName ?? messages.errands.anyone),
+        title: capitalize(title),
+        value: time ? formatClock(time) : '',
+        detail: date ? formatDay(date, context.today) : messages.errands.anyDay,
+      }
+    }
+    case 'fact': {
+      const { factKind, title, detail, dueOn, lastDoneOn } = entry
+      const facts = messages.facts
+      const last = lastDoneOn && facts.last(formatWithin(lastDoneOn, context.today))
+      const due = dueOn && formatWithin(dueOn, context.today)
+      const next = due && (factKind === 'document' ? facts.ends(due) : facts.next(due))
+      return {
+        kind: facts.kinds[factKind],
+        title,
+        value: detail ?? '',
+        detail: [last, next].filter(Boolean).join(', '),
+      }
+    }
     case 'water':
       return {
         kind: text.water,

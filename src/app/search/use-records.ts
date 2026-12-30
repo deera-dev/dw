@@ -1,3 +1,7 @@
+import { fullTitle } from '@/features/documents/document'
+import { useDocuments } from '@/features/documents/use-documents'
+import { describeFact } from '@/features/facts/fact'
+import { useFacts } from '@/features/facts/use-facts'
 import type { Transaction } from '@/features/finance/account-balance'
 import { directionOf } from '@/features/finance/signed-amount'
 import { dateOf } from '@/features/finance/transaction-list'
@@ -10,6 +14,7 @@ import { usePlaces, usePlans } from '@/features/travel/use-travel'
 import { formatDate, formatDay, formatRupiah } from '@/shared/format'
 import { toDateKey } from '@/shared/local-date'
 import type { messages } from '@/shared/messages'
+import { usePeople } from '@/shared/use-people'
 import { features, type Place, type Result } from './features'
 
 type Kind = keyof typeof messages.search.kinds
@@ -49,6 +54,9 @@ export function useRecords(): Group[] {
   const { data: plans = [] } = usePlans()
   const { data: dreams = [] } = usePlaces()
   const { data: places = [] } = useSavedPlaces()
+  const { data: facts = [] } = useFacts()
+  const { data: documents = [] } = useDocuments()
+  const people = usePeople()
   const isDate = ({ category }: { category: string }) => category === IMPORTANT_DATE
 
   const groups: Group[] = [
@@ -92,6 +100,15 @@ export function useRecords(): Group[] {
       ),
     },
     {
+      kind: 'facts',
+      results: facts.map((fact) =>
+        toResult(fact.id, fact.title, [describeFact(fact, today)], {
+          href: '/facts',
+          overlay: fact.id,
+        }),
+      ),
+    },
+    {
       kind: 'plans',
       results: plans.map(({ id, destination, planned_date: date }) =>
         toResult(id, destination, [date && formatDate(date)], {
@@ -109,6 +126,15 @@ export function useRecords(): Group[] {
       kind: 'places',
       results: places.map(({ id, name, notes }) =>
         toResult(id, name, [notes], { href: '/map', overlay: id }),
+      ),
+    },
+    {
+      kind: 'documents',
+      results: documents.map((document) =>
+        toResult(document.id, fullTitle(document, people), [], {
+          href: '/documents',
+          overlay: document.id,
+        }),
       ),
     },
   ]

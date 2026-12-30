@@ -23,23 +23,26 @@ export function readRupiah(text: string): number | null {
   return Number.isSafeInteger(amount) && amount > 0 ? amount : null
 }
 
-function monthNumber(text: string): number {
+export function monthNumber(text: string): number {
   const number = Number(text)
   return Number.isNaN(number) ? MONTHS.findIndex((month) => month.test(text)) + 1 : number
 }
 
-function readDay(text: string): string | null {
-  const iso = text.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/)
-  const local = text.match(/\b(\d{1,2})[\s/.-]+([a-z]{3,9}|\d{1,2})[\s/.,-]+(\d{4})\b/i)
-  const [year, month, day] = iso
-    ? [iso[1], iso[2], iso[3]]
-    : [local?.[3], local?.[2], local?.[1]]
-  if (!year || !month || !day) return null
+export function dayKey(year: string, month: string, day: string): string | null {
   const key = [year, String(monthNumber(month)).padStart(2, '0'), day.padStart(2, '0')]
   const date = new Date(`${key.join('-')}T00:00:00Z`)
   return date.toString() !== 'Invalid Date' && date.getUTCDate() === Number(day)
     ? key.join('-')
     : null
+}
+
+export function readDay(text: string): string | null {
+  const iso = text.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/)
+  const local = text.match(/\b(\d{1,2})[\s/.-]+([a-z]{3,9}|\d{1,2})[\s/.,-]+(\d{4})\b/i)
+  const [year, month, day] = iso
+    ? [iso[1], iso[2], iso[3]]
+    : [local?.[3], local?.[2], local?.[1]]
+  return year && month && day ? dayKey(year, month, day) : null
 }
 
 export function readMoment(text: string): string | null {

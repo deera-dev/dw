@@ -1,58 +1,37 @@
-import { toDateKey } from '@/shared/local-date'
+import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/shared/query-keys'
 import { useSave } from '@/shared/use-save'
 import { computeTotalWealth, listUnknownBalances } from '../../account-balance'
 import { useAccounts, useAllTransactions, useTransfers } from '../../use-finance'
-import type { MoneyPlan } from '../plan'
-import { acceptDraft } from './accept-draft'
-import { draftMoney, draftReadyOn, type MoneyDraft } from './money-draft'
+import {
+  acceptMoneyDraft,
+  fetchPlanAutomation,
+  setPlanFilling,
+  undoMoneyPlan,
+} from './api'
 
 const SET_ASIDE = ['tabungan', 'saham']
+const PLAN_KEYS = [
+  queryKeys.moneyPlan,
+  queryKeys.planAutomation,
+  queryKeys.moneyTodo,
+  queryKeys.purchaseAdvice,
+]
 
-type MoneyNow = { amount: number | null; withoutBalance: string[] }
-
-type DraftState = {
-  draft: MoneyDraft | null
-  readyOn: string | null
-  withoutBalance: string[]
-}
-
-export function useMoneyNow(): MoneyNow {
+export function useMoneyNow(): number | null {
   const { data: accounts = [] } = useAccounts()
   const { data: transactions } = useAllTransactions()
   const { data: transfers } = useTransfers()
   const spendable = accounts.filter(({ type }) => !SET_ASIDE.includes(type))
-  const withoutBalance = listUnknownBalances(spendable)
-  const isKnown = transactions && transfers && spendable.length > 0
-  return {
-    amount:
-      isKnown && withoutBalance.length === 0
-        ? computeTotalWealth(spendable, transactions, transfers)
-        : null,
-    withoutBalance,
-  }
+  if (!transactions || !transfers || spendable.length === 0) return null
+  if (listUnknownBalances(spendable).length > 0) return null
+  return computeTotalWealth(spendable, transactions, transfers)
 }
 
-export function useMoneyDraft(plan: MoneyPlan | null | undefined): DraftState {
-  const { data: transactions } = useAllTransactions()
-  const { amount, withoutBalance } = useMoneyNow()
-  if (plan === undefined || !transactions) {
-    return { draft: null, readyOn: null, withoutBalance: [] }
-  }
-  const today = toDateKey(new Date())
-  const situation = { plan, transactions, moneyNow: amount ?? 0, today }
-  const draft = draftMoney(situation)
-  const isWaiting = !draft && !plan?.pockets.length
-  return {
-    draft,
-    readyOn: isWaiting ? draftReadyOn(situation) : null,
-    withoutBalance,
-  }
+export function usePlanAutomation() {
+  return useQuery({ queryKey: queryKeys.planAutomation, queryFn: fetchPlanAutomation })
 }
 
-export const useAcceptDraft = () =>
-  useSave(acceptDraft, [
-    queryKeys.moneyPlan,
-    queryKeys.moneyTodo,
-    queryKeys.purchaseAdvice,
-  ])
+export const useAcceptDraft = () => useSave(acceptMoneyDraft, PLAN_KEYS)
+export const useUndoMoneyPlan = () => useSave(undoMoneyPlan, PLAN_KEYS)
+export const usePlanFilling = () => useSave(setPlanFilling, PLAN_KEYS)

@@ -42,7 +42,7 @@ Selalu gelap. Semua lewat token.
 - **Isi bidang adalah datanya.** Tinggi atau lebar warna mengikuti angkanya: gelas yang sudah diminum, menit olahraga, isi pos yang terpakai. Kalau tidak mewakili angka, jangan digambar.
 - Tanda orang di baris daftar: garis pendek 6 px di kiri, kalau barisnya punya satu orang.
 - Uang tidak pernah memakai warna orang, karena uangnya uang bersama. Tidak ada biru, merah muda, atau nama orang di layar uang.
-- **Transaksi hijau untuk uang masuk, merah untuk uang keluar** (Denny, 29 Desember 2026). Selalu lewat `SignedAmount`, yang menambah tanda `+` atau `-`, jadi artinya tidak bergantung warna saja. Pindah uang antar akun sendiri tetap netral dan tanpa tanda. Saldo, sisa pos, dan rencana juga netral.
+- **Transaksi hijau untuk uang masuk, merah untuk uang keluar** (Denny, 29 Desember 2026). Selalu lewat `SignedAmount`, yang menambah tanda `+` atau `-`, jadi artinya tidak bergantung warna saja. Pindah uang antar akun sendiri tetap netral dan tanpa tanda. Di obrolan dan kotak catatan sama (`LineAmount`), termasuk yang baru tersimpan. Saldo, sisa pos, dan rencana juga netral.
 - **Sudut:** kotak dan lembar 28 px (`rounded-panel`), isian 20 px (`rounded-control`), tombol dan pilihan `rounded-full`.
 - Tepi layar 20 px, antar kotak 12 px, jarak kelipatan 4.
 
@@ -95,6 +95,9 @@ Denny, 27 Desember 2026: "pokoknya diaplikasi ini minimalkan catat atau ketik ma
 - Cari ada di kanan atas setiap halaman (`PageTitle` dan `BackTitle`), menemukan semua catatan dan fitur.
 - Yang menempel di atas tab memakai `above-tabs`. Jangan menulis jaraknya sendiri.
 
+## Notifikasi
+DW yang mendatangi. Kabar 07.00 dan 20.00 harus selesai dibaca di layar kunci, dan ketukan pada pertanyaan membuka satu pertanyaan dengan jawabannya sebagai tombol besar, bukan daftar. Hal baru cuma boleh bunyi sendiri kalau butuh reaksi cepat. Rinciannya di `docs/notifikasi.md`.
+
 ## Beranda
 Judulnya hari dan tanggal, tanpa sapaan. Bagian atasnya ikut jam (`src/app/home/day-ahead.tsx`), bagian bawahnya tetap: minum, uang, catat cepat, berat badan, lalu kotak catatan yang menempel di bawah.
 
@@ -106,6 +109,8 @@ Di bawah bagian atas, Joji atau Jejen mengenalkan satu fitur yang belum pernah d
 | 11.00 sampai 15.00 | makan siang, yang masih akan datang, yang perlu diurus |
 | 15.00 sampai 19.00 | makan malam atau ajakan mengisi menunya, yang masih akan datang, yang perlu diurus |
 | mulai 19.00 | uang keluar hari ini, pengingat malam ini, besok, yang perlu diurus |
+
+Di antara keduanya, kalau ada: siap-siap (jam berangkat, tempat, dan bawaan acara hari ini, mulai 17.00 juga besok), tugas kamu (paling banyak tiga), dan hal penting yang udah waktunya (paling banyak dua). Kalau kosong, tidak ada judulnya.
 
 Paling banyak tiga hal yang perlu diurus dan tiga pengingat. Sisanya satu baris yang membuka halamannya. Pengingat yang lewat setengah jam diringkas jadi jumlahnya. Olahraga muncul di jam yang biasanya, sore kalau belum ada catatannya, dan hilang kalau sudah selesai. Di bawahnya paling banyak tiga yang sebentar lagi: tanggal penting (30 hari), kontrol dokter dan jalan-jalan (14 hari).
 

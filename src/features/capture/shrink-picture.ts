@@ -1,3 +1,5 @@
+import { drawPicture } from '@/shared/draw-picture'
+
 const LONGEST_EDGE = 2576
 const PATCH = 28
 const MOST_PATCHES = 2400
@@ -32,21 +34,6 @@ function toBase64(blob: Blob): Promise<string> {
 
 export async function shrinkPicture(file: Blob): Promise<Picture> {
   const id = await nameOf(file)
-  const bitmap = await createImageBitmap(file)
-  const canvas = document.createElement('canvas')
-  const size = fitPicture(bitmap.width, bitmap.height)
-  canvas.width = size.width
-  canvas.height = size.height
-  const context = canvas.getContext('2d')
-  if (!context) throw new Error('The phone cannot draw a picture')
-  context.fillStyle = '#ffffff'
-  context.fillRect(0, 0, size.width, size.height)
-  context.imageSmoothingQuality = 'high'
-  context.drawImage(bitmap, 0, 0, size.width, size.height)
-  bitmap.close()
-  const small = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/jpeg', QUALITY),
-  )
-  if (!small) throw new Error('The phone cannot shrink the picture')
+  const small = await drawPicture(file, fitPicture, QUALITY)
   return { id, data: await toBase64(small), url: URL.createObjectURL(small) }
 }

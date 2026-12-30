@@ -31,7 +31,7 @@ export function useChanging() {
   }
 
   async function make(wish: ChangeWish, now: Date) {
-    const change = await findChange(wish, now)
+    const change = await findChange(wish, now, personId)
     if (change === null || typeof change === 'string') return change
     const [only, ...others] = change.choices
     if (!only || others.length > 0) return change

@@ -11,6 +11,7 @@ import {
 } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
+import { said } from '@/test/said'
 import { startStandIn } from '@/test/stand-in-claude'
 
 const today = toDateKey(new Date())
@@ -107,7 +108,7 @@ test('what is clear is saved, and only the rest is asked', async () => {
   await user.click(screen.getByRole('button', { name: 'BCA' }))
   expect(recordedMoney()).toEqual([])
   await user.click(screen.getByRole('button', { name: 'Transport' }))
-  expect(await screen.findByText('Tersimpan: Parkir, Rp5.000')).toBeVisible()
+  expect(await screen.findByText(said('Tersimpan: Parkir, -Rp5.000'))).toBeVisible()
   expect(screen.getByText('Tersimpan: Minum, 2 gelas')).toBeVisible()
   expect(savedTables()).toEqual(['water_logs insert'])
   expect(screen.getByLabelText('Tanya atau catat')).toHaveValue('')
@@ -135,7 +136,7 @@ test('a retry after a lost connection saves only what is left', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Belum tersimpan')
   expect(savedTables()).toEqual(['water_logs insert'])
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
-  expect(await screen.findByText('Tersimpan: Bensin, Rp100.000')).toBeVisible()
+  expect(await screen.findByText(said('Tersimpan: Bensin, -Rp100.000'))).toBeVisible()
   expect(savedTables()).toEqual(['water_logs insert'])
   expect(recordedMoney()).toHaveLength(1)
 })

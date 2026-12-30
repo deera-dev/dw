@@ -26,6 +26,12 @@ const pages = [
   { name: 'pocket', path: '/money/plan/food', content: 'Pasar dan sabun cuci' },
   { name: 'ask', path: '/money/ask', content: 'Mau beli apa?' },
   { name: 'review', path: '/money/review', content: 'Toko Sinar' },
+  { name: 'missed', path: '/money/missed', content: 'Nggak ada yang kelewat' },
+  {
+    name: 'question',
+    path: '/money/question?purchase=11111111-1111-4111-8111-111111111111',
+    content: 'Makasih',
+  },
   { name: 'summary', path: '/money/summary', content: 'Paling banyak' },
   { name: 'accounts', path: '/money/accounts', content: 'Dompet' },
   { name: 'automation', path: '/money/automation', content: 'Yang sudah hafal' },
@@ -36,6 +42,7 @@ const pages = [
   { name: 'calendar', path: '/calendar', content: 'Bayar internet' },
   { name: 'reminders', path: '/calendar/reminders', content: 'Vitamin' },
   { name: 'dates', path: '/calendar/dates', content: 'Hari jadi' },
+  { name: 'mail', path: '/mail', content: 'Perlu dijawab' },
   { name: 'health', path: '/health', content: 'Tensi' },
   { name: 'exercise', path: '/health/exercise', content: 'Pemanasan' },
   { name: 'pregnancy', path: '/health/pregnancy', content: 'Kontak darurat' },
@@ -43,6 +50,9 @@ const pages = [
   { name: 'travel-plan', path: '/travel/trip', content: 'Pesan penginapan' },
   { name: 'places', path: '/travel/places', content: 'Pantai contoh' },
   { name: 'notes', path: '/notes', content: 'Titip salam' },
+  { name: 'errands', path: '/errands', content: 'Beli galon' },
+  { name: 'facts', path: '/facts', content: 'STNK motor' },
+  { name: 'documents', path: '/documents', content: 'Buku nikah' },
   { name: 'map', path: '/map', content: 'Warung contoh' },
   { name: 'history', path: '/history', content: 'Menambah resep' },
   { name: 'settings', path: '/settings', content: 'Pilih yang dikabarin' },
@@ -75,6 +85,8 @@ const sheets = [
   { name: 'shopping-form', path: '/meals/shopping', button: 'Belanja selesai' },
   { name: 'meal-form', path: '/meals', button: /Soto ayam Siang/ },
   { name: 'reminder-form', path: '/calendar/reminders', button: /Vitamin/ },
+  { name: 'errand-form', path: '/errands', button: 'Tambah tugas' },
+  { name: 'fact-form', path: '/facts', button: 'Servis motor' },
   { name: 'date-form', path: '/calendar/dates', button: 'Tambah tanggal' },
   { name: 'date-edit-form', path: '/calendar/dates', button: /Hari jadi contoh/ },
   { name: 'weight-form', path: '/health', button: 'Catat berat' },
@@ -112,7 +124,7 @@ test('the back button closes the form first, then the page', async ({
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading', { name: 'Uang' })).toBeVisible()
   await page.goBack()
-  await expect(page.getByText('Sisa uang')).toBeVisible()
+  await expect(page.getByText('Sisa uang', { exact: true })).toBeVisible()
 })
 
 test('one search finds a record from any page', async ({ page }) => {
@@ -149,7 +161,7 @@ test('an entry from the first page comes back to it', async ({ page }, testInfo)
   await page.getByLabel('Bawah (diastol)', { exact: true }).fill('76')
   await page.getByRole('button', { name: 'Simpan', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Catat lagi' })).toBeVisible()
-  await expect(page.getByText('Sisa uang')).toBeVisible()
+  await expect(page.getByText('Sisa uang', { exact: true })).toBeVisible()
   await expectLargeTargets(page)
   await expectToFit(page, testInfo, 'saved-notice')
 })

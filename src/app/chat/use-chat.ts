@@ -8,6 +8,7 @@ import { readWish } from '@/features/capture/read-wish'
 import { fetchPlan } from '@/features/finance/plan/api'
 import type { AiFailure } from '@/lib/ask-claude'
 import { describeAiFailure } from '@/shared/describe-ai-failure'
+import { holdsSecret } from '@/shared/holds-secret'
 import { toDateKey } from '@/shared/local-date'
 import { messages } from '@/shared/messages'
 import { useUserId } from '@/shared/session/session-store'
@@ -87,12 +88,12 @@ export function useChat() {
     const changed = change && (await answerChange(change, turn, now))
     if (changed) return changed
     const accountNames = (await loadBooks()).accounts.map(({ name }) => name)
-    const clear = readNote(text, { now, accountNames })
+    const clear = readNote(text, { now, accountNames, people })
     if (clear) {
       const { reply, entries } = replyToEntries(clear)
       return file(reply, entries, turn)
     }
-    const context = { now, personId, queryClient }
+    const context = { now, personId, people, queryClient }
     const known = readKnownQuestion(text)
     const looked = known && (await answerKnown(known, context).catch(() => null))
     if (looked) return looked
@@ -100,8 +101,7 @@ export function useChat() {
     const question: ChatQuestion = {
       text,
       now,
-      writer: people.find(({ isMe }) => isMe)?.name ?? '',
-      partner: people.find(({ isMe }) => !isMe)?.name ?? '',
+      people,
       earlier: all.slice(
         0,
         all.findIndex(({ id }) => id === turn.id),
@@ -139,6 +139,11 @@ export function useChat() {
   function send(written: string, noteIds: string[] = []): boolean {
     const text = written.trim()
     if (!text || useChatStore.getState().isWaiting) return false
+    if (holdsSecret(text)) {
+      const say = [messages.capture.secret]
+      addTurn(personId, toCatTurn({ from: 'jejen', mood: 'thinking', say }))
+      return true
+    }
     const turn = toMyTurn(text, noteIds)
     addTurn(personId, turn)
     ask(turn)

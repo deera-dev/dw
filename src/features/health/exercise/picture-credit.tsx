@@ -1,4 +1,5 @@
 import { messages } from '@/shared/messages'
+import { SourceCredit } from '@/shared/ui/source-credit'
 
 const SOURCES = [
   { name: 'Everkinetic', address: 'https://github.com/everkinetic/data' },
@@ -10,20 +11,5 @@ const SOURCES = [
 ]
 
 export function PictureCredit() {
-  return (
-    <p className="flex flex-wrap gap-x-3 px-gutter pt-5 text-faint text-sm">
-      {messages.health.pictureSources}
-      {SOURCES.map(({ name, address }) => (
-        <a
-          key={name}
-          href={address}
-          target="_blank"
-          rel="noreferrer"
-          className="underline underline-offset-4"
-        >
-          {name}
-        </a>
-      ))}
-    </p>
-  )
+  return <SourceCredit label={messages.health.pictureSources} sources={SOURCES} />
 }

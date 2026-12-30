@@ -7,9 +7,11 @@ export type KnownQuestion =
   | { kind: 'shopping' }
   | { kind: 'balance'; account: string | null }
   | { kind: 'features' }
+  | { kind: 'fact'; words: string; isOpening: boolean }
 
 const DAYS: Record<string, number> = { 'hari ini': 0, besok: 1, lusa: 2 }
-const FILLERS = /\b(?:dong|ya|sih|nih|deh|joji|jejen|dw|sekarang)\b/g
+const FILLERS = /\b(?:dong|ya|sih|nih|deh|dw|sekarang)\b/g
+const CATS = /\b(?:joji|jejen)\b/g
 
 const LEFT =
   /^(?:berapa )?sisa (?:(?:uang|pos|jatah|budget|anggaran) )*(.+?)(?: (?:tinggal )?berapa)?(?: bulan ini)?$/
@@ -33,13 +35,36 @@ const BALANCE = /^(?:berapa )?saldo(?:nya)?(?: (?!berapa)(.+?))?(?: berapa)?$/
 const FEATURES =
   /^(?:(?:kamu|kalian|kucingnya|aplikasinya) )?(?:bisa (?:apa|ngapain|bantu apa)|fitur(?:nya)? (?:apa|ada apa)|ada fitur apa)(?: aja| saja)?$/
 
+const SIZE =
+  /^(?:berapa )?ukuran (.+?)(?: berapa)?$|^berapa (.+) ukurannya$|^(.+?) ukuran(?:nya)? berapa$/
+const ENDS =
+  /^kapan (.+?) (?:habis|berakhir|jatuh tempo|mati)(?:nya)?$|^(.+?) (?:habis|berakhir|jatuh tempo|berlaku sampai|mati)(?:nya)? kapan$/
+const CARE =
+  /^kapan (?:terakhir )?((?:servis|service|vaksin|imunisasi|ganti|kuras|cuci) .+?)(?: lagi| terakhir)?$|^((?:servis|service|vaksin|imunisasi|ganti|kuras|cuci) .+?) (?:terakhir |lagi )?kapan(?: lagi)?$/
+const TASTE = /^(.+?) (nggak |gak |ga |tidak |enggak )?suka(?:nya)? apa(?: aja| saja)?$/
+
+const spokenIn = (match: RegExpExecArray | null) => match?.slice(1).find(Boolean) ?? null
+
+function readFactQuestion(text: string): KnownQuestion | null {
+  const [, who, isNot] = TASTE.exec(text) ?? []
+  if (who) {
+    const words = `${who} ${isNot ? 'nggak ' : ''}suka`
+    return { kind: 'fact', words, isOpening: true }
+  }
+  const size = spokenIn(SIZE.exec(text))
+  const words =
+    (size && `ukuran ${size}`) ?? spokenIn(ENDS.exec(text)) ?? spokenIn(CARE.exec(text))
+  return words ? { kind: 'fact', words, isOpening: false } : null
+}
+
+const tidy = (text: string) => text.replace(/\s+/g, ' ').trim()
+
 export function readKnownQuestion(message: string): KnownQuestion | null {
-  const text = message
+  const written = message
     .toLowerCase()
     .replace(/[?!.,]+/g, ' ')
     .replace(FILLERS, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  const text = tidy(written.replace(CATS, ' '))
   const [, day] = DAY_FIRST.exec(text) ?? DAY_LAST.exec(text) ?? []
   if (day) return { kind: 'schedule', daysAhead: DAYS[day] ?? 0 }
   const [, wasteIn] = WASTE.exec(text) ?? []
@@ -54,5 +79,6 @@ export function readKnownQuestion(message: string): KnownQuestion | null {
   const [, pocket] = LEFT.exec(text) ?? []
   if (pocket) return { kind: 'left', pocket }
   const balance = BALANCE.exec(text)
-  return balance ? { kind: 'balance', account: balance[1] ?? null } : null
+  if (balance) return { kind: 'balance', account: balance[1] ?? null }
+  return readFactQuestion(tidy(written))
 }

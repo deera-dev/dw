@@ -1,3 +1,5 @@
+import { useMoneyTodo } from '@/features/finance/assistant/use-assistant'
+import { useMailItems } from '@/features/mail/use-mail'
 import { useShopping } from '@/features/meals/shopping/use-shopping'
 import { useTodayMeals } from '@/features/meals/use-meals'
 import {
@@ -13,6 +15,7 @@ import { LoadingRows } from '@/shared/ui/loading-rows'
 import { comingUp } from './coming-up'
 import { dayPartOf, MEAL_ORDER, MEALS_AHEAD, splitByTime } from './day-part'
 import { type DayRowData, DayRows, mealRows, noMenuRow, reminderRows } from './day-row'
+import { mailRows } from './mail-rows'
 import { useExerciseRow } from './use-exercise-row'
 
 const VISIT_DAYS = 14
@@ -43,6 +46,8 @@ export function Today({ now }: { now: Date }) {
   const reminders = useTodayReminders()
   const { data: allReminders = [] } = useReminders()
   const { data: trips = [] } = usePlans()
+  const { data: mailItems = [] } = useMailItems()
+  const { data: todos = [] } = useMoneyTodo()
   const { items: shopping = [] } = useShopping()
   const today = toDateKey(now)
   const { data: occurrences = [] } = useOccurrences(
@@ -60,6 +65,10 @@ export function Today({ now }: { now: Date }) {
     ...reminderRows(ahead, passed.length),
     ...(part === 'morning' && reminders.data?.length === 0 ? [NO_REMINDERS] : []),
     ...(asksForMenu ? [noMenuRow()] : mealRows(meals.data ?? [], MEALS_AHEAD[part])),
+    ...mailRows(mailItems, today, {
+      isTomorrowShown: part === 'evening',
+      plannedBills: todos.flatMap((todo) => (todo.type === 'bill' ? [todo.name] : [])),
+    }),
     ...shoppingRow(shopping),
     ...exercise,
     ...comingUp(

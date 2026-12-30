@@ -24,6 +24,7 @@ export async function openDatabase(
   const loadSchema = (file: string) =>
     db.exec(readFileSync(resolve(FOLDER, 'tests', file), 'utf8'))
   await loadSchema('existing-schema.sql')
+  await loadSchema('storage-schema.sql')
   await db.query('insert into profiles (id, name) values ($1, $2), ($3, $4)', [
     DENNY,
     'denny',
@@ -48,7 +49,7 @@ export async function openDatabase(
     },
     as: async (userId) => {
       await db.exec(
-        `reset role; set local request.user_id = '${userId}'; set local role authenticated`,
+        `reset role; set local request.jwt.claim.sub = '${userId}'; set local role authenticated`,
       )
     },
     close: () => db.close(),

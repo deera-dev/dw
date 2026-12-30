@@ -1,20 +1,43 @@
+import { signAnswer } from './answers.ts'
 import { type Database, StepError } from './database.ts'
 import type { Phone } from './facts.ts'
 import { joinMessages, type Message, type Notice, type Parcel } from './message.ts'
 import { type KeyPair, type PushTarget, sendPush } from './web-push.ts'
 
-type Sender = { subject: string; keys: KeyPair }
+export type Sender = {
+  subject: string
+  keys: KeyPair
+  secret: string
+  answerUrl: string
+}
 
-const SECONDS_TO_LIVE = 60 * 60
-const MOST_LETTERS = 400
+type Receiver = PushTarget & { person: string }
+
+const SHORT_LIFE_SECONDS = 60 * 60
+const LONG_LIFE_SECONDS = 6 * 60 * 60
+const MOST_LETTERS = 900
 const GONE_STATUSES = [404, 410]
 
-export function push(phone: PushTarget, notice: Notice, sender: Sender) {
-  const { key, who, title, body, url } = notice
-  const text = { key, who, title, body: body.slice(0, MOST_LETTERS), url }
-  return sendPush(phone, JSON.stringify(text), {
-    ...sender,
-    secondsToLive: SECONDS_TO_LIVE,
+export async function push(receiver: Receiver, notice: Notice, sender: Sender) {
+  const { key, who, title, body, url, answers = [] } = notice
+  const signed = await Promise.all(
+    answers.map(async (answer) => ({
+      label: answer.label,
+      ...(await signAnswer(sender.secret, receiver.person, answer)),
+    })),
+  )
+  const text = {
+    key,
+    who,
+    title,
+    body: body.slice(0, MOST_LETTERS),
+    url,
+    ...(signed.length > 0 && { answers: signed, answerUrl: sender.answerUrl }),
+  }
+  return sendPush(receiver, JSON.stringify(text), {
+    subject: sender.subject,
+    keys: sender.keys,
+    secondsToLive: notice.isLasting ? LONG_LIFE_SECONDS : SHORT_LIFE_SECONDS,
   })
 }
 
@@ -33,7 +56,7 @@ async function claim(database: Database, phone: Phone, messages: Message[]) {
 
 async function send(
   database: Database,
-  phone: Phone,
+  phone: Phone & { person: string },
   { notice, keys }: Parcel,
   sender: Sender,
 ) {
@@ -57,7 +80,7 @@ async function send(
 
 export async function deliver(
   database: Database,
-  phone: Phone,
+  phone: Phone & { person: string },
   messages: Message[],
   sender: Sender,
 ): Promise<void> {

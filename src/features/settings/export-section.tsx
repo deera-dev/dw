@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { describeError } from '@/shared/describe-error'
+import { handOver } from '@/shared/hand-over'
 import { messages } from '@/shared/messages'
 import { Button } from '@/shared/ui/button'
 import { FormMessage } from '@/shared/ui/form-message'
 import { SectionTitle } from '@/shared/ui/section-title'
-import { collectData, handOver } from './export-data'
+import { collectData } from './export-data'
 
 const text = messages.settings
 
@@ -30,7 +31,7 @@ export function ExportSection() {
       <p className="text-muted">{file ? text.exportReady : text.exportHint}</p>
       <FormMessage problem={problem} />
       {file ? (
-        <Button onClick={() => handOver(file)}>{text.saveFile}</Button>
+        <Button onClick={() => handOver([file])}>{text.saveFile}</Button>
       ) : (
         <Button quiet className="bg-raised" busy={busy} onClick={prepare}>
           {text.prepareExport}

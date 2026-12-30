@@ -1,3 +1,6 @@
+import type { FactKind } from '@/shared/household-fact'
+import type { Outing } from '@/shared/outing'
+
 export type MoneyNote = {
   kind: 'money'
   direction: 'in' | 'out' | 'transfer'
@@ -16,6 +19,28 @@ export type ReminderNote = {
   date: string
   time: string
   otherTime: string | null
+  outing?: Outing
+}
+
+export type ErrandNote = {
+  kind: 'errand'
+  title: string
+  assignedTo: string | null
+  forName: string | null
+  date: string | null
+  time: string | null
+  otherTime: string | null
+}
+
+export type FactNote = {
+  kind: 'fact'
+  factKind: FactKind
+  title: string
+  detail: string | null
+  dueOn: string | null
+  lastDoneOn: string | null
+  repeatMonths: number | null
+  remindDays: number
 }
 
 export type BodyNote =
@@ -34,4 +59,5 @@ export type PlanNote =
 export type FreeNote =
   { kind: 'note'; body: string } | { kind: 'shopping'; title: string }
 
-export type NoteEntry = MoneyNote | ReminderNote | BodyNote | PlanNote | FreeNote
+export type NoteEntry =
+  MoneyNote | ReminderNote | ErrandNote | FactNote | BodyNote | PlanNote | FreeNote

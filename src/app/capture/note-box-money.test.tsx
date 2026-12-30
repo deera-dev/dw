@@ -9,6 +9,7 @@ import {
 } from '@/test/fake-supabase'
 import { profiles } from '@/test/fixtures'
 import { renderApp } from '@/test/render-app'
+import { said } from '@/test/said'
 import { invoke, startStandIn, toReply } from '@/test/stand-in-claude'
 
 const today = toDateKey(new Date())
@@ -61,7 +62,7 @@ const recordedMoney = () =>
 
 test('money that is clear is saved at once and can be taken back', async () => {
   const user = await write('bensin 100 ribu')
-  expect(await screen.findByText('Tersimpan: Bensin, Rp100.000')).toBeVisible()
+  expect(await screen.findByText(said('Tersimpan: Bensin, -Rp100.000'))).toBeVisible()
   expect(screen.getByText('Hari ini, BCA, Transport')).toBeVisible()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.getByLabelText('Tanya atau catat')).toHaveValue('')
@@ -108,7 +109,7 @@ test('a new word gets its category from Claude', async () => {
   setTables({ ...tables, accounts: [accounts[0]] })
   invoke.mockResolvedValue(toReply({ categories: ['Transport'] }))
   await write('parkir 5 ribu')
-  expect(await screen.findByText('Tersimpan: Parkir, Rp5.000')).toBeVisible()
+  expect(await screen.findByText(said('Tersimpan: Parkir, -Rp5.000'))).toBeVisible()
   expect(recordedMoney()[0]).toMatchObject({ category: 'Transport' })
 })
 
@@ -134,7 +135,7 @@ test('what was saved can be changed, and only then the old one goes', async () =
   await user.type(amount, '120000')
   await user.click(screen.getByRole('radio', { name: 'Dompet' }))
   await user.click(screen.getByRole('button', { name: 'Simpan' }))
-  expect(await screen.findByText('Tersimpan: Bensin, Rp120.000')).toBeVisible()
+  expect(await screen.findByText(said('Tersimpan: Bensin, -Rp120.000'))).toBeVisible()
   expect(undone()).toHaveLength(1)
   const [first, second] = recordedMoney() as { source_key: string }[]
   expect(second).toMatchObject({ amount: 120_000, account_id: 'cash' })
@@ -145,7 +146,7 @@ test('money that was already recorded is not called saved', async () => {
   setTables({ ...tables, record_money_entry: { ...recorded, status: 'merged' } })
   await write('bensin 100 ribu')
   expect(
-    await screen.findByText('Bensin, Rp100.000 sudah tercatat, jadi tidak dobel'),
+    await screen.findByText(said('Bensin, -Rp100.000 sudah tercatat, jadi tidak dobel')),
   ).toBeVisible()
   expect(screen.queryByText(/^Tersimpan/)).toBeNull()
 })

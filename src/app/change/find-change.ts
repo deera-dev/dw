@@ -1,19 +1,18 @@
 import type { ChangeWish } from '@/features/capture/read-change'
 import type { Proposal, RecordChange } from './change'
 import { findChangeable } from './find-changeable'
-import { propose } from './propose'
-import { type Changeable, loadChangeable } from './records'
+import { type ProposeContext, propose } from './propose'
+import { loadChangeable } from './records'
 
 const MOST_CHOICES = 6
 
 export function toChange(
   wish: ChangeWish,
-  records: Changeable[],
-  now: Date,
+  context: ProposeContext,
 ): RecordChange | string | null {
-  const found = findChangeable(wish, records)
+  const found = findChangeable(wish, context.records)
   if (found.length === 0) return null
-  const proposals = found.map((record) => propose(wish, record, records, now))
+  const proposals = found.map((record) => propose(wish, record, context))
   const choices = proposals.filter((each): each is Proposal => typeof each !== 'string')
   if (choices.length === 0)
     return proposals.find((each) => typeof each === 'string') ?? null
@@ -26,6 +25,6 @@ export function toChange(
   }
 }
 
-export async function findChange(wish: ChangeWish, now: Date) {
-  return toChange(wish, await loadChangeable(now), now)
+export async function findChange(wish: ChangeWish, now: Date, personId: string) {
+  return toChange(wish, { records: await loadChangeable(now), now, personId })
 }

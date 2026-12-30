@@ -11,6 +11,10 @@ export function dayNumber(time: Date): number {
   return Math.floor(toJakarta(time).getTime() / DAY_MS)
 }
 
+export function dateKey(time: Date): string {
+  return toJakarta(time).toISOString().slice(0, 10)
+}
+
 export function startOfDay(day: number): Date {
   return new Date(day * DAY_MS - JAKARTA_OFFSET_MS)
 }

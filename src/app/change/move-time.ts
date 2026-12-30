@@ -26,5 +26,5 @@ export function movedMoment({ day, time }: Moment, wish: ChangeWish): Moment {
     moved.setMinutes(moved.getMinutes() + shift.minutes)
     return { day: toDateKey(moved), time: moved.toTimeString().slice(0, 5) }
   }
-  return { day: toDate ?? day, time: time && likelyClock(wish, time) }
+  return { day: toDate ?? day, time: time ? likelyClock(wish, time) : wish.toTime }
 }

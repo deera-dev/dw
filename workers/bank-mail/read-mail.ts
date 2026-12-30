@@ -58,6 +58,10 @@ const INCOMING =
   /\b((?:dana|uang|transfer|transaksi|udah|sudah|telah) masuk|setor(?:an)? tunai|cash deposit|incoming|menerima (?:dana|transfer|uang)|received)\b/i
 const CASH = /\b((?:tarik|penarikan|setor|setoran) tunai|cash (?:withdrawal|deposit))\b/i
 
+export function hasCode(text: string): boolean {
+  return CODE.test(text.replace(WITHOUT_CODE, ''))
+}
+
 function isDone(lines: string[]): boolean {
   const status = fieldOf(lines, LABELS.status)
   const said = status ?? lines.join(' ')
@@ -80,8 +84,8 @@ function momentOf(lines: string[]): string | null {
 export function readMail(mail: Email): Reading {
   const subject = mail.subject ?? ''
   const lines = [subject, ...linesOf(mail)]
-  const everything = lines.join(' ').replace(WITHOUT_CODE, '')
-  if (CODE.test(everything)) return 'code'
+  const everything = lines.join(' ')
+  if (hasCode(everything)) return 'code'
   if (!fieldOf(lines, [...LABELS.total, ...LABELS.amount])) {
     return /\b(?:rp|idr)\.?\s*\d/i.test(everything) ? 'unread' : 'other'
   }

@@ -31,7 +31,7 @@ function isGenuine(mail: Email): boolean {
   )
 }
 
-function senderOf(mail: Email): string | null {
+export function senderOf(mail: Email): string | null {
   return isGenuine(mail) ? (mail.from?.address?.trim().toLowerCase() ?? null) : null
 }
 

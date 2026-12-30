@@ -1,3 +1,4 @@
+import { SignedAmount } from '@/features/finance/signed-amount'
 import { messages } from '@/shared/messages'
 import { DetailList } from '@/shared/ui/detail-list'
 import { FeatureGroups } from '../features/feature-groups'
@@ -31,7 +32,11 @@ export function CatAnswer({ turn, onRetry, onKeepAsNote }: CatAnswerProps) {
       {rows.length > 0 ? (
         <div className="rounded-panel bg-card px-4 py-2">
           <DetailList
-            details={rows.map((row, index) => ({ ...row, id: `${index}-${row.label}` }))}
+            details={rows.map(({ label, value, flow }, index) => ({
+              id: `${index}-${label}`,
+              label,
+              value: flow ? <SignedAmount {...flow} hasCurrency /> : value,
+            }))}
           />
         </div>
       ) : null}

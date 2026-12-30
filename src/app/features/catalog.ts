@@ -22,7 +22,10 @@ type Entry = [id: FeatureId, to: Address, icon: IconName]
 const ENTRIES: Record<keyof typeof text.groups, Entry[]> = {
   together: [
     ['chat', '/chat', 'chat'],
+    ['errands', '/errands', 'check'],
+    ['facts', '/facts', 'heart'],
     ['notes', '/notes', 'note'],
+    ['documents', '/documents', 'card'],
   ],
   money: [
     ['money', '/money', 'money'],
@@ -46,6 +49,7 @@ const ENTRIES: Record<keyof typeof text.groups, Entry[]> = {
     ['calendar', '/calendar', 'calendar'],
     ['reminders', '/calendar/reminders', 'bell'],
     ['dates', '/calendar/dates', 'cake'],
+    ['mail', '/mail', 'mail'],
   ],
   travel: [
     ['travel', '/travel', 'travel'],

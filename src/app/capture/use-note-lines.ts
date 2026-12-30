@@ -15,6 +15,8 @@ import {
   NOT_CHOSEN,
   useCategorySuggestions,
 } from '@/features/finance/use-category-suggestions'
+import { fetchReminders } from '@/features/reminders/api'
+import { completeOuting } from '@/shared/outing'
 import { queryKeys } from '@/shared/query-keys'
 import { chooseCategory } from './choose-category'
 import { matchRecord, TYPE_OF } from './match-record'
@@ -107,7 +109,8 @@ export function useNoteLines() {
       (entry) => entry.kind === 'money' && entry.direction === 'transfer',
     )
     const books = isMoved ? { ...known, transfers: await loadTransfers() } : known
-    const lines = entries.map((entry, index) =>
+    const complete = await outingsOf(entries)
+    const lines = complete.map((entry, index) =>
       toLine(books, entry, ids[index] ?? crypto.randomUUID()),
     )
     const guesses = new Map<string, string>()
@@ -130,6 +133,19 @@ export function useNoteLines() {
       const guess = guesses.get(line.id)
       return guess ? toLine(books, line.entry, line.id, guess) : line
     })
+  }
+
+  async function outingsOf(entries: NoteEntry[]): Promise<NoteEntry[]> {
+    if (!entries.some((entry) => entry.kind === 'reminder' && entry.outing)) {
+      return entries
+    }
+    const query = { queryKey: queryKeys.reminders, queryFn: fetchReminders }
+    const earlier = await orElse(queryClient.ensureQueryData(query), [])
+    return entries.map((entry) =>
+      entry.kind === 'reminder' && entry.outing
+        ? { ...entry, outing: completeOuting(entry.title, entry.outing, earlier) }
+        : entry,
+    )
   }
 
   function loadTransfers(): Promise<Transfer[]> {

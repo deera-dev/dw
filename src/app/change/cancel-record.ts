@@ -1,3 +1,4 @@
+import type { Errand } from '@/features/errands/api'
 import type { RowChange } from './change'
 import type { Changeable } from './records'
 
@@ -10,6 +11,15 @@ function fromMenu(title: string, isCleared: boolean): RowChange {
     id: crypto.randomUUID(),
     before: null,
     after: { title, is_done: true, ...cleared },
+  }
+}
+
+export function finishErrand({ id }: Errand, personId: string): RowChange {
+  return {
+    table: 'errands',
+    id,
+    before: { done_at: null, done_by: null },
+    after: { done_at: new Date().toISOString(), done_by: personId },
   }
 }
 
@@ -49,6 +59,15 @@ export function cancelRecord(record: Changeable): RowChange {
         before: { meal_date, meal_type, menu_description, recipe_id, is_ordered },
         after: null,
       }
+    }
+    case 'errand': {
+      const { id, title, assigned_to, due_on, due_time } = record.row
+      const before = { title, assigned_to, due_on, due_time }
+      return { table: 'errands', id, before, after: null }
+    }
+    case 'fact': {
+      const { id, created_at: _made, created_by: _maker, ...before } = record.row
+      return { table: 'household_facts', id, before, after: null }
     }
     case 'shopping': {
       const { id, title, isFromMenu } = record.row

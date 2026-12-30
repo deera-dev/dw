@@ -7,7 +7,7 @@ const rows = (table: string) => db.value<number>(`select count(*)::int from ${ta
 
 async function withoutLogin() {
   await db.run('reset role')
-  await db.run("set local request.user_id = ''")
+  await db.run("set local request.jwt.claim.sub = ''")
   await db.run('set local role anon')
 }
 

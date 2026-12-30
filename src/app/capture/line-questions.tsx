@@ -38,8 +38,10 @@ export function LineQuestions(props: LineQuestionsProps) {
       .filter(({ id }) => id !== without)
       .map(({ id, name }) => ({ label: name, choose: () => choose(id) }))
 
-  if (entry.kind === 'reminder' && missing.length > 0) {
-    const times = entry.otherTime ? [entry.time, entry.otherTime].sort() : []
+  const isTimed = entry.kind === 'reminder' || entry.kind === 'errand'
+  if (isTimed && missing.length > 0) {
+    const times =
+      entry.time && entry.otherTime ? [entry.time, entry.otherTime].sort() : []
     const options = times.map((time) => ({
       label: formatClock(time),
       choose: () => onAnswer({ ...line, entry: { ...entry, time, otherTime: null } }),

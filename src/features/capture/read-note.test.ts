@@ -17,3 +17,19 @@ test('a weekday that is today means next week', () => {
     { date: '2027-01-06' },
   ])
 })
+
+test('where to go and what to take along are read apart from the title', () => {
+  const read = (note: string) =>
+    readNote(note, { now: new Date('2026-03-10T08:00:00'), accountNames: [] })
+  expect(
+    read('Ingetin kontrol dokter di RS Contoh besok jam 10 pagi bawa KTP dan payung'),
+  ).toMatchObject([
+    {
+      title: 'kontrol dokter',
+      date: '2026-03-11',
+      time: '10:00',
+      outing: { place: 'RS Contoh', travelMinutes: null, bring: ['KTP', 'payung'] },
+    },
+  ])
+  expect(read('ingetin buang sampah besok jam 7 pagi')?.[0]).not.toHaveProperty('outing')
+})

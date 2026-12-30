@@ -32,7 +32,7 @@ function LineEditor({ line, box }: Omit<LineProps, 'accounts'>) {
   if (entry.kind === 'pressure' || entry.kind === 'weight') {
     return <ReadingEditor line={line} measure={entry} onChange={box.change} />
   }
-  if (entry.kind !== 'reminder') return null
+  if (entry.kind !== 'reminder' && entry.kind !== 'errand') return null
   return <ReminderEditor line={line} entry={entry} onChange={box.change} />
 }
 
@@ -41,7 +41,7 @@ function LineBody({ line, accounts, box }: LineProps) {
     return <LineEditor line={line} box={box} />
   }
   const { entry } = line
-  const isEditable = entry.kind === 'money' || entry.kind === 'reminder'
+  const isTimed = entry.kind === 'reminder' || entry.kind === 'errand'
   const startEditing = () => box.startEditing(line.id)
   return (
     <>
@@ -52,12 +52,10 @@ function LineBody({ line, accounts, box }: LineProps) {
         onDrop={() => box.drop(line.id)}
         onOther={startEditing}
       />
-      {isEditable ? (
-        <OpenEditor
-          title={entry.kind === 'money' ? entry.label : entry.title}
-          onOpen={startEditing}
-        />
+      {entry.kind === 'money' ? (
+        <OpenEditor title={entry.label} onOpen={startEditing} />
       ) : null}
+      {isTimed ? <OpenEditor title={entry.title} onOpen={startEditing} /> : null}
     </>
   )
 }

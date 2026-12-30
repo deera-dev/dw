@@ -1,3 +1,4 @@
+import type { TablesUpdate } from '@/lib/database.types'
 import type { NoteEntry } from './entry'
 
 export type Doubt = 'amount' | 'parts' | 'date' | 'account' | 'merchant'
@@ -36,6 +37,8 @@ export type MoneyRecord = {
   arePricesLost?: boolean
 }
 
+export type ReplacedFact = { id: string; before: TablesUpdate<'household_facts'> }
+
 export type NoteLine = {
   id: string
   entry: NoteEntry
@@ -45,6 +48,7 @@ export type NoteLine = {
   receipt: Receipt | null
   reading?: Reading
   twin?: string | null
+  replaced?: ReplacedFact
   record: MoneyRecord | null
 }
 
@@ -59,6 +63,8 @@ export function pictureOf({ receipt, reading }: NoteLine): string | null {
 export const TABLE_OF_KIND = {
   money: 'transactions',
   reminder: 'reminders',
+  errand: 'errands',
+  fact: 'household_facts',
   water: 'water_logs',
   smoking: 'smoking_logs',
   weight: 'weight_logs',

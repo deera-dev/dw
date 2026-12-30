@@ -13,8 +13,10 @@ import { LimitsRow } from '../assistant/limits-row'
 import { OpenPurchases } from '../assistant/open-purchases'
 import { TodoList } from '../assistant/todo-list'
 import { NOT_CHOSEN } from '../use-category-suggestions'
+import type { PlanAutomation } from './draft/api'
 import { DraftPanel } from './draft/draft-panel'
-import { useMoneyDraft } from './draft/use-money-draft'
+import { FilledPlanPanel } from './draft/filled-plan-panel'
+import { usePlanAutomation } from './draft/use-money-draft'
 import { groupPockets, includesDay, type MoneyPlan } from './plan'
 import { ASSIGN, DIVIDE, NEW_POCKET, PlanSheets, START } from './plan-sheets'
 import { PocketRow } from './pocket-row'
@@ -77,10 +79,12 @@ function PocketLists({
   )
 }
 
-function describeStart(readyOn: string | null, withoutBalance: string[]): string {
-  if (readyOn) return messages.plan.draft.waiting(formatDate(readyOn))
-  return withoutBalance.length > 0
-    ? messages.plan.draft.needsBalance(withoutBalance.join(', '))
+function describeStart(automation: PlanAutomation | undefined): string {
+  if (automation?.status === 'waiting' && automation.readyOn) {
+    return messages.plan.draft.waiting(formatDate(automation.readyOn))
+  }
+  return automation?.status === 'needs_balance' && automation.withoutBalance.length > 0
+    ? messages.plan.draft.needsBalance(automation.withoutBalance.join(', '))
     : messages.plan.noPockets
 }
 
@@ -89,9 +93,11 @@ export function PlanPage() {
   const { month } = useSearch({ from: '/money/plan' })
   const { overlay, open, close } = useOverlay()
   const { data: plan, isError } = useMoneyPlan(month)
-  const { draft, readyOn, withoutBalance } = useMoneyDraft(plan)
+  const { data: automation } = usePlanAutomation()
   const hasPockets = Boolean(plan && plan.pockets.length > 0)
   const isNow = Boolean(plan && includesDay(plan, toDateKey(new Date())))
+  const draft =
+    automation && 'pockets' in automation && (isNow || plan === null) ? automation : null
   const canAsk = Boolean(isNow && plan?.isAllocated && hasPockets)
 
   function moveMonth(step: number) {
@@ -122,7 +128,8 @@ export function PlanPage() {
             onMove={moveMonth}
           />
           <PlanSummary plan={plan} />
-          {draft ? <DraftPanel draft={draft} isNew={false} /> : null}
+          {draft ? <DraftPanel draft={draft} /> : null}
+          {isNow && automation?.filledAt ? <FilledPlanPanel /> : null}
           {isNow ? <TodoList /> : null}
           <PocketLists plan={plan} onAssign={assign} />
           {isNow ? <OpenPurchases /> : null}
@@ -164,7 +171,7 @@ export function PlanPage() {
       ) : null}
       {plan === null && draft ? (
         <>
-          <DraftPanel isNew draft={draft} />
+          <DraftPanel draft={draft} />
           <div className="px-gutter pt-6 pb-4">
             <button type="button" className="pill" onClick={() => open(START)}>
               {messages.plan.draft.self}
@@ -174,9 +181,7 @@ export function PlanPage() {
       ) : null}
       {plan === null && !draft ? (
         <>
-          <p className="px-gutter py-6 text-muted">
-            {describeStart(readyOn, withoutBalance)}
-          </p>
+          <p className="px-gutter py-6 text-muted">{describeStart(automation)}</p>
           <PageAction>
             <Button onClick={() => open(START)}>{messages.actions.startPlan}</Button>
           </PageAction>

@@ -25,14 +25,15 @@ const DAYTIME = {
   quietFrom: '00:00',
   quietTo: '00:00',
   muted: ['exercise', 'water'],
+  summary: false,
 } satisfies Partial<PushPerson>
 
 export function noticesFor(person: string, facts: Facts, now = new Date()): string[] {
   const found = facts.people.find(({ id }) => id === person)
   if (!found) throw new Error('person_missing')
-  const messages = planFor(now, { ...found, ...DAYTIME }, { ...facts, meals: [] }, [])
-  return joinMessages(messages.filter(({ key }) => !key.startsWith('menu:'))).map(
-    ({ notice: { title, body } }) => (body ? `${title}: ${body}` : title),
+  const messages = planFor({ ...found, ...DAYTIME }, { now, facts, occurrences: [] })
+  return joinMessages(messages).map(({ notice: { title, body } }) =>
+    body ? `${title}: ${body}` : title,
   )
 }
 
